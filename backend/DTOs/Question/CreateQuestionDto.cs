@@ -1,0 +1,21 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace ProctoringApp.API.DTOs.Question
+{
+    public class CreateQuestionDto
+    {
+        [Required]
+        public int ExamId { get; set; }
+        
+        [Required]
+        public string Content { get; set; } = string.Empty;
+        
+        [Required]
+        public string OptionsJSON { get; set; } = "[]";
+        
+        [Required, MaxLength(10)]
+        public string CorrectAnswer { get; set; } = string.Empty;
+        
+        public int Points { get; set; } = 1;
+    }
+}

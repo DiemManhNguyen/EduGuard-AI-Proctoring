@@ -1,0 +1,27 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace ProctoringApp.API.Models
+{
+    public class ExamSession
+    {
+        [Key]
+        public int Id { get; set; }
+        
+        public int ExamId { get; set; }
+        public Exam? Exam { get; set; }
+        
+        public int UserId { get; set; }
+        public User? User { get; set; }
+        
+        public DateTime StartTime { get; set; }
+        
+        public DateTime? SubmitTime { get; set; }
+        
+        public float TotalScore { get; set; } = 0;
+        
+        [MaxLength(20)]
+        public string Status { get; set; } = "InProgress"; // InProgress, Submitted, Banned
+        
+        public ICollection<CheatingLog> CheatingLogs { get; set; } = new List<CheatingLog>();
+    }
+}
