@@ -1,119 +1,1090 @@
 <template>
-  <div v-if="!hasStarted" class="min-h-screen flex items-center justify-center bg-gray-100 p-4">
-    <div class="bg-white p-8 rounded-lg shadow-lg max-w-md text-center border-t-8 border-red-600">
-      <h2 class="text-2xl font-bold text-gray-800 mb-4">⚠️ Nội quy phòng thi</h2>
-      <ul class="text-left text-gray-700 mb-6 space-y-3 font-medium">
-        <li class="flex items-center gap-2">📺 Hệ thống sẽ tự động bật <b>Toàn màn hình</b>.</li>
-        <li class="flex items-center gap-2">🚫 <b>Cấm</b> sao chép, bôi đen hoặc dán tài liệu.</li>
-        <li class="flex items-center gap-2">🌐 <b>Không được</b> chuyển Tab hoặc thu nhỏ trình duyệt.</li>
-        <li class="flex items-center gap-2">🤖 <b>Camera AI</b> sẽ giám sát khuôn mặt liên tục.</li>
-      </ul>
-      <p class="text-sm text-red-500 mb-6 italic">* Mọi hành vi vi phạm sẽ được hệ thống chụp lại và gửi cho Giám thị.</p>
-      
-      <div v-if="isLoadingExam" class="text-blue-500 font-bold mb-4">Đang tải đề thi từ CSDL...</div>
-      <button v-else @click="startExamProcess" class="bg-blue-600 text-white px-6 py-3 rounded-lg font-bold hover:bg-blue-700 w-full shadow-lg hover:shadow-xl transition-all uppercase">
-        Tôi đã hiểu & Bắt đầu làm bài
+  <!-- Pre-Exam Onboarding Modal OR Schedule Window Screens -->
+  <div v-if="!hasStarted" class="min-h-screen flex items-center justify-center bg-zinc-100/80 p-4 sm:p-6 font-sans text-zinc-800">
+    
+    <!-- CASE A: Phòng chờ ca thi (Chưa đến giờ mở) -->
+    <div v-if="timingStatus === 'waiting'" class="w-full max-w-2xl bg-white rounded-3xl shadow-xl border border-zinc-200 overflow-hidden text-center">
+      <!-- Waiting Header -->
+      <div class="bg-gradient-to-br from-indigo-900 via-indigo-800 to-blue-900 text-white p-8 sm:p-10 relative">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-xs font-bold uppercase tracking-widest text-indigo-200 mb-4">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+          Phòng chờ khảo thí trực tuyến EduGuard
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-black text-white leading-tight">
+          {{ examData?.title || 'Phòng thi trực tuyến' }}
+        </h1>
+        <p class="text-indigo-200 text-xs sm:text-sm mt-2 max-w-lg mx-auto">
+          Ca thi chưa đến giờ mở. Hệ thống sẽ tự động kích hoạt phòng thi và chuyển vào bước điểm danh ngay khi đồng hồ đếm ngược kết thúc.
+        </p>
+
+        <!-- Big Countdown Clock -->
+        <div class="mt-8 flex items-center justify-center gap-3 sm:gap-4 font-mono">
+          <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-3 sm:p-4 min-w-[70px] sm:min-w-[85px]">
+            <span class="text-3xl sm:text-4xl font-black text-white block">{{ formatWaitingCountdown(waitingCountdownSeconds).h }}</span>
+            <span class="text-[10px] uppercase font-bold text-indigo-300 tracking-wider">Giờ</span>
+          </div>
+          <span class="text-2xl sm:text-3xl font-black text-indigo-300">:</span>
+          <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-3 sm:p-4 min-w-[70px] sm:min-w-[85px]">
+            <span class="text-3xl sm:text-4xl font-black text-white block">{{ formatWaitingCountdown(waitingCountdownSeconds).m }}</span>
+            <span class="text-[10px] uppercase font-bold text-indigo-300 tracking-wider">Phút</span>
+          </div>
+          <span class="text-2xl sm:text-3xl font-black text-indigo-300">:</span>
+          <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-3 sm:p-4 min-w-[70px] sm:min-w-[85px]">
+            <span class="text-3xl sm:text-4xl font-black text-amber-300 block animate-pulse">{{ formatWaitingCountdown(waitingCountdownSeconds).s }}</span>
+            <span class="text-[10px] uppercase font-bold text-indigo-300 tracking-wider">Giây</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Schedule Details & Instructions -->
+      <div class="p-6 sm:p-8 space-y-5 text-left">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-zinc-50 p-4 rounded-2xl border border-zinc-200">
+          <div>
+            <span class="font-semibold text-zinc-500 block mb-0.5">Thời gian mở ca thi:</span>
+            <span class="font-bold text-zinc-900 text-sm">{{ formatDateTime(examData?.startTime) }}</span>
+          </div>
+          <div>
+            <span class="font-semibold text-zinc-500 block mb-0.5">Thời gian đóng ca thi:</span>
+            <span class="font-bold text-zinc-900 text-sm">{{ formatDateTime(examData?.endTime) }}</span>
+          </div>
+          <div class="pt-2 border-t border-zinc-200 sm:col-span-2 flex items-center justify-between">
+            <span class="text-zinc-600 font-semibold">Thời lượng làm bài: <strong class="text-blue-700">{{ examData?.durationMinutes }} phút</strong></span>
+            <span class="text-amber-800 font-bold bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200">
+              Vào trễ tối đa: {{ examData?.lateToleranceMinutes || 15 }} phút
+            </span>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-blue-50 border border-blue-200 text-xs text-blue-950 space-y-1.5">
+          <p class="font-bold flex items-center gap-1.5 text-blue-800">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            Chuẩn bị trước khi ca thi mở cổng:
+          </p>
+          <ul class="list-disc list-inside space-y-1 text-blue-900 text-[11px] leading-relaxed">
+            <li>Đảm bảo webcam và micro hoạt động tốt để quét khuôn mặt điểm danh.</li>
+            <li>Sắp xếp không gian yên tĩnh, đủ ánh sáng và ổn định đường truyền mạng.</li>
+            <li>Trang web sẽ tự chuyển bước điểm danh khi hết giờ đếm ngược, bạn không cần nhấn F5.</li>
+          </ul>
+        </div>
+
+        <div class="pt-2 flex justify-center">
+          <button 
+            @click="$router.push('/student')" 
+            class="px-6 py-2.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-bold text-xs rounded-xl transition-colors cursor-pointer"
+          >
+            ← Quay lại Cổng Thí Sinh
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CASE B: Từ chối do đến trễ quá thời gian quy định (Late Entry Policy) -->
+    <div v-else-if="timingStatus === 'too_late'" class="w-full max-w-xl bg-white rounded-3xl shadow-xl border border-rose-200 overflow-hidden text-center p-8 sm:p-10">
+      <div class="w-16 h-16 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-4 border border-rose-200">
+        <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+        </svg>
+      </div>
+
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-700 font-bold text-xs uppercase tracking-wider mb-2">
+        Quy chế thi chuẩn Đại học
+      </div>
+
+      <h1 class="text-2xl font-black text-zinc-900 mb-2">
+        Đã quá thời gian cho phép vào phòng thi
+      </h1>
+
+      <p class="text-zinc-600 text-xs sm:text-sm leading-relaxed max-w-md mx-auto mb-6">
+        Căn cứ theo quy chế khảo thí, thí sinh đến trễ quá <strong class="text-rose-700">{{ examData?.lateToleranceMinutes || 15 }} phút</strong> sau giờ mở đề thi (<span class="font-bold text-zinc-800">{{ formatDateTime(examData?.startTime) }}</span>) sẽ không được phép tham gia bài thi. Cổng phòng thi đã tự động khóa.
+      </p>
+
+      <div class="bg-zinc-50 p-4 rounded-2xl border border-zinc-200 text-xs text-left mb-6 space-y-1.5">
+        <div class="flex justify-between">
+          <span class="text-zinc-500">Kỳ thi / Học phần:</span>
+          <span class="font-bold text-zinc-900">{{ examData?.title }}</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-zinc-500">Thời gian mở ca thi:</span>
+          <span class="font-bold text-zinc-800">{{ formatDateTime(examData?.startTime) }}</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-zinc-500">Hạn chót vào thi:</span>
+          <span class="font-bold text-rose-700">{{ formatLateLimitTime() }}</span>
+        </div>
+      </div>
+
+      <button 
+        @click="$router.push('/student')" 
+        class="w-full sm:w-auto px-8 py-3 bg-zinc-900 hover:bg-zinc-800 text-white font-bold text-xs rounded-xl shadow-md transition-colors cursor-pointer"
+      >
+        Quay lại Cổng Thí Sinh
       </button>
     </div>
-  </div>
 
-  <div v-else class="p-8 max-w-6xl mx-auto flex gap-6" 
-       @contextmenu.prevent 
-       @copy.prevent 
-       @paste.prevent 
-       @selectstart.prevent>
-       
-    <div class="flex-1 select-none">
-      <div class="flex justify-between items-center mb-6 bg-white p-4 rounded-lg shadow sticky top-0 z-50">
-        <h1 class="text-2xl font-bold text-gray-800">{{ examData?.title || 'Đang làm bài thi...' }}</h1>
-        <div class="text-xl font-mono px-4 py-2 rounded-lg font-bold"
-             :class="timeLeft < 300 ? 'bg-red-100 text-red-600 animate-pulse' : 'bg-gray-100 text-gray-800'">
-          ⏳ {{ formatTime(timeLeft) }}
+    <!-- CASE C: Ca thi đã kết thúc -->
+    <div v-else-if="timingStatus === 'ended'" class="w-full max-w-lg bg-white rounded-3xl shadow-xl border border-zinc-200 text-center p-8">
+      <div class="w-14 h-14 rounded-full bg-zinc-100 text-zinc-500 flex items-center justify-center mx-auto mb-3">
+        <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </div>
+      <h1 class="text-xl font-bold text-zinc-900 mb-1">Ca thi đã kết thúc</h1>
+      <p class="text-xs text-zinc-500 mb-6">Thời gian làm bài cho ca thi này đã kết thúc lúc {{ formatDateTime(examData?.endTime) }}.</p>
+      <button @click="$router.push('/student')" class="px-6 py-2.5 bg-zinc-900 text-white font-bold text-xs rounded-xl cursor-pointer">
+        Quay lại Cổng Thí Sinh
+      </button>
+    </div>
+
+    <!-- STEP 1: Nội quy & Cam kết -->
+    <div v-else-if="onboardingStep === 1" class="w-full max-w-4xl bg-white rounded-2xl shadow-sm border border-zinc-200 overflow-hidden">
+      <!-- Card Header: Title & Info Strip -->
+      <div class="px-6 py-4 border-b border-zinc-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white">
+        <div>
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-blue-600 mb-0.5">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+            Phòng thi trực tuyến EduGuard • Bước 1/2
+          </div>
+          <h1 class="text-2xl font-black text-zinc-900 leading-tight">
+            {{ examData?.title || 'Nội quy & Hướng dẫn làm bài' }}
+          </h1>
         </div>
-        <button @click="submitExam" class="bg-green-600 text-white px-6 py-2 rounded font-bold hover:bg-green-700 shadow">
-          Nộp bài ngay
+        
+        <div class="flex items-center gap-3 text-sm font-semibold text-zinc-700 bg-zinc-50 border border-zinc-200/80 px-4 py-2 rounded-xl shrink-0">
+          <span class="flex items-center gap-1.5 text-blue-700 font-bold">
+            <svg class="w-4 h-4 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            {{ examData?.durationMinutes || 60 }} phút
+          </span>
+          <span class="text-zinc-300">|</span>
+          <span class="flex items-center gap-1.5 text-zinc-800 font-bold">
+            <svg class="w-4 h-4 text-zinc-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+            {{ questions.length }} câu hỏi
+          </span>
+        </div>
+      </div>
+
+      <!-- Mode badges strip (Shuffle questions / Shuffle options) -->
+      <div v-if="examData?.shuffleQuestions || examData?.shuffleOptions" class="px-6 py-2.5 bg-zinc-50 border-b border-zinc-100 flex flex-wrap items-center gap-2 text-xs">
+        <span class="text-zinc-500 font-semibold">Chế độ khảo thí:</span>
+        <span v-if="examData?.shuffleQuestions" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 font-bold">
+          🔀 Xáo trộn câu hỏi ngẫu nhiên
+        </span>
+        <span v-if="examData?.shuffleOptions" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-purple-50 border border-purple-200 text-purple-700 font-bold">
+          🔀 Xáo trộn thứ tự đáp án (A,B,C,D)
+        </span>
+      </div>
+
+      <!-- Card Body: 2-Column Rules Grid + Notice -->
+      <div class="p-6 py-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <p class="text-sm font-bold text-zinc-700 uppercase tracking-wider">Nội quy bắt buộc đối với thí sinh:</p>
+          <span class="text-xs text-zinc-500 font-medium">Vui lòng đọc kỹ trước khi tiếp tục</span>
+        </div>
+        
+        <!-- 2x2 Grid for Rules -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+          <div class="flex items-start gap-3 p-3.5 rounded-xl bg-zinc-50/80 border border-zinc-100 hover:border-zinc-200 transition-colors">
+            <div class="w-6 h-6 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">1</div>
+            <div>
+              <p class="font-bold text-zinc-900 text-sm leading-snug">Bật toàn màn hình (Fullscreen)</p>
+              <p class="text-xs text-zinc-600 mt-1 leading-relaxed">
+                Hệ thống tự động bật toàn màn hình khi bắt đầu. Mọi thao tác thoát chế độ này sẽ bị tính vi phạm.
+              </p>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-3 p-3.5 rounded-xl bg-zinc-50/80 border border-zinc-100 hover:border-zinc-200 transition-colors">
+            <div class="w-6 h-6 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">2</div>
+            <div>
+              <p class="font-bold text-zinc-900 text-sm leading-snug">Không chuyển Tab hoặc thu nhỏ trình duyệt</p>
+              <p class="text-xs text-zinc-600 mt-1 leading-relaxed">
+                Nghiêm cấm mở tab mới, tra cứu tài liệu hoặc chuyển sang bất kỳ cửa sổ hay phần mềm nào khác.
+              </p>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-3 p-3.5 rounded-xl bg-zinc-50/80 border border-zinc-100 hover:border-zinc-200 transition-colors">
+            <div class="w-6 h-6 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">3</div>
+            <div>
+              <p class="font-bold text-zinc-900 text-sm leading-snug">Tự động lưu bài đám mây</p>
+              <p class="text-xs text-zinc-600 mt-1 leading-relaxed">
+                Mỗi câu trả lời đều được lưu tức thời. Nếu gặp sự cố mạng hoặc tắt nhầm máy, bài làm được khôi phục 100%.
+              </p>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-3 p-3.5 rounded-xl bg-zinc-50/80 border border-zinc-100 hover:border-zinc-200 transition-colors">
+            <div class="w-6 h-6 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">4</div>
+            <div>
+              <p class="font-bold text-zinc-900 text-sm leading-snug">Điểm danh khuôn mặt & Giám sát AI</p>
+              <p class="text-xs text-zinc-600 mt-1 leading-relaxed">
+                Chụp ảnh điểm danh đối soát danh tính trước khi vào thi và giữ camera luôn nhận diện thí sinh.
+              </p>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-3 p-3.5 rounded-xl bg-rose-50/70 border border-rose-200 hover:border-rose-300 transition-colors md:col-span-2">
+            <div class="w-6 h-6 rounded-full bg-rose-600 text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">5</div>
+            <div>
+              <p class="font-bold text-rose-900 text-sm leading-snug">Chặn phím tắt gian lận, chuột phải & DevTools</p>
+              <p class="text-xs text-rose-700 mt-1 leading-relaxed">
+                Nghiêm cấm chuột phải, sao chép/dán (Ctrl+C, Ctrl+V, Ctrl+A), in ấn (Ctrl+P) và mở DevTools F12/Inspect. Mọi hành vi cố tình vi phạm đều bị AI tự động chụp ảnh camera và gửi biên bản cho Giám thị.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Compact Notice Box -->
+        <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200/80 flex items-center gap-3 text-xs text-amber-950 font-medium leading-relaxed">
+          <svg class="w-5 h-5 text-amber-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+          <div>
+            <strong>Lưu ý:</strong> Hệ thống tự động ghi lại bằng chứng khi phát hiện vi phạm. Vi phạm <strong class="text-red-700 font-bold">quá 3 lần</strong> sẽ tự động đình chỉ và nộp bài.
+          </div>
+        </div>
+      </div>
+
+      <!-- Card Footer: Integrity Pledge + Next Button -->
+      <div class="px-6 py-4 bg-zinc-50/80 border-t border-zinc-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <label class="flex items-center gap-2.5 cursor-pointer select-none">
+          <input type="checkbox" v-model="hasAgreedRules" class="w-4 h-4 rounded border-zinc-300 text-blue-600 focus:ring-blue-500 cursor-pointer">
+          <span class="text-sm font-semibold text-zinc-800">
+            Tôi đã đọc, hiểu rõ nội quy và cam kết làm bài trung thực.
+          </span>
+        </label>
+
+        <div class="flex items-center gap-3 w-full sm:w-auto shrink-0 justify-end">
+          <button 
+            @click="$router.back()" 
+            class="px-4 py-2 text-sm font-semibold text-zinc-600 hover:text-zinc-900 transition-colors cursor-pointer"
+          >
+            ← Quay lại
+          </button>
+
+          <div v-if="isLoadingExam" class="flex items-center gap-2 px-5 py-2 rounded-xl bg-zinc-200 text-zinc-600 text-sm font-semibold">
+            <svg class="animate-spin w-4 h-4 text-blue-600" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            Đang nạp đề...
+          </div>
+
+          <button 
+            v-else 
+            @click="goToStep2Checkin" 
+            :disabled="!hasAgreedRules"
+            class="px-6 py-2 rounded-xl font-bold text-sm text-white transition-all shadow-sm flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            :class="hasAgreedRules ? 'bg-blue-600 hover:bg-blue-700 shadow-blue-500/20' : 'bg-zinc-400'"
+          >
+            <span>ĐIỂM DANH KHUÔN MẶT →</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 2: Điểm danh khuôn mặt đầu vào (Face Check-in Onboarding) -->
+    <div v-else-if="onboardingStep === 2" class="w-full max-w-4xl bg-white rounded-2xl shadow-sm border border-zinc-200 overflow-hidden">
+      <!-- Card Header -->
+      <div class="px-6 py-4 border-b border-zinc-100 flex items-center justify-between bg-white">
+        <div>
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-600 mb-0.5">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            Bước 2/2: Điểm danh Khuôn mặt & Đối soát Danh tính
+          </div>
+          <h2 class="text-xl font-black text-zinc-900 leading-tight">
+            Xác thực thí sinh trước khi vào làm bài
+          </h2>
+        </div>
+
+        <button 
+          @click="backToStep1" 
+          class="text-xs font-bold text-zinc-500 hover:text-zinc-900 transition-colors flex items-center gap-1 cursor-pointer"
+        >
+          ← Quay lại Bước 1
         </button>
       </div>
 
-      <div class="space-y-6">
-        <!-- Render danh sách Câu hỏi động từ DB -->
-        <div v-for="(q, index) in questions" :key="q.id" class="bg-white p-6 rounded-lg shadow border border-gray-100">
-          <h3 class="font-bold text-lg mb-4">Câu {{ index + 1 }}: {{ q.content }}</h3>
-          <div class="space-y-2">
-            <!-- Render danh sách Option (A,B,C,D) động từ mảng đã JSON.parse -->
-            <label v-for="(opt, optIdx) in q.parsedOptions" :key="optIdx" class="flex items-center space-x-3 cursor-pointer p-3 hover:bg-blue-50 rounded border transition-colors">
-              <input type="radio" :name="'question_' + q.id" :value="['A','B','C','D'][optIdx]" v-model="answers[q.id]" class="form-radio h-5 w-5 text-blue-600">
-              <span>{{ opt }}</span>
-            </label>
+      <!-- Card Body: Webcam Box & Information -->
+      <div class="p-6 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+        <!-- Left: Webcam Camera Frame with Oval Guide -->
+        <div class="md:col-span-7 flex flex-col items-center">
+          <div class="relative w-full max-w-md aspect-4/3 rounded-2xl overflow-hidden bg-black border-2 transition-all flex items-center justify-center shadow-inner"
+               :class="faceMatchStatus === 'matched' ? 'border-emerald-500 ring-4 ring-emerald-400/20' : (faceMatchStatus === 'mismatched' ? 'border-rose-600 ring-4 ring-rose-500/30' : (checkinFaceCount === 1 ? 'border-amber-400 ring-4 ring-amber-300/20' : (checkinFaceCount > 1 ? 'border-rose-500 ring-4 ring-rose-400/20' : 'border-zinc-300')))">
+            
+            <video ref="checkinVideoRef" autoplay muted playsinline class="w-full h-full object-cover transform -scale-x-100"></video>
+
+            <!-- Oval Face Silhouette Guide Overlay -->
+            <div class="absolute inset-0 pointer-events-none flex flex-col items-center justify-center">
+              <div class="w-44 h-56 rounded-[50%] border-2 border-dashed transition-all"
+                   :class="faceMatchStatus === 'matched' ? 'border-emerald-400 shadow-[0_0_25px_rgba(52,211,153,0.3)]' : (faceMatchStatus === 'mismatched' ? 'border-rose-500 shadow-[0_0_25px_rgba(244,63,94,0.4)]' : (checkinFaceCount === 1 ? 'border-amber-400' : 'border-white/50'))">
+              </div>
+            </div>
+
+            <!-- Status Indicator Overlay Badge -->
+            <div class="absolute bottom-3 inset-x-3 py-2 px-3 rounded-xl text-center text-xs font-bold backdrop-blur-md transition-all flex items-center justify-center gap-2 shadow-sm"
+                 :class="faceMatchStatus === 'matched' ? 'bg-emerald-600/95 text-white' : (faceMatchStatus === 'mismatched' ? 'bg-rose-600/95 text-white animate-pulse' : (checkinFaceCount > 1 ? 'bg-rose-600/90 text-white animate-pulse' : (checkinFaceCount === 1 ? 'bg-amber-600/90 text-white' : 'bg-zinc-900/80 text-zinc-200')))">
+              
+              <svg v-if="faceMatchStatus === 'matched'" class="w-4 h-4 text-emerald-200 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+              </svg>
+              <svg v-else-if="faceMatchStatus === 'mismatched' || checkinFaceCount > 1" class="w-4 h-4 text-rose-200 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              </svg>
+              <svg v-else class="animate-spin w-3.5 h-3.5 text-zinc-400 shrink-0" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+
+              <span class="truncate">
+                {{ 
+                  faceMatchStatus === 'matched'
+                    ? `✓ Trùng khớp ảnh hồ sơ (${faceSimilarityPercent}%) - Sẵn sàng vào thi`
+                    : (faceMatchStatus === 'mismatched'
+                        ? `⚠️ CẢNH BÁO: Không trùng khớp! (${faceSimilarityPercent}% khớp - Nghi vấn thi hộ)`
+                        : (checkinFaceCount > 1 
+                            ? 'Cảnh báo: Phát hiện nhiều người trong khung hình' 
+                            : (checkinFaceCount === 1 
+                                ? (avatarDescriptor ? 'Đang phân tích vector khuôn mặt đối soát...' : 'Khuôn mặt hợp lệ! Sẵn sàng chụp ảnh điểm danh')
+                                : (checkinFaceCount === 0 ? 'Đang căn chỉnh: Hãy nhìn thẳng vào giữa camera' : 'Đang khởi động camera AI...'))))
+                }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Camera Error Alert (If Denied/Missing) -->
+          <div v-if="cameraError" class="mt-3 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs w-full max-w-md flex items-center justify-between">
+            <span class="truncate">{{ cameraError }}</span>
+            <button @click="startCheckinCamera" class="font-bold underline ml-2 shrink-0 cursor-pointer">Thử lại</button>
+          </div>
+        </div>
+
+        <!-- Right: Candidate Profile & Verification Checklist -->
+        <div class="md:col-span-5 space-y-3.5">
+          <!-- Ground Truth Photo from Profile -->
+          <div class="bg-zinc-50 p-4 rounded-xl border border-zinc-200 text-xs">
+            <h3 class="font-bold text-zinc-900 uppercase text-[11px] tracking-wider border-b border-zinc-200 pb-2 mb-3 flex items-center justify-between">
+              <span>ẢNH ĐẠI DIỆN HỒ SƠ</span>
+              <span v-if="examData?.userAvatarUrl || auth.avatarUrl" class="text-emerald-700 bg-emerald-100 font-bold px-2 py-0.5 rounded-full text-[10px]">
+                ✓ Đã có ảnh hồ sơ
+              </span>
+              <span v-else class="text-amber-800 bg-amber-100 font-bold px-2 py-0.5 rounded-full text-[10px]">
+                Ảnh đăng ký đầu vào
+              </span>
+            </h3>
+
+            <div class="flex items-center gap-3.5">
+              <div class="w-16 h-20 rounded-lg overflow-hidden bg-zinc-200 border-2 border-zinc-300 shrink-0 shadow-2xs flex items-center justify-center">
+                <img v-if="examData?.userAvatarUrl || auth.avatarUrl" :src="examData?.userAvatarUrl || auth.avatarUrl" class="w-full h-full object-cover" />
+                <div v-else class="text-center p-1">
+                  <svg class="w-6 h-6 text-zinc-400 mx-auto mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                  </svg>
+                  <span class="text-[9px] font-bold text-zinc-400 uppercase leading-none">Chưa có</span>
+                </div>
+              </div>
+
+              <div class="space-y-1 text-zinc-700 min-w-0">
+                <p class="truncate"><span class="font-semibold text-zinc-500">Thí sinh:</span> <strong class="text-zinc-900 text-sm ml-1">{{ auth.fullName || 'Thí sinh' }}</strong></p>
+                <p><span class="font-semibold text-zinc-500">Mã kỳ thi:</span> <span class="font-mono font-bold text-zinc-900 ml-1">#{{ examId }}</span></p>
+                <p><span class="font-semibold text-zinc-500">Thời lượng:</span> <span class="font-bold text-blue-700 ml-1">{{ examData?.durationMinutes }} phút</span></p>
+                <p class="text-[11px] text-zinc-500 leading-tight pt-0.5">
+                  {{ examData?.userAvatarUrl || auth.avatarUrl ? 'Hệ thống AI và Giám thị trực tiếp đối soát sinh trắc học khuôn mặt webcam với ảnh hồ sơ này.' : 'Ảnh webcam này sẽ được lưu làm ảnh hồ sơ và cán bộ giám thị đối soát trực tiếp.' }}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kết quả đối soát sinh trắc học AI (Biometric Match Card) -->
+          <div class="p-3.5 rounded-xl border text-xs space-y-2 transition-all"
+               :class="faceMatchStatus === 'matched' ? 'bg-emerald-50/80 border-emerald-200 text-emerald-950' : (faceMatchStatus === 'mismatched' ? 'bg-rose-50 border-rose-300 text-rose-950' : 'bg-blue-50/70 border-blue-200/80 text-blue-950')">
+            <div class="flex items-center justify-between font-bold">
+              <span class="flex items-center gap-1.5">
+                <svg v-if="faceMatchStatus === 'matched'" class="w-4 h-4 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                </svg>
+                <svg v-else-if="faceMatchStatus === 'mismatched'" class="w-4 h-4 text-rose-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+                <svg v-else class="w-4 h-4 text-blue-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span>{{ faceMatchStatus === 'matched' ? 'ĐỐI SOÁT SINH TRẮC HỌC: ĐÃ TRÙNG KHỚP' : (faceMatchStatus === 'mismatched' ? 'CẢNH BÁO: KHÔNG TRÙNG KHỚP HỒ SƠ' : 'ĐỐI SOÁT DANH TÍNH ĐẦU VÀO') }}</span>
+              </span>
+              <span v-if="faceSimilarityPercent > 0" class="text-xs font-black font-mono"
+                    :class="faceMatchStatus === 'matched' ? 'text-emerald-700' : 'text-rose-700'">
+                {{ faceSimilarityPercent }}% khớp
+              </span>
+            </div>
+
+            <!-- Match Progress Meter -->
+            <div v-if="avatarDescriptor" class="w-full bg-black/10 h-2 rounded-full overflow-hidden">
+              <div class="h-full transition-all duration-300"
+                   :class="faceMatchStatus === 'matched' ? 'bg-emerald-500' : (faceMatchStatus === 'mismatched' ? 'bg-rose-500' : 'bg-amber-400')"
+                   :style="{ width: `${faceSimilarityPercent}%` }"></div>
+            </div>
+
+            <p class="text-[11px] leading-relaxed">
+              {{ 
+                faceMatchStatus === 'matched'
+                  ? '✓ Khuôn mặt trước webcam hoàn toàn trùng khớp với ảnh hồ sơ sinh viên. Thí sinh đủ điều kiện vào làm bài thi.'
+                  : (faceMatchStatus === 'mismatched'
+                      ? '⛔ CẢNH BÁO: Khuôn mặt người trước camera KHÔNG PHẢI là thí sinh trong ảnh đại diện hồ sơ. Bạn KHÔNG ĐƯỢC PHÉP vào làm bài thi. Hành vi thi hộ sẽ bị lập biên bản kỷ luật.'
+                      : (avatarDescriptor 
+                          ? 'Vui lòng ngồi thẳng, hướng mặt vào giữa camera để hệ thống AI nhận diện và đối soát với ảnh thẻ.' 
+                          : 'Thí sinh chưa có ảnh thẻ gốc trong hồ sơ. Ảnh chụp điểm danh sẽ được gửi cho Giám thị đối chiếu trực tiếp.'))
+              }}
+            </p>
+          </div>
+
+          <!-- Capture & Start Exam Action Button -->
+          <div class="pt-2">
+            <button 
+              @click="captureAndStartExam"
+              :disabled="!canStartExam"
+              class="w-full py-3 px-4 rounded-xl font-bold text-sm text-white transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+              :class="canStartExam ? 'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-600/25' : (faceMatchStatus === 'mismatched' ? 'bg-rose-600' : 'bg-zinc-400')"
+            >
+              <template v-if="faceMatchStatus === 'mismatched'">
+                <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+                </svg>
+                <span>KHÔNG THỂ VÀO THI (ẢNH KHÔNG TRÙNG KHỚP)</span>
+              </template>
+              <template v-else>
+                <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                </svg>
+                <span>CHỤP ẢNH & BẮT ĐẦU THI</span>
+              </template>
+            </button>
+            <p v-if="faceMatchStatus === 'mismatched'" class="text-center text-[11px] text-rose-600 font-bold mt-2">
+              Hệ thống đã khóa nút vào thi do phát hiện sai lệch khuôn mặt so với ảnh hồ sơ.
+            </p>
+            <p v-else-if="!canStartExam && !cameraError" class="text-center text-[11px] text-zinc-500 mt-2">
+              Vui lòng nhìn thẳng camera để hệ thống hoàn tất so khớp sinh trắc học trước khi vào thi.
+            </p>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Cột Phải: AI Camera Giám Sát (Giữ nguyên logic bảo mật) -->
-    <div class="w-80 flex flex-col gap-4">
-      <div class="bg-white p-4 rounded-lg shadow sticky top-0">
-        <h3 class="font-bold text-lg mb-2 text-center text-red-600 flex items-center justify-center gap-2">
-          <span class="animate-pulse">🔴</span> Giám sát AI
-        </h3>
-        
-        <div class="relative rounded-lg overflow-hidden bg-black border-4 border-gray-200 aspect-video">
-          <video ref="videoRef" autoplay muted playsinline class="w-full h-full object-cover"></video>
-          <canvas ref="canvasRef" class="absolute top-0 left-0 w-full h-full object-cover"></canvas>
+  </div>
+
+  <!-- Main Active Exam Taking View (Fixed App Layout: Pinned Header + Independent Question Scroll + Pinned Proctoring Sidebar) -->
+  <div v-else class="h-screen w-screen overflow-hidden flex flex-col bg-zinc-100/60 font-sans selection:bg-blue-200 text-zinc-900"
+       @contextmenu.prevent 
+       @copy.prevent 
+       @paste.prevent 
+       @selectstart.prevent>
+       
+    <!-- Top Fixed Navigation & Header (Never scrolls away) -->
+    <header class="bg-white border-b border-zinc-200 shrink-0 z-30 shadow-xs h-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-full flex items-center justify-between gap-4">
+        <!-- Exam Title & Auto-Save Status -->
+        <div class="flex items-center gap-3.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm shadow-blue-500/25 shrink-0">
+            <!-- Lucide: ShieldCheck -->
+            <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <path d="m9 12 2 2 4-4"/>
+            </svg>
+          </div>
+          <div class="truncate">
+            <h1 class="text-base font-bold text-zinc-900 truncate">{{ examData?.title || 'Phòng thi trực tuyến' }}</h1>
+            <div class="flex items-center gap-2 text-xs">
+              <span class="inline-flex items-center gap-1.5 font-medium text-emerald-600" v-if="saveStatus === 'saved'">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                {{ lastSavedText }}
+              </span>
+              <span class="inline-flex items-center gap-1.5 font-medium text-amber-600 animate-pulse" v-else-if="saveStatus === 'saving'">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                Đang đồng bộ đám mây...
+              </span>
+              <span class="inline-flex items-center gap-1.5 font-medium text-zinc-500" v-else>
+                Tự động lưu câu trả lời
+              </span>
+            </div>
+          </div>
         </div>
 
-        <div class="mt-4 p-3 rounded text-center font-bold" 
-             :class="isCheating ? 'bg-red-100 text-red-600 animate-pulse' : 'bg-green-100 text-green-600'">
-          {{ statusMessage }}
+        <!-- Timer & Submit Actions -->
+        <div class="flex items-center gap-3 shrink-0">
+          <!-- Countdown Badge -->
+          <div class="flex items-center gap-2 px-3.5 py-1.5 rounded-xl font-mono text-sm font-bold border transition-colors shadow-2xs"
+               :class="timeLeft < 300 ? 'bg-red-50 border-red-200 text-red-600 animate-pulse' : 'bg-zinc-50 border-zinc-200 text-zinc-800'">
+            <svg class="w-4 h-4 text-zinc-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>{{ formatTime(timeLeft) }}</span>
+          </div>
+
+          <!-- Submit Button -->
+          <button 
+            @click="promptSubmitModal" 
+            class="bg-blue-600 hover:bg-blue-700 text-white px-4.5 py-2 rounded-xl text-sm font-bold transition-all shadow-md shadow-blue-600/20 active:scale-[0.98] cursor-pointer flex items-center gap-2"
+          >
+            <span>Nộp bài</span>
+            <svg class="w-4 h-4 text-blue-100" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Live Proctor Warning Notification Banner (if any) -->
+    <div v-if="activeProctorWarning" class="max-w-7xl mx-auto px-4 sm:px-6 pt-3 shrink-0 w-full z-20">
+      <div class="bg-gradient-to-r from-amber-500 to-rose-600 text-white p-3.5 rounded-2xl shadow-lg flex items-center justify-between border border-amber-300 animate-pulse">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-full bg-white text-rose-600 flex items-center justify-center shrink-0 shadow-sm">
+            <svg class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+          </div>
+          <div>
+            <p class="text-[10px] font-black uppercase tracking-wider text-amber-100">CẢNH BÁO TỪ GIÁM THỊ PHÒNG THI</p>
+            <p class="text-xs sm:text-sm font-bold text-white mt-0.5">{{ activeProctorWarning }}</p>
+          </div>
+        </div>
+        <button 
+          @click="activeProctorWarning = ''"
+          class="px-3.5 py-1.5 bg-white/20 hover:bg-white/30 text-white font-bold text-xs rounded-xl transition-colors cursor-pointer shrink-0 ml-3"
+        >
+          Đã hiểu ✕
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Content Area: Takes remaining viewport height -->
+    <main class="flex-1 min-h-0 w-full max-w-7xl mx-auto px-4 sm:px-6 py-4 overflow-hidden">
+      <div class="h-full grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        
+        <!-- Left Column: Questions Feed (Span 8) - INDEPENDENT SCROLL CONTAINER -->
+        <section 
+          id="exam-questions-scroll-container"
+          class="lg:col-span-8 h-full overflow-y-auto pr-2 sm:pr-3 space-y-5 select-none custom-exam-scrollbar overscroll-contain"
+        >
+          <div 
+            v-for="(q, index) in questions" 
+            :key="q.id" 
+            :id="'question-' + q.id"
+            class="bg-white p-5 sm:p-6 rounded-2xl border transition-all scroll-mt-4 shadow-2xs"
+            :class="flaggedQuestions.has(q.id) ? 'border-amber-300 ring-2 ring-amber-100' : 'border-zinc-200 hover:border-zinc-300'"
+          >
+            <!-- Question Header: Number + Flag for Review -->
+            <div class="flex items-center justify-between pb-3.5 mb-3.5 border-b border-zinc-100">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-lg bg-zinc-100 border border-zinc-200 text-zinc-800 font-bold text-xs flex items-center justify-center">
+                  {{ index + 1 }}
+                </span>
+                <span class="text-xs font-semibold text-zinc-500 uppercase tracking-wider">
+                  Câu hỏi trắc nghiệm ({{ q.points || 1 }} điểm)
+                </span>
+              </div>
+
+              <!-- Flag Button -->
+              <button 
+                type="button"
+                @click="toggleFlag(q.id)" 
+                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
+                :class="flaggedQuestions.has(q.id) ? 'bg-amber-100 text-amber-800 font-bold' : 'text-zinc-500 hover:bg-zinc-100 hover:text-zinc-800'"
+              >
+                <svg class="w-3.5 h-3.5" :fill="flaggedQuestions.has(q.id) ? 'currentColor' : 'none'" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9" />
+                </svg>
+                <span>{{ flaggedQuestions.has(q.id) ? 'Đã đánh dấu' : 'Xem lại sau' }}</span>
+              </button>
+            </div>
+
+            <!-- Question Content -->
+            <h3 class="font-bold text-base text-zinc-900 leading-relaxed mb-4">
+              {{ q.content }}
+            </h3>
+
+            <!-- Options List -->
+            <div class="space-y-2.5">
+              <label 
+                v-for="(opt, optIdx) in q.parsedOptions" 
+                :key="optIdx" 
+                class="flex items-start gap-3 p-3.5 rounded-xl border transition-all cursor-pointer"
+                :class="answers[q.id] === opt.originalKey 
+                  ? 'border-blue-600 bg-blue-50/70 text-blue-950 font-semibold ring-1 ring-blue-600 shadow-2xs' 
+                  : 'border-zinc-200 hover:border-zinc-300 hover:bg-zinc-50 text-zinc-800 font-medium'"
+              >
+                <input 
+                  type="radio" 
+                  :name="'question_' + q.id" 
+                  :value="opt.originalKey" 
+                  :checked="answers[q.id] === opt.originalKey"
+                  @change="onAnswerSelected(q.id, opt.originalKey)"
+                  class="mt-1 w-4 h-4 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                >
+                <div class="flex-1 min-w-0 flex items-baseline gap-2">
+                  <span class="w-5 h-5 rounded-md flex items-center justify-center text-xs font-bold shrink-0"
+                        :class="answers[q.id] === opt.originalKey ? 'bg-blue-600 text-white' : 'bg-zinc-100 text-zinc-600'">
+                    {{ opt.displayLetter }}
+                  </span>
+                  <span class="text-sm leading-relaxed">{{ opt.text }}</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Bottom spacing cushion -->
+          <div class="h-16"></div>
+        </section>
+
+        <!-- Right Column: AI Camera & Question Palette Sidebar (Span 4) - PINNED IN VIEW -->
+        <aside class="hidden lg:flex lg:col-span-4 h-full flex-col gap-4 overflow-y-auto custom-exam-scrollbar pr-1 select-none">
+          
+          <!-- 1. AI Proctoring Feed Card -->
+          <div class="bg-white p-4.5 rounded-2xl border border-zinc-200 shadow-2xs shrink-0">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-bold text-xs uppercase tracking-wider text-zinc-700 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                Giám sát AI Camera
+              </h3>
+              <span class="text-xs font-semibold" :class="cheatViolations > 0 ? 'text-rose-600 font-bold' : 'text-zinc-500'">
+                Vi phạm: {{ cheatViolations }}/3
+              </span>
+            </div>
+
+            <!-- Video Stream with Landmark Canvas -->
+            <div class="relative rounded-xl overflow-hidden bg-black aspect-video border border-zinc-200 shadow-inner">
+              <video ref="videoRef" autoplay muted playsinline class="w-full h-full object-cover"></video>
+              <canvas ref="canvasRef" class="absolute inset-0 w-full h-full object-cover"></canvas>
+            </div>
+
+            <!-- Real-time AI Status Indicator -->
+            <div class="mt-3 p-2.5 rounded-xl text-center font-bold text-xs flex items-center justify-center gap-2 transition-colors"
+                 :class="isCheating ? 'bg-rose-50 text-rose-700 border border-rose-200 animate-pulse' : 'bg-emerald-50 text-emerald-800 border border-emerald-200/60'">
+              <svg v-if="!isCheating" class="w-4 h-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <svg v-else class="w-4 h-4 text-rose-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              </svg>
+              <span>{{ statusMessage }}</span>
+            </div>
+          </div>
+
+          <!-- 2. Question Navigation Palette Grid Card -->
+          <div class="bg-white p-4.5 rounded-2xl border border-zinc-200 shadow-2xs flex-1 flex flex-col min-h-0">
+            <!-- Palette Header & Progress Counter -->
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-bold text-xs uppercase tracking-wider text-zinc-700">Bảng câu hỏi</h3>
+              <span class="text-xs font-bold text-blue-600">
+                {{ answeredCount }} / {{ questions.length }} câu ({{ Math.round((answeredCount / (questions.length || 1)) * 100) }}%)
+              </span>
+            </div>
+
+            <!-- Animated Progress Bar -->
+            <div class="w-full bg-zinc-100 h-1.5 rounded-full overflow-hidden mb-4 shrink-0">
+              <div 
+                class="bg-blue-600 h-full rounded-full transition-all duration-300"
+                :style="{ width: `${(answeredCount / (questions.length || 1)) * 100}%` }"
+              ></div>
+            </div>
+
+            <!-- Legend Bar -->
+            <div class="flex items-center justify-between text-[11px] font-medium text-zinc-500 mb-3.5 pb-2.5 border-b border-zinc-100 shrink-0">
+              <span class="flex items-center gap-1">
+                <span class="w-2.5 h-2.5 rounded-sm bg-blue-600"></span> Đã làm
+              </span>
+              <span class="flex items-center gap-1">
+                <span class="w-2.5 h-2.5 rounded-sm bg-amber-400"></span> Xem lại
+              </span>
+              <span class="flex items-center gap-1">
+                <span class="w-2.5 h-2.5 rounded-sm bg-zinc-100 border border-zinc-200"></span> Chưa làm
+              </span>
+            </div>
+
+            <!-- Question Number Tiles Grid -->
+            <div class="grid grid-cols-5 gap-2 overflow-y-auto pr-1 flex-1 min-h-[120px] max-h-56 custom-exam-scrollbar">
+              <button 
+                v-for="(q, index) in questions" 
+                :key="q.id"
+                type="button"
+                @click="scrollToQuestion(q.id)"
+                class="h-9 rounded-lg font-bold text-xs flex items-center justify-center transition-all cursor-pointer relative"
+                :class="getPaletteClass(q.id)"
+              >
+                {{ index + 1 }}
+                <span v-if="flaggedQuestions.has(q.id)" class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-500 ring-2 ring-white"></span>
+              </button>
+            </div>
+
+            <!-- Final Submit Button in Palette -->
+            <button 
+              type="button"
+              @click="promptSubmitModal"
+              class="w-full mt-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-blue-600/20 active:scale-[0.98] flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+            >
+              Nộp bài thi ngay
+            </button>
+          </div>
+
+        </aside>
+      </div>
+    </main>
+
+    <!-- Submit Confirmation Modal -->
+    <div v-if="showConfirmModal" class="fixed inset-0 z-50 flex items-center justify-center bg-zinc-900/60 backdrop-blur-xs p-4" @click="showConfirmModal = false">
+      <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-zinc-200 text-center" @click.stop>
+        <div class="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-3.5">
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+
+        <h3 class="text-lg font-black text-zinc-900 mb-1.5">Xác nhận nộp bài thi</h3>
+        
+        <p class="text-sm text-zinc-600 mb-4" v-if="unansweredCount > 0">
+          Bạn còn <strong class="text-rose-600">{{ unansweredCount }} câu</strong> chưa hoàn thành. Bạn có chắc chắn muốn nộp bài bây giờ không?
+        </p>
+        <p class="text-sm text-zinc-600 mb-4" v-else>
+          Bạn đã hoàn thành toàn bộ <strong>{{ questions.length }} câu hỏi</strong>. Bạn có chắc chắn muốn nộp bài ngay bây giờ?
+        </p>
+
+        <div class="p-3 bg-zinc-50 rounded-xl mb-5 text-xs text-zinc-600 flex justify-between font-medium">
+          <span>Đã hoàn thành: <strong>{{ answeredCount }}/{{ questions.length }}</strong></span>
+          <span v-if="flaggedQuestions.size > 0" class="text-amber-700">Đang đánh dấu: <strong>{{ flaggedQuestions.size }}</strong></span>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button 
+            type="button" 
+            @click="showConfirmModal = false" 
+            class="flex-1 py-2.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-800 rounded-xl font-bold text-xs transition-colors cursor-pointer"
+          >
+            Tiếp tục làm bài
+          </button>
+          <button 
+            type="button" 
+            @click="confirmAndSubmit" 
+            :disabled="isSubmitting"
+            class="flex-1 py-2.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded-xl font-bold text-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5 shadow-md shadow-blue-600/20 active:scale-[0.98]"
+          >
+            <svg v-if="isSubmitting" class="animate-spin w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+            </svg>
+            <span>{{ isSubmitting ? 'Đang nộp bài...' : 'Đồng ý nộp bài' }}</span>
+          </button>
         </div>
       </div>
     </div>
+
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, onMounted, onUnmounted, nextTick, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
+import { useToast } from 'vue-toastification'
 import * as faceapi from 'face-api.js'
 import api from '../api/axios'
+import { useAuthStore } from '../stores/auth'
 
 const router = useRouter()
 const route = useRoute()
+const toast = useToast()
+const auth = useAuthStore()
 const examId = route.params.id
 
+// Trạng thái chung
 const hasStarted = ref(false)
+const isSubmitting = ref(false)
 const isLoadingExam = ref(true)
+const hasAgreedRules = ref(false)
+const showConfirmModal = ref(false)
+const activeProctorWarning = ref('')
 
-// Dữ liệu Đề thi thật
+// Khung giờ ca thi chuẩn Đại học (Scheduled Exam Window & Late Tolerance)
+const timingStatus = ref<'valid' | 'waiting' | 'too_late' | 'ended'>('valid')
+const waitingCountdownSeconds = ref<number>(0)
+let waitingTimer: any = null
+
+// Onboarding & Điểm danh khuôn mặt đầu vào
+const onboardingStep = ref<1 | 2>(1)
+const checkinVideoRef = ref<HTMLVideoElement | null>(null)
+let checkinStream: MediaStream | null = null
+const isModelLoaded = ref(false)
+const checkinFaceCount = ref<number>(-1) // -1: đang nạp, 0: không thấy mặt, 1: 1 mặt hợp lệ, >1: nhiều mặt
+const cameraError = ref<string>('')
+let checkinDetectionInterval: any = null
+
+// Đối soát sinh trắc học khuôn mặt AI (Biometric Face Verification)
+const faceMatchStatus = ref<'idle' | 'verifying' | 'matched' | 'mismatched' | 'no_face' | 'multiple_faces' | 'no_reference'>('idle')
+const faceSimilarityPercent = ref<number>(0)
+const avatarExtractionStatus = ref<'idle' | 'extracting' | 'ready' | 'no_face' | 'error'>('idle')
+const avatarDescriptor = ref<Float32Array | null>(null)
+let consecutiveMatchCount = 0
+let consecutiveMismatchCount = 0
+let isDetectingCheckinFrame = false
+
+const canStartExam = computed(() => {
+  if (cameraError.value) return true
+  if (checkinFaceCount.value !== 1) return false
+  
+  // Nếu có vector đặc trưng ảnh thẻ hồ sơ -> BẮT BUỘC phải trùng khớp (matched)!
+  if (avatarDescriptor.value) {
+    return faceMatchStatus.value === 'matched'
+  }
+  
+  // Nếu thí sinh chưa có ảnh đại diện hồ sơ: Cho phép vào và ghi nhận ảnh điểm danh làm hồ sơ
+  return true
+})
+
+
+// Dữ liệu Đề thi & Đáp án
 const examData = ref<any>(null)
 const questions = ref<any[]>([])
-const answers = ref<Record<number, string>>({}) // Lưu bài làm { [questionId]: "A" }
+const answers = ref<{ [key: number]: string }>({})
+const flaggedQuestions = ref<Set<number>>(new Set())
+
+// PRNG Seeded Linear Congruential Generator (LCG)
+function createRng(seed: number) {
+  let s = Math.floor(Math.abs(seed)) || 1
+  return function() {
+    s = (s * 1664525 + 1013904223) % 4294967296
+    return s / 4294967296
+  }
+}
+
+function shuffleArray<T>(array: T[], rng: () => number): T[] {
+  const result = [...array]
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1))
+    const temp = result[i]
+    result[i] = result[j]
+    result[j] = temp
+  }
+  return result
+}
+
+const cleanOptionText = (text: string): string => {
+  if (!text) return ''
+  return text.replace(/^[A-Da-d][\.\:\)]\s*/, '').trim()
+}
+
+// Lưu tiến độ & Auto-save status
+const saveStatus = ref<'idle' | 'saving' | 'saved'>('idle')
+const lastSavedText = ref('Đã lưu bài')
+let autoSaveDebounceTimer: any = null
 
 // Timer
 const timeLeft = ref(60 * 60)
-let timer: number
+let timer: any = null
 
-// AI Refs
+// AI Proctoring Refs & Counters
 const videoRef = ref<HTMLVideoElement | null>(null)
 const canvasRef = ref<HTMLCanvasElement | null>(null)
 const isCheating = ref(false)
-const statusMessage = ref('Đang khởi động AI...')
-let faceDetectionInterval: number
+const cheatViolations = ref(0)
+const statusMessage = ref('Đang khởi động camera AI...')
+let currentSessionId = 0
 let lastLogTime = 0
 
-// Tải đề thi từ Backend
+// Smart AI Debounce Filters (Chống bắt oan)
+let consecutiveNoFaceCount = 0      // Cần >= 4s liên tục mất mặt mới log
+let consecutiveMultiFaceCount = 0   // Cần >= 3s liên tục nhiều người mới log
+let consecutiveLoudCount = 0        // Cần >= 2 chu kỳ âm thanh lớn mới log
+let faceDetectionInterval: any = null
+
+// Web Audio Detection
+let audioContext: AudioContext | null = null
+let analyser: AnalyserNode | null = null
+let microphone: MediaStreamAudioSourceNode | null = null
+let audioInterval: any = null
+
+// Computed Helpers
+const answeredCount = computed(() => Object.keys(answers.value).length)
+const unansweredCount = computed(() => Math.max(0, questions.value.length - answeredCount.value))
+
+const formatTime = (seconds: number) => {
+  const m = Math.floor(seconds / 60).toString().padStart(2, '0')
+  const s = (seconds % 60).toString().padStart(2, '0')
+  return `${m}:${s}`
+}
+
+const parseApiDate = (dateStr: string | null | undefined): Date => {
+  if (!dateStr) return new Date()
+  if (typeof dateStr === 'string' && !dateStr.endsWith('Z') && !/[+-]\d{2}:\d{2}$/.test(dateStr)) {
+    return new Date(dateStr + 'Z')
+  }
+  return new Date(dateStr)
+}
+
+const formatDateTime = (dateStr?: string) => {
+  if (!dateStr) return ''
+  const d = parseApiDate(dateStr)
+  return d.toLocaleString('vi-VN', {
+    hour: '2-digit',
+    minute: '2-digit',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric'
+  })
+}
+
+const formatLateLimitTime = () => {
+  if (!examData.value?.startTime) return ''
+  const start = parseApiDate(examData.value.startTime)
+  const lateTol = examData.value.lateToleranceMinutes !== undefined ? Number(examData.value.lateToleranceMinutes) : 0
+  const lateLimit = new Date(start.getTime() + lateTol * 60 * 1000)
+  return formatDateTime(lateLimit.toISOString())
+}
+
+const formatWaitingCountdown = (totalSeconds: number) => {
+  const h = Math.floor(totalSeconds / 3600).toString().padStart(2, '0')
+  const m = Math.floor((totalSeconds % 3600) / 60).toString().padStart(2, '0')
+  const s = (totalSeconds % 60).toString().padStart(2, '0')
+  return { h, m, s }
+}
+
+// Đánh giá khung giờ ca thi chuẩn Đại học
+const evaluateExamTiming = () => {
+  if (!examData.value) return
+
+  const now = new Date()
+  const start = parseApiDate(examData.value.startTime)
+  const end = parseApiDate(examData.value.endTime)
+  const lateTolerance = examData.value.lateToleranceMinutes !== undefined ? Number(examData.value.lateToleranceMinutes) : 0
+
+  // 1. Chưa đến giờ mở ca thi
+  if (now < start) {
+    timingStatus.value = 'waiting'
+    startWaitingCountdown(start)
+    return
+  }
+
+  // 2. Ca thi đã kết thúc
+  if (now > end) {
+    timingStatus.value = 'ended'
+    return
+  }
+
+  // 3. Thí sinh đến trễ quá thời gian quy định (CHỈ khi lateTolerance > 0)
+  if (lateTolerance > 0) {
+    const lateLimit = new Date(start.getTime() + lateTolerance * 60 * 1000)
+    if (now > lateLimit) {
+      timingStatus.value = 'too_late'
+      return
+    }
+  }
+
+  // 4. Hợp lệ để vào thi
+  timingStatus.value = 'valid'
+
+  // Giới hạn thời lượng còn lại theo giờ đóng ca thi
+  const secondsToEnd = Math.floor((end.getTime() - now.getTime()) / 1000)
+  if (secondsToEnd > 0 && secondsToEnd < timeLeft.value) {
+    timeLeft.value = secondsToEnd
+  }
+}
+
+const startWaitingCountdown = (startTime: Date) => {
+  clearInterval(waitingTimer)
+
+  const updateCountdown = () => {
+    const diffSeconds = Math.floor((startTime.getTime() - Date.now()) / 1000)
+    if (diffSeconds <= 0) {
+      clearInterval(waitingTimer)
+      waitingCountdownSeconds.value = 0
+      timingStatus.value = 'valid'
+      toast.success('Ca thi đã chính thức mở cổng! Vui lòng đọc nội quy và điểm danh khuôn mặt để bắt đầu.')
+    } else {
+      waitingCountdownSeconds.value = diffSeconds
+    }
+  }
+
+  updateCountdown()
+  waitingTimer = setInterval(updateCountdown, 1000)
+}
+
+const getPaletteClass = (qId: number) => {
+  if (answers.value[qId]) {
+    return 'bg-blue-600 text-white shadow-2xs'
+  }
+  if (flaggedQuestions.value.has(qId)) {
+    return 'bg-amber-50 text-amber-900 border border-amber-300'
+  }
+  return 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200 border border-zinc-200/80'
+}
+
+// 1. Tải đề thi, Xáo trộn ngẫu nhiên & Khôi phục phiên thi (Crash Recovery)
 onMounted(async () => {
   try {
     const res = await api.get(`/Exam/${examId}`)
     examData.value = res.data
-    // Dữ liệu optionsJSON đang ở dạng chuỗi "["A..."]" cần Parse ra mảng
-    questions.value = res.data.questions.map((q: any) => ({
-      ...q,
-      parsedOptions: JSON.parse(q.optionsJSON)
-    }))
+
+    // Candidate Seed đảm bảo thí sinh giữ nguyên trật tự đã xáo trộn khi F5
+    const candidateSeed = (Number(auth.userId) || 1) * 10007 + Number(examId)
+
+    let processedQuestions = (res.data.questions || []).map((q: any) => {
+      let rawOpts: string[] = []
+      try {
+        rawOpts = JSON.parse(q.optionsJSON || '[]')
+      } catch (_) {
+        rawOpts = []
+      }
+
+      const originalOpts = rawOpts.map((text: string, idx: number) => ({
+        originalKey: ['A', 'B', 'C', 'D'][idx] || String.fromCharCode(65 + idx),
+        text: cleanOptionText(text)
+      }))
+
+      let parsedOptions: any[] = []
+      if (res.data.shuffleOptions) {
+        const optRng = createRng(candidateSeed + Number(q.id) * 37)
+        const shuffled = shuffleArray(originalOpts, optRng)
+        parsedOptions = shuffled.map((item, idx) => ({
+          displayLetter: ['A', 'B', 'C', 'D'][idx] || String.fromCharCode(65 + idx),
+          originalKey: item.originalKey,
+          text: item.text
+        }))
+      } else {
+        parsedOptions = originalOpts.map((item, idx) => ({
+          displayLetter: ['A', 'B', 'C', 'D'][idx] || String.fromCharCode(65 + idx),
+          originalKey: item.originalKey,
+          text: item.text
+        }))
+      }
+
+      return {
+        ...q,
+        parsedOptions
+      }
+    })
+
+    if (res.data.shuffleQuestions) {
+      const qRng = createRng(candidateSeed)
+      processedQuestions = shuffleArray(processedQuestions, qRng)
+    }
+
+    questions.value = processedQuestions
     timeLeft.value = examData.value.durationMinutes * 60
-  } catch (err) {
-    alert("Không thể tải đề thi hoặc đề thi không tồn tại!")
+
+    // Tải danh sách đánh dấu xem lại từ localStorage
+    try {
+      const storedFlags = localStorage.getItem(`exam_flags_${examId}`)
+      if (storedFlags) {
+        flaggedQuestions.value = new Set(JSON.parse(storedFlags))
+      }
+    } catch (_) {}
+
+    // Kiểm tra xem thí sinh đã có phiên thi dở dang không (F5 hoặc rớt mạng)
+    const hasResumed = await checkAndResumeSession()
+    if (!hasResumed) {
+      evaluateExamTiming()
+    }
+  } catch (err: any) {
+    toast.error("Không thể tải đề thi hoặc đề thi không tồn tại!")
     router.push('/student')
   } finally {
     isLoadingExam.value = false
@@ -123,108 +1094,502 @@ onMounted(async () => {
   document.addEventListener('fullscreenchange', handleFullscreenChange)
 })
 
-const handleVisibilityChange = () => {
-  if (document.hidden && hasStarted.value) {
-    alert('CẢNH BÁO: Bạn vừa chuyển Tab hoặc thu nhỏ trình duyệt! Hành vi này đã được ghi lại.')
-    logCheating('Chuyển Tab / Thu nhỏ trình duyệt')
-  }
-}
-
-const handleFullscreenChange = () => {
-  if (!document.fullscreenElement && hasStarted.value) {
-    alert('CẢNH BÁO: Bạn vừa thoát chế độ toàn màn hình! Vui lòng quay lại ngay lập tức.')
-    logCheating('Thoát Toàn màn hình')
-  }
-}
-
-onUnmounted(() => {
-  document.removeEventListener('visibilitychange', handleVisibilityChange)
-  document.removeEventListener('fullscreenchange', handleFullscreenChange)
-  clearInterval(timer)
-  clearInterval(faceDetectionInterval)
-  if (videoRef.value && videoRef.value.srcObject) {
-    const stream = videoRef.value.srcObject as MediaStream
-    stream.getTracks().forEach(track => track.stop())
-  }
-})
-
-// Lưu ID của phiên thi để gửi log gian lận chính xác
-let currentSessionId = 0
-
-const startExamProcess = async () => {
+// Kiểm tra phiên làm việc dở dang từ Backend
+const checkAndResumeSession = async (): Promise<boolean> => {
   try {
-    await document.documentElement.requestFullscreen()
+    const res = await api.get(`/ExamSession/current/${examId}`)
+    if (res.data.hasSession) {
+      if (res.data.status === 'Submitted') {
+        toast.info('Bạn đã hoàn thành và nộp bài cho kỳ thi này. Đang chuyển tới trang xem kết quả...')
+        router.push(`/exam-result/${res.data.sessionId}`)
+        return true
+      }
+
+      if (res.data.status === 'Banned') {
+        toast.error('Bạn đã bị đình chỉ thi do vi phạm quy chế.')
+        router.push('/student')
+        return true
+      }
+
+      if (res.data.status === 'InProgress') {
+        currentSessionId = res.data.sessionId
+        timeLeft.value = res.data.remainingSeconds
+        cheatViolations.value = res.data.violationsCount || 0
+
+        if (res.data.proctorWarning) {
+          activeProctorWarning.value = res.data.proctorWarning
+          toast.warning(`GIÁM THỊ NHẮC NHỞ: ${res.data.proctorWarning}`)
+        }
+
+        // Hợp nhất đáp án từ máy chủ và bản lưu tạm localStorage
+        const localBackup = JSON.parse(localStorage.getItem(`exam_answers_${examId}`) || '{}')
+        answers.value = { ...res.data.savedAnswers, ...localBackup }
+
+        if (res.data.remainingSeconds <= 0) {
+          toast.warning('Thời gian làm bài của bạn đã kết thúc!')
+          submitExam()
+          return true
+        }
+
+        // Tự động khôi phục vào thẳng phòng thi
+        hasAgreedRules.value = true
+        await startExamProcess(true)
+        return true
+      }
+    }
+    return false
   } catch (e) {
-    console.warn("Trình duyệt không hỗ trợ Fullscreen:", e)
+    console.error("Lỗi khi kiểm tra phiên thi hiện tại:", e)
+    return false
+  }
+}
+
+// 2. Tự động lưu bài tức thời (Auto-Save on Answer Select)
+const onAnswerSelected = (questionId: number, option: string) => {
+  answers.value[questionId] = option
+
+  // Lưu ngay vào localStorage của thiết bị (bảo vệ tức thời 0ms)
+  localStorage.setItem(`exam_answers_${examId}`, JSON.stringify(answers.value))
+
+  // Debounce gửi lên máy chủ lưu ngầm
+  saveStatus.value = 'saving'
+  clearTimeout(autoSaveDebounceTimer)
+  autoSaveDebounceTimer = setTimeout(async () => {
+    try {
+      const res = await api.post('/ExamSession/save-progress', {
+        examId: parseInt(examId.toString()),
+        answers: answers.value
+      })
+      saveStatus.value = 'saved'
+      lastSavedText.value = `Đã lưu lúc ${new Date().toLocaleTimeString('vi-VN')}`
+
+      if (res.data?.proctorWarning) {
+        activeProctorWarning.value = res.data.proctorWarning
+        toast.warning(`GIÁM THỊ NHẮC NHỞ: ${res.data.proctorWarning}`)
+      }
+    } catch (e: any) {
+      if (e.response?.data?.isBanned) {
+        toast.error('BẠN ĐÃ BỊ GIÁM THỊ ĐÌNH CHỈ THI DO VI PHẠM QUY CHẾ!')
+        router.push('/student')
+      }
+      console.warn("Lỗi đồng bộ đám mây:", e)
+    }
+  }, 600)
+}
+
+// Đánh dấu câu hỏi để xem lại sau
+const toggleFlag = (questionId: number) => {
+  if (flaggedQuestions.value.has(questionId)) {
+    flaggedQuestions.value.delete(questionId)
+  } else {
+    flaggedQuestions.value.add(questionId)
+  }
+  localStorage.setItem(`exam_flags_${examId}`, JSON.stringify(Array.from(flaggedQuestions.value)))
+}
+
+// Cuộn mượt đến câu hỏi từ Bảng điều hướng
+const scrollToQuestion = (questionId: number) => {
+  const el = document.getElementById(`question-${questionId}`)
+  if (el) {
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+}
+
+// Trích xuất vector đặc trưng khuôn mặt từ ảnh hồ sơ (Ground Truth Face Descriptor)
+const extractAvatarDescriptor = async () => {
+  const avatarUrl = examData.value?.userAvatarUrl || auth.avatarUrl
+  if (!avatarUrl) {
+    avatarDescriptor.value = null
+    avatarExtractionStatus.value = 'ready'
+    faceMatchStatus.value = 'no_reference'
+    return
+  }
+
+  try {
+    avatarExtractionStatus.value = 'extracting'
+    
+    // Nạp đầy đủ 3 mô hình Face-API (Detection, Landmarks, Recognition)
+    if (!isModelLoaded.value) {
+      await Promise.all([
+        faceapi.nets.tinyFaceDetector.loadFromUri('/models'),
+        faceapi.nets.faceLandmark68TinyNet.loadFromUri('/models'),
+        faceapi.nets.faceRecognitionNet.loadFromUri('/models')
+      ])
+      isModelLoaded.value = true
+    }
+
+    const img = new Image()
+    img.crossOrigin = 'anonymous'
+    img.src = avatarUrl
+    await new Promise((resolve, reject) => {
+      img.onload = resolve
+      img.onerror = () => reject(new Error('Không tải được ảnh hồ sơ'))
+    })
+
+    const detection = await faceapi
+      .detectSingleFace(img, new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.3 }))
+      .withFaceLandmarks(true)
+      .withFaceDescriptor()
+
+    if (detection && detection.descriptor) {
+      avatarDescriptor.value = detection.descriptor
+      avatarExtractionStatus.value = 'ready'
+      console.log("Trích xuất vector khuôn mặt ảnh thẻ hồ sơ thành công")
+    } else {
+      avatarDescriptor.value = null
+      avatarExtractionStatus.value = 'no_face'
+      console.warn("Không tìm thấy khuôn mặt rõ nét trong ảnh hồ sơ")
+    }
+  } catch (err: any) {
+    console.error("Lỗi khi trích xuất vector khuôn mặt ảnh hồ sơ:", err)
+    avatarDescriptor.value = null
+    avatarExtractionStatus.value = 'error'
+  }
+}
+
+// Chuyển sang Bước 2: Điểm danh khuôn mặt
+const goToStep2Checkin = async () => {
+  onboardingStep.value = 2
+  await nextTick()
+  await startCheckinCamera()
+}
+
+// Quay lại Bước 1: Đọc nội quy
+const backToStep1 = () => {
+  stopCheckinCamera()
+  onboardingStep.value = 1
+}
+
+// Khởi chạy camera quét khuôn mặt điểm danh
+const startCheckinCamera = async () => {
+  cameraError.value = ''
+  checkinFaceCount.value = -1
+  faceMatchStatus.value = 'idle'
+  faceSimilarityPercent.value = 0
+  consecutiveMatchCount = 0
+  consecutiveMismatchCount = 0
+  
+  try {
+    if (!isModelLoaded.value) {
+      await Promise.all([
+        faceapi.nets.tinyFaceDetector.loadFromUri('/models'),
+        faceapi.nets.faceLandmark68TinyNet.loadFromUri('/models'),
+        faceapi.nets.faceRecognitionNet.loadFromUri('/models')
+      ])
+      isModelLoaded.value = true
+    }
+
+    // Trích xuất vector đặc trưng từ ảnh hồ sơ nếu chưa có
+    if (!avatarDescriptor.value && avatarExtractionStatus.value !== 'ready') {
+      await extractAvatarDescriptor()
+    }
+
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' },
+      audio: false
+    })
+    checkinStream = stream
+    if (checkinVideoRef.value) {
+      checkinVideoRef.value.srcObject = stream
+      checkinVideoRef.value.onplay = () => {
+        runCheckinDetection()
+      }
+    }
+  } catch (err: any) {
+    console.error("Checkin camera error:", err)
+    cameraError.value = "Không thể mở camera: " + (err.message || 'Quyền camera bị từ chối hoặc thiết bị không có webcam')
+  }
+}
+
+// Quét nhận diện & đối soát sinh trắc học khuôn mặt điểm danh
+const runCheckinDetection = () => {
+  if (checkinDetectionInterval) clearInterval(checkinDetectionInterval)
+  checkinDetectionInterval = setInterval(async () => {
+    if (isDetectingCheckinFrame) return
+    if (!checkinVideoRef.value || checkinVideoRef.value.paused || checkinVideoRef.value.ended) return
+    isDetectingCheckinFrame = true
+
+    try {
+      // 1. Quét số lượng khuôn mặt trong khung hình
+      const detections = await faceapi.detectAllFaces(
+        checkinVideoRef.value,
+        new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.5 })
+      )
+      checkinFaceCount.value = detections.length
+
+      if (detections.length === 0) {
+        faceMatchStatus.value = 'no_face'
+        consecutiveMatchCount = 0
+        consecutiveMismatchCount = 0
+      } else if (detections.length > 1) {
+        faceMatchStatus.value = 'multiple_faces'
+        consecutiveMatchCount = 0
+        consecutiveMismatchCount = 0
+      } else {
+        // 2. Đúng 1 khuôn mặt: So khớp sinh trắc học với ảnh đại diện hồ sơ
+        if (avatarDescriptor.value) {
+          const webcamFace = await faceapi
+            .detectSingleFace(
+              checkinVideoRef.value,
+              new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.5 })
+            )
+            .withFaceLandmarks(true)
+            .withFaceDescriptor()
+
+          if (webcamFace && webcamFace.descriptor) {
+            const distance = faceapi.euclideanDistance(avatarDescriptor.value, webcamFace.descriptor)
+            
+            // Tính độ tương đồng (%) theo khoảng cách Euclidean
+            const similarity = Math.max(5, Math.min(99, Math.round((1 - (distance / 0.85)) * 100)))
+            faceSimilarityPercent.value = similarity
+
+            // Ngưỡng đối soát ResNet-34 FaceNet: distance < 0.55 là cùng 1 người
+            if (distance < 0.55) {
+              consecutiveMatchCount++
+              consecutiveMismatchCount = 0
+              if (consecutiveMatchCount >= 2) {
+                faceMatchStatus.value = 'matched'
+              }
+            } else {
+              consecutiveMismatchCount++
+              consecutiveMatchCount = 0
+              if (consecutiveMismatchCount >= 2) {
+                faceMatchStatus.value = 'mismatched'
+              }
+            }
+          }
+        } else {
+          // Thí sinh chưa có ảnh đại diện hồ sơ gốc
+          faceMatchStatus.value = 'no_reference'
+        }
+      }
+    } catch (e) {
+      console.warn("Lỗi đối soát khuôn mặt điểm danh:", e)
+    } finally {
+      isDetectingCheckinFrame = false
+    }
+  }, 500)
+}
+
+// Dừng camera điểm danh
+const stopCheckinCamera = () => {
+  if (checkinDetectionInterval) {
+    clearInterval(checkinDetectionInterval)
+    checkinDetectionInterval = null
+  }
+  if (checkinStream) {
+    checkinStream.getTracks().forEach(t => t.stop())
+    checkinStream = null
+  }
+  isDetectingCheckinFrame = false
+}
+
+// Chụp ảnh điểm danh và vào thi
+const captureAndStartExam = async () => {
+  if (!canStartExam.value) return
+
+  let snapshotBase64 = ''
+  if (checkinVideoRef.value && checkinVideoRef.value.videoWidth > 0) {
+    const canvas = document.createElement('canvas')
+    canvas.width = checkinVideoRef.value.videoWidth
+    canvas.height = checkinVideoRef.value.videoHeight
+    const ctx = canvas.getContext('2d')
+    ctx?.drawImage(checkinVideoRef.value, 0, 0, canvas.width, canvas.height)
+    snapshotBase64 = canvas.toDataURL('image/jpeg', 0.85)
+  }
+
+  stopCheckinCamera()
+  await startExamProcess(false, snapshotBase64)
+}
+
+// 3. Khởi tạo quy trình thi & Fullscreen
+const startExamProcess = async (isResuming = false, checkinSnapshotBase64?: string) => {
+  try {
+    if (!document.fullscreenElement) {
+      await document.documentElement.requestFullscreen()
+    }
+  } catch (e) {
+    console.warn("Trình duyệt không hỗ trợ tự động bật Fullscreen:", e)
   }
   
   hasStarted.value = true
 
-  // Gọi API để tạo Phiên thi mới (Tránh làm lại nhiều lần)
-  try {
-    const res = await api.post(`/ExamSession/start/${examId}`)
-    currentSessionId = res.data.id
-  } catch (err) {
-    console.log("Đã bắt đầu phiên thi trước đó")
+  // Kích hoạt toàn diện bộ lọc phím tắt, chuột phải, clipboard & devtools
+  registerAntiCheatListeners()
+
+  // Nếu không phải là khôi phục phiên cũ thì gọi start kèm ảnh điểm danh
+  if (!isResuming) {
+    try {
+      const res = await api.post(`/ExamSession/start/${examId}`, {
+        checkinSnapshotBase64: checkinSnapshotBase64 || null
+      })
+      currentSessionId = res.data.id || res.data.Id
+    } catch (err: any) {
+      const errData = err.response?.data
+      if (errData?.code === 'NOT_IN_WHITELIST') {
+        toast.error(errData.message || 'Mã sinh viên của bạn không có trong danh sách được cấp phép dự thi ca thi này!')
+        hasStarted.value = false
+        removeAntiCheatListeners()
+        router.push('/student')
+        return
+      }
+      if (errData?.code === 'TOO_LATE') {
+        toast.error(errData.message || 'Bạn đã vào trễ quá thời gian quy định!')
+        timingStatus.value = 'too_late'
+        hasStarted.value = false
+        removeAntiCheatListeners()
+        return
+      }
+      if (errData?.code === 'NOT_STARTED') {
+        toast.warning(errData.message || 'Ca thi chưa bắt đầu!')
+        timingStatus.value = 'waiting'
+        hasStarted.value = false
+        removeAntiCheatListeners()
+        return
+      }
+      if (errData?.code === 'EXPIRED') {
+        toast.error(errData.message || 'Ca thi đã kết thúc!')
+        timingStatus.value = 'ended'
+        hasStarted.value = false
+        removeAntiCheatListeners()
+        return
+      }
+      console.log("Phiên thi đã tồn tại trước đó hoặc có lỗi:", err)
+    }
   }
 
+  // Đếm ngược thời gian
+  clearInterval(timer)
   timer = setInterval(() => {
-    if (timeLeft.value > 0) timeLeft.value--
-    else submitExam()
+    if (timeLeft.value > 0) {
+      timeLeft.value--
+    } else {
+      clearInterval(timer)
+      alert("Hết giờ làm bài! Hệ thống đang tự động nộp bài...")
+      submitExam()
+    }
   }, 1000)
 
+  await nextTick()
   await startAI()
 }
 
+// 4. Khởi động AI với Bộ lọc chống phạt oan (Smart Debouncing Filter)
 const startAI = async () => {
   try {
     await faceapi.nets.tinyFaceDetector.loadFromUri('/models')
-    const stream = await navigator.mediaDevices.getUserMedia({ video: true })
+    const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true })
+    
+    // Audio Context Setup
+    audioContext = new (window.AudioContext || (window as any).webkitAudioContext)()
+    analyser = audioContext.createAnalyser()
+    microphone = audioContext.createMediaStreamSource(stream)
+    microphone.connect(analyser)
+    analyser.fftSize = 256
+    const bufferLength = analyser.frequencyBinCount
+    const dataArray = new Uint8Array(bufferLength)
+    
+    // Lọc âm thanh: Cần âm lượng lớn liên tục 2 chu kỳ để tránh tiếng gõ phím
+    audioInterval = setInterval(() => {
+      if (!analyser) return
+      analyser.getByteFrequencyData(dataArray)
+      let sum = 0
+      for (let i = 0; i < bufferLength; i++) { sum += dataArray[i] }
+      const averageVolume = sum / bufferLength
+      
+      if (averageVolume > 55) {
+        consecutiveLoudCount++
+        if (consecutiveLoudCount >= 2) {
+          isCheating.value = true
+          statusMessage.value = '⚠️ CẢNH BÁO: Âm thanh ồn ào kéo dài!'
+          logCheating('Âm thanh ồn ào (Nói chuyện)')
+          consecutiveLoudCount = 0
+        }
+      } else {
+        consecutiveLoudCount = 0
+      }
+    }, 2000)
+
     if (videoRef.value) {
       videoRef.value.srcObject = stream
       videoRef.value.onplay = () => {
-        statusMessage.value = 'Hệ thống giám sát bình thường'
+        statusMessage.value = 'Hệ thống AI giám sát bình thường'
         detectFaces()
       }
     }
   } catch (err) {
-    statusMessage.value = 'Vui lòng cho phép truy cập Camera!'
+    statusMessage.value = 'Vui lòng cấp quyền Camera & Micro!'
   }
 }
 
+// Phát hiện khuôn mặt thông minh
 const detectFaces = () => {
   if (!videoRef.value || !canvasRef.value) return
   const displaySize = { width: videoRef.value.clientWidth, height: videoRef.value.clientHeight }
   faceapi.matchDimensions(canvasRef.value, displaySize)
 
   faceDetectionInterval = setInterval(async () => {
-    if (!videoRef.value || !canvasRef.value) return
+    if (!videoRef.value || !canvasRef.value || isSubmitting.value || !hasStarted.value) return
     const detections = await faceapi.detectAllFaces(videoRef.value, new faceapi.TinyFaceDetectorOptions())
     const resizedDetections = faceapi.resizeResults(detections, displaySize)
     canvasRef.value.getContext('2d')?.clearRect(0, 0, canvasRef.value.width, canvasRef.value.height)
     faceapi.draw.drawDetections(canvasRef.value, resizedDetections)
 
-    let cheatType = ''
-    if (detections.length === 0) cheatType = 'Không thấy khuôn mặt'
-    else if (detections.length > 1) cheatType = 'Phát hiện nhiều người'
-
-    if (cheatType) {
+    // A. Không thấy khuôn mặt
+    if (detections.length === 0) {
+      consecutiveNoFaceCount++
+      consecutiveMultiFaceCount = 0
       isCheating.value = true
-      statusMessage.value = `⚠️ CẢNH BÁO: ${cheatType}!`
-      logCheating(cheatType)
-    } else {
+      statusMessage.value = `⚠️ Không phát hiện khuôn mặt (${consecutiveNoFaceCount}/4s)`
+
+      // Chỉ phạt khi mất mặt liên tục >= 4 giây
+      if (consecutiveNoFaceCount >= 4) {
+        cheatViolations.value++
+        logCheating('Không thấy khuôn mặt (>3s liên tục)')
+        consecutiveNoFaceCount = 0
+        checkMaxViolations()
+      }
+    } 
+    // B. Nhiều người trong khung hình
+    else if (detections.length > 1) {
+      consecutiveMultiFaceCount++
+      consecutiveNoFaceCount = 0
+      isCheating.value = true
+      statusMessage.value = `⚠️ Phát hiện nhiều người (${consecutiveMultiFaceCount}/3s)`
+
+      // Chỉ phạt khi nhiều người liên tục >= 3 giây
+      if (consecutiveMultiFaceCount >= 3) {
+        cheatViolations.value++
+        logCheating('Phát hiện nhiều người trong khung hình')
+        consecutiveMultiFaceCount = 0
+        checkMaxViolations()
+      }
+    } 
+    // C. Khuôn mặt bình thường hợp lệ
+    else {
+      consecutiveNoFaceCount = 0
+      consecutiveMultiFaceCount = 0
       isCheating.value = false
-      statusMessage.value = 'Hệ thống giám sát bình thường'
+      statusMessage.value = 'Hệ thống AI giám sát bình thường'
     }
   }, 1000)
 }
 
+// Kiểm tra vượt ngưỡng vi phạm tối đa
+const checkMaxViolations = () => {
+  if (cheatViolations.value >= 3) {
+    alert('CẢNH BÁO TỐI ĐA: Bạn đã vi phạm nội quy 3 lần. Hệ thống tự động thu bài!');
+    submitExam();
+  }
+}
+
+// Ghi nhật ký gian lận gửi kèm ảnh chụp
 const logCheating = async (type: string) => {
+  if (isSubmitting.value || !hasStarted.value) return
   const now = Date.now()
   if (now - lastLogTime < 5000) return
   lastLogTime = now
-  
-  if (currentSessionId === 0) return // Chưa có session thì không log
+  if (currentSessionId === 0) return
 
   let base64Image = ''
   if (videoRef.value) {
@@ -238,30 +1603,255 @@ const logCheating = async (type: string) => {
 
   try {
     await api.post('/CheatingLog', {
-      ExamSessionId: currentSessionId, // Lấy đúng ID của Phiên thi
+      ExamSessionId: currentSessionId,
       CheatingType: type,
       Base64Image: base64Image
     })
   } catch (e) {
-    console.error(e)
+    console.error("Lỗi khi ghi nhật ký vi phạm:", e)
   }
 }
 
+// Bắt sự kiện chuyển Tab
+const handleVisibilityChange = () => {
+  if (document.hidden && hasStarted.value && !isSubmitting.value) {
+    cheatViolations.value++
+    logCheating('Chuyển Tab / Thu nhỏ trình duyệt')
+    if (cheatViolations.value >= 3) {
+      alert('CẢNH BÁO TỐI ĐA: Bạn đã vi phạm nội quy 3 lần. Hệ thống tự động thu bài!')
+      submitExam()
+    } else {
+      alert(`CẢNH BÁO: Bạn vừa chuyển Tab! (Vi phạm ${cheatViolations.value}/3)`)
+    }
+  }
+}
+
+// Bắt sự kiện thoát Fullscreen
+const handleFullscreenChange = () => {
+  if (!document.fullscreenElement && hasStarted.value && !isSubmitting.value) {
+    cheatViolations.value++
+    logCheating('Thoát Toàn màn hình')
+    if (cheatViolations.value >= 3) {
+      alert('CẢNH BÁO TỐI ĐA: Bạn đã thoát toàn màn hình 3 lần. Hệ thống tự động thu bài!')
+      submitExam()
+    } else {
+      alert(`CẢNH BÁO: Bạn vừa thoát toàn màn hình! (Vi phạm ${cheatViolations.value}/3)`)
+    }
+  }
+}
+
+// 1. Chặn chuột phải (Context Menu)
+const handleContextMenu = (e: MouseEvent) => {
+  if (!hasStarted.value) return
+  e.preventDefault()
+  e.stopPropagation()
+  cheatViolations.value++
+  logCheating('Cố ý mở chuột phải (Context Menu)')
+  toast.warning(`CẢNH BÁO: Thao tác chuột phải bị nghiêm cấm trong phòng thi! (Vi phạm ${cheatViolations.value}/3)`)
+  checkMaxViolations()
+  return false
+}
+
+// 2. Chặn Clipboard (Copy, Cut, Paste)
+const handleClipboardEvent = (e: ClipboardEvent) => {
+  if (!hasStarted.value) return
+  e.preventDefault()
+  e.stopPropagation()
+  cheatViolations.value++
+  const typeName = e.type === 'copy' ? 'Sao chép (Copy)' : e.type === 'cut' ? 'Cắt (Cut)' : 'Dán (Paste)'
+  logCheating(`Cố ý thao tác Clipboard: ${typeName}`)
+  toast.warning(`CẢNH BÁO: Nghiêm cấm ${typeName} nội dung đề thi! (Vi phạm ${cheatViolations.value}/3)`)
+  checkMaxViolations()
+  return false
+}
+
+// 3. Chặn phím tắt DevTools, View Source, Copy/Paste, In ấn
+const handleKeyDown = (e: KeyboardEvent) => {
+  if (!hasStarted.value) return
+
+  const key = e.key.toUpperCase()
+  const isCtrlOrMeta = e.ctrlKey || e.metaKey
+  const isShift = e.shiftKey
+
+  // F12 -> DevTools
+  if (e.key === 'F12' || e.keyCode === 123) {
+    e.preventDefault()
+    e.stopPropagation()
+    cheatViolations.value++
+    logCheating('Cố ý mở công cụ nhà phát triển DevTools (F12)')
+    toast.error(`CẢNH BÁO ĐẶC BIỆT: Mở DevTools F12 bị nghiêm cấm! (Vi phạm ${cheatViolations.value}/3)`)
+    checkMaxViolations()
+    return false
+  }
+
+  // Ctrl + Shift + I / J / C -> DevTools Inspect / Console
+  if (isCtrlOrMeta && isShift && (key === 'I' || key === 'J' || key === 'C')) {
+    e.preventDefault()
+    e.stopPropagation()
+    cheatViolations.value++
+    logCheating(`Cố ý mở DevTools Inspect (Ctrl+Shift+${key})`)
+    toast.error(`CẢNH BÁO ĐẶC BIỆT: Cố ý Inspect mã nguồn! (Vi phạm ${cheatViolations.value}/3)`)
+    checkMaxViolations()
+    return false
+  }
+
+  // Ctrl + U -> View Source
+  if (isCtrlOrMeta && key === 'U') {
+    e.preventDefault()
+    e.stopPropagation()
+    cheatViolations.value++
+    logCheating('Cố ý xem mã nguồn đề thi (Ctrl+U)')
+    toast.error(`CẢNH BÁO: Cố ý xem mã nguồn đề thi! (Vi phạm ${cheatViolations.value}/3)`)
+    checkMaxViolations()
+    return false
+  }
+
+  // Ctrl + C / V / X / A
+  if (isCtrlOrMeta && (key === 'C' || key === 'V' || key === 'X' || key === 'A')) {
+    e.preventDefault()
+    e.stopPropagation()
+    cheatViolations.value++
+    logCheating(`Cố ý dùng phím tắt Clipboard/SelectAll (Ctrl+${key})`)
+    toast.warning(`CẢNH BÁO: Phím tắt Ctrl+${key} bị vô hiệu hóa trong phòng thi! (Vi phạm ${cheatViolations.value}/3)`)
+    checkMaxViolations()
+    return false
+  }
+
+  // Ctrl + P / S -> Print / Save
+  if (isCtrlOrMeta && (key === 'P' || key === 'S')) {
+    e.preventDefault()
+    e.stopPropagation()
+    cheatViolations.value++
+    logCheating(`Cố ý in hoặc lưu đề thi (Ctrl+${key})`)
+    toast.warning(`CẢNH BÁO: Không được phép in hoặc lưu đề thi! (Vi phạm ${cheatViolations.value}/3)`)
+    checkMaxViolations()
+    return false
+  }
+}
+
+// 4. Window Blur (mất focus / chuyển app)
+const handleWindowBlur = () => {
+  if (!hasStarted.value || isSubmitting.value) return
+  cheatViolations.value++
+  logCheating('Rời tiêu điểm cửa sổ thi (Window Blur / Chuyển ứng dụng)')
+  toast.warning(`CẢNH BÁO: Cửa sổ làm bài bị mất tiêu điểm! (Vi phạm ${cheatViolations.value}/3)`)
+  checkMaxViolations()
+}
+
+const registerAntiCheatListeners = () => {
+  document.addEventListener('contextmenu', handleContextMenu, true)
+  document.addEventListener('copy', handleClipboardEvent, true)
+  document.addEventListener('cut', handleClipboardEvent, true)
+  document.addEventListener('paste', handleClipboardEvent, true)
+  window.addEventListener('keydown', handleKeyDown, true)
+  window.addEventListener('blur', handleWindowBlur)
+}
+
+const removeAntiCheatListeners = () => {
+  document.removeEventListener('contextmenu', handleContextMenu, true)
+  document.removeEventListener('copy', handleClipboardEvent, true)
+  document.removeEventListener('cut', handleClipboardEvent, true)
+  document.removeEventListener('paste', handleClipboardEvent, true)
+  window.removeEventListener('keydown', handleKeyDown, true)
+  window.removeEventListener('blur', handleWindowBlur)
+}
+
+// 5. Nộp bài thi
+const promptSubmitModal = () => {
+  showConfirmModal.value = true
+}
+
+const confirmAndSubmit = () => {
+  showConfirmModal.value = false
+  submitExam()
+}
+
 const submitExam = async () => {
+  if (isSubmitting.value) return
+  isSubmitting.value = true
+  hasStarted.value = false // Dừng ngay trạng thái thi để mọi event chống gian lận bị vô hiệu hóa
+
+  // Gỡ ngay lập tức toàn bộ Event Listeners chống gian lận TRƯỚC KHI xử lý nộp bài & thoát Fullscreen
+  document.removeEventListener('fullscreenchange', handleFullscreenChange)
+  document.removeEventListener('visibilitychange', handleVisibilityChange)
+  removeAntiCheatListeners()
+
+  // Dọn sạch toàn bộ bộ đếm thời gian và luồng media AI
   clearInterval(timer)
-  
+  clearInterval(waitingTimer)
+  clearInterval(faceDetectionInterval)
+  clearInterval(audioInterval)
+  clearTimeout(autoSaveDebounceTimer)
+  if (audioContext) {
+    try { audioContext.close() } catch (e) {}
+  }
+  if (videoRef.value && videoRef.value.srcObject) {
+    const stream = videoRef.value.srcObject as MediaStream
+    stream.getTracks().forEach(track => track.stop())
+  }
+
   try {
-    // Gọi API Chấm điểm tự động
     const res = await api.post('/ExamSession/submit', {
       examId: parseInt(examId.toString()),
       answers: answers.value
     })
-    alert(`Đã nộp bài thành công! Hệ thống tự động chấm điểm của bạn là: ${res.data.score}`)
-  } catch (err) {
-    alert("Đã nộp bài (hoặc bạn đã nộp trước đó)!")
-  }
 
-  if (document.fullscreenElement) document.exitFullscreen()
-  router.push('/student')
+    // Dọn dẹp cache lưu tạm bài làm
+    localStorage.removeItem(`exam_answers_${examId}`)
+    localStorage.removeItem(`exam_flags_${examId}`)
+    
+    // Thoát toàn màn hình một cách an toàn và êm đẹp
+    if (document.fullscreenElement) {
+      try {
+        await document.exitFullscreen()
+      } catch (e) {
+        // Trình duyệt có thể đã tự thoát
+      }
+    }
+    
+    toast.success('Nộp bài thi thành công!')
+    router.push(`/exam-result/${res.data.sessionId}`)
+  } catch (err) {
+    if (document.fullscreenElement) {
+      try {
+        await document.exitFullscreen()
+      } catch (e) {}
+    }
+    alert("Có lỗi xảy ra hoặc bạn đã nộp bài trước đó!")
+    router.push('/student')
+  }
 }
+
+onUnmounted(() => {
+  stopCheckinCamera()
+  removeAntiCheatListeners()
+  document.removeEventListener('visibilitychange', handleVisibilityChange)
+  document.removeEventListener('fullscreenchange', handleFullscreenChange)
+  clearInterval(timer)
+  clearInterval(waitingTimer)
+  clearInterval(faceDetectionInterval)
+  clearInterval(audioInterval)
+  clearTimeout(autoSaveDebounceTimer)
+  if (audioContext) audioContext.close()
+  if (videoRef.value && videoRef.value.srcObject) {
+    const stream = videoRef.value.srcObject as MediaStream
+    stream.getTracks().forEach(track => track.stop())
+  }
+})
 </script>
+
+<style scoped>
+.custom-exam-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+.custom-exam-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-exam-scrollbar::-webkit-scrollbar-thumb {
+  background-color: #d4d4d8;
+  border-radius: 9999px;
+}
+.custom-exam-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: #a1a1aa;
+}
+</style>

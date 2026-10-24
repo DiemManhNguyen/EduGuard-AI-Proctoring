@@ -1,0 +1,802 @@
+<template>
+  <MainLayout>
+    <div class="space-y-6 max-w-7xl mx-auto">
+      
+      <!-- Top Navigation & Live Header -->
+      <header class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-zinc-200">
+        <div>
+          <div class="flex items-center gap-2 mb-2">
+            <router-link to="/teacher" class="text-xs font-bold text-zinc-500 hover:text-zinc-900 transition-colors flex items-center gap-1">
+              &larr; Bảng điều khiển
+            </router-link>
+            <span class="text-zinc-300">•</span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-wider bg-rose-50 border border-rose-200 text-rose-600">
+              <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
+              Phòng Giám Sát Trực Tiếp
+            </span>
+          </div>
+
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-zinc-900 tracking-tight flex items-center gap-3">
+            {{ examData?.title || 'Đang tải thông tin phòng thi...' }}
+            <span v-if="examData?.accessCode" class="font-mono text-sm font-bold bg-zinc-100 text-zinc-700 px-3 py-1 rounded-lg border border-zinc-200">
+              PIN: {{ examData.accessCode }}
+            </span>
+          </h1>
+          <p class="text-xs sm:text-sm text-zinc-600 font-medium mt-1">
+            Thời lượng: {{ examData?.durationMinutes || 0 }} phút • {{ examData?.totalQuestions || 0 }} câu hỏi • Tự động cập nhật dữ liệu mỗi 4 giây.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button 
+            @click="toggleAutoRefresh"
+            class="px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors flex items-center gap-2 cursor-pointer shadow-2xs"
+            :class="autoRefresh ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-white border-zinc-200 text-zinc-600'"
+          >
+            <span class="w-2 h-2 rounded-full" :class="autoRefresh ? 'bg-emerald-500' : 'bg-zinc-400'"></span>
+            {{ autoRefresh ? 'Tự động làm mới: Bật' : 'Tự động làm mới: Tắt' }}
+          </button>
+
+          <button 
+            @click="fetchLiveStatus" 
+            :disabled="loading"
+            class="px-3.5 py-2 bg-white border border-zinc-200 hover:bg-zinc-50 text-zinc-800 text-xs font-bold rounded-xl transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+          >
+            <svg class="w-3.5 h-3.5" :class="{ 'animate-spin': loading }" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            Làm mới
+          </button>
+
+          <router-link 
+            :to="'/teacher/exam/' + examId + '/leaderboard'"
+            class="px-3.5 py-2 bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-bold rounded-xl transition-colors shadow-xs flex items-center gap-1.5 cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+            Bảng điểm
+          </router-link>
+        </div>
+      </header>
+
+      <!-- KPI Metrics Strip -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
+        <div class="bg-white p-4 rounded-2xl border border-zinc-200 shadow-2xs">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-1">Ghi danh</p>
+          <p class="text-2xl font-black text-zinc-900">{{ stats.totalEnrolled }} <span class="text-xs font-semibold text-zinc-400">thí sinh</span></p>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl border border-emerald-200 bg-emerald-50/20 shadow-2xs">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 mb-1 flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            Đang làm bài
+          </p>
+          <p class="text-2xl font-black text-emerald-700">{{ stats.inProgressCount }}</p>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl border border-rose-200 bg-rose-50/20 shadow-2xs">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-rose-700 mb-1 flex items-center gap-1">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            Có cảnh báo AI
+          </p>
+          <p class="text-2xl font-black text-rose-700">{{ stats.violatingStudentsCount }} <span class="text-xs font-bold text-rose-500">({{ stats.totalViolations }} lỗi)</span></p>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl border border-blue-200 bg-blue-50/20 shadow-2xs">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-blue-700 mb-1">Đã nộp bài</p>
+          <p class="text-2xl font-black text-blue-700">{{ stats.submittedCount }}</p>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl border border-zinc-200 shadow-2xs">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-1">Bị đình chỉ</p>
+          <p class="text-2xl font-black text-zinc-800">{{ stats.bannedCount }}</p>
+        </div>
+      </div>
+
+      <!-- Filters & Search Toolbar -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-zinc-50 p-2.5 rounded-2xl border border-zinc-200">
+        <div class="flex items-center gap-1 overflow-x-auto">
+          <button 
+            @click="filterStatus = 'all'"
+            class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer"
+            :class="filterStatus === 'all' ? 'bg-white text-zinc-900 shadow-xs' : 'text-zinc-600 hover:text-zinc-900'"
+          >
+            Tất cả ({{ students.length }})
+          </button>
+          <button 
+            @click="filterStatus = 'in_progress'"
+            class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer"
+            :class="filterStatus === 'in_progress' ? 'bg-white text-emerald-700 shadow-xs' : 'text-zinc-600 hover:text-zinc-900'"
+          >
+            Đang làm ({{ stats.inProgressCount }})
+          </button>
+          <button 
+            @click="filterStatus = 'violating'"
+            class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer"
+            :class="filterStatus === 'violating' ? 'bg-white text-rose-700 shadow-xs' : 'text-zinc-600 hover:text-zinc-900'"
+          >
+            Cảnh báo AI ({{ stats.violatingStudentsCount }})
+          </button>
+          <button 
+            @click="filterStatus = 'submitted'"
+            class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer"
+            :class="filterStatus === 'submitted' ? 'bg-white text-blue-700 shadow-xs' : 'text-zinc-600 hover:text-zinc-900'"
+          >
+            Đã nộp bài ({{ stats.submittedCount }})
+          </button>
+        </div>
+
+        <div class="relative w-full md:w-64">
+          <svg class="w-4 h-4 absolute left-3 top-2.5 text-zinc-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <input 
+            v-model="searchQuery" 
+            type="text" 
+            placeholder="Tìm theo tên hoặc MSSV..." 
+            class="w-full pl-9 pr-3 py-1.5 bg-white border border-zinc-200 rounded-xl text-xs font-medium focus:outline-none focus:border-zinc-900"
+          >
+        </div>
+      </div>
+
+      <!-- Students Classroom Grid -->
+      <div v-if="filteredStudents.length === 0" class="py-16 bg-white border border-zinc-200 rounded-2xl text-center shadow-2xs px-4">
+        <div class="w-12 h-12 bg-zinc-100 rounded-full flex items-center justify-center text-zinc-400 mx-auto mb-3">
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+        </div>
+        <p class="text-zinc-800 font-bold text-sm">Không tìm thấy thí sinh nào</p>
+        <p class="text-zinc-500 text-xs mt-1">Chưa có thí sinh nào tham gia hoặc không khớp với bộ lọc hiện tại.</p>
+      </div>
+
+      <div v-else class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+        <div 
+          v-for="s in filteredStudents" 
+          :key="s.userId"
+          class="bg-white border rounded-2xl p-5 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between"
+          :class="getCardBorderClass(s)"
+        >
+          <div>
+            <!-- Card Header: Student Info & Dual-Photo Identity Check -->
+            <div class="flex items-start justify-between gap-3 mb-3">
+              <div class="flex items-start gap-2.5">
+                <!-- Dual Avatar Container (Ảnh Thẻ SV gốc vs Ảnh Quét Mặt Điểm Danh) -->
+                <div class="flex items-center gap-1 shrink-0 p-1 bg-zinc-50 rounded-xl border border-zinc-200">
+                  <!-- 1. Ảnh thẻ gốc hồ sơ -->
+                  <div 
+                    v-if="s.avatarUrl"
+                    @click="openLightbox(s.avatarUrl)"
+                    class="w-9 h-11 rounded-lg overflow-hidden border border-blue-400 shrink-0 cursor-pointer relative group bg-zinc-100 shadow-2xs"
+                    title="Ảnh thẻ sinh viên gốc (Dữ liệu trường) - Nhấn phóng to"
+                  >
+                    <img :src="s.avatarUrl" class="w-full h-full object-cover" />
+                    <span class="absolute bottom-0 inset-x-0 bg-blue-900/80 text-[8px] text-white text-center font-bold py-0.2">Hồ sơ</span>
+                  </div>
+                  <div 
+                    v-else
+                    class="w-9 h-11 rounded-lg border border-dashed border-zinc-300 flex flex-col items-center justify-center text-[8px] font-bold text-zinc-400 bg-white"
+                    title="Chưa có ảnh thẻ hồ sơ sinh viên"
+                  >
+                    <span>No ID</span>
+                  </div>
+
+                  <!-- Ký hiệu đối chiếu -->
+                  <span class="text-zinc-400 text-[9px] font-black">vs</span>
+
+                  <!-- 2. Ảnh quét mặt lúc vào phòng thi (Check-in) -->
+                  <div 
+                    v-if="s.checkinSnapshotUrl"
+                    @click="openLightbox(s.checkinSnapshotUrl)"
+                    class="w-9 h-11 rounded-lg overflow-hidden border border-emerald-400 shrink-0 cursor-pointer relative group bg-zinc-100 shadow-2xs"
+                    title="Ảnh quét mặt điểm danh đầu vào (Webcam) - Nhấn phóng to"
+                  >
+                    <img :src="s.checkinSnapshotUrl" class="w-full h-full object-cover" />
+                    <span class="absolute bottom-0 inset-x-0 bg-emerald-800/80 text-[8px] text-white text-center font-bold py-0.2">Vào thi</span>
+                  </div>
+                  <div 
+                    v-else
+                    class="w-9 h-11 rounded-lg border border-dashed border-zinc-300 flex flex-col items-center justify-center text-[8px] font-bold text-zinc-400 bg-white"
+                    title="Chưa quét mặt điểm danh"
+                  >
+                    <span>Chưa</span>
+                  </div>
+                </div>
+
+                <div>
+                  <h3 class="font-bold text-zinc-900 text-sm leading-snug">{{ s.fullName }}</h3>
+                  <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
+                    <p class="text-zinc-500 text-xs font-mono font-medium">{{ s.username || 'MSSV' }}</p>
+                    <span v-if="s.checkinSnapshotUrl" class="inline-flex items-center text-[9px] text-emerald-700 font-bold bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
+                      ✓ Đã điểm danh
+                    </span>
+                    <span v-if="s.avatarUrl && s.checkinSnapshotUrl" class="inline-flex items-center text-[9px] text-blue-700 font-bold bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200" title="Có đầy đủ ảnh thẻ và ảnh điểm danh để đối chiếu">
+                      Đã gán ID
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Status Badge -->
+              <span 
+                v-if="s.status === 'InProgress'"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 border border-emerald-200 text-emerald-700"
+              >
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                Đang thi
+              </span>
+              <span 
+                v-else-if="s.status === 'Submitted'"
+                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-50 border border-blue-200 text-blue-700"
+              >
+                ✓ Đã nộp ({{ s.totalScore }}đ)
+              </span>
+              <span 
+                v-else-if="s.status === 'Banned'"
+                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-zinc-900 text-white"
+              >
+                Đình chỉ thi
+              </span>
+              <span 
+                v-else
+                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-zinc-100 text-zinc-600 border border-zinc-200"
+              >
+                Chưa vào thi
+              </span>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="mb-4">
+              <div class="flex items-center justify-between text-xs font-semibold text-zinc-600 mb-1.5">
+                <span>Tiến độ làm bài</span>
+                <span class="font-bold text-zinc-900">{{ s.answeredCount }}/{{ s.totalQuestions }} câu</span>
+              </div>
+              <div class="w-full h-2 bg-zinc-100 rounded-full overflow-hidden border border-zinc-200">
+                <div 
+                  class="h-full rounded-full transition-all duration-500"
+                  :class="s.status === 'Submitted' ? 'bg-blue-600' : 'bg-emerald-500'"
+                  :style="{ width: `${Math.min(100, (s.answeredCount / (s.totalQuestions || 1)) * 100)}%` }"
+                ></div>
+              </div>
+            </div>
+
+            <!-- AI Proctoring Alert Box -->
+            <div class="mb-4 p-3 rounded-xl border text-xs" :class="s.violationsCount > 0 ? 'bg-rose-50/60 border-rose-200' : 'bg-zinc-50 border-zinc-200/80'">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="font-bold flex items-center gap-1" :class="s.violationsCount > 0 ? 'text-rose-700' : 'text-zinc-700'">
+                  <svg v-if="s.violationsCount > 0" class="w-4 h-4 text-rose-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                  </svg>
+                  <svg v-else class="w-4 h-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  {{ s.violationsCount > 0 ? `${s.violationsCount} vi phạm ghi nhận` : 'Tình trạng bình thường' }}
+                </span>
+                
+                <button 
+                  v-if="s.violationsCount > 0"
+                  @click="openDetailsModal(s)"
+                  class="text-[11px] font-bold text-rose-600 hover:text-rose-800 underline cursor-pointer"
+                >
+                  Chi tiết ảnh
+                </button>
+              </div>
+
+              <!-- Latest Violation Snapshot Preview -->
+              <div v-if="s.latestLog" class="flex items-center gap-2.5 mt-2 pt-2 border-t border-rose-200/60">
+                <div 
+                  v-if="s.latestLog.snapshotUrl"
+                  @click="openLightbox(s.latestLog.snapshotUrl)"
+                  class="w-12 h-9 rounded-lg bg-zinc-200 overflow-hidden border border-rose-300 shrink-0 cursor-pointer relative group"
+                  title="Nhấn để phóng to ảnh chụp vi phạm"
+                >
+                  <img :src="s.latestLog.snapshotUrl" class="w-full h-full object-cover" />
+                  <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-[10px] font-bold">
+                    Xem
+                  </div>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <p class="font-bold text-rose-900 truncate text-[11px]">{{ s.latestLog.cheatingType }}</p>
+                  <p class="text-rose-600 text-[10px] font-mono">{{ formatTime(s.latestLog.createdAt) }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Proctor Action Buttons -->
+          <div class="pt-2 border-t border-zinc-100 flex items-center gap-2">
+            <!-- Nhắc nhở (Gửi tin nhắn cảnh cáo) -->
+            <button 
+              v-if="s.sessionId && s.status === 'InProgress'"
+              @click="openWarnModal(s)"
+              class="flex-1 py-2 px-3 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-xl font-bold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+              title="Gửi thông điệp nhắc nhở trực tiếp tới thí sinh này"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+              </svg>
+              Nhắc nhở
+            </button>
+
+            <!-- Lập Biên bản Vi phạm -->
+            <router-link 
+              v-if="s.sessionId && s.violationsCount > 0"
+              :to="'/teacher/incident-report/' + s.sessionId"
+              class="py-2 px-3 bg-white hover:bg-zinc-50 text-zinc-800 border border-zinc-300 rounded-xl font-bold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
+              title="In biên bản sự vụ vi phạm thi cử chuẩn Bộ GD&ĐT"
+            >
+              <svg class="w-3.5 h-3.5 text-zinc-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              Biên bản
+            </router-link>
+
+            <!-- Đình chỉ thi -->
+            <button 
+              v-if="s.sessionId && s.status === 'InProgress'"
+              @click="disqualify(s)"
+              class="py-2 px-3 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl font-bold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+              title="Đình chỉ thi ngay lập tức do vi phạm nghiêm trọng"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+              </svg>
+              Đình chỉ
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal 1: Gửi Tin Nhắn Nhắc Nhở Thí Sinh -->
+    <div v-if="selectedStudentForWarn" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-zinc-200">
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center gap-2">
+            <span class="w-8 h-8 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              </svg>
+            </span>
+            <h3 class="text-base font-bold text-zinc-900">Gửi nhắc nhở giám thị</h3>
+          </div>
+          <button @click="selectedStudentForWarn = null" class="text-zinc-400 hover:text-zinc-600 text-lg font-bold">&times;</button>
+        </div>
+
+        <p class="text-xs text-zinc-600 mb-3">
+          Thông điệp sẽ xuất hiện tức thì trên màn hình làm bài của thí sinh 
+          <span class="font-bold text-zinc-900">{{ selectedStudentForWarn.fullName }}</span>:
+        </p>
+
+        <!-- Mẫu câu nhanh -->
+        <div class="mb-3 space-y-1.5">
+          <p class="text-[11px] font-bold text-zinc-500 uppercase tracking-wider">Mẫu cảnh báo nhanh:</p>
+          <div class="flex flex-wrap gap-1.5">
+            <button 
+              v-for="template in warningTemplates" 
+              :key="template"
+              @click="customWarningMessage = template"
+              type="button"
+              class="text-[11px] bg-zinc-100 hover:bg-zinc-200 text-zinc-800 px-2.5 py-1 rounded-lg transition-colors font-medium text-left cursor-pointer"
+            >
+              {{ template }}
+            </button>
+          </div>
+        </div>
+
+        <textarea 
+          v-model="customWarningMessage" 
+          rows="3" 
+          placeholder="Nhập nội dung nhắc nhở thí sinh..."
+          class="w-full border border-zinc-300 rounded-xl p-3 text-xs focus:outline-none focus:border-zinc-900 mb-4"
+        ></textarea>
+
+        <div class="flex items-center justify-end gap-2">
+          <button 
+            @click="selectedStudentForWarn = null"
+            class="px-4 py-2 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-bold text-xs rounded-xl transition-colors cursor-pointer"
+          >
+            Hủy
+          </button>
+          <button 
+            @click="submitWarn" 
+            :disabled="isSubmittingWarn || !customWarningMessage.trim()"
+            class="px-5 py-2 bg-zinc-900 hover:bg-zinc-800 disabled:opacity-50 text-white font-bold text-xs rounded-xl transition-colors cursor-pointer"
+          >
+            {{ isSubmittingWarn ? 'Đang gửi...' : 'Gửi cảnh báo ngay' }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal 2: Chi Tiết Các Lần Vi Phạm Của Thí Sinh -->
+    <div v-if="selectedStudentDetails" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-xl border border-zinc-200 max-h-[85vh] flex flex-col">
+        <div class="flex items-center justify-between pb-4 border-b border-zinc-200 mb-4 shrink-0">
+          <div>
+            <h3 class="text-base font-bold text-zinc-900">Chi tiết vi phạm: {{ selectedStudentDetails.fullName }}</h3>
+            <p class="text-xs text-zinc-500 font-medium">Tổng số: {{ selectedStudentDetails.violationsCount }} sự vụ vi phạm AI</p>
+          </div>
+          <button @click="selectedStudentDetails = null" class="text-zinc-400 hover:text-zinc-600 text-2xl font-bold cursor-pointer">&times;</button>
+        </div>
+
+        <!-- Top Reference: 3-Way Identity Verification Hub (Đối Chiếu Chống Thi Hộ) -->
+        <div class="mb-4 p-3.5 bg-gradient-to-r from-blue-50/90 via-zinc-50 to-emerald-50/90 rounded-2xl border border-blue-200 shrink-0">
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+              <p class="text-xs font-black uppercase tracking-wider text-blue-900">
+                Xác minh danh tính chống thi hộ (Ground Truth Identity Check)
+              </p>
+            </div>
+            <span class="text-[10px] font-bold text-blue-800 bg-white px-2 py-0.5 rounded-md border border-blue-200">
+              Đối chiếu song song
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
+            <!-- 1. Ảnh thẻ hồ sơ gốc -->
+            <div class="bg-white p-2 rounded-xl border border-blue-200 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div 
+                  v-if="selectedStudentDetails.avatarUrl"
+                  @click="openLightbox(selectedStudentDetails.avatarUrl)"
+                  class="w-12 h-14 rounded-lg bg-zinc-100 overflow-hidden border border-blue-400 shrink-0 cursor-pointer shadow-xs relative group"
+                  title="Ảnh thẻ hồ sơ gốc - Nhấn phóng to"
+                >
+                  <img :src="selectedStudentDetails.avatarUrl" class="w-full h-full object-cover" />
+                  <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-[8px] font-bold">
+                    Phóng to
+                  </div>
+                </div>
+                <div v-else class="w-12 h-14 rounded-lg border border-dashed border-zinc-300 flex items-center justify-center text-zinc-400 text-[9px] font-bold text-center p-1 bg-zinc-50 shrink-0">
+                  Chưa có ảnh thẻ
+                </div>
+                <div class="min-w-0">
+                  <span class="text-[10px] font-bold text-blue-700 uppercase block">1. Ảnh thẻ SV gốc</span>
+                  <p class="text-[11px] text-zinc-600 font-medium truncate">Dữ liệu trường</p>
+                </div>
+              </div>
+
+              <!-- Nút cho Giám thị cập nhật ảnh thẻ cho thí sinh -->
+              <div class="shrink-0">
+                <input 
+                  type="file" 
+                  ref="proctorAvatarInputRef" 
+                  accept="image/*" 
+                  @change="handleProctorUploadAvatar" 
+                  class="hidden" 
+                />
+                <button 
+                  type="button" 
+                  @click="proctorAvatarInputRef?.click()"
+                  class="px-2 py-1 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-lg text-[10px] font-bold transition-colors cursor-pointer"
+                  title="Cán bộ giám thị cập nhật ảnh thẻ chuẩn cho thí sinh"
+                >
+                  Đổi ảnh
+                </button>
+              </div>
+            </div>
+
+            <!-- 2. Ảnh quét mặt lúc vào phòng thi -->
+            <div class="bg-white p-2 rounded-xl border border-emerald-200 flex items-center gap-2.5">
+              <div 
+                v-if="selectedStudentDetails.checkinSnapshotUrl"
+                @click="openLightbox(selectedStudentDetails.checkinSnapshotUrl)"
+                class="w-12 h-14 rounded-lg bg-zinc-100 overflow-hidden border border-emerald-400 shrink-0 cursor-pointer shadow-xs relative group"
+                title="Ảnh quét mặt điểm danh đầu vào - Nhấn phóng to"
+              >
+                <img :src="selectedStudentDetails.checkinSnapshotUrl" class="w-full h-full object-cover" />
+                <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-[8px] font-bold">
+                  Phóng to
+                </div>
+              </div>
+              <div v-else class="w-12 h-14 rounded-lg border border-dashed border-zinc-300 flex items-center justify-center text-zinc-400 text-[9px] font-bold text-center p-1 bg-zinc-50 shrink-0">
+                Chưa điểm danh
+              </div>
+              <div class="min-w-0">
+                <span class="text-[10px] font-bold text-emerald-700 uppercase block">2. Quét mặt vào thi</span>
+                <p class="text-[11px] text-zinc-600 font-medium truncate">Webcam thí sinh</p>
+              </div>
+            </div>
+
+            <!-- 3. Kết luận đối soát trực quan & Nút hành động khẩn cấp -->
+            <div class="bg-white p-2 rounded-xl border border-zinc-200 flex flex-col justify-between h-full">
+              <p class="text-[10px] text-zinc-500 font-medium leading-tight">
+                Nếu phát hiện người quét mặt không phải SV chính chủ:
+              </p>
+              <button 
+                v-if="selectedStudentDetails.sessionId && selectedStudentDetails.status === 'InProgress'"
+                @click="disqualifyForImpersonation(selectedStudentDetails)"
+                class="mt-1.5 w-full py-1 px-2 bg-rose-600 hover:bg-rose-700 text-white rounded-lg font-bold text-[10px] transition-colors flex items-center justify-center gap-1 cursor-pointer"
+              >
+                <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+                Đình chỉ: Nghi vấn thi hộ
+              </button>
+              <div v-else class="text-[10px] font-bold text-zinc-400 text-center py-1">
+                Phiên đã nộp / dừng
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="overflow-y-auto space-y-3 pr-1 flex-1">
+          <div 
+            v-for="log in selectedStudentDetails.recentLogs" 
+            :key="log.id"
+            class="p-3 bg-zinc-50 rounded-xl border border-zinc-200 flex items-start gap-3"
+          >
+            <div 
+              v-if="log.snapshotUrl"
+              @click="openLightbox(log.snapshotUrl)"
+              class="w-20 h-14 bg-zinc-200 rounded-lg overflow-hidden border border-zinc-300 shrink-0 cursor-pointer relative group"
+            >
+              <img :src="log.snapshotUrl" class="w-full h-full object-cover" />
+              <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-[10px] font-bold">
+                Phóng to
+              </div>
+            </div>
+            <div class="flex-1 min-w-0">
+              <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-100 text-rose-800 mb-1">
+                {{ log.cheatingType }}
+              </span>
+              <p class="text-xs text-zinc-500 font-mono">{{ new Date(log.createdAt).toLocaleString('vi-VN') }}</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-zinc-200 mt-4 flex justify-between items-center shrink-0 flex-wrap gap-2">
+          <div class="flex items-center gap-3">
+            <router-link 
+              to="/teacher/logs"
+              class="text-xs font-bold text-blue-600 hover:text-blue-800 flex items-center gap-1.5"
+            >
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+              </svg>
+              Xem Bản đồ nhiệt & Timeline (CRI)
+            </router-link>
+            <span class="text-zinc-300">•</span>
+            <router-link 
+              :to="'/teacher/incident-report/' + selectedStudentDetails.sessionId"
+              class="text-xs font-bold text-zinc-900 hover:underline flex items-center gap-1"
+            >
+              Lập biên bản A4 &rarr;
+            </router-link>
+          </div>
+          <button 
+            @click="selectedStudentDetails = null"
+            class="px-4 py-2 bg-zinc-900 text-white font-bold text-xs rounded-xl cursor-pointer"
+          >
+            Đóng
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lightbox Modal Phóng to ảnh -->
+    <div 
+      v-if="lightboxUrl" 
+      @click="lightboxUrl = null"
+      class="fixed inset-0 z-60 bg-black/90 flex items-center justify-center p-4 cursor-zoom-out"
+    >
+      <img :src="lightboxUrl" class="max-w-full max-h-[90vh] rounded-lg shadow-2xl object-contain" />
+    </div>
+
+  </MainLayout>
+</template>
+
+<script setup lang="ts">
+import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { useRoute } from 'vue-router'
+import api from '../api/axios'
+import { useToast } from 'vue-toastification'
+import MainLayout from '../components/MainLayout.vue'
+
+const route = useRoute()
+const toast = useToast()
+const examId = route.params.id
+
+const loading = ref(true)
+const autoRefresh = ref(true)
+let refreshInterval: any = null
+
+const examData = ref<any>(null)
+const stats = ref<any>({
+  totalEnrolled: 0,
+  inProgressCount: 0,
+  submittedCount: 0,
+  bannedCount: 0,
+  notStartedCount: 0,
+  violatingStudentsCount: 0,
+  totalViolations: 0
+})
+const students = ref<any[]>([])
+
+const filterStatus = ref<'all' | 'in_progress' | 'violating' | 'submitted'>('all')
+const searchQuery = ref('')
+
+// Modals
+const selectedStudentForWarn = ref<any>(null)
+const customWarningMessage = ref('')
+const isSubmittingWarn = ref(false)
+
+const selectedStudentDetails = ref<any>(null)
+const lightboxUrl = ref<string | null>(null)
+
+const warningTemplates = [
+  'Cảnh báo: Khuôn mặt trước camera không khớp với ảnh thẻ hồ sơ! Yêu cầu xác thực lại.',
+  'Yêu cầu em ngồi thẳng lại trước camera, không nhìn lệch sang bên!',
+  'Hệ thống ghi nhận âm thanh lạ, vui lòng giữ trật tự tuyệt đối trong phòng thi.',
+  'Cảnh cáo: Không được phép chuyển Tab hoặc thu nhỏ màn hình thi!',
+  'Không che khuất camera hoặc cúi đầu quá thấp!'
+]
+
+// Tải dữ liệu phòng giám sát
+const fetchLiveStatus = async () => {
+  try {
+    const res = await api.get(`/Exam/${examId}/live-status`)
+    examData.value = res.data.exam
+    stats.value = res.data.stats
+    students.value = res.data.students
+  } catch (err: any) {
+    console.error('Lỗi khi tải trạng thái phòng thi:', err)
+  } finally {
+    loading.value = false
+  }
+}
+
+// Bật / tắt tự động làm mới
+const toggleAutoRefresh = () => {
+  autoRefresh.value = !autoRefresh.value
+  if (autoRefresh.value) {
+    startAutoRefresh()
+    toast.info('Đã bật tự động làm mới phòng thi')
+  } else {
+    stopAutoRefresh()
+    toast.info('Đã dừng tự động làm mới')
+  }
+}
+
+const startAutoRefresh = () => {
+  stopAutoRefresh()
+  refreshInterval = setInterval(fetchLiveStatus, 4000)
+}
+
+const stopAutoRefresh = () => {
+  if (refreshInterval) clearInterval(refreshInterval)
+}
+
+// Mở modal gửi nhắc nhở
+const openWarnModal = (student: any) => {
+  selectedStudentForWarn.value = student
+  customWarningMessage.value = warningTemplates[0]
+}
+
+const submitWarn = async () => {
+  if (!selectedStudentForWarn.value?.sessionId) return
+  isSubmittingWarn.value = true
+  try {
+    await api.post(`/ExamSession/${selectedStudentForWarn.value.sessionId}/warn`, {
+      message: customWarningMessage.value
+    })
+    toast.success(`Đã gửi cảnh báo tới thí sinh ${selectedStudentForWarn.value.fullName}!`)
+    selectedStudentForWarn.value = null
+  } catch (err: any) {
+    toast.error('Lỗi gửi cảnh báo: ' + (err.response?.data?.message || err.message))
+  } finally {
+    isSubmittingWarn.value = false
+  }
+}
+
+// Đình chỉ thi thí sinh
+const disqualify = async (student: any) => {
+  if (!confirm(`XÁC NHẬN ĐÌNH CHỈ THI: Bạn có chắc chắn muốn hủy phiên thi của thí sinh "${student.fullName}"? Thí sinh sẽ bị dừng làm bài ngay lập tức!`)) {
+    return
+  }
+
+  try {
+    await api.post(`/ExamSession/${student.sessionId}/disqualify`)
+    toast.success(`Đã đình chỉ bài thi của thí sinh ${student.fullName}`)
+    fetchLiveStatus()
+  } catch (err: any) {
+    toast.error('Lỗi khi đình chỉ thi: ' + (err.response?.data?.message || err.message))
+  }
+}
+
+// Đình chỉ ngay do nghi vấn thi hộ / mạo danh
+const disqualifyForImpersonation = async (student: any) => {
+  if (!confirm(`XÁC NHẬN PHÁT HIỆN THI HỘ / MẠO DANH: Bạn xác nhận thí sinh "${student.fullName}" không khớp với ảnh thẻ hồ sơ gốc và muốn ĐÌNH CHỈ THI ngay lập tức?`)) {
+    return
+  }
+
+  try {
+    await api.post(`/ExamSession/${student.sessionId}/disqualify`)
+    toast.error(`ĐÃ ĐÌNH CHỈ THI do nghi vấn thi hộ: ${student.fullName}`)
+    selectedStudentDetails.value = null
+    fetchLiveStatus()
+  } catch (err: any) {
+    toast.error('Lỗi khi đình chỉ thi: ' + (err.response?.data?.message || err.message))
+  }
+}
+
+// Cán bộ giám thị cập nhật ảnh thẻ hồ sơ cho thí sinh
+const proctorAvatarInputRef = ref<HTMLInputElement | null>(null)
+const handleProctorUploadAvatar = async (e: Event) => {
+  const file = (e.target as HTMLInputElement).files?.[0]
+  if (!file || !selectedStudentDetails.value) return
+
+  if (!file.type.startsWith('image/')) {
+    return toast.error('Vui lòng chọn file hình ảnh hợp lệ (.jpg, .png).')
+  }
+
+  const reader = new FileReader()
+  reader.onload = async () => {
+    const base64 = reader.result as string
+    try {
+      const res = await api.post('/Auth/upload-avatar', {
+        base64Image: base64,
+        targetUserId: selectedStudentDetails.value.userId
+      })
+      toast.success(`Đã cập nhật ảnh hồ sơ cho ${selectedStudentDetails.value.fullName}!`)
+      selectedStudentDetails.value.avatarUrl = res.data.avatarUrl
+      fetchLiveStatus()
+    } catch (err: any) {
+      toast.error('Không thể cập nhật ảnh: ' + (err.response?.data?.message || err.message))
+    }
+  }
+  reader.readAsDataURL(file)
+}
+
+const openDetailsModal = (student: any) => {
+  selectedStudentDetails.value = student
+}
+
+const openLightbox = (url: string) => {
+  lightboxUrl.value = url
+}
+
+const formatTime = (dateStr: string) => {
+  if (!dateStr) return ''
+  return new Date(dateStr).toLocaleTimeString('vi-VN')
+}
+
+const getCardBorderClass = (s: any) => {
+  if (s.violationsCount > 0) return 'border-rose-300 ring-1 ring-rose-500/10'
+  if (s.status === 'InProgress') return 'border-emerald-200'
+  if (s.status === 'Submitted') return 'border-blue-200'
+  return 'border-zinc-200'
+}
+
+// Lọc danh sách
+const filteredStudents = computed(() => {
+  return students.value.filter(s => {
+    if (filterStatus.value === 'in_progress' && s.status !== 'InProgress') return false
+    if (filterStatus.value === 'violating' && s.violationsCount === 0) return false
+    if (filterStatus.value === 'submitted' && s.status !== 'Submitted') return false
+
+    if (searchQuery.value.trim()) {
+      const q = searchQuery.value.trim().toLowerCase()
+      const matchName = s.fullName?.toLowerCase().includes(q)
+      const matchUsername = s.username?.toLowerCase().includes(q)
+      if (!matchName && !matchUsername) return false
+    }
+
+    return true
+  })
+})
+
+onMounted(() => {
+  fetchLiveStatus()
+  startAutoRefresh()
+})
+
+onUnmounted(() => {
+  stopAutoRefresh()
+})
+</script>

@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -9,19 +10,73 @@ namespace ProctoringApp.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize(Roles = "Student")] // Chỉ Thí sinh mới được làm bài
+    [Authorize] // Người dùng đã xác thực (Học sinh hoặc Giảng viên)
     public class ExamSessionController : ControllerBase
     {
         private readonly ApplicationDbContext _context;
+        private readonly IWebHostEnvironment _env;
 
-        public ExamSessionController(ApplicationDbContext context)
+        // Lưu thông điệp nhắc nhở trực tiếp từ Giám thị gửi tới từng phiên thi
+        public static readonly ConcurrentDictionary<int, string> ProctorWarnings = new();
+
+        public ExamSessionController(ApplicationDbContext context, IWebHostEnvironment env)
         {
             _context = context;
+            _env = env;
         }
 
-        // Bắt đầu làm bài
+        // Lấy thông tin phiên thi hiện tại (để khôi phục trạng thái khi F5 hoặc rớt mạng)
+        [HttpGet("current/{examId}")]
+        public async Task<IActionResult> GetCurrentSession(int examId)
+        {
+            var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!int.TryParse(userIdStr, out int userId)) return Unauthorized();
+
+            var session = await _context.ExamSessions
+                .Include(s => s.Exam)
+                .Include(s => s.StudentAnswers)
+                .Include(s => s.CheatingLogs)
+                .FirstOrDefaultAsync(s => s.ExamId == examId && s.UserId == userId);
+
+            if (session == null) return Ok(new { HasSession = false });
+
+            int remainingSeconds = 0;
+            if (session.Exam != null && session.Status == "InProgress")
+            {
+                var elapsedSeconds = (int)(DateTime.UtcNow - session.StartTime).TotalSeconds;
+                var standardRemaining = Math.Max(0, (session.Exam.DurationMinutes * 60) - elapsedSeconds);
+                
+                // Giới hạn thời gian kết thúc theo giờ đóng ca thi của đề thi (chuẩn Đại học)
+                var endTimeUtc = DateTime.SpecifyKind(session.Exam.EndTime, DateTimeKind.Utc);
+                var secondsUntilExamEnd = Math.Max(0, (int)(endTimeUtc - DateTime.UtcNow).TotalSeconds);
+                remainingSeconds = Math.Min(standardRemaining, secondsUntilExamEnd);
+            }
+
+            var savedAnswers = session.StudentAnswers.ToDictionary(sa => sa.QuestionId, sa => sa.SelectedOption);
+
+            ProctorWarnings.TryRemove(session.Id, out var warning);
+
+            return Ok(new
+            {
+                HasSession = true,
+                SessionId = session.Id,
+                Status = session.Status,
+                RemainingSeconds = remainingSeconds,
+                SavedAnswers = savedAnswers,
+                ViolationsCount = session.CheatingLogs.Count,
+                ProctorWarning = warning,
+                CheckinSnapshotUrl = session.CheckinSnapshotUrl
+            });
+        }
+
+        public class StartExamDto
+        {
+            public string? CheckinSnapshotBase64 { get; set; }
+        }
+
+        // Bắt đầu làm bài & Lưu ảnh chân dung điểm danh đầu vào
         [HttpPost("start/{examId}")]
-        public async Task<IActionResult> StartExam(int examId)
+        public async Task<IActionResult> StartExam(int examId, [FromBody] StartExamDto? dto = null)
         {
             var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (!int.TryParse(userIdStr, out int userId)) return Unauthorized();
@@ -29,11 +84,98 @@ namespace ProctoringApp.API.Controllers
             var exam = await _context.Exams.FindAsync(examId);
             if (exam == null) return NotFound("Kỳ thi không tồn tại.");
 
+            var now = DateTime.UtcNow;
+            var startTimeUtc = DateTime.SpecifyKind(exam.StartTime, DateTimeKind.Utc);
+            var endTimeUtc = DateTime.SpecifyKind(exam.EndTime, DateTimeKind.Utc);
+
+            // 1. Kiểm tra chưa đến giờ mở ca thi
+            if (now < startTimeUtc)
+            {
+                return BadRequest(new 
+                { 
+                    Message = $"Ca thi chưa bắt đầu. Thời gian mở ca thi: {startTimeUtc.ToLocalTime():HH:mm dd/MM/yyyy}. Vui lòng quay lại đúng giờ!", 
+                    Code = "NOT_STARTED", 
+                    StartTime = startTimeUtc,
+                    ServerTimeUtc = now
+                });
+            }
+
+            // 2. Kiểm tra ca thi đã kết thúc
+            if (now > endTimeUtc)
+            {
+                return BadRequest(new 
+                { 
+                    Message = "Ca thi đã kết thúc. Bạn không thể tham gia ca thi này!", 
+                    Code = "EXPIRED", 
+                    EndTime = endTimeUtc,
+                    ServerTimeUtc = now
+                });
+            }
+
+            // 2.5. Kiểm tra quyền vào phòng thi theo danh sách Whitelist lớp tín chỉ (nếu kỳ thi kích hoạt)
+            if (exam.RequireWhitelist)
+            {
+                var user = await _context.Users.FindAsync(userId);
+                if (user != null)
+                {
+                    var isWhitelisted = await _context.ExamWhitelists.AnyAsync(w =>
+                        w.ExamId == exam.Id &&
+                        (w.StudentCode.ToLower() == user.Username.ToLower() ||
+                         w.FullName.ToLower() == user.FullName.ToLower()));
+
+                    if (!isWhitelisted)
+                    {
+                        return BadRequest(new
+                        {
+                            Message = $"Tài khoản/MSSV ({user.Username} - {user.FullName}) không có trong danh sách được cấp phép dự thi ca thi này. Vui lòng liên hệ Giảng viên hoặc Phòng Khảo thí!",
+                            Code = "NOT_IN_WHITELIST",
+                            ServerTimeUtc = now
+                        });
+                    }
+                }
+            }
+
             // Kiểm tra xem đã tạo phiên thi chưa
             var existingSession = await _context.ExamSessions
                 .FirstOrDefaultAsync(s => s.ExamId == examId && s.UserId == userId);
             
-            if (existingSession != null) return Ok(existingSession);
+            // 3. Quy chế vào muộn: CHỈ áp dụng khi LateToleranceMinutes > 0 và thí sinh chưa có phiên thi trước đó
+            if (existingSession == null && exam.LateToleranceMinutes > 0)
+            {
+                var lateLimit = startTimeUtc.AddMinutes(exam.LateToleranceMinutes);
+                if (now > lateLimit)
+                {
+                    return BadRequest(new 
+                    { 
+                        Message = $"Bạn đã đến trễ quá thời gian quy định ({exam.LateToleranceMinutes} phút sau giờ mở đề). Theo quy chế thi, hệ thống đã khóa cổng phòng thi!", 
+                        Code = "TOO_LATE", 
+                        LateLimit = lateLimit,
+                        LateToleranceMinutes = exam.LateToleranceMinutes,
+                        ServerTimeUtc = now
+                    });
+                }
+            }
+            
+            if (existingSession != null)
+            {
+                if (existingSession.Status == "Submitted") 
+                    return BadRequest("Bạn đã hoàn thành và nộp bài cho kỳ thi này.");
+                if (existingSession.Status == "Banned") 
+                    return BadRequest("Bạn đã bị đình chỉ thi do vi phạm quy chế.");
+
+                if (string.IsNullOrEmpty(existingSession.CheckinSnapshotUrl) && !string.IsNullOrEmpty(dto?.CheckinSnapshotBase64))
+                {
+                    existingSession.CheckinSnapshotUrl = await SaveCheckinSnapshotAsync(existingSession.Id, dto.CheckinSnapshotBase64);
+                    var u = await _context.Users.FindAsync(userId);
+                    if (u != null && string.IsNullOrEmpty(u.AvatarUrl))
+                    {
+                        u.AvatarUrl = existingSession.CheckinSnapshotUrl;
+                    }
+                    await _context.SaveChangesAsync();
+                }
+
+                return Ok(existingSession);
+            }
 
             var session = new ExamSession
             {
@@ -45,8 +187,103 @@ namespace ProctoringApp.API.Controllers
 
             _context.ExamSessions.Add(session);
             await _context.SaveChangesAsync();
+
+            if (!string.IsNullOrEmpty(dto?.CheckinSnapshotBase64))
+            {
+                session.CheckinSnapshotUrl = await SaveCheckinSnapshotAsync(session.Id, dto.CheckinSnapshotBase64);
+                var u = await _context.Users.FindAsync(userId);
+                if (u != null && string.IsNullOrEmpty(u.AvatarUrl))
+                {
+                    u.AvatarUrl = session.CheckinSnapshotUrl;
+                }
+                await _context.SaveChangesAsync();
+            }
             
             return Ok(session);
+        }
+
+        private async Task<string?> SaveCheckinSnapshotAsync(int sessionId, string? base64Image)
+        {
+            if (string.IsNullOrWhiteSpace(base64Image)) return null;
+            try
+            {
+                var base64Data = base64Image.Split(',').Last();
+                var bytes = Convert.FromBase64String(base64Data);
+                var folderPath = Path.Combine(_env.ContentRootPath, "wwwroot", "snapshots");
+                if (!Directory.Exists(folderPath)) Directory.CreateDirectory(folderPath);
+
+                var fileName = $"checkin_{sessionId}_{DateTime.Now.Ticks}.jpg";
+                var filePath = Path.Combine(folderPath, fileName);
+                await System.IO.File.WriteAllBytesAsync(filePath, bytes);
+                return $"/snapshots/{fileName}";
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        // DTO lưu tiến độ làm bài
+        public class SaveProgressDto
+        {
+            public int ExamId { get; set; }
+            public Dictionary<int, string> Answers { get; set; } = new();
+        }
+
+        // Tự động lưu tiến độ làm bài thời gian thực (Auto-Save)
+        [HttpPost("save-progress")]
+        public async Task<IActionResult> SaveProgress([FromBody] SaveProgressDto dto)
+        {
+            var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!int.TryParse(userIdStr, out int userId)) return Unauthorized();
+
+            var session = await _context.ExamSessions
+                .Include(s => s.Exam)
+                .Include(s => s.StudentAnswers)
+                .FirstOrDefaultAsync(s => s.ExamId == dto.ExamId && s.UserId == userId);
+
+            if (session == null) return BadRequest("Phiên thi không hợp lệ.");
+            if (session.Status == "Banned") 
+                return BadRequest(new { Message = "Bạn đã bị giám thị đình chỉ thi do vi phạm quy chế.", IsBanned = true });
+            if (session.Status != "InProgress")
+                return BadRequest("Phiên thi đã kết thúc hoặc không thể lưu.");
+
+            // Kiểm tra hết giờ (cho phép độ trễ mạng 30s)
+            if (session.Exam != null)
+            {
+                var elapsedSeconds = (int)(DateTime.UtcNow - session.StartTime).TotalSeconds;
+                var maxStandard = (session.Exam.DurationMinutes * 60) + 30;
+                var secondsToExamEnd = (int)(session.Exam.EndTime.AddSeconds(30) - session.StartTime).TotalSeconds;
+                var effectiveMaxSeconds = Math.Min(maxStandard, Math.Max(0, secondsToExamEnd));
+                if (elapsedSeconds > effectiveMaxSeconds)
+                {
+                    return BadRequest("Thời gian làm bài đã kết thúc.");
+                }
+            }
+
+            foreach (var (questionId, option) in dto.Answers)
+            {
+                var existing = session.StudentAnswers.FirstOrDefault(sa => sa.QuestionId == questionId);
+                if (existing != null)
+                {
+                    existing.SelectedOption = option;
+                }
+                else
+                {
+                    session.StudentAnswers.Add(new StudentAnswer
+                    {
+                        ExamSessionId = session.Id,
+                        QuestionId = questionId,
+                        SelectedOption = option,
+                        IsCorrect = false
+                    });
+                }
+            }
+
+            ProctorWarnings.TryRemove(session.Id, out var proctorWarning);
+
+            await _context.SaveChangesAsync();
+            return Ok(new { Message = "Đã lưu tiến độ thành công.", SavedAt = DateTime.UtcNow, ProctorWarning = proctorWarning });
         }
 
         // DTO nhận bài nộp
@@ -62,6 +299,7 @@ namespace ProctoringApp.API.Controllers
         {
             var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
             var session = await _context.ExamSessions
+                .Include(s => s.StudentAnswers)
                 .FirstOrDefaultAsync(s => s.ExamId == dto.ExamId && s.UserId == userId && s.Status == "InProgress");
             
             if (session == null) return BadRequest("Phiên thi không hợp lệ hoặc đã nộp trước đó.");
@@ -71,10 +309,34 @@ namespace ProctoringApp.API.Controllers
 
             foreach (var q in questions)
             {
-                // So sánh đáp án thí sinh gửi lên với đáp án đúng trong DB
-                if (dto.Answers.TryGetValue(q.Id, out var studentAnswer) && studentAnswer == q.CorrectAnswer)
+                bool isCorrect = false;
+                string selectedOption = "";
+
+                if (dto.Answers.TryGetValue(q.Id, out var studentAnswer))
                 {
-                    score += q.Points;
+                    selectedOption = studentAnswer;
+                    if (studentAnswer == q.CorrectAnswer)
+                    {
+                        score += q.Points;
+                        isCorrect = true;
+                    }
+                }
+
+                var existingAnswer = session.StudentAnswers.FirstOrDefault(sa => sa.QuestionId == q.Id);
+                if (existingAnswer != null)
+                {
+                    existingAnswer.SelectedOption = selectedOption;
+                    existingAnswer.IsCorrect = isCorrect;
+                }
+                else
+                {
+                    session.StudentAnswers.Add(new StudentAnswer
+                    {
+                        ExamSessionId = session.Id,
+                        QuestionId = q.Id,
+                        SelectedOption = selectedOption,
+                        IsCorrect = isCorrect
+                    });
                 }
             }
 
@@ -84,7 +346,160 @@ namespace ProctoringApp.API.Controllers
             
             await _context.SaveChangesAsync();
 
-            return Ok(new { Score = score, Message = "Nộp bài thành công!" });
+            return Ok(new { SessionId = session.Id, Score = score, Message = "Nộp bài thành công!" });
+        }
+
+        // Xem kết quả chi tiết
+        [HttpGet("{sessionId}/result")]
+        public async Task<IActionResult> GetResult(int sessionId)
+        {
+            var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var role = User.FindFirstValue(ClaimTypes.Role);
+            if (!int.TryParse(userIdStr, out int userId)) return Unauthorized();
+
+            var session = await _context.ExamSessions
+                .Include(s => s.Exam)
+                .Include(s => s.StudentAnswers)
+                .ThenInclude(sa => sa.Question)
+                .FirstOrDefaultAsync(s => s.Id == sessionId && (role == "Teacher" || role == "Admin" || s.UserId == userId));
+            
+            if (session == null) return NotFound("Không tìm thấy kết quả hoặc không có quyền truy cập.");
+            if (session.Status != "Submitted") return BadRequest("Bài thi chưa hoàn thành.");
+
+            var result = new
+            {
+                SessionId = session.Id,
+                ExamId = session.ExamId,
+                ExamTitle = session.Exam?.Title,
+                TotalScore = session.TotalScore,
+                SubmitTime = session.SubmitTime,
+                Details = session.StudentAnswers.Select(sa => new {
+                    QuestionId = sa.QuestionId,
+                    Content = sa.Question?.Content,
+                    OptionsJSON = sa.Question?.OptionsJSON,
+                    CorrectAnswer = sa.Question?.CorrectAnswer,
+                    SelectedOption = sa.SelectedOption,
+                    IsCorrect = sa.IsCorrect,
+                    Points = sa.Question?.Points
+                })
+            };
+
+            return Ok(result);
+        }
+
+        // Đặt lại phiên thi (Reset - Dành cho kiểm thử hoặc cho phép thi lại)
+        [HttpPost("reset/{examId}")]
+        public async Task<IActionResult> ResetExam(int examId)
+        {
+            var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!int.TryParse(userIdStr, out int userId)) return Unauthorized();
+
+            var session = await _context.ExamSessions
+                .Include(s => s.StudentAnswers)
+                .Include(s => s.CheatingLogs)
+                .FirstOrDefaultAsync(s => s.ExamId == examId && s.UserId == userId);
+
+            if (session != null)
+            {
+                if (session.StudentAnswers != null && session.StudentAnswers.Any())
+                {
+                    _context.StudentAnswers.RemoveRange(session.StudentAnswers);
+                }
+                if (session.CheatingLogs != null && session.CheatingLogs.Any())
+                {
+                    _context.CheatingLogs.RemoveRange(session.CheatingLogs);
+                }
+                _context.ExamSessions.Remove(session);
+                await _context.SaveChangesAsync();
+            }
+
+            return Ok(new { Message = "Đã đặt lại phiên làm bài thành công." });
+        }
+
+        public class WarnDto
+        {
+            public string Message { get; set; } = string.Empty;
+        }
+
+        // Giám thị gửi tin nhắn cảnh cáo trực tiếp tới thí sinh
+        [HttpPost("{sessionId}/warn")]
+        [Authorize(Roles = "Teacher,Admin")]
+        public async Task<IActionResult> WarnStudent(int sessionId, [FromBody] WarnDto dto)
+        {
+            var session = await _context.ExamSessions.Include(s => s.User).FirstOrDefaultAsync(s => s.Id == sessionId);
+            if (session == null) return NotFound("Phiên thi không tồn tại.");
+
+            var cleanMsg = string.IsNullOrWhiteSpace(dto.Message) ? "Vui lòng tập trung nhìn thẳng camera và tuân thủ quy chế thi!" : dto.Message.Trim();
+            ProctorWarnings[sessionId] = cleanMsg;
+
+            return Ok(new { Message = $"Đã gửi cảnh cáo tới thí sinh {session.User?.FullName ?? "ẩn danh"}.", Warning = cleanMsg });
+        }
+
+        // Giám thị đình chỉ thi (Khai trừ khỏi phòng thi)
+        [HttpPost("{sessionId}/disqualify")]
+        [Authorize(Roles = "Teacher,Admin")]
+        public async Task<IActionResult> DisqualifyStudent(int sessionId)
+        {
+            var session = await _context.ExamSessions.Include(s => s.User).FirstOrDefaultAsync(s => s.Id == sessionId);
+            if (session == null) return NotFound("Phiên thi không tồn tại.");
+
+            session.Status = "Banned";
+            session.SubmitTime = DateTime.UtcNow;
+            await _context.SaveChangesAsync();
+
+            return Ok(new { Message = $"Đã đình chỉ bài thi của thí sinh {session.User?.FullName ?? "ẩn danh"}." });
+        }
+
+        // Lấy dữ liệu lập Biên bản Sự vụ Vi phạm Thi cử (Chuẩn khảo thí Bộ GD&ĐT)
+        [HttpGet("{sessionId}/incident-report")]
+        [Authorize(Roles = "Teacher,Admin")]
+        public async Task<IActionResult> GetIncidentReport(int sessionId)
+        {
+            var session = await _context.ExamSessions
+                .Include(s => s.Exam)
+                    .ThenInclude(e => e.CreatedBy)
+                .Include(s => s.Exam)
+                    .ThenInclude(e => e.Questions)
+                .Include(s => s.User)
+                .Include(s => s.CheatingLogs)
+                .FirstOrDefaultAsync(s => s.Id == sessionId);
+
+            if (session == null) return NotFound("Phiên thi không tồn tại.");
+
+            var result = new
+            {
+                SessionId = session.Id,
+                ExamId = session.ExamId,
+                ExamTitle = session.Exam?.Title,
+                ExamDuration = session.Exam?.DurationMinutes,
+                AccessCode = session.Exam?.AccessCode,
+                TeacherName = session.Exam?.CreatedBy?.FullName ?? "Giám thị Hội đồng thi",
+                Student = new
+                {
+                    Id = session.UserId,
+                    FullName = session.User?.FullName,
+                    Username = session.User?.Username,
+                    AvatarUrl = session.User?.AvatarUrl
+                },
+                Session = new
+                {
+                    StartTime = session.StartTime,
+                    SubmitTime = session.SubmitTime,
+                    Status = session.Status,
+                    TotalScore = session.TotalScore,
+                    TotalQuestions = session.Exam?.Questions.Count ?? 0,
+                    CheckinSnapshotUrl = session.CheckinSnapshotUrl
+                },
+                Violations = session.CheatingLogs.OrderBy(cl => cl.CreatedAt).Select(cl => new
+                {
+                    cl.Id,
+                    cl.CheatingType,
+                    cl.SnapshotUrl,
+                    cl.CreatedAt
+                }).ToList()
+            };
+
+            return Ok(result);
         }
     }
 }

@@ -13,6 +13,8 @@ namespace ProctoringApp.API.Data
         public DbSet<ExamSession> ExamSessions { get; set; }
         public DbSet<CheatingLog> CheatingLogs { get; set; }
         public DbSet<ExamEnrollment> ExamEnrollments { get; set; }
+        public DbSet<StudentAnswer> StudentAnswers { get; set; }
+        public DbSet<ExamWhitelist> ExamWhitelists { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -58,6 +60,12 @@ namespace ProctoringApp.API.Data
                 .HasOne(ee => ee.Exam)
                 .WithMany(e => e.Enrollments)
                 .HasForeignKey(ee => ee.ExamId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<ExamWhitelist>()
+                .HasOne(ew => ew.Exam)
+                .WithMany(e => e.Whitelists)
+                .HasForeignKey(ew => ew.ExamId)
                 .OnDelete(DeleteBehavior.Cascade);
         }
     }

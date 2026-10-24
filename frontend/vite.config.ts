@@ -7,4 +7,10 @@ export default defineConfig({
     vue(),
     tailwindcss(),
   ],
+  server: {
+    proxy: {
+      '/avatars': 'http://localhost:5038',
+      '/snapshots': 'http://localhost:5038',
+    }
+  }
 })

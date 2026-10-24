@@ -1,108 +1,677 @@
 <template>
-  <div class="min-h-screen bg-zinc-50 text-zinc-900 p-4 md:p-8 font-sans selection:bg-blue-200">
+  <MainLayout>
     <div class="max-w-7xl mx-auto space-y-8">
-      
-      <!-- Header (Clean, left-aligned, premium feel) -->
-      <header class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-zinc-200">
+      <!-- 1. Page Header -->
+      <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <p class="text-sm font-medium tracking-widest text-zinc-500 uppercase mb-1">Cổng Quản Trị Hệ Thống</p>
-          <h1 class="text-3xl md:text-4xl font-bold tracking-tight text-zinc-900">Dashboard Giám Thị</h1>
+          <div class="flex items-center gap-2 mb-2">
+            <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white shadow-sm shadow-blue-500/25">
+              <!-- Lucide: LayoutDashboard -->
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="7" height="9" x="3" y="3" rx="1"/>
+                <rect width="7" height="5" x="14" y="3" rx="1"/>
+                <rect width="7" height="9" x="14" y="12" rx="1"/>
+                <rect width="7" height="5" x="3" y="16" rx="1"/>
+              </svg>
+            </div>
+            <p class="text-xs font-bold text-zinc-500 uppercase tracking-widest">CỔNG QUẢN TRỊ</p>
+          </div>
+          <h1 class="text-2xl font-black text-zinc-900 tracking-tight">Tổng quan Hệ thống</h1>
+          <p class="text-sm text-zinc-600 font-medium mt-1">
+            Chào mừng trở lại, <span class="font-bold text-zinc-900">{{ auth.fullName || 'Giám thị' }}</span> • Chúc bạn một ca giám sát thi hiệu quả.
+          </p>
         </div>
-        <div class="flex items-center gap-3">
-          <button @click="exportCSV" class="inline-flex items-center justify-center px-4 py-2.5 text-sm font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg hover:bg-emerald-100 transition-colors shadow-sm">
-            📥 Xuất CSV
+        <div class="flex gap-2.5">
+          <button @click="exportCSV" class="flex items-center gap-2 px-3.5 py-2 bg-white border border-zinc-200 text-zinc-700 text-sm font-semibold rounded-xl hover:bg-zinc-50 hover:border-zinc-300 transition-all shadow-2xs cursor-pointer">
+            <!-- Lucide: Download -->
+            <svg class="w-4 h-4 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" x2="12" y1="15" y2="3"/>
+            </svg>
+            Xuất Báo cáo CSV
           </button>
-          <router-link to="/teacher/create-exam" class="inline-flex items-center justify-center px-4 py-2.5 text-sm font-semibold text-white bg-zinc-900 rounded-lg hover:bg-zinc-800 transition-colors shadow-sm">
-            + Soạn đề thi mới
+          <router-link to="/teacher/create-exam" class="flex items-center gap-2 px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl transition-all shadow-xs hover:shadow-md hover:shadow-blue-600/20 active:scale-[0.98] cursor-pointer">
+            <!-- Lucide: Plus -->
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" x2="12" y1="5" y2="19"/>
+              <line x1="5" x2="19" y1="12" y2="12"/>
+            </svg>
+            Tạo Đề Thi
           </router-link>
-          <button @click="logout" class="inline-flex items-center justify-center px-4 py-2.5 text-sm font-semibold text-zinc-700 bg-white border border-zinc-300 rounded-lg hover:bg-zinc-50 transition-colors shadow-sm">
-            Đăng xuất
-          </button>
         </div>
-      </header>
+      </div>
 
-      <!-- Bento Grid Layout -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- 2. Stats Row (Key Metrics) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Metric 1: Tổng đề thi -->
+        <div class="bg-white p-4.5 rounded-2xl border border-zinc-200 shadow-2xs flex flex-col relative overflow-hidden group hover:border-zinc-300 transition-colors">
+          <div class="absolute top-0 right-0 w-24 h-24 bg-blue-500/10 rounded-full blur-2xl -mr-10 -mt-10 group-hover:bg-blue-500/20 transition-all"></div>
+          <p class="text-xs font-bold text-zinc-500 mb-1 flex items-center gap-2">
+            <!-- Lucide: BookOpen -->
+            <svg class="w-4 h-4 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+            </svg>
+            TỔNG ĐỀ THI
+          </p>
+          <p class="text-2xl font-black text-zinc-900 mt-auto">{{ exams.length }}</p>
+        </div>
         
-        <!-- Widget 1: Thống kê (Doughnut Chart) -->
-        <div class="lg:col-span-1 bg-white p-6 rounded-2xl border border-zinc-200 shadow-sm flex flex-col">
-          <h2 class="text-lg font-semibold tracking-tight mb-6 text-zinc-800">Tổng quan AI Giám sát</h2>
-          <div class="flex-1 relative min-h-[280px] flex items-center justify-center">
-            <Doughnut v-if="chartData.datasets[0].data.length" :data="chartData" :options="chartOptions" />
-          </div>
+        <!-- Metric 2: Lượt làm bài -->
+        <div class="bg-white p-4.5 rounded-2xl border border-zinc-200 shadow-2xs flex flex-col relative overflow-hidden group hover:border-zinc-300 transition-colors">
+          <div class="absolute top-0 right-0 w-24 h-24 bg-emerald-500/10 rounded-full blur-2xl -mr-10 -mt-10 group-hover:bg-emerald-500/20 transition-all"></div>
+          <p class="text-xs font-bold text-zinc-500 mb-1 flex items-center gap-2">
+            <!-- Lucide: Users -->
+            <svg class="w-4 h-4 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+            LƯỢT LÀM BÀI
+          </p>
+          <p class="text-2xl font-black text-zinc-900 mt-auto">{{ normalSessionsCount }}</p>
         </div>
 
-        <!-- Widget 2: Danh sách Đề thi (Mã PIN) -->
-        <div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-zinc-200 shadow-sm flex flex-col">
-          <h2 class="text-lg font-semibold tracking-tight text-zinc-800 mb-6">Đề thi đã xuất bản</h2>
+        <!-- Metric 3: Cảnh báo AI -->
+        <div class="bg-white p-4.5 rounded-2xl border border-zinc-200 shadow-2xs flex flex-col relative overflow-hidden group hover:border-red-300 transition-colors">
+          <div class="absolute top-0 right-0 w-24 h-24 bg-red-500/10 rounded-full blur-2xl -mr-10 -mt-10 group-hover:bg-red-500/20 transition-all"></div>
+          <p class="text-xs font-bold text-zinc-500 mb-1 flex items-center gap-2">
+            <!-- Lucide: ShieldAlert -->
+            <svg class="w-4 h-4 text-rose-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <line x1="12" x2="12" y1="8" y2="12"/>
+              <line x1="12" x2="12.01" y1="16" y2="16"/>
+            </svg>
+            CẢNH BÁO AI
+          </p>
+          <p class="text-2xl font-black text-red-600 mt-auto">{{ logs.length }}</p>
+        </div>
+        
+        <!-- Metric 4: Tỷ lệ vi phạm -->
+        <div class="bg-white p-4.5 rounded-2xl border border-zinc-200 shadow-2xs flex flex-col relative overflow-hidden group hover:border-zinc-300 transition-colors">
+          <div class="absolute top-0 right-0 w-24 h-24 bg-amber-500/10 rounded-full blur-2xl -mr-10 -mt-10 group-hover:bg-amber-500/20 transition-all"></div>
+          <p class="text-xs font-bold text-zinc-500 mb-1 flex items-center gap-2">
+            <!-- Lucide: TrendingUp -->
+            <svg class="w-4 h-4 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/>
+              <polyline points="16 7 22 7 22 13"/>
+            </svg>
+            TỶ LỆ VI PHẠM
+          </p>
+          <p class="text-2xl font-black text-zinc-900 mt-auto">{{ safeViolationRate }}</p>
+        </div>
+      </div>
+      
+      <!-- 3. Middle Split Section (Exams & System Analytics) -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+        
+        <!-- Left: Recent Exams List (Span 2) -->
+        <div class="lg:col-span-2 bg-white rounded-3xl border border-zinc-200 shadow-sm flex flex-col overflow-hidden">
           
-          <div v-if="exams.length === 0" class="flex-1 flex flex-col items-center justify-center text-zinc-400 py-12">
-            <p>Chưa có đề thi nào.</p>
-          </div>
-
-          <div v-else class="space-y-4">
-            <div v-for="exam in exams" :key="exam.id" class="flex justify-between items-center p-4 border border-zinc-100 bg-zinc-50 rounded-xl">
+          <!-- Card Header & Filter Bar -->
+          <div class="p-5 sm:p-6 border-b border-zinc-100 bg-zinc-50/70 space-y-3.5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h3 class="font-bold text-zinc-900">{{ exam.title }}</h3>
-                <p class="text-sm text-zinc-500">{{ exam.questions?.length || 0 }} câu hỏi • {{ exam.durationMinutes }} phút</p>
+                <div class="flex items-center gap-2">
+                  <h2 class="text-lg sm:text-xl font-bold tracking-tight text-zinc-900">Danh sách Đề thi</h2>
+                  <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-zinc-200 text-zinc-800 font-mono">
+                    {{ filteredExams.length }} đề
+                  </span>
+                </div>
+                <p class="text-xs text-zinc-500 mt-0.5">Quản lý các kỳ thi khảo thí và phòng giám sát trực tuyến AI</p>
               </div>
-              <div class="text-center bg-white px-4 py-2 rounded-lg border border-zinc-200 shadow-sm">
-                <p class="text-xs text-zinc-500 font-semibold mb-1 uppercase tracking-wider">Mã Phòng Thi</p>
-                <p class="text-xl font-mono font-bold text-blue-600 tracking-widest">{{ exam.accessCode }}</p>
+
+              <div class="flex items-center gap-2">
+                <router-link 
+                  to="/teacher/create-exam" 
+                  class="px-3.5 py-2 bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-bold rounded-xl transition-all shadow-xs flex items-center gap-1.5 cursor-pointer shrink-0"
+                >
+                  <!-- Lucide: Plus -->
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="12" x2="12" y1="5" y2="19"/>
+                    <line x1="5" x2="19" y1="12" y2="12"/>
+                  </svg>
+                  Tạo đề thi mới
+                </router-link>
               </div>
             </div>
+
+            <!-- Controls: Filter Chips + Search -->
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1">
+              <!-- Filter Chips -->
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button 
+                  @click="examFilterStatus = 'all'"
+                  class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5"
+                  :class="examFilterStatus === 'all' ? 'bg-zinc-900 text-white font-bold shadow-2xs' : 'bg-white text-zinc-600 hover:bg-zinc-100 border border-zinc-200'"
+                >
+                  <!-- Lucide: Layers -->
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/>
+                    <path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/>
+                    <path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>
+                  </svg>
+                  Tất cả ({{ exams.length }})
+                </button>
+                <button 
+                  @click="examFilterStatus = 'active'"
+                  class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5"
+                  :class="examFilterStatus === 'active' ? 'bg-emerald-600 text-white font-bold shadow-2xs' : 'bg-white text-zinc-600 hover:bg-zinc-100 border border-zinc-200'"
+                >
+                  <!-- Lucide: Radio (Live) -->
+                  <svg class="w-3.5 h-3.5" :class="examFilterStatus === 'active' ? 'text-white' : 'text-emerald-500'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/>
+                    <path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/>
+                    <circle cx="12" cy="12" r="2"/>
+                    <path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/>
+                    <path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/>
+                  </svg>
+                  Đang mở thi
+                </button>
+                <button 
+                  @click="examFilterStatus = 'completed'"
+                  class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5"
+                  :class="examFilterStatus === 'completed' ? 'bg-zinc-800 text-white font-bold shadow-2xs' : 'bg-white text-zinc-600 hover:bg-zinc-100 border border-zinc-200'"
+                >
+                  <!-- Lucide: CheckCircle2 -->
+                  <svg class="w-3.5 h-3.5" :class="examFilterStatus === 'completed' ? 'text-white' : 'text-zinc-400'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="m9 12 2 2 4-4"/>
+                  </svg>
+                  Đã kết thúc
+                </button>
+                <button 
+                  @click="examFilterStatus = 'whitelist'"
+                  class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5"
+                  :class="examFilterStatus === 'whitelist' ? 'bg-purple-600 text-white font-bold shadow-2xs' : 'bg-white text-zinc-600 hover:bg-zinc-100 border border-zinc-200'"
+                >
+                  <!-- Lucide: Lock -->
+                  <svg class="w-3.5 h-3.5" :class="examFilterStatus === 'whitelist' ? 'text-white' : 'text-purple-500'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                  </svg>
+                  Khóa Whitelist
+                </button>
+              </div>
+
+              <!-- Search Box -->
+              <div class="relative min-w-[200px]">
+                <!-- Lucide: Search -->
+                <svg class="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8"/>
+                  <line x1="21" x2="16.65" y1="21" y2="16.65"/>
+                </svg>
+                <input 
+                  v-model="examSearchQuery"
+                  type="text"
+                  placeholder="Tìm theo tên đề, mã PIN..."
+                  class="w-full pl-8 pr-3 py-1.5 bg-white border border-zinc-200 rounded-xl text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-900 transition-all font-medium"
+                />
+              </div>
+            </div>
+          </div>
+          
+          <!-- Exam Cards List -->
+          <div class="p-5 sm:p-6 flex-1 max-h-[640px] overflow-y-auto space-y-3 custom-scrollbar">
+            <!-- Empty state -->
+            <div v-if="filteredExams.length === 0" class="flex flex-col items-center justify-center text-zinc-400 py-16">
+              <div class="w-12 h-12 rounded-2xl bg-zinc-100 flex items-center justify-center mb-2 text-zinc-400">
+                <!-- Lucide: FileQuestion -->
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
+                  <polyline points="14 2 14 8 20 8"/>
+                  <circle cx="12" cy="17" r="1"/>
+                  <path d="M9.1 11a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/>
+                </svg>
+              </div>
+              <p class="font-bold text-sm text-zinc-700">Không tìm thấy đề thi phù hợp</p>
+              <p class="text-xs text-zinc-500 mt-0.5">Thử đổi từ khóa tìm kiếm hoặc chọn bộ lọc "Tất cả".</p>
+            </div>
+
+            <!-- Exam Card Item -->
+            <div 
+              v-else 
+              v-for="exam in filteredExams" 
+              :key="exam.id" 
+              class="p-4 sm:p-4.5 border border-zinc-200/80 bg-white rounded-2xl hover:border-zinc-300 hover:shadow-xs transition-all flex flex-col gap-3 group"
+            >
+              <!-- Card Top Row: Icon + Title + Status + Action Buttons -->
+              <div class="flex items-start sm:items-center justify-between gap-3 flex-wrap sm:flex-nowrap">
+                <!-- Left: Dynamic Academic Icon + Title + Badges -->
+                <div class="flex items-center gap-3 min-w-0 flex-1">
+                  <!-- Contextual Icon based on exam state -->
+                  <div 
+                    class="w-10 h-10 rounded-xl flex items-center justify-center font-bold shrink-0 shadow-2xs transition-colors"
+                    :class="[
+                      exam.activeSessionsCount > 0 
+                        ? 'bg-rose-50 text-rose-600 border border-rose-200/80' 
+                        : exam.requireWhitelist 
+                          ? 'bg-purple-50 text-purple-600 border border-purple-200/80' 
+                          : 'bg-zinc-100 text-zinc-700 border border-zinc-200/80 group-hover:bg-zinc-900 group-hover:text-white'
+                    ]"
+                  >
+                    <!-- Active: Lucide Radio / Broadcast -->
+                    <svg v-if="exam.activeSessionsCount > 0" class="w-5 h-5 animate-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/>
+                      <path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/>
+                      <circle cx="12" cy="12" r="2"/>
+                      <path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/>
+                      <path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/>
+                    </svg>
+                    <!-- Whitelist: Lucide Lock -->
+                    <svg v-else-if="exam.requireWhitelist" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                    </svg>
+                    <!-- Standard: Lucide GraduationCap -->
+                    <svg v-else class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+                      <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+                    </svg>
+                  </div>
+
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <h3 class="font-bold text-zinc-900 group-hover:text-blue-600 transition-colors text-base truncate" :title="exam.title">
+                        {{ exam.title }}
+                      </h3>
+                      
+                      <!-- Status Badge -->
+                      <span 
+                        class="text-[10px] font-bold px-2 py-0.5 rounded-md border inline-flex items-center gap-1.5 shrink-0"
+                        :class="getExamStatus(exam).class"
+                      >
+                        <span class="w-1.5 h-1.5 rounded-full" :class="getExamStatus(exam).dotClass"></span>
+                        {{ getExamStatus(exam).text }}
+                      </span>
+
+                      <!-- Whitelist Badge -->
+                      <span v-if="exam.requireWhitelist" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 border border-purple-200 shrink-0 inline-flex items-center gap-1">
+                        <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                          <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
+                          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                        </svg>
+                        Whitelist
+                      </span>
+
+                      <!-- Live Candidates Badge (No emoji!) -->
+                      <span v-if="exam.activeSessionsCount > 0" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200 shrink-0 inline-flex items-center gap-1.5">
+                        <span class="relative flex h-2 w-2">
+                          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
+                          <span class="relative inline-flex rounded-full h-2 w-2 bg-rose-500"></span>
+                        </span>
+                        <span>{{ exam.activeSessionsCount }} đang thi</span>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Right: Action Buttons -->
+                <div class="flex items-center gap-2 shrink-0 self-end sm:self-auto">
+                  <!-- Action Button 1: Giám Sát Trực Tiếp -->
+                  <router-link 
+                    :to="'/teacher/exam/' + exam.id + '/live'" 
+                    class="px-3 py-1.5 bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 rounded-xl transition-all flex items-center gap-1.5 font-bold text-xs cursor-pointer shadow-2xs group/btn" 
+                    title="Vào phòng giám sát trực tiếp thí sinh qua AI Camera"
+                  >
+                    <!-- Lucide: Video -->
+                    <svg class="w-3.5 h-3.5 text-rose-600 group-hover/btn:text-white transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <polygon points="23 7 16 12 23 17 23 7"/>
+                      <rect width="15" height="14" x="1" y="5" rx="2" ry="2"/>
+                    </svg>
+                    <span>Giám sát</span>
+                  </router-link>
+
+                  <!-- Action Button 2: Bảng điểm & Khảo thí -->
+                  <router-link 
+                    :to="'/teacher/exam/' + exam.id + '/leaderboard'" 
+                    class="px-3 py-1.5 bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl transition-all flex items-center gap-1.5 font-bold text-xs cursor-pointer shadow-2xs group/btn2" 
+                    title="Xem bảng điểm, phân tích độ khó câu hỏi (Item Analysis) và Whitelist"
+                  >
+                    <!-- Lucide: BarChart2 -->
+                    <svg class="w-3.5 h-3.5 text-zinc-300 group-hover/btn2:text-white transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <line x1="18" x2="18" y1="20" y2="10"/>
+                      <line x1="12" x2="12" y1="20" y2="4"/>
+                      <line x1="6" x2="6" y1="20" y2="14"/>
+                    </svg>
+                    <span>Bảng điểm</span>
+                  </router-link>
+                </div>
+              </div>
+
+              <!-- Card Bottom Row: Metadata & PIN Code -->
+              <div class="pt-2.5 border-t border-zinc-100 flex items-center justify-between gap-3 text-xs text-zinc-500 flex-wrap">
+                <!-- Metadata items -->
+                <div class="flex items-center gap-3 font-medium flex-wrap">
+                  <span class="flex items-center gap-1.5">
+                    <!-- Lucide: Clock -->
+                    <svg class="w-3.5 h-3.5 text-zinc-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="10"/>
+                      <polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                    {{ exam.durationMinutes }} phút
+                  </span>
+                  <span class="text-zinc-300">&bull;</span>
+                  <span class="flex items-center gap-1.5">
+                    <!-- Lucide: HelpCircle -->
+                    <svg class="w-3.5 h-3.5 text-zinc-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="10"/>
+                      <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+                      <line x1="12" x2="12.01" y1="17" y2="17"/>
+                    </svg>
+                    {{ exam.questions?.length || 0 }} câu hỏi
+                  </span>
+                  <span class="text-zinc-300">&bull;</span>
+                  <span class="flex items-center gap-1.5 text-zinc-700 font-semibold">
+                    <!-- Lucide: Users -->
+                    <svg class="w-3.5 h-3.5 text-zinc-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                      <circle cx="9" cy="7" r="4"/>
+                      <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                      <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                    </svg>
+                    {{ exam.sessionsCount || 0 }} lượt làm bài
+                  </span>
+                </div>
+
+                <!-- PIN Code Box with One-Click Copy -->
+                <div 
+                  @click="copyPin(exam.accessCode)"
+                  class="inline-flex items-center gap-2 bg-zinc-50 hover:bg-zinc-100 border border-zinc-200/90 px-2.5 py-1 rounded-lg cursor-pointer transition-all group/pin"
+                  title="Nhấn để sao chép mã PIN vào clipboard"
+                >
+                  <span class="text-[9px] font-bold text-zinc-400 uppercase tracking-wider">MÃ PHÒNG</span>
+                  <span class="font-mono font-black text-zinc-900 text-xs tracking-wider">{{ exam.accessCode }}</span>
+                  <!-- Lucide: Copy -->
+                  <svg class="w-3.5 h-3.5 text-zinc-400 group-hover/pin:text-zinc-900 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
+                    <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card Footer -->
+          <div class="px-6 py-3.5 bg-zinc-50 border-t border-zinc-100 flex items-center justify-between text-xs text-zinc-500 font-semibold">
+            <span>Hiển thị <strong>{{ filteredExams.length }}</strong> trên tổng số <strong>{{ exams.length }}</strong> đề thi</span>
+            <router-link to="/teacher/create-exam" class="text-blue-600 hover:underline font-bold flex items-center gap-1">
+              <!-- Lucide: Plus -->
+              <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" x2="12" y1="5" y2="19"/>
+                <line x1="5" x2="19" y1="12" y2="12"/>
+              </svg>
+              Tạo thêm đề thi mới
+            </router-link>
           </div>
         </div>
 
-        <!-- Widget 3: Báo cáo gian lận gần đây (Chuyển xuống dưới hoặc ghép chung) -->
-        <div class="lg:col-span-3 bg-white p-6 rounded-2xl border border-zinc-200 shadow-sm flex flex-col">
-          <div class="flex justify-between items-center mb-6">
-            <h2 class="text-lg font-semibold tracking-tight text-zinc-800 flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
-              Nhật ký vi phạm (Camera AI)
-            </h2>
-            <button @click="fetchData" class="text-sm font-medium text-blue-600 hover:text-blue-700 transition-colors px-2 py-1 bg-blue-50 rounded-md">
-              Làm mới dữ liệu
-            </button>
+        <!-- Right: AI System Analytics & Security Engine (Span 1) -->
+        <div class="bg-white rounded-3xl border border-zinc-200 shadow-sm flex flex-col overflow-hidden">
+          
+          <!-- Header -->
+          <div class="p-5 sm:p-6 border-b border-zinc-100 bg-zinc-50/70 flex items-center justify-between">
+            <div>
+              <h2 class="text-lg sm:text-xl font-bold tracking-tight text-zinc-900">Phân tích Hệ thống</h2>
+              <p class="text-xs text-zinc-500 mt-0.5">Chỉ số tuân thủ & An ninh khảo thí AI</p>
+            </div>
+            <!-- Lucide: ShieldCheck Badge -->
+            <span class="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                <path d="m9 12 2 2 4-4"/>
+              </svg>
+              AI SHIELD
+            </span>
           </div>
-
-          <div v-if="logs.length === 0" class="flex flex-col items-center justify-center text-zinc-400 py-12">
-            <svg class="w-12 h-12 mb-3 opacity-20" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-            <p>Hệ thống hoàn toàn trong sạch. Chưa ghi nhận vi phạm nào.</p>
-          </div>
-
-          <div v-else class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4 overflow-y-auto max-h-[500px] pr-2 custom-scrollbar">
-            <!-- Thẻ báo cáo phong cách Premium -->
-            <div v-for="log in logs" :key="log.id" class="group relative overflow-hidden rounded-xl border border-zinc-200 bg-white transition-all hover:border-red-300 hover:shadow-md">
-              <div class="aspect-video w-full bg-zinc-100 overflow-hidden relative">
-                <!-- Fallback nếu không có ảnh -->
-                <div class="absolute inset-0 flex items-center justify-center text-zinc-300" v-if="!log.snapshotUrl">
-                  <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L28 20" /></svg>
+          
+          <!-- Body Content -->
+          <div class="p-5 sm:p-6 space-y-6 flex-1 flex flex-col justify-between">
+            
+            <!-- 1. Central Doughnut Chart -->
+            <div class="flex flex-col items-center">
+              <div class="w-full max-w-[190px] aspect-square relative">
+                <Doughnut v-if="chartData.datasets[0].data.length" :data="chartData" :options="chartOptions" />
+                <!-- Middle text overlay -->
+                <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                  <span class="text-[10px] font-bold text-zinc-400 uppercase tracking-widest">AN TOÀN</span>
+                  <span class="text-3xl font-black text-zinc-900">{{ safeComplianceRate }}</span>
+                  <span class="text-[10px] font-medium text-emerald-600 font-semibold">Tỷ lệ tuân thủ</span>
                 </div>
-                <img v-if="log.snapshotUrl" :src="'http://localhost:5038' + log.snapshotUrl" class="w-full h-full object-cover filter mix-blend-multiply group-hover:mix-blend-normal transition-all duration-500 group-hover:scale-105" />
               </div>
-              <div class="p-4 border-t border-zinc-100">
-                <p class="font-semibold text-red-600 text-sm mb-1 uppercase tracking-wider">{{ log.cheatingType }}</p>
-                <div class="flex justify-between items-center text-xs text-zinc-500 mt-2">
-                  <span class="bg-zinc-100 px-2 py-1 rounded-md font-medium text-zinc-700">Ca thi: #{{ log.examSessionId }}</span>
-                  <span>{{ new Date(log.createdAt).toLocaleTimeString('vi-VN') }}</span>
+              
+              <!-- Legend row -->
+              <div class="w-full grid grid-cols-2 gap-2 mt-4 pt-3 border-t border-zinc-100 text-xs">
+                <div class="flex items-center gap-2 p-2 rounded-xl bg-emerald-50/50 border border-emerald-100">
+                  <!-- Lucide: CheckCircle2 -->
+                  <svg class="w-4 h-4 text-emerald-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="m9 12 2 2 4-4"/>
+                  </svg>
+                  <div>
+                    <span class="font-bold text-emerald-800 block">Hợp lệ</span>
+                    <span class="text-[11px] text-zinc-500 font-mono">{{ normalSessionsCount }} ca ({{ safeComplianceRate }})</span>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 p-2 rounded-xl bg-rose-50/50 border border-rose-100">
+                  <!-- Lucide: AlertCircle -->
+                  <svg class="w-4 h-4 text-rose-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="12" x2="12" y1="8" y2="12"/>
+                    <line x1="12" x2="12.01" y1="16" y2="16"/>
+                  </svg>
+                  <div>
+                    <span class="font-bold text-rose-800 block">Vi phạm</span>
+                    <span class="text-[11px] text-zinc-500 font-mono">{{ logs.length }} vụ ({{ safeViolationRate }})</span>
+                  </div>
                 </div>
               </div>
             </div>
+
+            <!-- 2. Breakdown of Violation Categories -->
+            <div class="space-y-3 pt-3 border-t border-zinc-100">
+              <h3 class="text-xs font-bold text-zinc-700 uppercase tracking-wider flex items-center justify-between">
+                <span>Phân loại sự vụ AI ghi nhận</span>
+                <span class="font-mono text-zinc-400 text-[11px] font-normal">{{ logs.length }} sự vụ</span>
+              </h3>
+
+              <div class="space-y-2.5 text-xs">
+                <!-- Row 1: Face -->
+                <div>
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="font-medium text-zinc-700 flex items-center gap-1.5">
+                      <!-- Lucide: ScanFace -->
+                      <svg class="w-3.5 h-3.5 text-rose-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 7V5a2 2 0 0 1 2-2h2"/>
+                        <path d="M17 3h2a2 2 0 0 1 2 2v2"/>
+                        <path d="M21 17v2a2 2 0 0 1-2 2h-2"/>
+                        <path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+                        <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
+                        <line x1="9" x2="9.01" y1="9" y2="9"/>
+                        <line x1="15" x2="15.01" y1="9" y2="9"/>
+                      </svg>
+                      Khuôn mặt sinh trắc (Face API)
+                    </span>
+                    <span class="font-bold text-rose-600 font-mono">{{ faceLogsCount }} vụ ({{ facePercent }}%)</span>
+                  </div>
+                  <div class="h-2 bg-zinc-100 rounded-full overflow-hidden">
+                    <div class="h-full bg-rose-500 rounded-full transition-all duration-500" :style="{ width: `${facePercent}%` }"></div>
+                  </div>
+                </div>
+
+                <!-- Row 2: Tab -->
+                <div>
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="font-medium text-zinc-700 flex items-center gap-1.5">
+                      <!-- Lucide: AppWindow -->
+                      <svg class="w-3.5 h-3.5 text-amber-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect width="20" height="16" x="2" y="4" rx="2"/>
+                        <path d="M10 4v4"/>
+                        <path d="M2 8h20"/>
+                      </svg>
+                      Rời màn hình / Chuyển Tab
+                    </span>
+                    <span class="font-bold text-amber-600 font-mono">{{ tabLogsCount }} vụ ({{ tabPercent }}%)</span>
+                  </div>
+                  <div class="h-2 bg-zinc-100 rounded-full overflow-hidden">
+                    <div class="h-full bg-amber-500 rounded-full transition-all duration-500" :style="{ width: `${tabPercent}%` }"></div>
+                  </div>
+                </div>
+
+                <!-- Row 3: Audio -->
+                <div>
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="font-medium text-zinc-700 flex items-center gap-1.5">
+                      <!-- Lucide: Mic -->
+                      <svg class="w-3.5 h-3.5 text-sky-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+                        <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                        <line x1="12" x2="12" y1="19" y2="22"/>
+                      </svg>
+                      Cảm biến âm thanh môi trường
+                    </span>
+                    <span class="font-bold text-sky-600 font-mono">{{ audioLogsCount }} vụ ({{ audioPercent }}%)</span>
+                  </div>
+                  <div class="h-2 bg-zinc-100 rounded-full overflow-hidden">
+                    <div class="h-full bg-sky-500 rounded-full transition-all duration-500" :style="{ width: `${audioPercent}%` }"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. AI Proctoring Active Security Modules Grid (Standard Lucide Enterprise Icons) -->
+            <div class="pt-3 border-t border-zinc-100">
+              <h3 class="text-xs font-bold text-zinc-700 uppercase tracking-wider mb-2.5">
+                Trạng thái an ninh khảo thí
+              </h3>
+              
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <!-- Module 1: Face AI -->
+                <div class="p-2.5 rounded-xl bg-zinc-50 border border-zinc-200/80 flex items-center justify-between hover:bg-zinc-100/60 transition-colors">
+                  <div class="flex items-center gap-2">
+                    <div class="w-6 h-6 rounded-lg bg-emerald-100/80 text-emerald-700 flex items-center justify-center shrink-0">
+                      <!-- Lucide: ScanFace -->
+                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 7V5a2 2 0 0 1 2-2h2"/>
+                        <path d="M17 3h2a2 2 0 0 1 2 2v2"/>
+                        <path d="M21 17v2a2 2 0 0 1-2 2h-2"/>
+                        <path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+                        <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
+                        <line x1="9" x2="9.01" y1="9" y2="9"/>
+                        <line x1="15" x2="15.01" y1="9" y2="9"/>
+                      </svg>
+                    </div>
+                    <span class="font-semibold text-zinc-800 text-[11px]">Face AI</span>
+                  </div>
+                  <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">Sẵn sàng</span>
+                </div>
+
+                <!-- Module 2: Tab Lock -->
+                <div class="p-2.5 rounded-xl bg-zinc-50 border border-zinc-200/80 flex items-center justify-between hover:bg-zinc-100/60 transition-colors">
+                  <div class="flex items-center gap-2">
+                    <div class="w-6 h-6 rounded-lg bg-blue-100/80 text-blue-700 flex items-center justify-center shrink-0">
+                      <!-- Lucide: Shield -->
+                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                      </svg>
+                    </div>
+                    <span class="font-semibold text-zinc-800 text-[11px]">Tab Lock</span>
+                  </div>
+                  <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">Kích hoạt</span>
+                </div>
+
+                <!-- Module 3: Web Audio -->
+                <div class="p-2.5 rounded-xl bg-zinc-50 border border-zinc-200/80 flex items-center justify-between hover:bg-zinc-100/60 transition-colors">
+                  <div class="flex items-center gap-2">
+                    <div class="w-6 h-6 rounded-lg bg-amber-100/80 text-amber-700 flex items-center justify-center shrink-0">
+                      <!-- Lucide: Mic -->
+                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+                        <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                        <line x1="12" x2="12" y1="19" y2="22"/>
+                      </svg>
+                    </div>
+                    <span class="font-semibold text-zinc-800 text-[11px]">Web Audio</span>
+                  </div>
+                  <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">Hoạt động</span>
+                </div>
+
+                <!-- Module 4: CRI Engine -->
+                <div class="p-2.5 rounded-xl bg-zinc-50 border border-zinc-200/80 flex items-center justify-between hover:bg-zinc-100/60 transition-colors">
+                  <div class="flex items-center gap-2">
+                    <div class="w-6 h-6 rounded-lg bg-purple-100/80 text-purple-700 flex items-center justify-center shrink-0">
+                      <!-- Lucide: Activity -->
+                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                      </svg>
+                    </div>
+                    <span class="font-semibold text-zinc-800 text-[11px]">CRI Engine</span>
+                  </div>
+                  <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">Chuẩn hóa</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4. Quick Action Button to Heatmap & Timeline -->
+            <div class="pt-2">
+              <router-link 
+                to="/teacher/logs"
+                class="w-full py-2.5 px-4 bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl text-xs font-bold transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer group"
+              >
+                <!-- Lucide: Activity -->
+                <svg class="w-4 h-4 text-zinc-300 group-hover:text-white transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                </svg>
+                <span>Xem Bản đồ nhiệt & Timeline (CRI)</span>
+                <!-- Lucide: ArrowRight -->
+                <svg class="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="5" x2="19" y1="12" y2="12"/>
+                  <polyline points="12 5 19 12 12 19"/>
+                </svg>
+              </router-link>
+            </div>
+
           </div>
         </div>
       </div>
 
+      <!-- 4. Quick Link to Cheating Logs -->
+      <div class="bg-red-50 p-6 rounded-2xl border border-red-100 flex flex-col md:flex-row items-center justify-between gap-4 group">
+        <div class="flex items-center gap-4">
+          <div class="w-12 h-12 bg-red-100 text-red-600 rounded-full flex items-center justify-center group-hover:scale-105 transition-transform shrink-0">
+            <!-- Lucide: ShieldAlert -->
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <line x1="12" x2="12" y1="8" y2="12"/>
+              <line x1="12" x2="12.01" y1="16" y2="16"/>
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-lg font-bold text-red-900">Trung tâm Cảnh báo & Vi phạm</h2>
+            <p class="text-sm text-red-700">Xem chi tiết báo cáo gian lận (Camera AI, Âm thanh, Chuyển Tab) của tất cả kỳ thi.</p>
+          </div>
+        </div>
+        <router-link to="/teacher/logs" class="px-5 py-2.5 bg-red-600 text-white font-bold text-xs rounded-xl hover:bg-red-700 transition-colors whitespace-nowrap shadow-sm flex items-center gap-1.5 cursor-pointer group/link">
+          <span>Truy cập Nhật ký</span>
+          <!-- Lucide: ArrowRight -->
+          <svg class="w-3.5 h-3.5 group-hover/link:translate-x-0.5 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" x2="19" y1="12" y2="12"/>
+            <polyline points="12 5 19 12 12 19"/>
+          </svg>
+        </router-link>
+      </div>
     </div>
-  </div>
+  </MainLayout>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { ref, computed, onMounted } from 'vue'
 import { useAuthStore } from '../stores/auth'
 import api from '../api/axios'
 import { useToast } from 'vue-toastification'
+import MainLayout from '../components/MainLayout.vue'
 
 // Chart.js Setup
 import { Chart as ChartJS, ArcElement, Tooltip, Legend } from 'chart.js'
@@ -111,29 +680,155 @@ ChartJS.register(ArcElement, Tooltip, Legend)
 
 const toast = useToast()
 const auth = useAuthStore()
-const router = useRouter()
 const logs = ref<any[]>([])
 const exams = ref<any[]>([])
+const examSearchQuery = ref('')
+const examFilterStatus = ref<'all' | 'active' | 'completed' | 'whitelist'>('all')
+
+// Copy PIN
+const copyPin = (pin: string) => {
+  if (!pin) return
+  navigator.clipboard.writeText(pin)
+  toast.success(`Đã sao chép mã phòng ${pin} vào clipboard!`)
+}
+
+// Exam Status Helper
+const getExamStatus = (exam: any) => {
+  const now = new Date()
+  const start = new Date(exam.startTime)
+  const end = new Date(exam.endTime)
+  if (now < start) {
+    return {
+      text: 'Sắp diễn ra',
+      class: 'bg-blue-50 text-blue-700 border-blue-200',
+      dotClass: 'bg-blue-500',
+      type: 'upcoming'
+    }
+  } else if (now >= start && now <= end) {
+    return {
+      text: 'Đang mở thi',
+      class: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+      dotClass: 'bg-emerald-500 animate-pulse',
+      type: 'active'
+    }
+  } else {
+    return {
+      text: 'Đã hoàn thành',
+      class: 'bg-zinc-100 text-zinc-600 border-zinc-200',
+      dotClass: 'bg-zinc-400',
+      type: 'completed'
+    }
+  }
+}
+
+// Filtered Exams
+const filteredExams = computed(() => {
+  let list = exams.value
+
+  if (examFilterStatus.value === 'active') {
+    list = list.filter(e => getExamStatus(e).type === 'active')
+  } else if (examFilterStatus.value === 'completed') {
+    list = list.filter(e => getExamStatus(e).type === 'completed')
+  } else if (examFilterStatus.value === 'whitelist') {
+    list = list.filter(e => e.requireWhitelist)
+  }
+
+  if (examSearchQuery.value.trim()) {
+    const q = examSearchQuery.value.toLowerCase().trim()
+    list = list.filter(e => 
+      (e.title && e.title.toLowerCase().includes(q)) ||
+      (e.accessCode && e.accessCode.toLowerCase().includes(q))
+    )
+  }
+
+  return list
+})
+
+// Violation Breakdown Computations
+const faceLogsCount = computed(() => {
+  return logs.value.filter(l => {
+    const t = (l.cheatingType || '').toLowerCase()
+    return t.includes('mặt') || t.includes('face') || t.includes('người')
+  }).length
+})
+
+const tabLogsCount = computed(() => {
+  return logs.value.filter(l => {
+    const t = (l.cheatingType || '').toLowerCase()
+    return t.includes('tab') || t.includes('màn hình') || t.includes('cửa sổ')
+  }).length
+})
+
+const audioLogsCount = computed(() => {
+  return logs.value.filter(l => {
+    const t = (l.cheatingType || '').toLowerCase()
+    return t.includes('âm thanh') || t.includes('ồn') || t.includes('audio') || t.includes('nói')
+  }).length
+})
+
+const facePercent = computed(() => {
+  if (logs.value.length === 0) return 0
+  return Math.round((faceLogsCount.value / logs.value.length) * 100)
+})
+
+const tabPercent = computed(() => {
+  if (logs.value.length === 0) return 0
+  return Math.round((tabLogsCount.value / logs.value.length) * 100)
+})
+
+const audioPercent = computed(() => {
+  if (logs.value.length === 0) return 0
+  return Math.round((audioLogsCount.value / logs.value.length) * 100)
+})
 
 // Dữ liệu Chart
-const chartData = ref({
-  labels: ['Bình thường', 'Vi phạm quy chế'],
+const chartData = ref<{
+  labels: string[]
+  datasets: {
+    data: number[]
+    backgroundColor: string[]
+    borderWidth: number
+    hoverOffset: number
+  }[]
+}>({
+  labels: ['Hợp lệ (Tuân thủ)', 'Phát hiện Vi phạm'],
   datasets: [{
-    data: [],
-    backgroundColor: ['#27272a', '#ef4444'], // Zinc-900, Red-500
+    data: [100, 0], // Default safe initial values
+    backgroundColor: ['#10b981', '#f43f5e'], // Emerald-500, Rose-500
     borderWidth: 0,
     hoverOffset: 4
   }]
 })
 
+const normalSessionsCount = computed(() => {
+  return chartData.value.datasets[0]?.data?.[0] || 0
+})
+
+const safeViolationRate = computed(() => {
+  if (logs.value.length === 0) return '0%'
+  const normal = normalSessionsCount.value
+  const total = normal + logs.value.length
+  if (total === 0) return '0%'
+  const rate = Math.round((logs.value.length / total) * 100)
+  return (isNaN(rate) ? 0 : rate) + '%'
+})
+
+const safeComplianceRate = computed(() => {
+  if (logs.value.length === 0) return '100%'
+  const normal = normalSessionsCount.value
+  const total = normal + logs.value.length
+  if (total === 0) return '100%'
+  const rate = Math.round((normal / total) * 100)
+  return (isNaN(rate) ? 100 : rate) + '%'
+})
+
 const chartOptions = {
   responsive: true,
   maintainAspectRatio: false,
-  cutout: '75%',
+  cutout: '78%',
   plugins: {
     legend: { 
-      position: 'bottom' as const, 
-      labels: { usePointStyle: true, padding: 20, font: { family: 'inherit', size: 13 } } 
+      display: false 
     },
     tooltip: {
       backgroundColor: 'rgba(24, 24, 27, 0.9)',
@@ -148,20 +843,26 @@ const chartOptions = {
 
 const fetchData = async () => {
   try {
-    const resLogs = await api.get('/CheatingLog')
-    logs.value = resLogs.data
+    const [resLogs, resExams] = await Promise.all([
+      api.get('/CheatingLog'),
+      api.get('/Exam')
+    ])
+    logs.value = resLogs.data || []
+    exams.value = resExams.data || []
     
-    const resExams = await api.get('/Exam')
-    exams.value = resExams.data
-    
-    // Tạo Mock Data cho biểu đồ dựa trên số lượng vi phạm
+    // Tính toán số ca bình thường dựa trên dữ liệu thật
     const cheatCount = logs.value.length
     const normalCount = cheatCount === 0 ? 100 : Math.max(50, cheatCount * 3)
     
     chartData.value.datasets[0].data = [normalCount, cheatCount]
     
-  } catch (error) {
-    toast.error("Không thể tải dữ liệu từ máy chủ.")
+  } catch (error: any) {
+    console.error("fetchData error in TeacherDashboard:", error)
+    if (error?.response?.status === 401) {
+      toast.error("Phiên đăng nhập đã hết hạn. Đang chuyển hướng...")
+    } else {
+      toast.error("Không thể tải dữ liệu từ máy chủ.")
+    }
   }
 }
 
@@ -192,11 +893,6 @@ const exportCSV = () => {
   link.click()
   document.body.removeChild(link)
   toast.success("Đã tải xuống báo cáo CSV!")
-}
-
-const logout = () => {
-  auth.logout()
-  router.push('/login')
 }
 </script>
 

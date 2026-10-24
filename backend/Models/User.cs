@@ -20,5 +20,8 @@ namespace ProctoringApp.API.Models
         public string Role { get; set; } = "Student"; // Admin, Teacher, Student
         
         public bool IsActive { get; set; } = true;
+
+        [MaxLength(255)]
+        public string? AvatarUrl { get; set; }
     }
 }

@@ -22,7 +22,7 @@ namespace ProctoringApp.API.Controllers
         {
             public int ExamSessionId { get; set; }
             public string CheatingType { get; set; } = string.Empty;
-            public string Base64Image { get; set; } = string.Empty; // Nhận ảnh Base64 từ Vue
+            public string Base64Image { get; set; } = string.Empty;
         }
 
         [HttpPost]
@@ -35,7 +35,6 @@ namespace ProctoringApp.API.Controllers
                 CreatedAt = DateTime.UtcNow
             };
 
-            // Lưu ảnh Base64 xuống ổ cứng local
             if (!string.IsNullOrEmpty(dto.Base64Image))
             {
                 var base64Data = dto.Base64Image.Split(',').Last();
@@ -48,7 +47,7 @@ namespace ProctoringApp.API.Controllers
                 var filePath = Path.Combine(folderPath, fileName);
                 
                 await System.IO.File.WriteAllBytesAsync(filePath, bytes);
-                log.SnapshotUrl = $"/snapshots/{fileName}"; // Lưu đường dẫn tương đối vào DB
+                log.SnapshotUrl = $"/snapshots/{fileName}";
             }
 
             _context.CheatingLogs.Add(log);
@@ -57,14 +56,224 @@ namespace ProctoringApp.API.Controllers
             return Ok(new { Message = "Đã lưu bằng chứng gian lận", LogId = log.Id });
         }
 
-        // Lấy danh sách bằng chứng gian lận cho Dashboard Giáo viên
         [HttpGet]
         public async Task<IActionResult> GetAllLogs()
         {
+            // Includes ExamSession -> User and Exam to give frontend rich context
             var logs = await _context.CheatingLogs
+                .Include(l => l.ExamSession)
+                    .ThenInclude(es => es.User)
+                .Include(l => l.ExamSession)
+                    .ThenInclude(es => es.Exam)
                 .OrderByDescending(l => l.CreatedAt)
+                .Select(l => new {
+                    l.Id,
+                    l.ExamSessionId,
+                    l.CheatingType,
+                    l.SnapshotUrl,
+                    l.CreatedAt,
+                    StudentName = l.ExamSession != null && l.ExamSession.User != null ? l.ExamSession.User.FullName : "Thí sinh ẩn danh",
+                    StudentUsername = l.ExamSession != null && l.ExamSession.User != null ? l.ExamSession.User.Username : "",
+                    StudentAvatar = l.ExamSession != null && l.ExamSession.User != null ? l.ExamSession.User.AvatarUrl : null,
+                    CheckinSnapshotUrl = l.ExamSession != null ? l.ExamSession.CheckinSnapshotUrl : null,
+                    ExamId = l.ExamSession != null ? l.ExamSession.ExamId : 0,
+                    ExamTitle = l.ExamSession != null && l.ExamSession.Exam != null ? l.ExamSession.Exam.Title : "Chưa xác định",
+                    ExamDurationMinutes = l.ExamSession != null && l.ExamSession.Exam != null ? l.ExamSession.Exam.DurationMinutes : 45,
+                    SessionStartTime = l.ExamSession != null ? (DateTime?)l.ExamSession.StartTime : null,
+                    SessionSubmitTime = l.ExamSession != null ? l.ExamSession.SubmitTime : null,
+                    SessionStatus = l.ExamSession != null ? l.ExamSession.Status : "InProgress",
+                    TotalScore = l.ExamSession != null ? l.ExamSession.TotalScore : 0
+                })
                 .ToListAsync();
             return Ok(logs);
         }
+
+        // Endpoint phân tích dòng thời gian và chỉ số rủi ro CRI (Cheating Risk Index) cho từng ca thi
+        [HttpGet("session/{sessionId}/timeline")]
+        public async Task<IActionResult> GetSessionTimeline(int sessionId)
+        {
+            var session = await _context.ExamSessions
+                .Include(s => s.User)
+                .Include(s => s.Exam)
+                .Include(s => s.CheatingLogs)
+                .FirstOrDefaultAsync(s => s.Id == sessionId);
+
+            if (session == null) return NotFound("Không tìm thấy ca thi yêu cầu.");
+
+            var durationMinutes = session.Exam?.DurationMinutes ?? 45;
+            var startTime = session.StartTime;
+            var submitTime = session.SubmitTime;
+            var logs = session.CheatingLogs.OrderBy(l => l.CreatedAt).ToList();
+
+            // Tính điểm rủi ro gian lận (Cheating Risk Index - CRI: 0 - 100%)
+            int rawScore = 0;
+            int faceCount = 0;
+            int tabCount = 0;
+            int audioCount = 0;
+
+            foreach (var log in logs)
+            {
+                var type = (log.CheatingType ?? "").ToLower();
+                if (type.Contains("mặt") || type.Contains("face") || type.Contains("người"))
+                {
+                    rawScore += 25; // Vi phạm khuôn mặt (nguy hiểm cao)
+                    faceCount++;
+                }
+                else if (type.Contains("tab") || type.Contains("màn hình") || type.Contains("cửa sổ"))
+                {
+                    rawScore += 15; // Rời màn hình / chuyển tab
+                    tabCount++;
+                }
+                else
+                {
+                    rawScore += 10; // Vi phạm khác hoặc âm thanh
+                    audioCount++;
+                }
+            }
+
+            // Bonus điểm nếu có nhiều vi phạm dồn dập (>= 3 vi phạm trong vòng 5 phút)
+            bool hasClusteredViolations = false;
+            for (int i = 0; i < logs.Count - 2; i++)
+            {
+                if ((logs[i + 2].CreatedAt - logs[i].CreatedAt).TotalMinutes <= 5.0)
+                {
+                    hasClusteredViolations = true;
+                    rawScore += 15;
+                    break;
+                }
+            }
+
+            int cri = Math.Clamp(rawScore, 0, 100);
+            string riskLevel = cri >= 55 ? "High" : (cri >= 25 ? "Medium" : "Low");
+            string recommendation = cri >= 55 
+                ? "Nguy cơ gian lận rất cao: Phát hiện nhiều vi phạm sinh trắc / chuyển tab dồn dập. Khuyến nghị giám thị kiểm tra ảnh đối soát và lập biên bản kỷ luật."
+                : (cri >= 25 
+                    ? "Cần lưu ý: Thí sinh có dấu hiệu bất thường gián đoạn trong ca thi. Nên theo dõi và nhắc nhở."
+                    : "An toàn: Ca thi diễn ra bình thường, mức độ tuân thủ quy chế tốt.");
+
+            // Xác định khung thời gian của ca thi (Tự động thích ứng thông minh nếu phiên thi bị treo qua nhiều ngày)
+            var durationSeconds = durationMinutes * 60.0;
+            var timelineStart = startTime;
+            var timelineEnd = (submitTime != null && submitTime > startTime) ? submitTime.Value : startTime.AddMinutes(durationMinutes);
+
+            if (logs.Count > 0)
+            {
+                var logsSpan = (logs.Last().CreatedAt - logs.First().CreatedAt).TotalSeconds;
+                var startDiff = (logs.First().CreatedAt - startTime).TotalSeconds;
+                
+                // Nếu khoảng cách giữa StartTime và log quá lớn (do ca thi thử nghiệm bị treo nhiều ngày)
+                if (startDiff > durationSeconds * 2 || startDiff < -60)
+                {
+                    timelineStart = logs.First().CreatedAt.AddMinutes(-1);
+                    timelineEnd = timelineStart.AddSeconds(Math.Max(durationSeconds, logsSpan + 120));
+                }
+            }
+            
+            var totalSpanSeconds = Math.Max(60.0, (timelineEnd - timelineStart).TotalSeconds);
+            var totalSpanMinutes = Math.Round(totalSpanSeconds / 60.0, 1);
+
+            // Chuẩn hóa danh sách sự kiện theo dòng thời gian (timeline events)
+            var timelineEvents = logs.Select(l =>
+            {
+                var relSeconds = Math.Max(0, (l.CreatedAt - timelineStart).TotalSeconds);
+                var relMinutes = Math.Round(relSeconds / 60.0, 1);
+                var progressPercent = Math.Clamp(Math.Round((relSeconds / totalSpanSeconds) * 100, 1), 0, 100);
+                
+                var type = (l.CheatingType ?? "").ToLower();
+                string severity = (type.Contains("mặt") || type.Contains("face") || type.Contains("người"))
+                    ? "critical"
+                    : ((type.Contains("tab") || type.Contains("màn hình")) ? "warning" : "info");
+
+                return new
+                {
+                    l.Id,
+                    l.CheatingType,
+                    l.SnapshotUrl,
+                    l.CreatedAt,
+                    RelativeSeconds = (int)relSeconds,
+                    RelativeMinutes = relMinutes,
+                    ProgressPercent = progressPercent,
+                    Severity = severity
+                };
+            }).ToList();
+
+            // Tạo các khối nhiệt Heatmap (chia ca thi thành 12 phân đoạn thời gian)
+            int binCount = 12;
+            var heatmapBins = new List<object>();
+            double binDurationSeconds = totalSpanSeconds / binCount;
+
+            for (int i = 0; i < binCount; i++)
+            {
+                double binStartSec = i * binDurationSeconds;
+                double binEndSec = (i + 1) * binDurationSeconds;
+                var count = timelineEvents.Count(e => e.RelativeSeconds >= binStartSec && e.RelativeSeconds < binEndSec);
+                
+                string intensity = "none";
+                if (count >= 3) intensity = "high";
+                else if (count >= 1) intensity = "medium";
+
+                heatmapBins.Add(new
+                {
+                    BinIndex = i,
+                    StartMinute = Math.Round(binStartSec / 60.0, 1),
+                    EndMinute = Math.Round(binEndSec / 60.0, 1),
+                    Count = count,
+                    Intensity = intensity
+                });
+            }
+
+            return Ok(new
+            {
+                SessionId = session.Id,
+                Student = new
+                {
+                    FullName = session.User?.FullName ?? "Thí sinh ẩn danh",
+                    Username = session.User?.Username ?? "",
+                    AvatarUrl = session.User?.AvatarUrl,
+                    CheckinSnapshotUrl = session.CheckinSnapshotUrl
+                },
+                Exam = new
+                {
+                    Id = session.ExamId,
+                    Title = session.Exam?.Title ?? "Bài thi",
+                    DurationMinutes = durationMinutes
+                },
+                Session = new
+                {
+                    StartTime = startTime,
+                    SubmitTime = submitTime,
+                    Status = session.Status,
+                    TotalScore = session.TotalScore
+                },
+                CRI = cri,
+                RiskLevel = riskLevel,
+                Recommendation = recommendation,
+                HasClusteredViolations = hasClusteredViolations,
+                Stats = new
+                {
+                    Total = logs.Count,
+                    FaceViolations = faceCount,
+                    TabViolations = tabCount,
+                    AudioViolations = audioCount
+                },
+                TimelineEvents = timelineEvents,
+                HeatmapBins = heatmapBins
+            });
+        }
+
+        // Xóa / Bỏ qua một sự vụ (dành cho giám thị khi xác định đây là cảnh báo nhầm / false positive)
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteLog(int id)
+        {
+            var log = await _context.CheatingLogs.FindAsync(id);
+            if (log == null) return NotFound("Sự vụ vi phạm không tồn tại.");
+
+            _context.CheatingLogs.Remove(log);
+            await _context.SaveChangesAsync();
+
+            return Ok(new { Message = "Đã xóa sự vụ vi phạm thành công." });
+        }
     }
 }
+
+

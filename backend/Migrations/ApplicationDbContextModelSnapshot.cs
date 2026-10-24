@@ -188,6 +188,37 @@ namespace ProctoringApp.API.Migrations
                     b.ToTable("Questions");
                 });
 
+            modelBuilder.Entity("ProctoringApp.API.Models.StudentAnswer", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ExamSessionId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsCorrect")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<int>("QuestionId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SelectedOption")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("varchar(10)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExamSessionId");
+
+                    b.HasIndex("QuestionId");
+
+                    b.ToTable("StudentAnswers");
+                });
+
             modelBuilder.Entity("ProctoringApp.API.Models.User", b =>
                 {
                     b.Property<int>("Id")
@@ -294,6 +325,25 @@ namespace ProctoringApp.API.Migrations
                     b.Navigation("Exam");
                 });
 
+            modelBuilder.Entity("ProctoringApp.API.Models.StudentAnswer", b =>
+                {
+                    b.HasOne("ProctoringApp.API.Models.ExamSession", "ExamSession")
+                        .WithMany("StudentAnswers")
+                        .HasForeignKey("ExamSessionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ProctoringApp.API.Models.Question", "Question")
+                        .WithMany()
+                        .HasForeignKey("QuestionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ExamSession");
+
+                    b.Navigation("Question");
+                });
+
             modelBuilder.Entity("ProctoringApp.API.Models.Exam", b =>
                 {
                     b.Navigation("Enrollments");
@@ -304,6 +354,8 @@ namespace ProctoringApp.API.Migrations
             modelBuilder.Entity("ProctoringApp.API.Models.ExamSession", b =>
                 {
                     b.Navigation("CheatingLogs");
+
+                    b.Navigation("StudentAnswers");
                 });
 #pragma warning restore 612, 618
         }

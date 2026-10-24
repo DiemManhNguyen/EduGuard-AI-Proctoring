@@ -22,6 +22,11 @@ namespace ProctoringApp.API.Models
         [MaxLength(20)]
         public string Status { get; set; } = "InProgress"; // InProgress, Submitted, Banned
         
+        [MaxLength(255)]
+        public string? CheckinSnapshotUrl { get; set; }
+        
         public ICollection<CheatingLog> CheatingLogs { get; set; } = new List<CheatingLog>();
+        
+        public ICollection<StudentAnswer> StudentAnswers { get; set; } = new List<StudentAnswer>();
     }
 }

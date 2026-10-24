@@ -3,6 +3,10 @@ backend/bin/
 backend/obj/
 backend/appsettings.Development.json
 backend/wwwroot/snapshots/
+backend/wwwroot/avatars/
+backend/*.db
+backend/*.db-journal
+*.original
 
 # Vue Frontend
 frontend/node_modules/

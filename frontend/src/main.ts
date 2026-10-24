@@ -13,8 +13,8 @@ app.use(createPinia())
 app.use(router)
 
 app.use(Toast, {
-  position: "top-right",
-  timeout: 3000,
+  position: "bottom-right",
+  timeout: 2000,
   hideProgressBar: true,
 })
 

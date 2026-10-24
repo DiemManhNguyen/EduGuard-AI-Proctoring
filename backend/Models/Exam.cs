@@ -25,7 +25,13 @@ namespace ProctoringApp.API.Models
         [MaxLength(20)]
         public string AccessCode { get; set; } = string.Empty;
         
+        public bool ShuffleQuestions { get; set; } = true;
+        public bool ShuffleOptions { get; set; } = true;
+        public int LateToleranceMinutes { get; set; } = 15;
+        public bool RequireWhitelist { get; set; } = false;
+        
         public ICollection<Question> Questions { get; set; } = new List<Question>();
         public ICollection<ExamEnrollment> Enrollments { get; set; } = new List<ExamEnrollment>();
+        public ICollection<ExamWhitelist> Whitelists { get; set; } = new List<ExamWhitelist>();
     }
 }

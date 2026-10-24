@@ -15,5 +15,10 @@ namespace ProctoringApp.API.DTOs.Exam
         
         [Required]
         public int DurationMinutes { get; set; }
+        
+        public bool ShuffleQuestions { get; set; } = true;
+        public bool ShuffleOptions { get; set; } = true;
+        public int LateToleranceMinutes { get; set; } = 15;
+        public bool RequireWhitelist { get; set; } = false;
     }
 }
