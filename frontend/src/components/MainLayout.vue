@@ -3,55 +3,77 @@
     
     <!-- Sidebar -->
     <aside 
-      class="bg-[#0a0a0a] text-zinc-400 flex flex-col transition-all duration-300 fixed inset-y-0 left-0 z-40 border-r border-zinc-800 select-none"
+      class="bg-[#0a0a0a] text-zinc-400 flex flex-col transition-all duration-300 fixed inset-y-0 left-0 z-40 border-r border-zinc-800 select-none overflow-x-hidden"
       :class="[
         isMobileMenuOpen ? 'translate-x-0 w-72' : '-translate-x-full md:translate-x-0',
         isCollapsed ? 'md:w-20' : 'md:w-64'
       ]"
     >
       <!-- Top Header: Logo + Collapse Button -->
-      <div class="h-16 flex items-center px-4 border-b border-zinc-800/80 justify-between shrink-0">
-        <!-- Brand Link -->
-        <router-link 
-          to="/" 
-          class="text-white font-bold text-lg tracking-tight flex items-center gap-2.5 group overflow-hidden"
-          :title="isCollapsed ? 'EduGuard AI Proctoring' : ''"
-        >
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-blue-500/25 group-hover:scale-105 transition-all shrink-0">
-            <!-- ShieldCheck Icon -->
-            <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <div 
+        class="h-16 flex items-center border-b border-zinc-800/80 shrink-0 transition-all duration-300"
+        :class="isCollapsed ? 'justify-center px-2' : 'justify-between px-4'"
+      >
+        <!-- Expanded Mode: Brand Link + Collapse Button -->
+        <template v-if="!isCollapsed">
+          <router-link 
+            to="/" 
+            class="text-white font-bold text-lg tracking-tight flex items-center gap-2.5 group overflow-hidden"
+            title="EduGuard AI Proctoring"
+          >
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-blue-500/25 group-hover:scale-105 transition-all shrink-0">
+              <!-- ShieldCheck Icon -->
+              <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                <path d="m9 12 2 2 4-4"/>
+              </svg>
+            </div>
+            <div class="flex flex-col min-w-0 transition-opacity duration-200">
+              <span class="group-hover:text-blue-400 transition-colors font-black text-base tracking-tight leading-none text-white">EduGuard</span>
+              <span class="text-[10px] text-zinc-400 font-semibold tracking-wider uppercase mt-1">AI Proctoring</span>
+            </div>
+          </router-link>
+
+          <!-- Desktop Collapse Button -->
+          <button 
+            @click="toggleCollapse" 
+            type="button"
+            class="hidden md:flex items-center justify-center w-7 h-7 rounded-lg text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/80 transition-colors cursor-pointer shrink-0"
+            title="Thu gọn thanh điều hướng (Ctrl+B)"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="11 17 6 12 11 7"></polyline>
+              <polyline points="18 17 13 12 18 7"></polyline>
+            </svg>
+          </button>
+        </template>
+
+        <!-- Collapsed Mode: Single Clean Centered Button that toggles Expand -->
+        <template v-else>
+          <button 
+            @click="toggleCollapse" 
+            type="button"
+            class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-blue-500/25 hover:scale-105 transition-all group relative cursor-pointer"
+            title="Mở rộng thanh điều hướng (Ctrl+B)"
+          >
+            <!-- Default: Shield icon -->
+            <svg class="w-5 h-5 group-hover:opacity-0 transition-opacity duration-150" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
               <path d="m9 12 2 2 4-4"/>
             </svg>
-          </div>
-          <div v-show="!isCollapsed" class="flex flex-col min-w-0 transition-opacity duration-200">
-            <span class="group-hover:text-blue-400 transition-colors font-black text-base tracking-tight leading-none text-white">EduGuard</span>
-            <span class="text-[10px] text-zinc-400 font-semibold tracking-wider uppercase mt-1">AI Proctoring</span>
-          </div>
-        </router-link>
+            <!-- Hover: Expand >> icon -->
+            <svg class="w-5 h-5 absolute inset-0 m-auto opacity-0 group-hover:opacity-100 transition-opacity duration-150 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="13 17 18 12 13 7"></polyline>
+              <polyline points="6 17 11 12 6 7"></polyline>
+            </svg>
+          </button>
+        </template>
 
-        <!-- Desktop Collapse / Expand Toggle Button -->
-        <button 
-          @click="toggleCollapse" 
-          type="button"
-          class="hidden md:flex items-center justify-center w-7 h-7 rounded-lg text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/80 transition-colors cursor-pointer shrink-0"
-          :title="isCollapsed ? 'Mở rộng thanh điều hướng (Ctrl+B)' : 'Thu gọn thanh điều hướng (Ctrl+B)'"
-        >
-          <svg v-if="!isCollapsed" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="11 17 6 12 11 7"></polyline>
-            <polyline points="18 17 13 12 18 7"></polyline>
-          </svg>
-          <svg v-else class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="13 17 18 12 13 7"></polyline>
-            <polyline points="6 17 11 12 6 7"></polyline>
-          </svg>
-        </button>
-
-        <!-- Mobile Close Button -->
+        <!-- Mobile Close Button (shown on mobile drawer only) -->
         <button 
           @click="isMobileMenuOpen = false" 
           type="button"
-          class="md:hidden p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors"
+          class="md:hidden p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer"
         >
           <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -60,25 +82,29 @@
       </div>
 
       <!-- Navigation Links -->
-      <nav class="flex-1 overflow-y-auto py-4 px-2.5 space-y-1 custom-scrollbar">
+      <nav class="flex-1 overflow-y-auto overflow-x-hidden py-4 px-2 space-y-1.5 custom-scrollbar">
         
         <!-- ==================== TEACHER / PROCTOR MENU ==================== -->
         <template v-if="auth.role === 'Teacher'">
           <!-- Section 1: Tổng quan -->
-          <div class="px-2 pt-1 pb-1">
-            <p v-if="!isCollapsed" class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-1.5">Tổng quan</p>
-            <div v-else class="h-px bg-zinc-800/80 my-2 mx-1"></div>
+          <div class="pt-1 pb-1">
+            <p v-if="!isCollapsed" class="px-2 text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Tổng quan</p>
+            <div v-else class="w-8 h-px bg-zinc-800 mx-auto my-2"></div>
           </div>
 
           <!-- 1. Bảng điều khiển -->
           <router-link 
             to="/teacher" 
-            class="group relative flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-zinc-800/60 hover:text-zinc-100 transition-all font-semibold text-sm"
+            class="flex items-center rounded-xl transition-all font-semibold text-sm"
             :class="[
-              route.path === '/teacher' ? 'bg-blue-600/15 text-blue-400 font-bold border border-blue-500/20' : 'text-zinc-400',
-              isCollapsed ? 'justify-center px-0' : ''
+              route.path === '/teacher' 
+                ? 'bg-blue-600/15 text-blue-400 font-bold border border-blue-500/20' 
+                : 'text-zinc-400 hover:bg-zinc-800/60 hover:text-zinc-100',
+              isCollapsed 
+                ? 'w-11 h-11 mx-auto justify-center p-0' 
+                : 'w-full px-3 py-2 justify-start gap-3'
             ]"
-            :title="isCollapsed ? 'Bảng điều khiển' : ''"
+            title="Bảng điều khiển"
           >
             <!-- LayoutDashboard Icon -->
             <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -88,23 +114,22 @@
               <rect width="7" height="5" x="3" y="16" rx="1"/>
             </svg>
             <span v-if="!isCollapsed" class="truncate">Bảng điều khiển</span>
-
-            <!-- Tooltip when collapsed -->
-            <div v-if="isCollapsed" class="absolute left-full ml-3 px-2.5 py-1 bg-zinc-900 text-zinc-100 text-xs font-semibold rounded-lg shadow-xl border border-zinc-700 whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-50">
-              Bảng điều khiển
-            </div>
           </router-link>
 
           <!-- 2. Giám sát trực tiếp (Live Proctoring Hub) -->
           <button 
             @click="openExamPicker('live')"
             type="button"
-            class="w-full text-left group relative flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-zinc-800/60 hover:text-zinc-100 transition-all font-semibold text-sm cursor-pointer"
+            class="flex items-center rounded-xl transition-all font-semibold text-sm cursor-pointer"
             :class="[
-              isLiveRoute ? 'bg-emerald-600/15 text-emerald-400 font-bold border border-emerald-500/20' : 'text-zinc-400',
-              isCollapsed ? 'justify-center px-0' : ''
+              isLiveRoute 
+                ? 'bg-emerald-600/15 text-emerald-400 font-bold border border-emerald-500/20' 
+                : 'text-zinc-400 hover:bg-zinc-800/60 hover:text-zinc-100',
+              isCollapsed 
+                ? 'w-11 h-11 mx-auto justify-center p-0' 
+                : 'w-full px-3 py-2 justify-start gap-3 text-left'
             ]"
-            :title="isCollapsed ? 'Giám sát trực tiếp (LIVE)' : ''"
+            title="Giám sát trực tiếp (LIVE)"
           >
             <div class="relative shrink-0 flex items-center justify-center">
               <!-- Video / Radio Camera Icon -->
@@ -123,23 +148,21 @@
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
               LIVE
             </span>
-
-            <!-- Tooltip when collapsed -->
-            <div v-if="isCollapsed" class="absolute left-full ml-3 px-2.5 py-1 bg-zinc-900 text-zinc-100 text-xs font-semibold rounded-lg shadow-xl border border-zinc-700 whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-50 flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-              <span>Giám sát trực tiếp (LIVE)</span>
-            </div>
           </button>
 
           <!-- 3. Nhật ký vi phạm (With Incident Counter Badge) -->
           <router-link 
             to="/teacher/logs" 
-            class="group relative flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-zinc-800/60 hover:text-zinc-100 transition-all font-semibold text-sm"
+            class="flex items-center rounded-xl transition-all font-semibold text-sm"
             :class="[
-              route.path === '/teacher/logs' ? 'bg-blue-600/15 text-blue-400 font-bold border border-blue-500/20' : 'text-zinc-400',
-              isCollapsed ? 'justify-center px-0' : ''
+              route.path === '/teacher/logs' 
+                ? 'bg-blue-600/15 text-blue-400 font-bold border border-blue-500/20' 
+                : 'text-zinc-400 hover:bg-zinc-800/60 hover:text-zinc-100',
+              isCollapsed 
+                ? 'w-11 h-11 mx-auto justify-center p-0' 
+                : 'w-full px-3 py-2 justify-start gap-3'
             ]"
-            :title="isCollapsed ? 'Nhật ký vi phạm' : ''"
+            :title="violationCount > 0 ? `Nhật ký vi phạm (${violationCount} sự vụ)` : 'Nhật ký vi phạm'"
           >
             <div class="relative shrink-0 flex items-center justify-center">
               <!-- ShieldAlert Icon -->
@@ -168,29 +191,27 @@
             >
               {{ violationCount > 99 ? '99+' : violationCount }}
             </span>
-
-            <!-- Tooltip when collapsed -->
-            <div v-if="isCollapsed" class="absolute left-full ml-3 px-2.5 py-1 bg-zinc-900 text-zinc-100 text-xs font-semibold rounded-lg shadow-xl border border-zinc-700 whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-50 flex items-center gap-1.5">
-              <span>Nhật ký vi phạm</span>
-              <span v-if="violationCount > 0" class="text-rose-400 font-bold">({{ violationCount }})</span>
-            </div>
           </router-link>
 
-          <!-- Section 2: Quản lý -->
-          <div class="px-2 pt-3 pb-1">
-            <p v-if="!isCollapsed" class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-1.5">Quản lý thi cử</p>
-            <div v-else class="h-px bg-zinc-800/80 my-2 mx-1"></div>
+          <!-- Section 2: Quản lý thi cử -->
+          <div class="pt-2 pb-1">
+            <p v-if="!isCollapsed" class="px-2 text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Quản lý thi cử</p>
+            <div v-else class="w-8 h-px bg-zinc-800 mx-auto my-2"></div>
           </div>
 
           <!-- 4. Tạo đề thi mới -->
           <router-link 
             to="/teacher/create-exam" 
-            class="group relative flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-zinc-800/60 hover:text-zinc-100 transition-all font-semibold text-sm"
+            class="flex items-center rounded-xl transition-all font-semibold text-sm"
             :class="[
-              route.path === '/teacher/create-exam' ? 'bg-blue-600/15 text-blue-400 font-bold border border-blue-500/20' : 'text-zinc-400',
-              isCollapsed ? 'justify-center px-0' : ''
+              route.path === '/teacher/create-exam' 
+                ? 'bg-blue-600/15 text-blue-400 font-bold border border-blue-500/20' 
+                : 'text-zinc-400 hover:bg-zinc-800/60 hover:text-zinc-100',
+              isCollapsed 
+                ? 'w-11 h-11 mx-auto justify-center p-0' 
+                : 'w-full px-3 py-2 justify-start gap-3'
             ]"
-            :title="isCollapsed ? 'Tạo đề thi mới' : ''"
+            title="Tạo đề thi mới"
           >
             <!-- PlusCircle Icon -->
             <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -199,23 +220,22 @@
               <line x1="8" x2="16" y1="12" y2="12"/>
             </svg>
             <span v-if="!isCollapsed" class="truncate">Tạo đề thi mới</span>
-
-            <!-- Tooltip when collapsed -->
-            <div v-if="isCollapsed" class="absolute left-full ml-3 px-2.5 py-1 bg-zinc-900 text-zinc-100 text-xs font-semibold rounded-lg shadow-xl border border-zinc-700 whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-50">
-              Tạo đề thi mới
-            </div>
           </router-link>
 
           <!-- 5. Phổ điểm & Đo lường CTT -->
           <button 
             @click="openExamPicker('leaderboard')"
             type="button"
-            class="w-full text-left group relative flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-zinc-800/60 hover:text-zinc-100 transition-all font-semibold text-sm cursor-pointer"
+            class="flex items-center rounded-xl transition-all font-semibold text-sm cursor-pointer"
             :class="[
-              isLeaderboardRoute ? 'bg-blue-600/15 text-blue-400 font-bold border border-blue-500/20' : 'text-zinc-400',
-              isCollapsed ? 'justify-center px-0' : ''
+              isLeaderboardRoute 
+                ? 'bg-blue-600/15 text-blue-400 font-bold border border-blue-500/20' 
+                : 'text-zinc-400 hover:bg-zinc-800/60 hover:text-zinc-100',
+              isCollapsed 
+                ? 'w-11 h-11 mx-auto justify-center p-0' 
+                : 'w-full px-3 py-2 justify-start gap-3 text-left'
             ]"
-            :title="isCollapsed ? 'Báo cáo & Phổ điểm CTT' : ''"
+            title="Báo cáo & Phổ điểm CTT"
           >
             <!-- BarChart3 Icon -->
             <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -225,55 +245,49 @@
               <path d="M8 17v-3"/>
             </svg>
             <span v-if="!isCollapsed" class="truncate flex-1">Báo cáo & Đo lường CTT</span>
-
-            <!-- Tooltip when collapsed -->
-            <div v-if="isCollapsed" class="absolute left-full ml-3 px-2.5 py-1 bg-zinc-900 text-zinc-100 text-xs font-semibold rounded-lg shadow-xl border border-zinc-700 whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-50">
-              Báo cáo & Phổ điểm CTT
-            </div>
           </button>
         </template>
 
         <!-- ==================== STUDENT MENU ==================== -->
         <template v-if="auth.role === 'Student'">
-          <div class="px-2 pt-1 pb-1">
-            <p v-if="!isCollapsed" class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-1.5">Học tập</p>
-            <div v-else class="h-px bg-zinc-800/80 my-2 mx-1"></div>
+          <div class="pt-1 pb-1">
+            <p v-if="!isCollapsed" class="px-2 text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Học tập</p>
+            <div v-else class="w-8 h-px bg-zinc-800 mx-auto my-2"></div>
           </div>
 
           <router-link 
             to="/student" 
-            class="group relative flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-zinc-800/60 hover:text-zinc-100 transition-all font-semibold text-sm"
+            class="flex items-center rounded-xl transition-all font-semibold text-sm"
             :class="[
-              route.path === '/student' ? 'bg-blue-600/15 text-blue-400 font-bold border border-blue-500/20' : 'text-zinc-400',
-              isCollapsed ? 'justify-center px-0' : ''
+              route.path === '/student' 
+                ? 'bg-blue-600/15 text-blue-400 font-bold border border-blue-500/20' 
+                : 'text-zinc-400 hover:bg-zinc-800/60 hover:text-zinc-100',
+              isCollapsed 
+                ? 'w-11 h-11 mx-auto justify-center p-0' 
+                : 'w-full px-3 py-2 justify-start gap-3'
             ]"
-            :title="isCollapsed ? 'Kỳ thi của tôi' : ''"
+            title="Kỳ thi của tôi"
           >
             <!-- BookOpen Icon -->
             <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
             </svg>
             <span v-if="!isCollapsed" class="truncate">Kỳ thi của tôi</span>
-
-            <!-- Tooltip when collapsed -->
-            <div v-if="isCollapsed" class="absolute left-full ml-3 px-2.5 py-1 bg-zinc-900 text-zinc-100 text-xs font-semibold rounded-lg shadow-xl border border-zinc-700 whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-50">
-              Kỳ thi của tôi
-            </div>
           </router-link>
         </template>
 
         <!-- ==================== SYSTEM & GUIDELINES (ALL ROLES) ==================== -->
-        <div class="px-2 pt-3 pb-1">
-          <p v-if="!isCollapsed" class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-1.5">Hệ thống</p>
-          <div v-else class="h-px bg-zinc-800/80 my-2 mx-1"></div>
+        <div class="pt-2 pb-1">
+          <p v-if="!isCollapsed" class="px-2 text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Hệ thống</p>
+          <div v-else class="w-8 h-px bg-zinc-800 mx-auto my-2"></div>
         </div>
 
         <!-- Cổng thông tin (Landing) -->
         <router-link 
           to="/" 
-          class="group relative flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-zinc-800/60 hover:text-zinc-100 transition-all font-semibold text-sm text-zinc-400"
-          :class="isCollapsed ? 'justify-center px-0' : ''"
-          :title="isCollapsed ? 'Cổng thông tin & Giới thiệu' : ''"
+          class="flex items-center rounded-xl transition-all font-semibold text-sm text-zinc-400 hover:bg-zinc-800/60 hover:text-zinc-100"
+          :class="isCollapsed ? 'w-11 h-11 mx-auto justify-center p-0' : 'w-full px-3 py-2 justify-start gap-3'"
+          title="Cổng thông tin & Trang chủ"
         >
           <!-- Globe / External Icon -->
           <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -283,20 +297,15 @@
           </svg>
           <span v-if="!isCollapsed" class="truncate flex-1">Cổng thông tin</span>
           <span v-if="!isCollapsed" class="text-[10px] text-zinc-400 font-mono">Hub</span>
-
-          <!-- Tooltip when collapsed -->
-          <div v-if="isCollapsed" class="absolute left-full ml-3 px-2.5 py-1 bg-zinc-900 text-zinc-100 text-xs font-semibold rounded-lg shadow-xl border border-zinc-700 whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-50">
-            Cổng thông tin & Trang chủ
-          </div>
         </router-link>
 
         <!-- Quy chế & Hướng dẫn AI Proctoring -->
         <button 
           @click="showGuidelinesModal = true"
           type="button"
-          class="w-full text-left group relative flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-zinc-800/60 hover:text-zinc-100 transition-all font-semibold text-sm text-zinc-400 cursor-pointer"
-          :class="isCollapsed ? 'justify-center px-0' : ''"
-          :title="isCollapsed ? 'Quy chế & Hướng dẫn AI' : ''"
+          class="flex items-center rounded-xl transition-all font-semibold text-sm text-zinc-400 hover:bg-zinc-800/60 hover:text-zinc-100 cursor-pointer"
+          :class="isCollapsed ? 'w-11 h-11 mx-auto justify-center p-0' : 'w-full px-3 py-2 justify-start gap-3 text-left'"
+          title="Quy chế & Hướng dẫn AI"
         >
           <!-- BookOpen / Info Icon -->
           <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -305,11 +314,6 @@
             <path d="M12 8h.01"/>
           </svg>
           <span v-if="!isCollapsed" class="truncate flex-1">Quy chế & Hướng dẫn AI</span>
-
-          <!-- Tooltip when collapsed -->
-          <div v-if="isCollapsed" class="absolute left-full ml-3 px-2.5 py-1 bg-zinc-900 text-zinc-100 text-xs font-semibold rounded-lg shadow-xl border border-zinc-700 whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-50">
-            Quy chế & Hướng dẫn AI
-          </div>
         </button>
 
         <!-- AI Engine Status Widget (Expanded Mode) -->
@@ -331,13 +335,16 @@
       </nav>
 
       <!-- User Profile & Logout -->
-      <div class="p-2.5 border-t border-zinc-800/80 shrink-0 bg-[#090909]">
+      <div 
+        class="border-t border-zinc-800/80 shrink-0 bg-[#090909] transition-all"
+        :class="isCollapsed ? 'py-3 px-1 flex flex-col items-center gap-2' : 'p-2.5'"
+      >
         <!-- Profile Link -->
         <router-link 
           to="/profile" 
-          class="flex items-center gap-2.5 p-2 mb-1.5 rounded-xl hover:bg-zinc-800/60 cursor-pointer transition-all group"
-          :class="isCollapsed ? 'justify-center p-1.5' : ''"
-          :title="isCollapsed ? `${auth.fullName} (${auth.role === 'Teacher' ? 'Giám thị' : 'Thí sinh'})` : ''"
+          class="flex items-center rounded-xl hover:bg-zinc-800/60 cursor-pointer transition-all group"
+          :class="isCollapsed ? 'w-11 h-11 justify-center p-0 mx-auto' : 'gap-2.5 p-2 mb-1.5 w-full'"
+          :title="`${auth.fullName} (${auth.role === 'Teacher' ? 'Giám thị' : 'Thí sinh'})`"
         >
           <!-- User Avatar with Online Indicator -->
           <div class="relative shrink-0">
@@ -353,8 +360,8 @@
             >
               {{ auth.fullName?.charAt(0) || 'U' }}
             </div>
-            <!-- Online status green dot -->
-            <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-[#0a0a0a]"></span>
+            <!-- Online status green dot: positioned inside boundary -->
+            <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-[#0a0a0a]"></span>
           </div>
 
           <!-- Profile Details (Hidden when collapsed) -->
@@ -382,20 +389,15 @@
         <button 
           @click="logout" 
           type="button"
-          class="flex items-center gap-2.5 px-3 py-2 w-full rounded-xl hover:bg-rose-500/10 hover:text-rose-400 transition-all text-zinc-400 text-xs font-semibold cursor-pointer group"
-          :class="isCollapsed ? 'justify-center px-0' : ''"
-          :title="isCollapsed ? 'Đăng xuất khỏi hệ thống' : ''"
+          class="flex items-center rounded-xl hover:bg-rose-500/10 hover:text-rose-400 transition-all text-zinc-400 text-xs font-semibold cursor-pointer group"
+          :class="isCollapsed ? 'w-11 h-11 justify-center p-0 mx-auto' : 'gap-2.5 px-3 py-2 w-full'"
+          title="Đăng xuất khỏi hệ thống"
         >
           <!-- LogOut Icon -->
-          <svg class="w-4.5 h-4.5 shrink-0 group-hover:text-rose-400 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <svg class="w-5 h-5 shrink-0 group-hover:text-rose-400 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
           </svg>
           <span v-if="!isCollapsed" class="truncate group-hover:text-rose-400 transition-colors">Đăng xuất</span>
-
-          <!-- Tooltip when collapsed -->
-          <div v-if="isCollapsed" class="absolute left-full ml-3 px-2.5 py-1 bg-zinc-900 text-rose-300 text-xs font-semibold rounded-lg shadow-xl border border-zinc-700 whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-50">
-            Đăng xuất
-          </div>
         </button>
       </div>
     </aside>
@@ -483,7 +485,7 @@
 
             <button 
               @click="showExamPickerModal = false" 
-              class="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors"
+              class="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer"
             >
               <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -527,7 +529,7 @@
               <router-link 
                 to="/teacher/create-exam" 
                 @click="showExamPickerModal = false"
-                class="inline-flex items-center gap-2 mt-4 px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-xl transition-colors"
+                class="inline-flex items-center gap-2 mt-4 px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-xl transition-colors cursor-pointer"
               >
                 + Tạo đề thi mới
               </router-link>
@@ -573,7 +575,7 @@
 
               <!-- Action button -->
               <button 
-                class="shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors"
+                class="shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
                 :class="pickerTarget === 'live' ? 'bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 group-hover:bg-emerald-600 group-hover:text-white' : 'bg-blue-600/20 text-blue-400 border border-blue-500/30 group-hover:bg-blue-600 group-hover:text-white'"
               >
                 <span>{{ pickerTarget === 'live' ? 'Vào giám sát' : 'Xem phổ điểm' }}</span>
@@ -589,7 +591,7 @@
             <span>Tổng cộng {{ examsList.length }} đề thi</span>
             <button 
               @click="showExamPickerModal = false" 
-              class="px-4 py-1.5 rounded-lg text-zinc-300 hover:text-white hover:bg-zinc-800 transition-colors"
+              class="px-4 py-1.5 rounded-lg text-zinc-300 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer"
             >
               Đóng
             </button>
@@ -624,7 +626,7 @@
 
             <button 
               @click="showGuidelinesModal = false" 
-              class="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors"
+              class="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer"
             >
               <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -863,7 +865,7 @@ const logout = () => {
 </script>
 
 <style scoped>
-.custom-scrollbar::-webkit-scrollbar { width: 5px; height: 5px; }
+.custom-scrollbar::-webkit-scrollbar { width: 5px; height: 0px; }
 .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
 .custom-scrollbar::-webkit-scrollbar-thumb { background-color: #27272a; border-radius: 10px; }
 .custom-scrollbar::-webkit-scrollbar-thumb:hover { background-color: #3f3f46; }
