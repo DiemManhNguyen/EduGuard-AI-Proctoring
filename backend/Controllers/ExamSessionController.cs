@@ -457,9 +457,9 @@ namespace ProctoringApp.API.Controllers
         {
             var session = await _context.ExamSessions
                 .Include(s => s.Exam)
-                    .ThenInclude(e => e.CreatedBy)
+                    .ThenInclude(e => e!.CreatedBy)
                 .Include(s => s.Exam)
-                    .ThenInclude(e => e.Questions)
+                    .ThenInclude(e => e!.Questions)
                 .Include(s => s.User)
                 .Include(s => s.CheatingLogs)
                 .FirstOrDefaultAsync(s => s.Id == sessionId);

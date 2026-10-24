@@ -17,9 +17,9 @@
         <!-- Expanded Mode: Brand Link + Collapse Button -->
         <template v-if="!isCollapsed">
           <router-link 
-            to="/" 
+            :to="dashboardRoute" 
             class="text-white font-bold text-lg tracking-tight flex items-center gap-2.5 group overflow-hidden"
-            title="EduGuard AI Proctoring"
+            :title="auth.role === 'Teacher' ? 'Về Bảng điều khiển Giám thị' : (auth.role === 'Student' ? 'Về Kỳ thi của tôi' : 'EduGuard AI Proctoring')"
           >
             <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-blue-500/25 group-hover:scale-105 transition-all shrink-0">
               <!-- ShieldCheck Icon -->
@@ -416,7 +416,11 @@
     >
       <!-- Mobile Header -->
       <header class="md:hidden h-16 bg-white border-b border-zinc-200 flex items-center justify-between px-4 sticky top-0 z-20 shadow-xs">
-        <router-link to="/" class="flex items-center gap-2.5 font-bold text-zinc-900">
+        <router-link 
+          :to="dashboardRoute" 
+          class="flex items-center gap-2.5 font-bold text-zinc-900"
+          :title="auth.role === 'Teacher' ? 'Về Bảng điều khiển Giám thị' : (auth.role === 'Student' ? 'Về Kỳ thi của tôi' : 'EduGuard AI Proctoring')"
+        >
           <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white shadow-xs">
             <svg class="w-4.5 h-4.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
@@ -744,6 +748,13 @@ const auth = useAuthStore()
 const router = useRouter()
 const route = useRoute()
 const toast = useToast()
+
+// Điều hướng thông minh về Bảng điều khiển chính theo Role
+const dashboardRoute = computed(() => {
+  if (auth.role === 'Teacher') return '/teacher'
+  if (auth.role === 'Student') return '/student'
+  return '/'
+})
 
 // Sidebar State: Mobile open + Desktop collapse
 const isMobileMenuOpen = ref(false)
