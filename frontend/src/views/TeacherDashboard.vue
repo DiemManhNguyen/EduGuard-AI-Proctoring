@@ -309,8 +309,37 @@
                 </div>
 
                 <!-- Right: Action Buttons -->
-                <div class="flex items-center gap-2 shrink-0 self-end sm:self-auto">
-                  <!-- Action Button 1: Giám Sát Trực Tiếp -->
+                <div class="flex items-center gap-1.5 shrink-0 self-end sm:self-auto flex-wrap">
+                  <!-- Action Button 1: Xem trước -->
+                  <button 
+                    @click="openExamPreview(exam.id)"
+                    type="button"
+                    class="px-2.5 py-1.5 bg-zinc-50 hover:bg-zinc-100 text-zinc-700 border border-zinc-200/90 rounded-xl transition-all flex items-center gap-1.5 font-bold text-xs cursor-pointer shadow-2xs" 
+                    title="Xem trước toàn bộ nội dung đề thi & đáp án"
+                  >
+                    <!-- Lucide: Eye -->
+                    <svg class="w-3.5 h-3.5 text-zinc-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+                      <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                    <span>Xem trước</span>
+                  </button>
+
+                  <!-- Action Button 2: Sửa -->
+                  <router-link 
+                    :to="'/teacher/create-exam?edit=' + exam.id" 
+                    class="px-2.5 py-1.5 bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 rounded-xl transition-all flex items-center gap-1.5 font-bold text-xs cursor-pointer shadow-2xs group/btn-edit" 
+                    title="Chỉnh sửa cấu hình ca thi & câu hỏi"
+                  >
+                    <!-- Lucide: Edit3 -->
+                    <svg class="w-3.5 h-3.5 text-blue-600 group-hover/btn-edit:text-white transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 20h9"/>
+                      <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                    </svg>
+                    <span>Sửa</span>
+                  </router-link>
+
+                  <!-- Action Button 3: Giám Sát Trực Tiếp -->
                   <router-link 
                     :to="'/teacher/exam/' + exam.id + '/live'" 
                     class="px-3 py-1.5 bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 rounded-xl transition-all flex items-center gap-1.5 font-bold text-xs cursor-pointer shadow-2xs group/btn" 
@@ -324,7 +353,7 @@
                     <span>Giám sát</span>
                   </router-link>
 
-                  <!-- Action Button 2: Bảng điểm & Khảo thí -->
+                  <!-- Action Button 4: Bảng điểm & Khảo thí -->
                   <router-link 
                     :to="'/teacher/exam/' + exam.id + '/leaderboard'" 
                     class="px-3 py-1.5 bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl transition-all flex items-center gap-1.5 font-bold text-xs cursor-pointer shadow-2xs group/btn2" 
@@ -338,6 +367,23 @@
                     </svg>
                     <span>Bảng điểm</span>
                   </router-link>
+
+                  <!-- Action Button 5: Xóa đề thi -->
+                  <button 
+                    @click="confirmDeleteExam(exam)"
+                    type="button"
+                    class="p-1.5 bg-zinc-50 hover:bg-rose-50 text-zinc-400 hover:text-rose-600 border border-zinc-200 hover:border-rose-200 rounded-xl transition-all flex items-center justify-center cursor-pointer shadow-2xs" 
+                    title="Xóa đề thi này"
+                  >
+                    <!-- Lucide: Trash2 -->
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M3 6h18"/>
+                      <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+                      <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                      <line x1="10" x2="10" y1="11" y2="17"/>
+                      <line x1="14" x2="14" y1="11" y2="17"/>
+                    </svg>
+                  </button>
                 </div>
               </div>
 
@@ -682,6 +728,183 @@
           </svg>
         </router-link>
       </div>
+      <!-- ==================== EXAM PREVIEW MODAL ==================== -->
+      <Teleport to="body">
+        <div 
+          v-if="showPreviewModal" 
+          class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/75 backdrop-blur-sm transition-opacity"
+          @click.self="showPreviewModal = false"
+        >
+          <div class="bg-white rounded-3xl w-full max-w-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden border border-zinc-200 animate-in fade-in zoom-in-95 duration-150">
+            
+            <!-- Modal Header -->
+            <div class="p-6 border-b border-zinc-100 bg-zinc-50/70 flex items-start justify-between gap-4">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 mb-2 flex-wrap">
+                  <span class="font-mono text-xs font-bold text-zinc-700 bg-zinc-200/80 px-2.5 py-0.5 rounded-lg border border-zinc-300">
+                    PIN: {{ previewExamData?.accessCode }}
+                  </span>
+                  <span class="text-xs font-bold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-lg border border-blue-200">
+                    {{ previewExamData?.durationMinutes }} phút
+                  </span>
+                  <span v-if="previewExamData?.shuffleQuestions" class="text-xs font-semibold text-zinc-600 bg-white px-2 py-0.5 rounded-lg border border-zinc-200">
+                    Xáo trộn câu hỏi
+                  </span>
+                  <span v-if="previewExamData?.requireWhitelist" class="text-xs font-semibold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-lg border border-purple-200">
+                    Khóa Whitelist
+                  </span>
+                </div>
+                <h2 class="text-xl font-black text-zinc-900 tracking-tight">
+                  {{ previewExamData?.title }}
+                </h2>
+                <p class="text-xs text-zinc-500 mt-1">
+                  {{ previewExamData?.description || 'Không có mô tả bổ sung' }} • Tổng cộng {{ previewExamData?.questions?.length || 0 }} câu hỏi
+                </p>
+              </div>
+
+              <button 
+                @click="showPreviewModal = false"
+                class="w-8 h-8 rounded-xl flex items-center justify-center text-zinc-400 hover:text-zinc-700 hover:bg-zinc-200/60 transition-colors cursor-pointer shrink-0"
+              >
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <!-- Modal Body: Questions List -->
+            <div class="flex-1 overflow-y-auto p-6 space-y-4 custom-scrollbar bg-zinc-50/30">
+              <div v-if="isPreviewLoading" class="flex flex-col items-center justify-center py-16 text-zinc-400 space-y-3">
+                <svg class="w-7 h-7 animate-spin text-blue-600" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                </svg>
+                <span class="text-sm font-semibold">Đang tải chi tiết đề thi...</span>
+              </div>
+
+              <div v-else-if="!previewExamData?.questions || previewExamData.questions.length === 0" class="text-center py-16">
+                <div class="w-12 h-12 rounded-2xl bg-zinc-100 flex items-center justify-center text-zinc-400 mx-auto mb-2">
+                  <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                </div>
+                <p class="text-zinc-500 font-semibold text-sm">Đề thi này hiện chưa có câu hỏi nào.</p>
+              </div>
+
+              <div 
+                v-else 
+                v-for="(q, idx) in previewExamData.questions" 
+                :key="q.id || idx"
+                class="p-5 bg-white rounded-2xl border border-zinc-200 shadow-2xs space-y-3"
+              >
+                <div class="flex items-start justify-between gap-3">
+                  <h4 class="font-bold text-sm text-zinc-900 leading-snug">
+                    <span class="text-blue-600 font-black mr-1.5">Câu {{ Number(idx) + 1 }}:</span>
+                    {{ q.content }}
+                  </h4>
+                  <span class="shrink-0 text-[11px] font-mono font-bold text-zinc-500 bg-zinc-100 px-2 py-0.5 rounded-md">
+                    {{ q.points || 1 }} điểm
+                  </span>
+                </div>
+
+                <!-- Options Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-1">
+                  <div 
+                    v-for="(opt, optIdx) in parseOptions(q.optionsJSON)" 
+                    :key="optIdx"
+                    class="p-2.5 rounded-xl border transition-all flex items-center justify-between gap-2"
+                    :class="isCorrectOption(opt, q.correctAnswer) ? 'bg-emerald-50/80 border-emerald-300 text-emerald-950 font-bold' : 'bg-zinc-50/50 border-zinc-200/80 text-zinc-700'"
+                  >
+                    <span class="truncate">{{ opt }}</span>
+                    <span v-if="isCorrectOption(opt, q.correctAnswer)" class="text-[10px] font-black uppercase text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded shrink-0">
+                      Đúng
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="p-4 bg-white border-t border-zinc-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <span class="text-xs text-zinc-500 font-medium">
+                Khung giờ thi: {{ formatDateTime(previewExamData?.startTime) }} &rarr; {{ formatDateTime(previewExamData?.endTime) }}
+              </span>
+              <div class="flex items-center gap-2">
+                <router-link 
+                  :to="'/teacher/create-exam?edit=' + previewExamData?.id"
+                  class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 shadow-2xs"
+                >
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 20h9"/>
+                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                  </svg>
+                  <span>Chỉnh sửa đề thi</span>
+                </router-link>
+                <button 
+                  @click="showPreviewModal = false"
+                  class="px-4 py-2 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 rounded-xl text-xs font-bold transition-colors cursor-pointer"
+                >
+                  Đóng
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </Teleport>
+
+      <!-- ==================== DELETE EXAM CONFIRMATION MODAL ==================== -->
+      <Teleport to="body">
+        <div 
+          v-if="showDeleteModal" 
+          class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/75 backdrop-blur-sm transition-opacity"
+          @click.self="showDeleteModal = false"
+        >
+          <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl border border-zinc-200 space-y-4 animate-in fade-in zoom-in-95 duration-150">
+            <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 border border-rose-100 flex items-center justify-center mx-auto">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 6h18"/>
+                <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+                <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                <line x1="10" x2="10" y1="11" y2="17"/>
+                <line x1="14" x2="14" y1="11" y2="17"/>
+              </svg>
+            </div>
+
+            <div class="text-center">
+              <h3 class="text-lg font-black text-zinc-900">Xác nhận xóa đề thi?</h3>
+              <p class="text-xs text-zinc-600 mt-1.5 leading-relaxed">
+                Bạn có chắc chắn muốn xóa vĩnh viễn đề thi <strong class="text-zinc-900">"{{ examToDelete?.title }}"</strong> (Mã PIN: <span class="font-mono font-bold text-zinc-800">{{ examToDelete?.accessCode }}</span>)?
+              </p>
+              <p class="text-[11px] text-rose-700 font-medium bg-rose-50 border border-rose-200/80 p-3 rounded-xl mt-3 text-left">
+                ⚠️ <strong>Cảnh báo:</strong> Toàn bộ câu hỏi, lịch sử làm bài và bằng chứng gian lận liên kết với đề thi này sẽ bị xóa khỏi hệ thống.
+              </p>
+            </div>
+
+            <div class="flex items-center gap-2 pt-2">
+              <button 
+                @click="showDeleteModal = false"
+                type="button"
+                class="flex-1 py-2.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 rounded-xl text-xs font-bold transition-colors cursor-pointer"
+              >
+                Hủy bỏ
+              </button>
+              <button 
+                @click="handleExecuteDelete"
+                type="button"
+                :disabled="isDeleting"
+                class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 shadow-2xs"
+              >
+                <svg v-if="isDeleting" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                </svg>
+                <span>{{ isDeleting ? 'Đang xóa...' : 'Xóa vĩnh viễn' }}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </Teleport>
+
     </div>
   </MainLayout>
 </template>
@@ -710,6 +933,95 @@ const copyPin = (pin: string) => {
   if (!pin) return
   navigator.clipboard.writeText(pin)
   toast.success(`Đã sao chép mã phòng ${pin} vào clipboard!`)
+}
+
+// ==================== EXAM PREVIEW MODAL STATE ====================
+const showPreviewModal = ref(false)
+const isPreviewLoading = ref(false)
+const previewExamData = ref<any>(null)
+
+const openExamPreview = async (examId: number) => {
+  showPreviewModal.value = true
+  isPreviewLoading.value = true
+  previewExamData.value = null
+  try {
+    const res = await api.get(`/Exam/${examId}`)
+    previewExamData.value = res.data
+  } catch (err: any) {
+    console.error('Failed to fetch exam details for preview:', err)
+    toast.error('Không thể tải chi tiết đề thi.')
+    showPreviewModal.value = false
+  } finally {
+    isPreviewLoading.value = false
+  }
+}
+
+const parseOptions = (optionsJSON: any): string[] => {
+  if (!optionsJSON) return []
+  if (Array.isArray(optionsJSON)) return optionsJSON
+  try {
+    const parsed = JSON.parse(optionsJSON)
+    return Array.isArray(parsed) ? parsed : []
+  } catch {
+    return []
+  }
+}
+
+const isCorrectOption = (opt: string, correctAnswer: string): boolean => {
+  if (!opt || !correctAnswer) return false
+  const trimmedOpt = opt.trim().toLowerCase()
+  const trimmedAns = correctAnswer.trim().toLowerCase()
+  if (trimmedOpt === trimmedAns) return true
+  const prefixMatch = trimmedOpt.match(/^([a-d])\s*[\.:\)]\s*(.*)$/i)
+  if (prefixMatch) {
+    const letter = prefixMatch[1]
+    const text = prefixMatch[2].trim()
+    if (letter === trimmedAns || text === trimmedAns) return true
+  }
+  return false
+}
+
+const formatDateTime = (dateStr?: string) => {
+  if (!dateStr) return '---'
+  try {
+    return new Date(dateStr).toLocaleString('vi-VN', {
+      hour: '2-digit',
+      minute: '2-digit',
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric'
+    })
+  } catch {
+    return dateStr
+  }
+}
+
+// ==================== EXAM DELETE MODAL STATE ====================
+const showDeleteModal = ref(false)
+const examToDelete = ref<any>(null)
+const isDeleting = ref(false)
+
+const confirmDeleteExam = (exam: any) => {
+  examToDelete.value = exam
+  showDeleteModal.value = true
+}
+
+const handleExecuteDelete = async () => {
+  if (!examToDelete.value) return
+  isDeleting.value = true
+  try {
+    await api.delete(`/Exam/${examToDelete.value.id}`)
+    toast.success(`Đã xóa vĩnh viễn đề thi "${examToDelete.value.title}" thành công!`)
+    showDeleteModal.value = false
+    examToDelete.value = null
+    await fetchData() // Cập nhật lại danh sách sau khi xóa
+  } catch (err: any) {
+    console.error('Failed to delete exam:', err)
+    const msg = err?.response?.data?.message || 'Không thể xóa đề thi này.'
+    toast.error(msg)
+  } finally {
+    isDeleting.value = false
+  }
 }
 
 // Exam Status Helper

@@ -288,6 +288,122 @@ namespace ProctoringApp.API.Controllers
             return CreatedAtAction(nameof(GetExam), new { id = exam.Id }, exam);
         }
 
+        public class UpdateExamDto : CreateExamDto
+        {
+            public List<UpdateQuestionDto>? Questions { get; set; }
+        }
+
+        public class UpdateQuestionDto
+        {
+            public int? Id { get; set; }
+            public string Content { get; set; } = string.Empty;
+            public string OptionsJSON { get; set; } = string.Empty;
+            public string CorrectAnswer { get; set; } = string.Empty;
+            public int Points { get; set; } = 1;
+        }
+
+        [HttpPut("{id}")]
+        [Authorize(Roles = "Teacher,Admin")]
+        public async Task<IActionResult> UpdateExam(int id, [FromBody] UpdateExamDto dto)
+        {
+            var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var role = User.FindFirstValue(ClaimTypes.Role);
+            if (!int.TryParse(userIdStr, out int userId)) return Unauthorized();
+
+            var exam = await _context.Exams
+                .Include(e => e.Questions)
+                .FirstOrDefaultAsync(e => e.Id == id);
+
+            if (exam == null) return NotFound(new { Message = "Đề thi không tồn tại!" });
+
+            if (role != "Admin" && exam.CreatedById != userId)
+            {
+                return Forbid();
+            }
+
+            exam.Title = dto.Title;
+            exam.Description = dto.Description;
+            exam.StartTime = dto.StartTime;
+            exam.EndTime = dto.EndTime;
+            exam.DurationMinutes = dto.DurationMinutes;
+            exam.LateToleranceMinutes = dto.LateToleranceMinutes >= 0 ? dto.LateToleranceMinutes : 0;
+            exam.ShuffleQuestions = dto.ShuffleQuestions;
+            exam.ShuffleOptions = dto.ShuffleOptions;
+            exam.RequireWhitelist = dto.RequireWhitelist;
+
+            // Nếu người dùng cập nhật lại danh sách câu hỏi
+            if (dto.Questions != null && dto.Questions.Any())
+            {
+                if (exam.Questions.Any())
+                {
+                    _context.Questions.RemoveRange(exam.Questions);
+                }
+
+                foreach (var q in dto.Questions)
+                {
+                    _context.Questions.Add(new Question
+                    {
+                        ExamId = exam.Id,
+                        Content = q.Content,
+                        OptionsJSON = q.OptionsJSON,
+                        CorrectAnswer = q.CorrectAnswer,
+                        Points = q.Points > 0 ? q.Points : 1
+                    });
+                }
+            }
+
+            await _context.SaveChangesAsync();
+            return Ok(new { Message = "Cập nhật đề thi thành công!", Exam = exam });
+        }
+
+        [HttpDelete("{id}")]
+        [Authorize(Roles = "Teacher,Admin")]
+        public async Task<IActionResult> DeleteExam(int id)
+        {
+            var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var role = User.FindFirstValue(ClaimTypes.Role);
+            if (!int.TryParse(userIdStr, out int userId)) return Unauthorized();
+
+            var exam = await _context.Exams
+                .Include(e => e.Questions)
+                .Include(e => e.Enrollments)
+                .Include(e => e.Whitelists)
+                .FirstOrDefaultAsync(e => e.Id == id);
+
+            if (exam == null) return NotFound(new { Message = "Đề thi không tồn tại!" });
+
+            if (role != "Admin" && exam.CreatedById != userId)
+            {
+                return Forbid();
+            }
+
+            // Xóa triệt để các phiên thi và nhật ký vi phạm liên kết
+            var sessions = await _context.ExamSessions
+                .Where(s => s.ExamId == id)
+                .Include(s => s.CheatingLogs)
+                .Include(s => s.StudentAnswers)
+                .ToListAsync();
+
+            if (sessions.Any())
+            {
+                foreach (var s in sessions)
+                {
+                    if (s.CheatingLogs.Any()) _context.CheatingLogs.RemoveRange(s.CheatingLogs);
+                    if (s.StudentAnswers.Any()) _context.StudentAnswers.RemoveRange(s.StudentAnswers);
+                }
+                _context.ExamSessions.RemoveRange(sessions);
+            }
+
+            if (exam.Questions.Any()) _context.Questions.RemoveRange(exam.Questions);
+            if (exam.Enrollments.Any()) _context.ExamEnrollments.RemoveRange(exam.Enrollments);
+            if (exam.Whitelists.Any()) _context.ExamWhitelists.RemoveRange(exam.Whitelists);
+
+            _context.Exams.Remove(exam);
+            await _context.SaveChangesAsync();
+
+            return Ok(new { Message = "Đã xóa đề thi thành công!" });
+        }
+
         [HttpGet("{id}/leaderboard")]
         [Authorize(Roles = "Teacher,Admin")]
         public async Task<IActionResult> GetLeaderboard(int id)
