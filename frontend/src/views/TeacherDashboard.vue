@@ -397,14 +397,7 @@
           <!-- Card Footer -->
           <div class="px-6 py-3.5 bg-zinc-50 border-t border-zinc-100 flex items-center justify-between text-xs text-zinc-500 font-semibold">
             <span>Hiển thị <strong>{{ filteredExams.length }}</strong> trên tổng số <strong>{{ exams.length }}</strong> đề thi</span>
-            <router-link to="/teacher/create-exam" class="text-blue-600 hover:underline font-bold flex items-center gap-1">
-              <!-- Lucide: Plus -->
-              <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="12" x2="12" y1="5" y2="19"/>
-                <line x1="5" x2="19" y1="12" y2="12"/>
-              </svg>
-              Tạo thêm đề thi mới
-            </router-link>
+            <span class="text-zinc-400 font-normal">Khảo thí AI EduGuard</span>
           </div>
         </div>
 
