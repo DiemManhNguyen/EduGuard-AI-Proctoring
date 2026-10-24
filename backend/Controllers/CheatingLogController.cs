@@ -62,9 +62,9 @@ namespace ProctoringApp.API.Controllers
             // Includes ExamSession -> User and Exam to give frontend rich context
             var logs = await _context.CheatingLogs
                 .Include(l => l.ExamSession)
-                    .ThenInclude(es => es.User)
+                    .ThenInclude(es => es!.User)
                 .Include(l => l.ExamSession)
-                    .ThenInclude(es => es.Exam)
+                    .ThenInclude(es => es!.Exam)
                 .OrderByDescending(l => l.CreatedAt)
                 .Select(l => new {
                     l.Id,

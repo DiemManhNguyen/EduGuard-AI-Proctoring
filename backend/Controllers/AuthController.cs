@@ -172,9 +172,8 @@ namespace ProctoringApp.API.Controllers
         }
 
         private string GenerateJwtToken(User user)
-
         {
-            var jwtKey = _configuration["Jwt:Key"];
+            var jwtKey = _configuration["Jwt:Key"] ?? "EduGuard_Super_Secret_Jwt_Security_Key_2027_DATN_Default!";
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey));
             var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
