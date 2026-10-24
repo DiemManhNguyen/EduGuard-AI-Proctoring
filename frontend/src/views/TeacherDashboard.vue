@@ -535,18 +535,21 @@
             </div>
 
             <!-- 3. AI Proctoring Active Security Modules Grid (Standard Lucide Enterprise Icons) -->
-            <div class="pt-3 border-t border-zinc-100">
-              <h3 class="text-xs font-bold text-zinc-700 uppercase tracking-wider mb-2.5">
-                Trạng thái an ninh khảo thí
+            <div class="pt-4 border-t border-zinc-100">
+              <h3 class="text-xs font-bold text-zinc-700 uppercase tracking-wider mb-3 flex items-center justify-between">
+                <span>Trạng thái an ninh khảo thí</span>
+                <span class="text-[10px] font-mono text-emerald-600 font-bold bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                  4/4 SẴN SÀNG
+                </span>
               </h3>
               
-              <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="grid grid-cols-2 gap-2.5 text-xs">
                 <!-- Module 1: Face AI -->
-                <div class="p-2.5 rounded-xl bg-zinc-50 border border-zinc-200/80 flex items-center justify-between hover:bg-zinc-100/60 transition-colors">
-                  <div class="flex items-center gap-2">
-                    <div class="w-6 h-6 rounded-lg bg-emerald-100/80 text-emerald-700 flex items-center justify-center shrink-0">
+                <div class="p-3 rounded-2xl bg-zinc-50/80 hover:bg-zinc-100/80 border border-zinc-200/90 transition-all flex flex-col justify-between gap-2.5 group">
+                  <div class="flex items-center justify-between">
+                    <div class="w-8 h-8 rounded-xl bg-emerald-100/70 text-emerald-700 flex items-center justify-center transition-transform group-hover:scale-105 shrink-0">
                       <!-- Lucide: ScanFace -->
-                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M3 7V5a2 2 0 0 1 2-2h2"/>
                         <path d="M17 3h2a2 2 0 0 1 2 2v2"/>
                         <path d="M21 17v2a2 2 0 0 1-2 2h-2"/>
@@ -556,53 +559,77 @@
                         <line x1="15" x2="15.01" y1="9" y2="9"/>
                       </svg>
                     </div>
-                    <span class="font-semibold text-zinc-800 text-[11px]">Face AI</span>
+                    <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0 whitespace-nowrap">
+                      <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                      Sẵn sàng
+                    </span>
                   </div>
-                  <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">Sẵn sàng</span>
+                  <div>
+                    <p class="font-bold text-zinc-900 text-xs">Face AI</p>
+                    <p class="text-[10px] text-zinc-500 font-medium truncate mt-0.5">Đối soát sinh trắc</p>
+                  </div>
                 </div>
 
                 <!-- Module 2: Tab Lock -->
-                <div class="p-2.5 rounded-xl bg-zinc-50 border border-zinc-200/80 flex items-center justify-between hover:bg-zinc-100/60 transition-colors">
-                  <div class="flex items-center gap-2">
-                    <div class="w-6 h-6 rounded-lg bg-blue-100/80 text-blue-700 flex items-center justify-center shrink-0">
+                <div class="p-3 rounded-2xl bg-zinc-50/80 hover:bg-zinc-100/80 border border-zinc-200/90 transition-all flex flex-col justify-between gap-2.5 group">
+                  <div class="flex items-center justify-between">
+                    <div class="w-8 h-8 rounded-xl bg-blue-100/70 text-blue-700 flex items-center justify-center transition-transform group-hover:scale-105 shrink-0">
                       <!-- Lucide: Shield -->
-                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
                       </svg>
                     </div>
-                    <span class="font-semibold text-zinc-800 text-[11px]">Tab Lock</span>
+                    <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 shrink-0 whitespace-nowrap">
+                      <span class="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse"></span>
+                      Kích hoạt
+                    </span>
                   </div>
-                  <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">Kích hoạt</span>
+                  <div>
+                    <p class="font-bold text-zinc-900 text-xs">Tab Lock</p>
+                    <p class="text-[10px] text-zinc-500 font-medium truncate mt-0.5">Khóa toàn màn hình</p>
+                  </div>
                 </div>
 
                 <!-- Module 3: Web Audio -->
-                <div class="p-2.5 rounded-xl bg-zinc-50 border border-zinc-200/80 flex items-center justify-between hover:bg-zinc-100/60 transition-colors">
-                  <div class="flex items-center gap-2">
-                    <div class="w-6 h-6 rounded-lg bg-amber-100/80 text-amber-700 flex items-center justify-center shrink-0">
+                <div class="p-3 rounded-2xl bg-zinc-50/80 hover:bg-zinc-100/80 border border-zinc-200/90 transition-all flex flex-col justify-between gap-2.5 group">
+                  <div class="flex items-center justify-between">
+                    <div class="w-8 h-8 rounded-xl bg-amber-100/70 text-amber-700 flex items-center justify-center transition-transform group-hover:scale-105 shrink-0">
                       <!-- Lucide: Mic -->
-                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
                         <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
                         <line x1="12" x2="12" y1="19" y2="22"/>
                       </svg>
                     </div>
-                    <span class="font-semibold text-zinc-800 text-[11px]">Web Audio</span>
+                    <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 shrink-0 whitespace-nowrap">
+                      <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+                      Hoạt động
+                    </span>
                   </div>
-                  <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">Hoạt động</span>
+                  <div>
+                    <p class="font-bold text-zinc-900 text-xs">Web Audio</p>
+                    <p class="text-[10px] text-zinc-500 font-medium truncate mt-0.5">Lọc tạp âm gian lận</p>
+                  </div>
                 </div>
 
                 <!-- Module 4: CRI Engine -->
-                <div class="p-2.5 rounded-xl bg-zinc-50 border border-zinc-200/80 flex items-center justify-between hover:bg-zinc-100/60 transition-colors">
-                  <div class="flex items-center gap-2">
-                    <div class="w-6 h-6 rounded-lg bg-purple-100/80 text-purple-700 flex items-center justify-center shrink-0">
+                <div class="p-3 rounded-2xl bg-zinc-50/80 hover:bg-zinc-100/80 border border-zinc-200/90 transition-all flex flex-col justify-between gap-2.5 group">
+                  <div class="flex items-center justify-between">
+                    <div class="w-8 h-8 rounded-xl bg-purple-100/70 text-purple-700 flex items-center justify-center transition-transform group-hover:scale-105 shrink-0">
                       <!-- Lucide: Activity -->
-                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
                       </svg>
                     </div>
-                    <span class="font-semibold text-zinc-800 text-[11px]">CRI Engine</span>
+                    <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-50 text-purple-700 border border-purple-200 shrink-0 whitespace-nowrap">
+                      <span class="w-1.5 h-1.5 rounded-full bg-purple-500 animate-pulse"></span>
+                      Chuẩn hóa
+                    </span>
                   </div>
-                  <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">Chuẩn hóa</span>
+                  <div>
+                    <p class="font-bold text-zinc-900 text-xs">CRI Engine</p>
+                    <p class="text-[10px] text-zinc-500 font-medium truncate mt-0.5">Chỉ số rủi ro gian lận</p>
+                  </div>
                 </div>
               </div>
             </div>
