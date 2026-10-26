@@ -294,12 +294,18 @@
                   title="Nhấn để phóng to ảnh chụp vi phạm"
                 >
                   <img :src="s.latestLog.snapshotUrl" class="w-full h-full object-cover" />
+                  <span v-if="s.latestLog.evidenceSource" class="absolute bottom-0 inset-x-0 bg-black/75 text-white text-[7px] text-center font-bold">
+                    {{ s.latestLog.evidenceSource === 'screen' ? 'Màn hình' : 'Webcam' }}
+                  </span>
                   <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-[10px] font-bold">
                     Xem
                   </div>
                 </div>
                 <div class="flex-1 min-w-0">
-                  <p class="font-bold text-rose-900 truncate text-[11px]">{{ s.latestLog.cheatingType }}</p>
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <p class="font-bold text-rose-900 truncate text-[11px]">{{ s.latestLog.cheatingType }}</p>
+                    <span v-if="s.latestLog.audioUrl" class="text-[9px] bg-indigo-100 text-indigo-700 px-1 py-0.2 rounded font-bold shrink-0">Audio</span>
+                  </div>
                   <p class="text-rose-600 text-[10px] font-mono">{{ formatTime(s.latestLog.createdAt) }}</p>
                 </div>
               </div>
@@ -537,15 +543,33 @@
               class="w-20 h-14 bg-zinc-200 rounded-lg overflow-hidden border border-zinc-300 shrink-0 cursor-pointer relative group"
             >
               <img :src="log.snapshotUrl" class="w-full h-full object-cover" />
+              <span v-if="log.evidenceSource" class="absolute bottom-0 inset-x-0 bg-black/70 text-white text-[8px] text-center font-bold py-0.5">
+                {{ log.evidenceSource === 'screen' ? 'Màn hình' : 'Webcam' }}
+              </span>
               <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-[10px] font-bold">
                 Phóng to
               </div>
             </div>
             <div class="flex-1 min-w-0">
-              <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-100 text-rose-800 mb-1">
-                {{ log.cheatingType }}
-              </span>
+              <div class="flex items-center gap-1.5 flex-wrap mb-1">
+                <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-100 text-rose-800">
+                  {{ log.cheatingType }}
+                </span>
+                <span 
+                  v-if="log.evidenceSource" 
+                  class="text-[10px] px-1.5 py-0.5 rounded border font-semibold"
+                  :class="log.evidenceSource === 'screen' ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-zinc-100 text-zinc-700 border-zinc-300'"
+                >
+                  {{ log.evidenceSource === 'screen' ? 'Màn hình' : 'Webcam' }}
+                </span>
+              </div>
               <p class="text-xs text-zinc-500 font-mono">{{ new Date(log.createdAt).toLocaleString('vi-VN') }}</p>
+              
+              <!-- Audio player if audio clip is present -->
+              <div v-if="log.audioUrl" class="mt-2 flex items-center gap-2 bg-indigo-50/80 p-1.5 rounded-lg border border-indigo-200">
+                <audio :src="log.audioUrl.startsWith('http') ? log.audioUrl : 'http://localhost:5038' + log.audioUrl" controls class="h-6 w-full max-w-[240px]"></audio>
+                <span class="text-[10px] text-indigo-700 font-semibold shrink-0">File ghi âm</span>
+              </div>
             </div>
           </div>
         </div>

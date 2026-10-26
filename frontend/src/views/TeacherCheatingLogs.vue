@@ -544,6 +544,16 @@
                       class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
                       alt="Ảnh vi phạm"
                     />
+                    
+                    <!-- Evidence Source Badge on thumbnail -->
+                    <div 
+                      v-if="log.evidenceSource"
+                      class="absolute top-1 left-1 px-1.5 py-0.5 rounded text-[9px] font-bold z-10 shadow-xs"
+                      :class="log.evidenceSource === 'screen' ? 'bg-blue-600 text-white' : 'bg-zinc-800 text-zinc-100'"
+                    >
+                      {{ log.evidenceSource === 'screen' ? 'Màn hình' : 'Webcam' }}
+                    </div>
+
                     <!-- Overlay on hover -->
                     <div 
                       v-if="log.snapshotUrl && !imageErrors[log.id]"
@@ -591,13 +601,44 @@
 
                 <!-- Violation Type column -->
                 <td class="py-3.5 px-6">
-                  <span 
-                    class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs sm:text-sm font-semibold border"
-                    :class="isFaceType(log.cheatingType) ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-amber-50 text-amber-800 border-amber-200'"
-                  >
-                    <span class="w-1.5 h-1.5 rounded-full" :class="isFaceType(log.cheatingType) ? 'bg-rose-500' : 'bg-amber-500'"></span>
-                    {{ log.cheatingType }}
-                  </span>
+                  <div class="flex flex-col gap-1.5 items-start">
+                    <span 
+                      class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs sm:text-sm font-semibold border"
+                      :class="isFaceType(log.cheatingType) ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-amber-50 text-amber-800 border-amber-200'"
+                    >
+                      <span class="w-1.5 h-1.5 rounded-full" :class="isFaceType(log.cheatingType) ? 'bg-rose-500' : 'bg-amber-500'"></span>
+                      {{ log.cheatingType }}
+                    </span>
+
+                    <div class="flex items-center gap-1.5">
+                      <!-- Evidence source badge -->
+                      <span 
+                        v-if="log.evidenceSource"
+                        class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium border"
+                        :class="log.evidenceSource === 'screen' ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-zinc-100 text-zinc-700 border-zinc-200'"
+                      >
+                        <svg v-if="log.evidenceSource === 'screen'" class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                        </svg>
+                        <svg v-else class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                        </svg>
+                        {{ log.evidenceSource === 'screen' ? 'Màn hình' : 'Webcam' }}
+                      </span>
+
+                      <!-- Audio badge if available -->
+                      <span 
+                        v-if="log.audioUrl"
+                        class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200"
+                        title="Có kèm file ghi âm tiếng nói / nghi vấn nhắc bài"
+                      >
+                        <svg class="w-3 h-3 text-indigo-600 animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                        </svg>
+                        Ghi âm 5s
+                      </span>
+                    </div>
+                  </div>
                 </td>
 
                 <!-- Time column -->
@@ -948,7 +989,7 @@
                   </div>
                   <div class="w-full text-center mt-2.5">
                     <span class="inline-block px-2.5 py-1 rounded-md text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30">
-                      1. Bằng chứng vi phạm (AI Snap)
+                      1. Bằng chứng vi phạm ({{ selectedLog.evidenceSource === 'screen' ? 'Ảnh Màn hình' : 'Webcam Thí sinh' }})
                     </span>
                     <p class="text-xs font-mono text-zinc-300 mt-1">
                       {{ new Date(selectedLog.createdAt).toLocaleTimeString('vi-VN') }}
@@ -1004,6 +1045,22 @@
               </div>
             </div>
 
+            <!-- Bằng chứng âm thanh (Audio clip if available) -->
+            <div v-if="selectedLog.audioUrl" class="bg-indigo-50/90 border border-indigo-200 rounded-2xl p-4 flex flex-col gap-2 shadow-2xs">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2 text-indigo-900 font-bold text-sm">
+                  <svg class="w-5 h-5 text-indigo-600 animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+                  </svg>
+                  <span>Bằng chứng âm thanh (Ghi âm giọng nói / nghi vấn nhắc bài):</span>
+                </div>
+                <span class="text-xs px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-semibold border border-indigo-200">
+                  5s Clip VAD
+                </span>
+              </div>
+              <audio :src="'http://localhost:5038' + selectedLog.audioUrl" controls class="w-full mt-1 accent-indigo-600"></audio>
+            </div>
+
             <!-- Detail Grid -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-zinc-50 p-5 rounded-2xl border border-zinc-200 text-sm">
               <div>
@@ -1022,6 +1079,13 @@
                 <span class="inline-flex items-center gap-1.5 font-bold text-base text-rose-600">
                   <span class="w-2 h-2 rounded-full bg-rose-500"></span>
                   {{ selectedLog.cheatingType }}
+                </span>
+              </div>
+
+              <div>
+                <span class="text-zinc-500 block text-xs uppercase font-bold tracking-wider">Nguồn bằng chứng:</span>
+                <span class="inline-flex items-center gap-1.5 font-bold text-sm" :class="selectedLog.evidenceSource === 'screen' ? 'text-blue-700' : 'text-zinc-800'">
+                  {{ selectedLog.evidenceSource === 'screen' ? 'Chụp Màn hình vi tính' : 'Chụp từ Webcam trực diện' }}
                 </span>
               </div>
 

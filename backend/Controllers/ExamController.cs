@@ -558,12 +558,16 @@ namespace ProctoringApp.API.Controllers
                         l.Id,
                         l.CheatingType,
                         l.SnapshotUrl,
+                        l.AudioUrl,
+                        l.EvidenceSource,
                         l.CreatedAt
                     }).FirstOrDefault(),
                     RecentLogs = logs.Take(5).Select(l => new {
                         l.Id,
                         l.CheatingType,
                         l.SnapshotUrl,
+                        l.AudioUrl,
+                        l.EvidenceSource,
                         l.CreatedAt
                     }).ToList()
                 };

@@ -684,6 +684,8 @@
             <div class="relative rounded-xl overflow-hidden bg-black aspect-video border border-zinc-200 shadow-inner">
               <video ref="videoRef" autoplay muted playsinline class="w-full h-full object-cover"></video>
               <canvas ref="canvasRef" class="absolute inset-0 w-full h-full object-cover"></canvas>
+              <!-- Hidden Video for Screen Share Stream (Used for forensic screen capture on tab leave) -->
+              <video ref="screenVideoRef" autoplay muted playsinline class="hidden"></video>
             </div>
 
             <!-- Real-time AI Status Indicator -->
@@ -921,17 +923,27 @@ const statusMessage = ref('Đang khởi động camera AI...')
 let currentSessionId = 0
 let lastLogTime = 0
 
-// Anti-Cheat Engine & Fullscreen State
+// Anti-Cheat Engine, Fullscreen & Screen Share State
 const isFullscreen = ref(true)
 const isAntiCheatActive = ref(false)
 let startupGraceTimer: any = null
 let lastViolationTimestamp = 0
 const VIOLATION_DEBOUNCE_MS = 3500 // 3.5s cooldown giữa 2 vi phạm để chống phạt chùm
 
+// Screen Share Stream (chụp toàn màn hình khi rời tab / chuyển app)
+const screenVideoRef = ref<HTMLVideoElement | null>(null)
+let screenStream: MediaStream | null = null
+const isScreenShareActive = ref(false)
+
+// Audio Evidence Buffer (Ghi âm 5-6s làm bằng chứng khi có tiếng nói / thì thầm)
+let mediaRecorder: MediaRecorder | null = null
+let audioChunksBuffer: Blob[] = []
+
 // Smart AI Debounce Filters (Chống bắt oan)
 let consecutiveNoFaceCount = 0      // Cần >= 4s liên tục mất mặt mới log
 let consecutiveMultiFaceCount = 0   // Cần >= 3s liên tục nhiều người mới log
 let consecutiveLoudCount = 0        // Cần >= 2 chu kỳ âm thanh lớn mới log
+let consecutiveTurnHeadCount = 0    // Cần >= 3s liên tục quay đầu nghe nhắc bài mới log
 let faceDetectionInterval: any = null
 
 // Web Audio Detection
@@ -1445,6 +1457,29 @@ const captureAndStartExam = async () => {
   }
 
   stopCheckinCamera()
+
+  // Yêu cầu cấp quyền Chia sẻ Toàn bộ màn hình TRƯỚC KHI vào Toàn màn hình
+  // Giúp chụp ảnh bằng chứng chính xác nội dung tab khác / ứng dụng khác khi thí sinh vi phạm
+  try {
+    screenStream = await navigator.mediaDevices.getDisplayMedia({
+      video: { displaySurface: 'monitor' },
+      audio: false
+    })
+    isScreenShareActive.value = true
+    if (screenVideoRef.value) {
+      screenVideoRef.value.srcObject = screenStream
+    }
+    screenStream.getVideoTracks()[0].onended = () => {
+      isScreenShareActive.value = false
+      if (hasStarted.value && !isSubmitting.value) {
+        recordViolation('Cố ý dừng chia sẻ màn hình', 'CẢNH BÁO ĐẶC BIỆT: Bạn đã dừng chia sẻ màn hình!', false, 'screen')
+      }
+    }
+  } catch (errScreen) {
+    console.warn("Không thể kích hoạt chia sẻ màn hình (hoặc thí sinh từ chối):", errScreen)
+    toast.info("Chế độ thi sẽ tiếp tục với giám sát camera.")
+  }
+
   await startExamProcess(false, snapshotBase64)
 }
 
@@ -1533,10 +1568,55 @@ const startExamProcess = async (isResuming = false, checkinSnapshotBase64?: stri
   }, 4000)
 }
 
+// Khởi chạy bộ ghi âm ngầm để lưu bằng chứng âm thanh (MediaRecorder rolling buffer)
+const startAudioRecorder = (stream: MediaStream) => {
+  if (!stream || stream.getAudioTracks().length === 0) return
+  try {
+    const audioTrackStream = new MediaStream([stream.getAudioTracks()[0]])
+    mediaRecorder = new MediaRecorder(audioTrackStream, { mimeType: 'audio/webm' })
+    mediaRecorder.ondataavailable = (event) => {
+      if (event.data && event.data.size > 0) {
+        audioChunksBuffer.push(event.data)
+        // Duy trì bộ đệm tối đa 6 chu kỳ (khoảng 6 giây gần nhất)
+        if (audioChunksBuffer.length > 6) {
+          audioChunksBuffer.shift()
+        }
+      }
+    }
+    mediaRecorder.start(1000)
+  } catch (e) {
+    console.warn("MediaRecorder không hỗ trợ trên trình duyệt này:", e)
+  }
+}
+
+// Trích xuất đoạn audio 5-6s dạng base64
+const getAudioBufferBase64 = (): Promise<string> => {
+  return new Promise((resolve) => {
+    if (audioChunksBuffer.length === 0) {
+      resolve('')
+      return
+    }
+    try {
+      const combined = new Blob(audioChunksBuffer, { type: 'audio/webm' })
+      const reader = new FileReader()
+      reader.onloadend = () => {
+        resolve((reader.result as string) || '')
+      }
+      reader.onerror = () => resolve('')
+      reader.readAsDataURL(combined)
+    } catch {
+      resolve('')
+    }
+  })
+}
+
 // 4. Khởi động AI với Bộ lọc chống phạt oan (Smart Debouncing Filter)
 const startAI = async () => {
   try {
-    await faceapi.nets.tinyFaceDetector.loadFromUri('/models')
+    await Promise.all([
+      faceapi.nets.tinyFaceDetector.loadFromUri('/models'),
+      faceapi.nets.faceLandmark68TinyNet.loadFromUri('/models')
+    ])
     
     let stream: MediaStream
     try {
@@ -1544,6 +1624,11 @@ const startAI = async () => {
     } catch (eAudio) {
       console.warn("Không thể kích hoạt Micro trong bài thi, tiếp tục chỉ với Camera:", eAudio)
       stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false })
+    }
+
+    // Bắt đầu ghi âm ngầm
+    if (stream.getAudioTracks().length > 0) {
+      startAudioRecorder(stream)
     }
     
     // Audio Context Setup nếu có âm thanh
@@ -1557,20 +1642,32 @@ const startAI = async () => {
         const bufferLength = analyser.frequencyBinCount
         const dataArray = new Uint8Array(bufferLength)
         
-        // Lọc âm thanh: Cần âm lượng lớn liên tục 2 chu kỳ để tránh tiếng gõ phím
-        audioInterval = setInterval(() => {
+        // Lọc âm thanh & Voice Activity Detection (dải tần giọng nói 300Hz - 3400Hz)
+        audioInterval = setInterval(async () => {
           if (!analyser || !isAntiCheatActive.value) return
           analyser.getByteFrequencyData(dataArray)
-          let sum = 0
-          for (let i = 0; i < bufferLength; i++) { sum += dataArray[i] }
-          const averageVolume = sum / bufferLength
           
-          if (averageVolume > 55) {
+          let totalSum = 0
+          for (let i = 0; i < bufferLength; i++) { totalSum += dataArray[i] }
+          const averageVolume = totalSum / bufferLength
+
+          // Đo riêng năng lượng dải tần giọng nói người (Bins 2 đến 18, ~340Hz - 3100Hz)
+          let voiceSum = 0
+          const startBin = 2
+          const endBin = Math.min(18, bufferLength)
+          for (let i = startBin; i <= endBin; i++) {
+            voiceSum += dataArray[i]
+          }
+          const voiceAvg = voiceSum / (endBin - startBin + 1)
+          
+          // Phát hiện tiếng nói / thì thầm (ngưỡng nhạy 38) hoặc âm thanh lớn liên tục
+          if (voiceAvg > 38 || averageVolume > 52) {
             consecutiveLoudCount++
             if (consecutiveLoudCount >= 2) {
               isCheating.value = true
-              statusMessage.value = '⚠️ CẢNH BÁO: Âm thanh ồn ào kéo dài!'
-              logCheating('Âm thanh ồn ào (Nói chuyện)')
+              statusMessage.value = '⚠️ CẢNH BÁO: Phát hiện tiếng nói / âm thanh trong phòng!'
+              const audioBase64 = await getAudioBufferBase64()
+              recordViolation('Âm thanh / Tiếng nói trong phòng thi', '⚠️ CẢNH BÁO: Phát hiện âm thanh / tiếng nói bất thường!', false, 'camera', audioBase64)
               consecutiveLoudCount = 0
             }
           } else {
@@ -1594,7 +1691,7 @@ const startAI = async () => {
   }
 }
 
-// Phát hiện khuôn mặt thông minh
+// Phát hiện khuôn mặt thông minh & Head Pose Yaw Tracking (Quay đầu sang trái / phải)
 const detectFaces = () => {
   if (!videoRef.value || !canvasRef.value) return
   const displaySize = { width: videoRef.value.clientWidth, height: videoRef.value.clientHeight }
@@ -1602,7 +1699,13 @@ const detectFaces = () => {
 
   faceDetectionInterval = setInterval(async () => {
     if (!videoRef.value || !canvasRef.value || isSubmitting.value || !hasStarted.value) return
-    const detections = await faceapi.detectAllFaces(videoRef.value, new faceapi.TinyFaceDetectorOptions())
+    
+    // Quét khuôn mặt kèm 68 điểm mốc đặc trưng (Landmarks)
+    const detections = await faceapi.detectAllFaces(
+      videoRef.value, 
+      new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.5 })
+    ).withFaceLandmarks(true)
+
     const resizedDetections = faceapi.resizeResults(detections, displaySize)
     canvasRef.value.getContext('2d')?.clearRect(0, 0, canvasRef.value.width, canvasRef.value.height)
     faceapi.draw.drawDetections(canvasRef.value, resizedDetections)
@@ -1611,13 +1714,13 @@ const detectFaces = () => {
     if (detections.length === 0) {
       consecutiveNoFaceCount++
       consecutiveMultiFaceCount = 0
+      consecutiveTurnHeadCount = 0
       isCheating.value = true
       statusMessage.value = `⚠️ Không phát hiện khuôn mặt (${consecutiveNoFaceCount}/4s)`
 
-      // Chỉ phạt khi mất mặt liên tục >= 4 giây và Anti-cheat đã kích hoạt
       if (consecutiveNoFaceCount >= 4) {
         if (isAntiCheatActive.value) {
-          recordViolation('Không thấy khuôn mặt (>3s liên tục)', 'CẢNH BÁO: Không phát hiện khuôn mặt trước camera!')
+          recordViolation('Không thấy khuôn mặt (>3s liên tục)', 'CẢNH BÁO: Không phát hiện khuôn mặt trước camera!', false, 'camera')
         }
         consecutiveNoFaceCount = 0
       }
@@ -1626,35 +1729,76 @@ const detectFaces = () => {
     else if (detections.length > 1) {
       consecutiveMultiFaceCount++
       consecutiveNoFaceCount = 0
+      consecutiveTurnHeadCount = 0
       isCheating.value = true
       statusMessage.value = `⚠️ Phát hiện nhiều người (${consecutiveMultiFaceCount}/3s)`
 
-      // Chỉ phạt khi nhiều người liên tục >= 3 giây và Anti-cheat đã kích hoạt
       if (consecutiveMultiFaceCount >= 3) {
         if (isAntiCheatActive.value) {
-          recordViolation('Phát hiện nhiều người trong khung hình', 'CẢNH BÁO: Phát hiện nhiều người trong khung hình camera!')
+          recordViolation('Phát hiện nhiều người trong khung hình', 'CẢNH BÁO: Phát hiện nhiều người trong khung hình camera!', false, 'camera')
         }
         consecutiveMultiFaceCount = 0
       }
     } 
-    // C. Khuôn mặt bình thường hợp lệ
+    // C. Đúng 1 khuôn mặt: Kiểm tra góc quay đầu (Head Pose Yaw Tracking)
     else {
       consecutiveNoFaceCount = 0
       consecutiveMultiFaceCount = 0
-      isCheating.value = false
-      statusMessage.value = 'Hệ thống AI giám sát bình thường'
+
+      // Phân tích góc quay đầu từ tọa độ Mũi và 2 Mép Má
+      const landmarks = detections[0].landmarks
+      let isTurningHead = false
+      if (landmarks) {
+        const nose = landmarks.getNose()
+        const jaw = landmarks.getJawOutline()
+        if (nose && jaw && nose.length >= 4 && jaw.length >= 17) {
+          const noseTipX = nose[3].x
+          const leftJawX = jaw[0].x
+          const rightJawX = jaw[16].x
+          const faceSpan = rightJawX - leftJawX
+          if (faceSpan > 25) {
+            const ratio = (noseTipX - leftJawX) / faceSpan
+            // Nhìn thẳng: ratio ~ 0.45 - 0.55
+            // Quay đầu sang bên: ratio < 0.35 hoặc ratio > 0.65
+            if (ratio < 0.35 || ratio > 0.65) {
+              isTurningHead = true
+              consecutiveTurnHeadCount++
+              const dir = ratio < 0.35 ? 'phải' : 'trái'
+              isCheating.value = true
+              statusMessage.value = `⚠️ Quay đầu sang ${dir} (${consecutiveTurnHeadCount}/3s)`
+
+              if (consecutiveTurnHeadCount >= 3) {
+                if (isAntiCheatActive.value) {
+                  recordViolation(
+                    `Quay đầu sang ${dir} (>3s nghi vấn có người nhắc bài)`,
+                    `CẢNH BÁO: Vui lòng nhìn thẳng vào màn hình, không quay đầu sang ${dir}!`,
+                    false,
+                    'camera'
+                  )
+                }
+                consecutiveTurnHeadCount = 0
+              }
+            }
+          }
+        }
+      }
+
+      if (!isTurningHead) {
+        consecutiveTurnHeadCount = 0
+        isCheating.value = false
+        statusMessage.value = 'Hệ thống AI giám sát bình thường'
+      }
     }
   }, 1000)
 }
 
-// Ghi nhận vi phạm tập trung, chống phạt chùm (Centralized Debounced Violation Recorder)
-const recordViolation = (type: string, message: string, force = false) => {
+// Ghi nhận vi phạm tập trung, chống phạt chùm
+const recordViolation = (type: string, message: string, force = false, source: 'screen' | 'camera' = 'camera', base64Audio?: string) => {
   if (!hasStarted.value || !isAntiCheatActive.value || isSubmitting.value) {
     return
   }
 
   const now = Date.now()
-  // Nếu vừa ghi nhận một vi phạm trong vòng 3.5 giây -> bỏ qua các sự kiện đồng thời (blur, fullscreenchange, visibilitychange)
   if (!force && now - lastViolationTimestamp < VIOLATION_DEBOUNCE_MS) {
     console.warn(`[AntiCheat] Bỏ qua vi phạm liên đới '${type}' trong chu kỳ hạ nhiệt (3.5s)`)
     return
@@ -1662,7 +1806,7 @@ const recordViolation = (type: string, message: string, force = false) => {
   lastViolationTimestamp = now
 
   cheatViolations.value++
-  logCheating(type)
+  logCheating(type, source, base64Audio)
 
   if (cheatViolations.value >= 3) {
     toast.error('CẢNH BÁO TỐI ĐA: Bạn đã vi phạm nội quy 3 lần. Hệ thống tự động thu bài!', { timeout: 6000 })
@@ -1674,16 +1818,26 @@ const recordViolation = (type: string, message: string, force = false) => {
   }
 }
 
-// Ghi nhật ký gian lận gửi kèm ảnh chụp
-const logCheating = async (type: string) => {
+// Ghi nhật ký gian lận gửi kèm ảnh chụp (Màn hình hoặc Camera) và Audio (nếu có)
+const logCheating = async (type: string, source: 'screen' | 'camera' = 'camera', base64Audio?: string) => {
   if (isSubmitting.value || !hasStarted.value) return
   const now = Date.now()
-  if (now - lastLogTime < 5000) return
+  if (now - lastLogTime < 4000) return
   lastLogTime = now
   if (currentSessionId === 0) return
 
   let base64Image = ''
-  if (videoRef.value) {
+  // 1. Chụp màn hình máy tính nếu vi phạm liên quan đến Màn hình / Tab / Cửa sổ và có luồng Screen Share
+  if (source === 'screen' && screenVideoRef.value && screenVideoRef.value.videoWidth > 0 && isScreenShareActive.value) {
+    const tempCanvas = document.createElement('canvas')
+    tempCanvas.width = screenVideoRef.value.videoWidth
+    tempCanvas.height = screenVideoRef.value.videoHeight
+    const ctx = tempCanvas.getContext('2d')
+    ctx?.drawImage(screenVideoRef.value, 0, 0, tempCanvas.width, tempCanvas.height)
+    base64Image = tempCanvas.toDataURL('image/jpeg', 0.8)
+  } 
+  // 2. Chụp camera webcam cho vi phạm thể lý (mặt, người, quay đầu) hoặc fallback
+  else if (videoRef.value && videoRef.value.videoWidth > 0) {
     const tempCanvas = document.createElement('canvas')
     tempCanvas.width = videoRef.value.videoWidth
     tempCanvas.height = videoRef.value.videoHeight
@@ -1696,25 +1850,27 @@ const logCheating = async (type: string) => {
     await api.post('/CheatingLog', {
       ExamSessionId: currentSessionId,
       CheatingType: type,
-      Base64Image: base64Image
+      Base64Image: base64Image,
+      Base64Audio: base64Audio || null,
+      EvidenceSource: source === 'screen' ? 'Screen' : 'Webcam'
     })
   } catch (e) {
     console.error("Lỗi khi ghi nhật ký vi phạm:", e)
   }
 }
 
-// Bắt sự kiện chuyển Tab hoặc ẩn trình duyệt
+// Bắt sự kiện chuyển Tab hoặc ẩn trình duyệt -> CHỤP MÀN HÌNH
 const handleVisibilityChange = () => {
   if (document.hidden && hasStarted.value && isAntiCheatActive.value && !isSubmitting.value) {
-    recordViolation('Chuyển Tab / Rời cửa sổ thi', 'CẢNH BÁO: Bạn vừa chuyển Tab hoặc ẩn trình duyệt!')
+    recordViolation('Chuyển Tab / Rời cửa sổ thi', 'CẢNH BÁO: Bạn vừa chuyển Tab hoặc ẩn trình duyệt!', false, 'screen')
   }
 }
 
-// Bắt sự kiện thoát Fullscreen
+// Bắt sự kiện thoát Fullscreen -> CHỤP MÀN HÌNH
 const handleFullscreenChange = () => {
   isFullscreen.value = !!document.fullscreenElement
   if (!document.fullscreenElement && hasStarted.value && isAntiCheatActive.value && !isSubmitting.value) {
-    recordViolation('Thoát Toàn màn hình', 'CẢNH BÁO: Bạn vừa thoát chế độ toàn màn hình!')
+    recordViolation('Thoát Toàn màn hình', 'CẢNH BÁO: Bạn vừa thoát chế độ toàn màn hình!', false, 'screen')
   }
 }
 
@@ -1730,28 +1886,28 @@ const reenterFullscreen = async () => {
   }
 }
 
-// 1. Chặn chuột phải (Context Menu)
+// 1. Chặn chuột phải (Context Menu) -> CHỤP MÀN HÌNH
 const handleContextMenu = (e: MouseEvent) => {
   if (!hasStarted.value) return
   e.preventDefault()
   e.stopPropagation()
   if (!isAntiCheatActive.value) return
-  recordViolation('Cố ý mở chuột phải (Context Menu)', 'CẢNH BÁO: Thao tác chuột phải bị nghiêm cấm trong phòng thi!')
+  recordViolation('Cố ý mở chuột phải (Context Menu)', 'CẢNH BÁO: Thao tác chuột phải bị nghiêm cấm trong phòng thi!', false, 'screen')
   return false
 }
 
-// 2. Chặn Clipboard (Copy, Cut, Paste)
+// 2. Chặn Clipboard (Copy, Cut, Paste) -> CHỤP MÀN HÌNH
 const handleClipboardEvent = (e: ClipboardEvent) => {
   if (!hasStarted.value) return
   e.preventDefault()
   e.stopPropagation()
   if (!isAntiCheatActive.value) return
   const typeName = e.type === 'copy' ? 'Sao chép (Copy)' : e.type === 'cut' ? 'Cắt (Cut)' : 'Dán (Paste)'
-  recordViolation(`Cố ý thao tác Clipboard: ${typeName}`, `CẢNH BÁO: Nghiêm cấm ${typeName} nội dung đề thi!`)
+  recordViolation(`Cố ý thao tác Clipboard: ${typeName}`, `CẢNH BÁO: Nghiêm cấm ${typeName} nội dung đề thi!`, false, 'screen')
   return false
 }
 
-// 3. Chặn phím tắt DevTools, View Source, Copy/Paste, In ấn
+// 3. Chặn phím tắt DevTools, View Source, Copy/Paste, In ấn -> CHỤP MÀN HÌNH
 const handleKeyDown = (e: KeyboardEvent) => {
   if (!hasStarted.value) return
 
@@ -1764,7 +1920,7 @@ const handleKeyDown = (e: KeyboardEvent) => {
     e.preventDefault()
     e.stopPropagation()
     if (isAntiCheatActive.value) {
-      recordViolation('Cố ý mở công cụ nhà phát triển DevTools (F12)', 'CẢNH BÁO ĐẶC BIỆT: Mở DevTools F12 bị nghiêm cấm!')
+      recordViolation('Cố ý mở công cụ nhà phát triển DevTools (F12)', 'CẢNH BÁO ĐẶC BIỆT: Mở DevTools F12 bị nghiêm cấm!', false, 'screen')
     }
     return false
   }
@@ -1774,7 +1930,7 @@ const handleKeyDown = (e: KeyboardEvent) => {
     e.preventDefault()
     e.stopPropagation()
     if (isAntiCheatActive.value) {
-      recordViolation(`Cố ý mở DevTools Inspect (Ctrl+Shift+${key})`, 'CẢNH BÁO ĐẶC BIỆT: Cố ý Inspect mã nguồn!')
+      recordViolation(`Cố ý mở DevTools Inspect (Ctrl+Shift+${key})`, 'CẢNH BÁO ĐẶC BIỆT: Cố ý Inspect mã nguồn!', false, 'screen')
     }
     return false
   }
@@ -1784,7 +1940,7 @@ const handleKeyDown = (e: KeyboardEvent) => {
     e.preventDefault()
     e.stopPropagation()
     if (isAntiCheatActive.value) {
-      recordViolation('Cố ý xem mã nguồn đề thi (Ctrl+U)', 'CẢNH BÁO: Cố ý xem mã nguồn đề thi!')
+      recordViolation('Cố ý xem mã nguồn đề thi (Ctrl+U)', 'CẢNH BÁO: Cố ý xem mã nguồn đề thi!', false, 'screen')
     }
     return false
   }
@@ -1794,7 +1950,7 @@ const handleKeyDown = (e: KeyboardEvent) => {
     e.preventDefault()
     e.stopPropagation()
     if (isAntiCheatActive.value) {
-      recordViolation(`Cố ý dùng phím tắt Clipboard/SelectAll (Ctrl+${key})`, `CẢNH BÁO: Phím tắt Ctrl+${key} bị vô hiệu hóa trong phòng thi!`)
+      recordViolation(`Cố ý dùng phím tắt Clipboard/SelectAll (Ctrl+${key})`, `CẢNH BÁO: Phím tắt Ctrl+${key} bị vô hiệu hóa trong phòng thi!`, false, 'screen')
     }
     return false
   }
@@ -1804,16 +1960,16 @@ const handleKeyDown = (e: KeyboardEvent) => {
     e.preventDefault()
     e.stopPropagation()
     if (isAntiCheatActive.value) {
-      recordViolation(`Cố ý in hoặc lưu đề thi (Ctrl+${key})`, 'CẢNH BÁO: Không được phép in hoặc lưu đề thi!')
+      recordViolation(`Cố ý in hoặc lưu đề thi (Ctrl+${key})`, 'CẢNH BÁO: Không được phép in hoặc lưu đề thi!', false, 'screen')
     }
     return false
   }
 }
 
-// 4. Window Blur (mất focus / chuyển app)
+// 4. Window Blur (mất focus / chuyển app) -> CHỤP MÀN HÌNH
 const handleWindowBlur = () => {
   if (!hasStarted.value || !isAntiCheatActive.value || isSubmitting.value) return
-  recordViolation('Rời tiêu điểm cửa sổ thi (Window Blur / Chuyển ứng dụng)', 'CẢNH BÁO: Cửa sổ làm bài bị mất tiêu điểm!')
+  recordViolation('Rời tiêu điểm cửa sổ thi (Window Blur / Chuyển ứng dụng)', 'CẢNH BÁO: Cửa sổ làm bài bị mất tiêu điểm!', false, 'screen')
 }
 
 const registerAntiCheatListeners = () => {
@@ -1871,6 +2027,14 @@ const submitExam = async () => {
     const stream = videoRef.value.srcObject as MediaStream
     stream.getTracks().forEach(track => track.stop())
   }
+  if (screenStream) {
+    screenStream.getTracks().forEach(track => track.stop())
+    screenStream = null
+  }
+  if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+    try { mediaRecorder.stop() } catch (e) {}
+    mediaRecorder = null
+  }
 
   try {
     const res = await api.post('/ExamSession/submit', {
@@ -1919,6 +2083,14 @@ onUnmounted(() => {
   if (videoRef.value && videoRef.value.srcObject) {
     const stream = videoRef.value.srcObject as MediaStream
     stream.getTracks().forEach(track => track.stop())
+  }
+  if (screenStream) {
+    screenStream.getTracks().forEach(track => track.stop())
+    screenStream = null
+  }
+  if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+    try { mediaRecorder.stop() } catch (e) {}
+    mediaRecorder = null
   }
 })
 </script>
