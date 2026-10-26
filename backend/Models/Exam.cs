@@ -29,6 +29,7 @@ namespace ProctoringApp.API.Models
         public bool ShuffleOptions { get; set; } = true;
         public int LateToleranceMinutes { get; set; } = 15;
         public bool RequireWhitelist { get; set; } = false;
+        public bool IsArchived { get; set; } = false;
         
         public ICollection<Question> Questions { get; set; } = new List<Question>();
         public ICollection<ExamEnrollment> Enrollments { get; set; } = new List<ExamEnrollment>();

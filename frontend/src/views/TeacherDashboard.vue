@@ -153,7 +153,7 @@
                     <path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/>
                     <path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>
                   </svg>
-                  Tất cả ({{ exams.length }})
+                  Tất cả ({{ activeExamsCount }})
                 </button>
                 <button 
                   @click="examFilterStatus = 'active'"
@@ -193,6 +193,20 @@
                     <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
                   </svg>
                   Khóa Whitelist
+                </button>
+                <button 
+                  @click="examFilterStatus = 'archived'"
+                  class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5"
+                  :class="examFilterStatus === 'archived' ? 'bg-amber-600 text-white font-bold shadow-2xs' : 'bg-white text-zinc-600 hover:bg-zinc-100 border border-zinc-200'"
+                  title="Xem các ca thi đã đóng và lưu trữ hồ sơ thanh tra"
+                >
+                  <!-- Lucide: Archive -->
+                  <svg class="w-3.5 h-3.5" :class="examFilterStatus === 'archived' ? 'text-white' : 'text-amber-500'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="20" height="5" x="2" y="3" rx="1"/>
+                    <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/>
+                    <path d="M10 12h4"/>
+                  </svg>
+                  Đã lưu trữ ({{ archivedExamsCount }})
                 </button>
               </div>
 
@@ -296,6 +310,16 @@
                         Whitelist
                       </span>
 
+                      <!-- Archived Badge -->
+                      <span v-if="exam.isArchived" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200 shrink-0 inline-flex items-center gap-1">
+                        <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                          <rect width="20" height="5" x="2" y="3" rx="1"/>
+                          <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/>
+                          <path d="M10 12h4"/>
+                        </svg>
+                        Đã lưu trữ
+                      </span>
+
                       <!-- Live Candidates Badge (No emoji!) -->
                       <span v-if="exam.activeSessionsCount > 0" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200 shrink-0 inline-flex items-center gap-1.5">
                         <span class="relative flex h-2 w-2">
@@ -368,12 +392,46 @@
                     <span>Bảng điểm</span>
                   </router-link>
 
-                  <!-- Action Button 5: Xóa đề thi -->
+                  <!-- Action Button 5: Phân nhánh nghiệp vụ Xóa / Lưu trữ / Khôi phục -->
+                  <!-- Option A: Ca thi đã lưu trữ -> Nút Khôi phục -->
                   <button 
+                    v-if="exam.isArchived"
+                    @click="handleToggleArchive(exam)"
+                    type="button"
+                    class="px-2.5 py-1.5 bg-amber-50 hover:bg-amber-600 text-amber-700 hover:text-white border border-amber-200 rounded-xl transition-all flex items-center gap-1.5 font-bold text-xs cursor-pointer shadow-2xs group/btn-restore" 
+                    title="Khôi phục ca thi này về danh sách hoạt động"
+                  >
+                    <!-- Lucide: RotateCcw -->
+                    <svg class="w-3.5 h-3.5 text-amber-600 group-hover/btn-restore:text-white transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                      <path d="M3 3v5h5"/>
+                    </svg>
+                    <span>Khôi phục</span>
+                  </button>
+
+                  <!-- Option B: Ca thi ĐÃ CÓ sinh viên thi -> Chặn xóa cứng, thay bằng nút Lưu trữ để bảo tồn bằng chứng -->
+                  <button 
+                    v-else-if="exam.sessionsCount > 0"
+                    @click="confirmArchiveExam(exam)"
+                    type="button"
+                    class="p-1.5 bg-zinc-50 hover:bg-amber-50 text-zinc-400 hover:text-amber-600 border border-zinc-200 hover:border-amber-200 rounded-xl transition-all flex items-center justify-center cursor-pointer shadow-2xs" 
+                    :title="`Lưu trữ ca thi (${exam.sessionsCount} lượt thi, bảo tồn bằng chứng thanh tra AI)`"
+                  >
+                    <!-- Lucide: Archive -->
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect width="20" height="5" x="2" y="3" rx="1"/>
+                      <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/>
+                      <path d="M10 12h4"/>
+                    </svg>
+                  </button>
+
+                  <!-- Option C: Ca thi nháp CHƯA CÓ ai thi -> Cho phép xóa vĩnh viễn -->
+                  <button 
+                    v-else
                     @click="confirmDeleteExam(exam)"
                     type="button"
                     class="p-1.5 bg-zinc-50 hover:bg-rose-50 text-zinc-400 hover:text-rose-600 border border-zinc-200 hover:border-rose-200 rounded-xl transition-all flex items-center justify-center cursor-pointer shadow-2xs" 
-                    title="Xóa đề thi này"
+                    title="Xóa vĩnh viễn đề thi nháp (Chưa có thí sinh dự thi)"
                   >
                     <!-- Lucide: Trash2 -->
                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -905,6 +963,68 @@
         </div>
       </Teleport>
 
+      <!-- ==================== ARCHIVE EXAM CONFIRMATION MODAL ==================== -->
+      <Teleport to="body">
+        <div 
+          v-if="showArchiveModal" 
+          class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/75 backdrop-blur-sm transition-opacity"
+          @click.self="showArchiveModal = false"
+        >
+          <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl border border-zinc-200 space-y-4 animate-in fade-in zoom-in-95 duration-150">
+            <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 border border-amber-200/80 flex items-center justify-center mx-auto">
+              <!-- Lucide: Archive -->
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="20" height="5" x="2" y="3" rx="1"/>
+                <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/>
+                <path d="M10 12h4"/>
+              </svg>
+            </div>
+
+            <div class="text-center">
+              <h3 class="text-lg font-black text-zinc-900">Lưu trữ ca thi?</h3>
+              <p class="text-xs text-zinc-600 mt-1.5 leading-relaxed">
+                Đề thi <strong class="text-zinc-900">"{{ examToArchive?.title }}"</strong> (Mã PIN: <span class="font-mono font-bold text-zinc-800">{{ examToArchive?.accessCode }}</span>) đã ghi nhận <strong class="text-zinc-900">{{ examToArchive?.sessionsCount || 0 }} lượt làm bài</strong>.
+              </p>
+              <div class="text-[11px] text-amber-900 font-medium bg-amber-50/90 border border-amber-200 p-3 rounded-xl mt-3 text-left space-y-1">
+                <p class="font-bold flex items-center gap-1.5 text-amber-800">
+                  <!-- Lucide: ShieldCheck -->
+                  <svg class="w-3.5 h-3.5 text-amber-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    <path d="m9 12 2 2 4-4"/>
+                  </svg>
+                  Bảo toàn Quy chế Khảo thí & Bằng chứng AI
+                </p>
+                <p class="text-zinc-600 leading-normal">
+                  Theo quy định thanh tra khảo thí, ca thi không thể xóa cứng nhằm bảo vệ dữ liệu điểm số và bằng chứng AI phục vụ phúc khảo. Ca thi sẽ được chuyển vào mục <strong>Đã lưu trữ</strong> và có thể xem lại hoặc khôi phục bất cứ lúc nào.
+                </p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 pt-2">
+              <button 
+                @click="showArchiveModal = false"
+                type="button"
+                class="flex-1 py-2.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 rounded-xl text-xs font-bold transition-colors cursor-pointer"
+              >
+                Hủy bỏ
+              </button>
+              <button 
+                @click="handleExecuteArchive"
+                type="button"
+                :disabled="isArchiving"
+                class="flex-1 py-2.5 bg-amber-600 hover:bg-amber-500 text-white rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 shadow-2xs"
+              >
+                <svg v-if="isArchiving" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                </svg>
+                <span>{{ isArchiving ? 'Đang lưu trữ...' : 'Xác nhận Lưu trữ' }}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </Teleport>
+
     </div>
   </MainLayout>
 </template>
@@ -926,7 +1046,10 @@ const auth = useAuthStore()
 const logs = ref<any[]>([])
 const exams = ref<any[]>([])
 const examSearchQuery = ref('')
-const examFilterStatus = ref<'all' | 'active' | 'completed' | 'whitelist'>('all')
+const examFilterStatus = ref<'all' | 'active' | 'completed' | 'whitelist' | 'archived'>('all')
+
+const archivedExamsCount = computed(() => exams.value.filter(e => e.isArchived).length)
+const activeExamsCount = computed(() => exams.value.filter(e => !e.isArchived).length)
 
 // Copy PIN
 const copyPin = (pin: string) => {
@@ -996,7 +1119,7 @@ const formatDateTime = (dateStr?: string) => {
   }
 }
 
-// ==================== EXAM DELETE MODAL STATE ====================
+// ==================== EXAM DELETE MODAL STATE (Draft only) ====================
 const showDeleteModal = ref(false)
 const examToDelete = ref<any>(null)
 const isDeleting = ref(false)
@@ -1024,8 +1147,54 @@ const handleExecuteDelete = async () => {
   }
 }
 
+// ==================== ARCHIVE EXAM MODAL STATE (Preserve Audit & Evidence) ====================
+const showArchiveModal = ref(false)
+const examToArchive = ref<any>(null)
+const isArchiving = ref(false)
+
+const confirmArchiveExam = (exam: any) => {
+  examToArchive.value = exam
+  showArchiveModal.value = true
+}
+
+const handleExecuteArchive = async () => {
+  if (!examToArchive.value) return
+  isArchiving.value = true
+  try {
+    const res = await api.put(`/Exam/${examToArchive.value.id}/archive`)
+    toast.success(res.data?.message || 'Đã lưu trữ ca thi thành công! Bằng chứng AI và điểm số được bảo toàn an toàn.')
+    showArchiveModal.value = false
+    examToArchive.value = null
+    await fetchData()
+  } catch (err: any) {
+    console.error('Failed to archive exam:', err)
+    toast.error(err?.response?.data?.message || 'Không thể lưu trữ ca thi này.')
+  } finally {
+    isArchiving.value = false
+  }
+}
+
+const handleToggleArchive = async (exam: any) => {
+  try {
+    const res = await api.put(`/Exam/${exam.id}/archive`)
+    toast.success(res.data?.message || 'Đã cập nhật trạng thái ca thi!')
+    await fetchData()
+  } catch (err: any) {
+    console.error('Failed to toggle archive:', err)
+    toast.error(err?.response?.data?.message || 'Không thể thao tác lúc này.')
+  }
+}
+
 // Exam Status Helper
 const getExamStatus = (exam: any) => {
+  if (exam.isArchived) {
+    return {
+      text: 'Đã lưu trữ',
+      class: 'bg-amber-50 text-amber-700 border-amber-200',
+      dotClass: 'bg-amber-500',
+      type: 'archived'
+    }
+  }
   const now = new Date()
   const start = new Date(exam.startTime)
   const end = new Date(exam.endTime)
@@ -1045,7 +1214,7 @@ const getExamStatus = (exam: any) => {
     }
   } else {
     return {
-      text: 'Đã hoàn thành',
+      text: 'Đã kết thúc',
       class: 'bg-zinc-100 text-zinc-600 border-zinc-200',
       dotClass: 'bg-zinc-400',
       type: 'completed'
@@ -1057,12 +1226,19 @@ const getExamStatus = (exam: any) => {
 const filteredExams = computed(() => {
   let list = exams.value
 
-  if (examFilterStatus.value === 'active') {
-    list = list.filter(e => getExamStatus(e).type === 'active')
-  } else if (examFilterStatus.value === 'completed') {
-    list = list.filter(e => getExamStatus(e).type === 'completed')
-  } else if (examFilterStatus.value === 'whitelist') {
-    list = list.filter(e => e.requireWhitelist)
+  if (examFilterStatus.value === 'archived') {
+    list = list.filter(e => e.isArchived)
+  } else {
+    // Với các tab khác, mặc định chỉ hiển thị các đề thi đang hoạt động (chưa lưu trữ)
+    list = list.filter(e => !e.isArchived)
+
+    if (examFilterStatus.value === 'active') {
+      list = list.filter(e => getExamStatus(e).type === 'active')
+    } else if (examFilterStatus.value === 'completed') {
+      list = list.filter(e => getExamStatus(e).type === 'completed')
+    } else if (examFilterStatus.value === 'whitelist') {
+      list = list.filter(e => e.requireWhitelist)
+    }
   }
 
   if (examSearchQuery.value.trim()) {

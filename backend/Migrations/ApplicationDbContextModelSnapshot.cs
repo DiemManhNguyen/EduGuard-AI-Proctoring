@@ -76,6 +76,21 @@ namespace ProctoringApp.API.Migrations
                     b.Property<DateTime>("EndTime")
                         .HasColumnType("datetime(6)");
 
+                    b.Property<bool>("IsArchived")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<int>("LateToleranceMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("RequireWhitelist")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<bool>("ShuffleOptions")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<bool>("ShuffleQuestions")
+                        .HasColumnType("tinyint(1)");
+
                     b.Property<DateTime>("StartTime")
                         .HasColumnType("datetime(6)");
 
@@ -125,6 +140,10 @@ namespace ProctoringApp.API.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("CheckinSnapshotUrl")
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
+
                     b.Property<int>("ExamId")
                         .HasColumnType("int");
 
@@ -152,6 +171,45 @@ namespace ProctoringApp.API.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("ExamSessions");
+                });
+
+            modelBuilder.Entity("ProctoringApp.API.Models.ExamWhitelist", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ClassRoom")
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("ExamId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<string>("StudentCode")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExamId");
+
+                    b.ToTable("ExamWhitelists");
                 });
 
             modelBuilder.Entity("ProctoringApp.API.Models.Question", b =>
@@ -226,6 +284,10 @@ namespace ProctoringApp.API.Migrations
                         .HasColumnType("int");
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AvatarUrl")
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
 
                     b.Property<string>("FullName")
                         .IsRequired()
@@ -314,6 +376,17 @@ namespace ProctoringApp.API.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("ProctoringApp.API.Models.ExamWhitelist", b =>
+                {
+                    b.HasOne("ProctoringApp.API.Models.Exam", "Exam")
+                        .WithMany("Whitelists")
+                        .HasForeignKey("ExamId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Exam");
+                });
+
             modelBuilder.Entity("ProctoringApp.API.Models.Question", b =>
                 {
                     b.HasOne("ProctoringApp.API.Models.Exam", "Exam")
@@ -349,6 +422,8 @@ namespace ProctoringApp.API.Migrations
                     b.Navigation("Enrollments");
 
                     b.Navigation("Questions");
+
+                    b.Navigation("Whitelists");
                 });
 
             modelBuilder.Entity("ProctoringApp.API.Models.ExamSession", b =>
