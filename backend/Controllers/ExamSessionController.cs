@@ -463,6 +463,7 @@ namespace ProctoringApp.API.Controllers
             {
                 _context.CheatingLogs.RemoveRange(session.CheatingLogs);
             }
+            ProctorWarnings.TryRemove(session.Id, out _);
             _context.ExamSessions.Remove(session);
             await _context.SaveChangesAsync();
 
@@ -513,7 +514,9 @@ namespace ProctoringApp.API.Controllers
             if (role != "Admin" && session.Exam?.CreatedById != callerId) return Forbid();
 
             session.Status = "Banned";
+            session.TotalScore = 0;
             session.SubmitTime = DateTime.UtcNow;
+            ProctorWarnings.TryRemove(session.Id, out _);
             await _context.SaveChangesAsync();
 
             return Ok(new { Message = $"Đã đình chỉ bài thi của thí sinh {session.User?.FullName ?? "ẩn danh"}." });

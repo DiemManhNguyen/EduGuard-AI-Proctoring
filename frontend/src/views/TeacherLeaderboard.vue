@@ -134,7 +134,9 @@
           <div class="bg-white border border-zinc-200 rounded-2xl p-4 shadow-2xs">
             <p class="text-[11px] font-bold text-zinc-500 uppercase tracking-wider">Bài nộp</p>
             <p class="text-2xl font-black text-zinc-900 mt-1 font-mono">{{ leaderboard.length }}</p>
-            <p class="text-[10px] text-zinc-400 mt-0.5">Đã hoàn thành</p>
+            <p class="text-[10px] text-zinc-400 mt-0.5">
+              Đã hoàn thành<span v-if="classStats?.bannedCount > 0"> ({{ classStats.bannedCount }} đình chỉ)</span>
+            </p>
           </div>
 
           <div class="bg-white border border-zinc-200 rounded-2xl p-4 shadow-2xs">
@@ -158,7 +160,9 @@
             <p class="text-2xl font-black text-rose-600 mt-1 font-mono">
               {{ classStats?.failCount ?? 0 }}
             </p>
-            <p class="text-[10px] text-rose-500 font-bold mt-0.5">Thi lại học phần</p>
+            <p class="text-[10px] text-rose-500 font-bold mt-0.5">
+              {{ classStats?.bannedCount > 0 ? `Gồm ${classStats.bannedCount} đình chỉ (0đ)` : 'Thi lại học phần' }}
+            </p>
           </div>
 
           <div class="bg-white border border-zinc-200 rounded-2xl p-4 shadow-2xs">
@@ -283,7 +287,7 @@
                   <th class="px-4 py-3 text-center">Xếp loại</th>
                   <th class="px-4 py-3 text-center">Kết quả</th>
                   <th class="px-4 py-3 text-center">Thời gian làm bài</th>
-                  <th class="px-4 py-3 text-right">Biên bản sự vụ</th>
+                  <th class="px-4 py-3 text-right">Thao tác</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-zinc-100 text-xs">
@@ -291,9 +295,11 @@
                   v-for="(student, index) in leaderboard" 
                   :key="student.sessionId"
                   class="hover:bg-zinc-50/80 transition-colors"
+                  :class="{ 'bg-rose-50/40': student.isBanned }"
                 >
                   <td class="px-4 py-3 text-center">
-                    <span v-if="index === 0" class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-yellow-100 text-yellow-800 font-black text-xs border border-yellow-200">1</span>
+                    <span v-if="student.isBanned" class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-zinc-900 text-white font-bold text-xs" title="Bị đình chỉ thi">—</span>
+                    <span v-else-if="index === 0" class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-yellow-100 text-yellow-800 font-black text-xs border border-yellow-200">1</span>
                     <span v-else-if="index === 1" class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-zinc-200 text-zinc-800 font-black text-xs border border-zinc-300">2</span>
                     <span v-else-if="index === 2" class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-100 text-amber-900 font-black text-xs border border-amber-200">3</span>
                     <span v-else class="inline-flex items-center justify-center w-6 h-6 rounded-full text-zinc-700 font-bold text-xs bg-zinc-100">{{ index + 1 }}</span>
@@ -333,7 +339,14 @@
                     {{ student.classification }}
                   </td>
                   <td class="px-4 py-3 text-center">
+                    <span
+                      v-if="student.isBanned"
+                      class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-zinc-900 text-white"
+                    >
+                      Đình chỉ thi (0đ)
+                    </span>
                     <span 
+                      v-else
                       class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold"
                       :class="student.score10 >= 4.0 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'"
                     >
@@ -345,16 +358,28 @@
                     {{ formatDuration(student.startTime, student.submitTime) }}
                   </td>
                   <td class="px-4 py-3 text-right">
-                    <router-link 
-                      :to="'/teacher/incident-report/' + student.sessionId"
-                      class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white hover:bg-zinc-100 border border-zinc-200 text-zinc-800 rounded-lg text-xs font-bold transition-colors shadow-2xs"
-                      title="Xem và in biên bản sự vụ quy chế thi"
-                    >
-                      <svg class="w-3.5 h-3.5 text-zinc-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                      </svg>
-                      Biên bản
-                    </router-link>
+                    <div class="flex items-center justify-end gap-1.5">
+                      <router-link 
+                        :to="'/teacher/incident-report/' + student.sessionId"
+                        class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white hover:bg-zinc-100 border border-zinc-200 text-zinc-800 rounded-lg text-xs font-bold transition-colors shadow-2xs"
+                        title="Xem và in biên bản sự vụ quy chế thi"
+                      >
+                        <svg class="w-3.5 h-3.5 text-zinc-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                        Biên bản
+                      </router-link>
+                      <button
+                        v-if="student.studentId"
+                        @click="resetStudentSession(student)"
+                        :disabled="resettingStudentId === student.studentId"
+                        type="button"
+                        class="inline-flex items-center gap-1 px-2.5 py-1 bg-[var(--color-warn-soft)] hover:opacity-90 disabled:opacity-50 text-[var(--color-warn)] border border-[var(--color-warn-border)] rounded-lg text-xs font-semibold transition-opacity cursor-pointer"
+                        title="Xóa phiên làm bài cũ để cho phép thí sinh thi lại từ đầu"
+                      >
+                        {{ resettingStudentId === student.studentId ? 'Đang xử lý...' : 'Thi lại' }}
+                      </button>
+                    </div>
                   </td>
                 </tr>
               </tbody>
@@ -888,6 +913,7 @@ const requireWhitelist = ref(false)
 // Tab 1: Grades & Leaderboard
 const leaderboard = ref<any[]>([])
 const classStats = ref<any>(null)
+const resettingStudentId = ref<number | null>(null)
 
 // Tab 2: Psychometrics & Item Analysis
 const itemAnalysisSummary = ref<any>(null)
@@ -977,12 +1003,13 @@ const exportToExcel = () => {
     'GPA Thang 4',
     'Xếp loại',
     'Kết quả',
+    'Trạng thái',
     'Thời gian làm bài',
     'Thời điểm nộp bài'
   ]
 
   const rows = leaderboard.value.map((s, idx) => [
-    idx + 1,
+    s.isBanned ? '-' : idx + 1,
     `"${s.studentCode || s.studentUsername || ''}"`,
     `"${s.studentName}"`,
     s.totalScore,
@@ -992,8 +1019,9 @@ const exportToExcel = () => {
     s.gpa4,
     `"${s.classification}"`,
     `"${s.passStatus}"`,
+    `"${s.isBanned || s.status === 'Banned' ? 'Đình chỉ thi' : 'Đã nộp bài'}"`,
     `"${formatDuration(s.startTime, s.submitTime)}"`,
-    `"${new Date(s.submitTime).toLocaleString('vi-VN')}"`
+    `"${s.submitTime ? new Date(s.submitTime).toLocaleString('vi-VN') : '-'}"`
   ])
 
   const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n')
@@ -1007,6 +1035,26 @@ const exportToExcel = () => {
   document.body.removeChild(link)
   URL.revokeObjectURL(url)
   toast.success('Đã xuất Bảng điểm Tín chỉ Đại học thành công!')
+}
+
+const resetStudentSession = async (student: any) => {
+  if (!student?.studentId) return
+  const name = student.studentName || student.studentCode || 'thí sinh này'
+  if (!confirm(`CHO PHÉP THI LẠI: Đặt lại phiên làm bài của "${name}" sẽ xóa điểm số, câu trả lời và nhật ký vi phạm cũ để sinh viên làm bài lại từ đầu. Bạn chắc chắn muốn tiếp tục?`)) {
+    return
+  }
+
+  resettingStudentId.value = student.studentId
+  try {
+    await api.post(`/ExamSession/reset/${route.params.id}?studentId=${student.studentId}`)
+    toast.success(`Đã đặt lại phiên thi cho ${name}. Sinh viên có thể vào thi lại!`)
+    await loadAllData()
+  } catch (err: any) {
+    const msg = err.response?.data?.message || (typeof err.response?.data === 'string' ? err.response.data : err.message)
+    toast.error('Không thể đặt lại phiên thi: ' + msg)
+  } finally {
+    resettingStudentId.value = null
+  }
 }
 
 // Tải tất cả dữ liệu

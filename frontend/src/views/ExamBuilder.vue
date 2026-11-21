@@ -152,7 +152,7 @@
           <p class="text-xs text-[var(--color-muted)] mt-0.5">Hỗ trợ soạn thủ công, nhập nhanh từ file Excel hoặc dán đề từ file Word.</p>
         </div>
 
-        <div class="flex flex-wrap gap-2">
+        <div v-if="!isQuestionsLocked" class="flex flex-wrap gap-2">
           <input type="file" ref="excelInputRef" accept=".xlsx, .xls, .csv" class="hidden" @change="handleExcelUpload">
           <button @click="downloadTemplate" type="button" class="text-xs font-medium text-[var(--color-ok)] bg-[var(--color-ok-soft)] px-3 py-2 rounded-lg hover:opacity-90 transition-opacity flex items-center gap-1.5 border border-[var(--color-ok-border)] cursor-pointer">
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
@@ -179,23 +179,30 @@
         </div>
       </div>
 
+      <div
+        v-if="isQuestionsLocked"
+        class="bg-[var(--color-warn-soft)] border border-[var(--color-warn-border)] text-[var(--color-warn)] rounded-lg p-3.5 mb-4 text-xs font-medium"
+      >
+        Đề thi đã phát sinh <strong>{{ sessionCount }}</strong> lượt thí sinh làm bài nên ngân hàng câu hỏi đã được khóa để đảm bảo công bằng. Bạn vẫn có thể chỉnh sửa tên kỳ thi, thời lượng, khung giờ và chế độ danh sách lớp (Whitelist).
+      </div>
+
       <!-- Question List -->
       <div class="space-y-4">
         <div v-for="(q, index) in questions" :key="index" class="relative bg-[var(--color-paper)] border border-[var(--color-rule)] rounded-xl p-4 sm:p-5 group transition-colors hover:border-[var(--color-rule-2)]">
-          <button @click="removeQuestion(index)" type="button" class="absolute top-4 right-4 text-xs font-medium text-[var(--color-bad)] bg-[var(--color-bad-soft)] border border-[var(--color-bad-border)] px-2.5 py-1 rounded-md hover:opacity-90 transition-opacity opacity-0 group-hover:opacity-100 focus:opacity-100 cursor-pointer">
+          <button v-if="!isQuestionsLocked" @click="removeQuestion(index)" type="button" class="absolute top-4 right-4 text-xs font-medium text-[var(--color-bad)] bg-[var(--color-bad-soft)] border border-[var(--color-bad-border)] px-2.5 py-1 rounded-md hover:opacity-90 transition-opacity opacity-0 group-hover:opacity-100 focus:opacity-100 cursor-pointer">
             Xóa câu
           </button>
           
           <label class="block text-sm font-semibold text-[var(--color-ink)] mb-2">Câu hỏi <span class="num">{{ index + 1 }}</span></label>
-          <textarea v-model="q.content" class="w-full bg-[var(--color-paper-card)] border border-[var(--color-rule-2)] p-3 rounded-lg mb-3 focus:outline-none focus:border-[var(--color-accent)] transition-colors text-sm text-[var(--color-ink)]" rows="2" placeholder="Nhập nội dung câu hỏi trắc nghiệm..."></textarea>
+          <textarea v-model="q.content" :disabled="isQuestionsLocked" class="w-full bg-[var(--color-paper-card)] border border-[var(--color-rule-2)] p-3 rounded-lg mb-3 focus:outline-none focus:border-[var(--color-accent)] transition-colors text-sm text-[var(--color-ink)] disabled:opacity-75 disabled:cursor-not-allowed" rows="2" placeholder="Nhập nội dung câu hỏi trắc nghiệm..."></textarea>
           
           <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
             <div v-for="opt in ['A', 'B', 'C', 'D']" :key="opt" class="flex items-center gap-2.5 bg-[var(--color-paper-card)] border p-2.5 rounded-lg focus-within:border-[var(--color-accent)] transition-colors" :class="q.correctAnswer === opt ? 'border-[var(--color-accent-border)] bg-[var(--color-accent-soft)]' : 'border-[var(--color-rule)]'">
-              <input type="radio" :name="'correct_' + index" :value="opt" v-model="q.correctAnswer" class="w-4 h-4 accent-[var(--color-accent)] cursor-pointer">
+              <input type="radio" :name="'correct_' + index" :value="opt" v-model="q.correctAnswer" :disabled="isQuestionsLocked" class="w-4 h-4 accent-[var(--color-accent)] cursor-pointer disabled:cursor-not-allowed">
               <span class="font-semibold text-xs w-5 h-5 rounded flex items-center justify-center shrink-0" :class="q.correctAnswer === opt ? 'bg-[var(--color-accent)] text-[var(--color-accent-ink)]' : 'bg-[var(--color-paper-2)] text-[var(--color-muted)]'">
                 {{ opt }}
               </span> 
-              <input v-model="q['opt' + opt]" type="text" class="flex-1 bg-transparent border-none focus:outline-none text-xs text-[var(--color-ink)] font-medium" :placeholder="'Nội dung đáp án ' + opt">
+              <input v-model="q['opt' + opt]" :disabled="isQuestionsLocked" type="text" class="flex-1 bg-transparent border-none focus:outline-none text-xs text-[var(--color-ink)] font-medium disabled:opacity-75 disabled:cursor-not-allowed" :placeholder="'Nội dung đáp án ' + opt">
             </div>
           </div>
         </div>
@@ -214,7 +221,7 @@
           <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
           <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
         </svg>
-        {{ isSaving ? (isEditMode ? 'Đang lưu cập nhật...' : 'Đang xuất bản đề thi...') : (isEditMode ? `Lưu cập nhật đề thi (${questions.length} câu hỏi)` : `Xuất bản đề thi (${questions.length} câu hỏi)`) }}
+        {{ isSaving ? (isEditMode ? 'Đang lưu cập nhật...' : 'Đang xuất bản đề thi...') : (isEditMode ? (isQuestionsLocked ? 'Lưu cấu hình ca thi (câu hỏi đã khóa)' : `Lưu cập nhật đề thi (${questions.length} câu hỏi)`) : `Xuất bản đề thi (${questions.length} câu hỏi)`) }}
       </button>
     </div>
     </template>
@@ -312,12 +319,14 @@ const route = useRoute()
 const toast = useToast()
 const isSaving = ref(false)
 const isLoadingExam = ref(false)
+const sessionCount = ref(0)
 
 const editId = computed(() => {
   const q = route.query.edit
   return q ? Number(q) : null
 })
 const isEditMode = computed(() => !!editId.value && !isNaN(editId.value))
+const isQuestionsLocked = computed(() => isEditMode.value && sessionCount.value > 0)
 
 const toLocalDatetimeInput = (date: Date) => {
   const pad = (n: number) => n.toString().padStart(2, '0')
@@ -372,6 +381,7 @@ const loadExistingExam = async () => {
     const data = res.data
     if (!data) throw new Error('Không tìm thấy dữ liệu đề thi')
 
+    sessionCount.value = Number(data.sessionCount || 0)
     exam.value.title = data.title || ''
     exam.value.durationMinutes = data.durationMinutes || 60
     if (data.startTime) exam.value.startTime = toLocalDatetimeInput(new Date(data.startTime))
@@ -645,28 +655,19 @@ const saveExam = async () => {
     return toast.error('Thời gian kết thúc ca thi phải diễn ra sau thời gian mở ca thi!')
   }
 
-  for (let i = 0; i < questions.value.length; i++) {
-    const q = questions.value[i]
-    if (!q.content || !q.optA || !q.optB) {
-      return toast.error(`Câu hỏi ${i + 1} chưa điền đủ nội dung!`)
+  if (!isQuestionsLocked.value) {
+    for (let i = 0; i < questions.value.length; i++) {
+      const q = questions.value[i]
+      if (!q.content || !q.optA || !q.optB) {
+        return toast.error(`Câu hỏi ${i + 1} chưa điền đủ nội dung!`)
+      }
     }
   }
   
   isSaving.value = true
   try {
     if (isEditMode.value) {
-      const questionsPayload = questions.value.map(q => {
-        const optionsArray = [`A. ${q.optA}`, `B. ${q.optB}`, `C. ${q.optC}`, `D. ${q.optD}`]
-        return {
-          id: (q as any).id,
-          content: q.content,
-          optionsJSON: JSON.stringify(optionsArray.filter(o => o.length > 3)),
-          correctAnswer: q.correctAnswer,
-          points: 1
-        }
-      })
-
-      await api.put(`/Exam/${editId.value}`, {
+      const updatePayload: Record<string, any> = {
         title: exam.value.title,
         description: 'Bài thi trắc nghiệm trực tuyến EduGuard',
         startTime: startDate.toISOString(),
@@ -675,9 +676,23 @@ const saveExam = async () => {
         lateToleranceMinutes: Number(exam.value.lateToleranceMinutes) >= 0 ? Number(exam.value.lateToleranceMinutes) : 0,
         shuffleQuestions: exam.value.shuffleQuestions,
         shuffleOptions: exam.value.shuffleOptions,
-        requireWhitelist: exam.value.requireWhitelist,
-        questions: questionsPayload
-      })
+        requireWhitelist: exam.value.requireWhitelist
+      }
+
+      if (!isQuestionsLocked.value) {
+        updatePayload.questions = questions.value.map(q => {
+          const optionsArray = [`A. ${q.optA}`, `B. ${q.optB}`, `C. ${q.optC}`, `D. ${q.optD}`]
+          return {
+            id: (q as any).id,
+            content: q.content,
+            optionsJSON: JSON.stringify(optionsArray.filter(o => o.length > 3)),
+            correctAnswer: q.correctAnswer,
+            points: 1
+          }
+        })
+      }
+
+      await api.put(`/Exam/${editId.value}`, updatePayload)
 
       toast.success('Đã lưu cập nhật đề thi thành công!')
       router.push('/teacher')

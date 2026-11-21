@@ -164,6 +164,14 @@ namespace ProctoringApp.API.Controllers
                 return Ok(studentView);
             }
 
+            var callerIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (role != "Admin" && (!int.TryParse(callerIdStr, out int teacherCallerId) || exam.CreatedById != teacherCallerId))
+            {
+                return Forbid();
+            }
+
+            var sessionCount = await _context.ExamSessions.CountAsync(s => s.ExamId == id);
+
             var teacherView = new
             {
                 exam.Id,
@@ -179,6 +187,8 @@ namespace ProctoringApp.API.Controllers
                 exam.RequireWhitelist,
                 exam.IsArchived,
                 exam.CreatedById,
+                SessionCount = sessionCount,
+                IsQuestionsLocked = sessionCount > 0,
                 exam.Questions
             };
             return Ok(teacherView);
@@ -348,6 +358,15 @@ namespace ProctoringApp.API.Controllers
             // Nếu người dùng cập nhật lại danh sách câu hỏi
             if (dto.Questions != null && dto.Questions.Any())
             {
+                var sessionCount = await _context.ExamSessions.CountAsync(s => s.ExamId == id);
+                if (sessionCount > 0)
+                {
+                    return BadRequest(new
+                    {
+                        Message = $"Đề thi đã có {sessionCount} lượt thí sinh làm bài nên không thể thay đổi ngân hàng câu hỏi. Bạn chỉ có thể cập nhật tên, khung giờ hoặc cấu hình phòng thi."
+                    });
+                }
+
                 if (exam.Questions.Any())
                 {
                     _context.Questions.RemoveRange(exam.Questions);
@@ -452,34 +471,41 @@ namespace ProctoringApp.API.Controllers
         public async Task<IActionResult> GetLeaderboard(int id)
         {
             var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var role = User.FindFirstValue(ClaimTypes.Role);
             if (!int.TryParse(userIdStr, out int userId)) return Unauthorized();
 
-            var exam = await _context.Exams.Include(e => e.Questions).FirstOrDefaultAsync(e => e.Id == id && e.CreatedById == userId);
+            var exam = await _context.Exams.Include(e => e.Questions).FirstOrDefaultAsync(e => e.Id == id && (role == "Admin" || e.CreatedById == userId));
             if (exam == null) return NotFound(new { Message = "Kỳ thi không tồn tại hoặc bạn không có quyền xem." });
 
             var rawSessions = await _context.ExamSessions
                 .Include(s => s.User)
-                .Where(s => s.ExamId == id && s.Status == "Submitted")
-                .OrderByDescending(s => s.TotalScore)
-                .ThenBy(s => s.SubmitTime) 
+                .Where(s => s.ExamId == id && (s.Status == "Submitted" || s.Status == "Banned"))
+                .OrderBy(s => s.Status == "Banned" ? 1 : 0)
+                .ThenByDescending(s => s.Status == "Banned" ? 0f : s.TotalScore)
+                .ThenBy(s => s.SubmitTime)
                 .ToListAsync();
 
             var maxScore = exam.Questions != null && exam.Questions.Any() ? exam.Questions.Sum(q => q.Points) : 10;
             if (maxScore <= 0) maxScore = 10;
 
             var sessions = rawSessions.Select(s => {
-                double score10 = Math.Round(((double)s.TotalScore / maxScore) * 10.0, 2);
-                string letterGrade = score10 >= 8.5 ? "A" : score10 >= 7.0 ? "B" : score10 >= 5.5 ? "C" : score10 >= 4.0 ? "D" : "F";
-                double gpa4 = score10 >= 8.5 ? 4.0 : score10 >= 7.0 ? 3.0 : score10 >= 5.5 ? 2.0 : score10 >= 4.0 ? 1.0 : 0.0;
-                string passStatus = score10 >= 4.0 ? "Đạt" : "Học lại";
-                string classification = score10 >= 8.5 ? "Giỏi" : score10 >= 7.0 ? "Khá" : score10 >= 5.5 ? "Trung bình" : score10 >= 4.0 ? "Trung bình yếu" : "Kém";
+                bool isBanned = s.Status == "Banned";
+                float effectiveTotalScore = isBanned ? 0f : s.TotalScore;
+                double score10 = isBanned ? 0.0 : Math.Round(((double)effectiveTotalScore / maxScore) * 10.0, 2);
+                string letterGrade = isBanned ? "F" : (score10 >= 8.5 ? "A" : score10 >= 7.0 ? "B" : score10 >= 5.5 ? "C" : score10 >= 4.0 ? "D" : "F");
+                double gpa4 = isBanned ? 0.0 : (score10 >= 8.5 ? 4.0 : score10 >= 7.0 ? 3.0 : score10 >= 5.5 ? 2.0 : score10 >= 4.0 ? 1.0 : 0.0);
+                string passStatus = isBanned ? "Đình chỉ thi" : (score10 >= 4.0 ? "Đạt" : "Học lại");
+                string classification = isBanned ? "Vi phạm quy chế (0đ)" : (score10 >= 8.5 ? "Giỏi" : score10 >= 7.0 ? "Khá" : score10 >= 5.5 ? "Trung bình" : score10 >= 4.0 ? "Trung bình yếu" : "Kém");
 
                 return new {
                     SessionId = s.Id,
+                    StudentId = s.UserId,
+                    Status = s.Status,
+                    IsBanned = isBanned,
                     StudentName = s.User != null ? s.User.FullName : "Ẩn danh",
                     StudentUsername = s.User != null ? s.User.Username : "",
                     StudentCode = s.User != null ? s.User.Username : "",
-                    TotalScore = s.TotalScore,
+                    TotalScore = effectiveTotalScore,
                     Score10 = score10,
                     LetterGrade = letterGrade,
                     Gpa4 = gpa4,
@@ -493,12 +519,13 @@ namespace ProctoringApp.API.Controllers
             var scores10 = sessions.Select(s => s.Score10).ToList();
             var stats = new {
                 TotalSubmissions = sessions.Count,
+                BannedCount = sessions.Count(s => s.IsBanned),
                 AverageScore10 = scores10.Any() ? Math.Round(scores10.Average(), 2) : 0,
                 HighestScore10 = scores10.Any() ? scores10.Max() : 0,
                 LowestScore10 = scores10.Any() ? scores10.Min() : 0,
-                PassCount = sessions.Count(s => s.Score10 >= 4.0),
-                FailCount = sessions.Count(s => s.Score10 < 4.0),
-                PassRatePercent = sessions.Any() ? Math.Round((double)sessions.Count(s => s.Score10 >= 4.0) / sessions.Count * 100.0, 1) : 0,
+                PassCount = sessions.Count(s => !s.IsBanned && s.Score10 >= 4.0),
+                FailCount = sessions.Count(s => s.IsBanned || s.Score10 < 4.0),
+                PassRatePercent = sessions.Any() ? Math.Round((double)sessions.Count(s => !s.IsBanned && s.Score10 >= 4.0) / sessions.Count * 100.0, 1) : 0,
                 CountA = sessions.Count(s => s.LetterGrade == "A"),
                 CountB = sessions.Count(s => s.LetterGrade == "B"),
                 CountC = sessions.Count(s => s.LetterGrade == "C"),
@@ -520,11 +547,12 @@ namespace ProctoringApp.API.Controllers
         public async Task<IActionResult> GetLiveStatus(int id)
         {
             var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var role = User.FindFirstValue(ClaimTypes.Role);
             if (!int.TryParse(userIdStr, out int userId)) return Unauthorized();
 
             var exam = await _context.Exams
                 .Include(e => e.Questions)
-                .FirstOrDefaultAsync(e => e.Id == id && e.CreatedById == userId);
+                .FirstOrDefaultAsync(e => e.Id == id && (role == "Admin" || e.CreatedById == userId));
             if (exam == null) return NotFound(new { Message = "Kỳ thi không tồn tại hoặc bạn không có quyền xem." });
 
             var enrollments = await _context.ExamEnrollments

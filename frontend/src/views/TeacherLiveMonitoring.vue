@@ -126,6 +126,13 @@
           >
             Đã nộp bài ({{ stats.submittedCount }})
           </button>
+          <button 
+            @click="filterStatus = 'banned'"
+            class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer"
+            :class="filterStatus === 'banned' ? 'bg-white text-zinc-900 shadow-xs' : 'text-zinc-600 hover:text-zinc-900'"
+          >
+            Đình chỉ ({{ stats.bannedCount }})
+          </button>
         </div>
 
         <div class="relative w-full md:w-64">
@@ -312,7 +319,7 @@
           </div>
 
           <!-- Proctor Action Buttons -->
-          <div class="pt-2 border-t border-zinc-100 flex items-center gap-2">
+          <div class="pt-2 border-t border-zinc-100 flex flex-wrap items-center gap-2">
             <!-- Nhắc nhở (Gửi tin nhắn cảnh cáo) -->
             <button 
               v-if="s.sessionId && s.status === 'InProgress'"
@@ -350,6 +357,18 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
               </svg>
               Đình chỉ
+            </button>
+
+            <!-- Cho phép thi lại (Reset) -->
+            <button
+              v-if="s.sessionId && (s.status === 'Banned' || s.status === 'Submitted')"
+              @click="resetStudentSession(s)"
+              :disabled="resettingUserId === s.userId"
+              type="button"
+              class="py-2 px-3 bg-[var(--color-warn-soft)] hover:opacity-90 disabled:opacity-50 text-[var(--color-warn)] border border-[var(--color-warn-border)] rounded-xl font-bold text-xs transition-opacity flex items-center justify-center gap-1.5 cursor-pointer"
+              title="Xóa phiên làm bài và vi phạm cũ để thí sinh được vào thi lại"
+            >
+              {{ resettingUserId === s.userId ? 'Đang đặt lại...' : 'Cho phép thi lại' }}
             </button>
           </div>
         </div>
@@ -651,8 +670,9 @@ const stats = ref<any>({
 })
 const students = ref<any[]>([])
 
-const filterStatus = ref<'all' | 'in_progress' | 'violating' | 'submitted'>('all')
+const filterStatus = ref<'all' | 'in_progress' | 'violating' | 'submitted' | 'banned'>('all')
 const searchQuery = ref('')
+const resettingUserId = ref<number | null>(null)
 
 // Modals
 const selectedStudentForWarn = ref<any>(null)
@@ -759,6 +779,26 @@ const disqualifyForImpersonation = async (student: any) => {
   }
 }
 
+// Cho phép thí sinh thi lại (đặt lại phiên thi)
+const resetStudentSession = async (student: any) => {
+  if (!student?.userId) return
+  if (!confirm(`CHO PHÉP THI LẠI: Đặt lại phiên thi của "${student.fullName}" sẽ xóa toàn bộ bài làm, điểm số và nhật ký vi phạm cũ của thí sinh này trong ca thi. Tiếp tục?`)) {
+    return
+  }
+
+  resettingUserId.value = student.userId
+  try {
+    await api.post(`/ExamSession/reset/${examId}?studentId=${student.userId}`)
+    toast.success(`Đã đặt lại phiên thi cho thí sinh ${student.fullName}`)
+    await fetchLiveStatus()
+  } catch (err: any) {
+    const msg = err.response?.data?.message || (typeof err.response?.data === 'string' ? err.response.data : err.message)
+    toast.error('Lỗi khi đặt lại phiên thi: ' + msg)
+  } finally {
+    resettingUserId.value = null
+  }
+}
+
 // Cán bộ giám thị cập nhật ảnh thẻ hồ sơ cho thí sinh
 const proctorAvatarInputRef = ref<HTMLInputElement | null>(null)
 const handleProctorUploadAvatar = async (e: Event) => {
@@ -813,6 +853,7 @@ const filteredStudents = computed(() => {
     if (filterStatus.value === 'in_progress' && s.status !== 'InProgress') return false
     if (filterStatus.value === 'violating' && s.violationsCount === 0) return false
     if (filterStatus.value === 'submitted' && s.status !== 'Submitted') return false
+    if (filterStatus.value === 'banned' && s.status !== 'Banned') return false
 
     if (searchQuery.value.trim()) {
       const q = searchQuery.value.trim().toLowerCase()
