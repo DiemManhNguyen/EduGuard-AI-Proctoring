@@ -3,73 +3,64 @@
     
     <!-- Sidebar -->
     <aside 
-      class="bg-[var(--color-graphite)] text-[var(--color-graphite-muted)] flex flex-col transition-transform motion-reduce:transition-none duration-200 ease-out fixed inset-y-0 left-0 z-40 border-r border-[var(--color-graphite-border)] select-none overflow-x-clip"
+      class="sidebar-shell bg-[var(--color-graphite)] text-[var(--color-graphite-muted)] fixed inset-y-0 left-0 z-40 border-r border-[var(--color-graphite-border)] select-none w-72"
       :class="[
-        isMobileMenuOpen ? 'translate-x-0 w-72' : '-translate-x-full md:translate-x-0',
-        isCollapsed ? 'md:w-20' : 'md:w-64'
+        isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0',
+        isCollapsed ? 'sidebar-collapsed md:w-[72px]' : 'md:w-64'
       ]"
     >
-      <!-- Top Header: Logo + Collapse Button -->
-      <div 
-        class="h-16 flex items-center border-b border-[var(--color-graphite-border)] shrink-0 transition-colors duration-150"
-        :class="isCollapsed ? 'justify-center px-2' : 'justify-between px-4'"
+      <!-- Desktop Edge Collapse/Expand Toggle (Always reachable, rotates smoothly 180deg) -->
+      <button
+        @click="toggleCollapse"
+        type="button"
+        class="hidden md:flex absolute top-[18px] -right-3.5 z-50 w-7 h-7 rounded-full bg-[var(--color-paper-card)] text-[var(--color-ink-2)] border border-[var(--color-rule-2)] shadow-sm hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] active:scale-95 items-center justify-center transition-colors duration-150 cursor-pointer"
+        :title="isCollapsed ? 'Mở rộng thanh điều hướng (Ctrl+B)' : 'Thu gọn thanh điều hướng (Ctrl+B)'"
+        :aria-label="isCollapsed ? 'Mở rộng thanh điều hướng' : 'Thu gọn thanh điều hướng'"
+        :aria-expanded="!isCollapsed"
       >
-        <!-- Expanded Mode: Brand Link + Collapse Button -->
-        <template v-if="!isCollapsed">
-          <router-link 
-            :to="dashboardRoute" 
-            class="text-[var(--color-graphite-ink)] font-bold text-lg tracking-tight flex items-center gap-2.5 group overflow-hidden"
-            :title="auth.role === 'Teacher' ? 'Về Bảng điều khiển Giám thị' : (auth.role === 'Student' ? 'Về Kỳ thi của tôi' : 'EduGuard AI Proctoring')"
-          >
-            <div class="w-9 h-9 rounded-lg bg-[var(--color-accent)] flex items-center justify-center text-[var(--color-accent-ink)] shrink-0">
-              <!-- ShieldCheck Icon -->
-              <svg aria-hidden="true" class="w-5 h-5 text-[var(--color-accent-ink)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                <path d="m9 12 2 2 4-4"/>
-              </svg>
-            </div>
-            <div class="flex flex-col min-w-0">
-              <span class="group-hover:text-[var(--color-accent-border)] transition-colors duration-150 font-semibold text-base leading-none text-[var(--color-graphite-ink)]">EduGuard</span>
-              <span class="text-[11px] text-[var(--color-graphite-muted)] font-normal mt-1">AI Proctoring</span>
-            </div>
-          </router-link>
+        <svg
+          aria-hidden="true"
+          class="w-3.5 h-3.5 sidebar-chevron"
+          :class="isCollapsed ? 'rotate-180' : 'rotate-0'"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <polyline points="11 17 6 12 11 7"></polyline>
+          <polyline points="18 17 13 12 18 7"></polyline>
+        </svg>
+      </button>
 
-          <!-- Desktop Collapse Button -->
-          <button 
-            @click="toggleCollapse" 
-            type="button"
-            class="hidden md:flex items-center justify-center w-7 h-7 rounded-lg text-[var(--color-graphite-muted)] hover:text-white hover:bg-[var(--color-graphite-2)] active:scale-95 transition-colors duration-150 cursor-pointer shrink-0"
-            title="Thu gọn thanh điều hướng (Ctrl+B)"
-            aria-label="Thu gọn thanh điều hướng"
-          >
-            <svg aria-hidden="true" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="11 17 6 12 11 7"></polyline>
-              <polyline points="18 17 13 12 18 7"></polyline>
-            </svg>
-          </button>
-        </template>
-
-        <!-- Collapsed Mode: Single Clean Centered Button that toggles Expand -->
-        <template v-else>
-          <button 
-            @click="toggleCollapse" 
-            type="button"
-            class="w-10 h-10 rounded-xl bg-[var(--color-accent)] flex items-center justify-center text-white hover:bg-[var(--color-accent-hover)] active:scale-95 transition-colors duration-150 group relative cursor-pointer"
-            title="Mở rộng thanh điều hướng (Ctrl+B)"
-            aria-label="Mở rộng thanh điều hướng"
-          >
-            <svg aria-hidden="true" class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Clipped Inner Column so text never overflows during smooth width glide -->
+      <div class="flex flex-col h-full w-full overflow-x-clip">
+      <!-- Top Header: Fixed-Rail Brand Logo -->
+      <div class="h-16 flex items-center justify-between pl-[18px] pr-3 border-b border-[var(--color-graphite-border)] shrink-0">
+        <router-link 
+          :to="dashboardRoute" 
+          class="text-[var(--color-graphite-ink)] font-bold text-lg tracking-tight flex items-center group min-w-0"
+          :title="isStaff ? 'Về Bảng điều khiển Giám thị' : (auth.role === 'Student' ? 'Về Kỳ thi của tôi' : 'EduGuard AI Proctoring')"
+        >
+          <div class="w-9 h-9 rounded-lg bg-[var(--color-accent)] flex items-center justify-center text-[var(--color-accent-ink)] shrink-0 group-hover:bg-[var(--color-accent-hover)] transition-colors duration-150">
+            <!-- ShieldCheck Icon -->
+            <svg aria-hidden="true" class="w-5 h-5 text-[var(--color-accent-ink)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
               <path d="m9 12 2 2 4-4"/>
             </svg>
-          </button>
-        </template>
+          </div>
+          <div class="sidebar-label flex flex-col min-w-0 ml-2.5">
+            <span class="group-hover:text-[var(--color-accent-border)] transition-colors duration-150 font-semibold text-base leading-none text-[var(--color-graphite-ink)]">EduGuard</span>
+            <span class="text-[11px] text-[var(--color-graphite-muted)] font-normal mt-1">AI Proctoring</span>
+          </div>
+        </router-link>
 
         <!-- Mobile Close Button (shown on mobile drawer only) -->
         <button 
           @click="isMobileMenuOpen = false" 
           type="button"
-          class="md:hidden p-1.5 rounded-lg text-[var(--color-graphite-muted)] hover:text-white hover:bg-[var(--color-graphite-2)] transition-colors duration-150 cursor-pointer"
+          class="md:hidden p-1.5 rounded-lg text-[var(--color-graphite-muted)] hover:text-white hover:bg-[var(--color-graphite-2)] transition-colors duration-150 cursor-pointer shrink-0"
           aria-label="Đóng thanh điều hướng"
         >
           <svg aria-hidden="true" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -78,29 +69,24 @@
         </button>
       </div>
 
-      <!-- Navigation Links -->
-      <nav class="flex-1 overflow-y-auto overflow-x-clip py-4 px-2 space-y-1.5 custom-scrollbar">
+      <!-- Navigation Links (Fixed-rail icon column: zero horizontal jitter) -->
+      <nav class="flex-1 overflow-y-auto overflow-x-clip py-4 px-3 space-y-1 custom-scrollbar">
         
-        <!-- TEACHER / PROCTOR MENU -->
-        <template v-if="auth.role === 'Teacher'">
+        <!-- TEACHER / ADMIN MENU -->
+        <template v-if="isStaff">
           <!-- Section 1: Tổng quan -->
-          <div class="pt-1 pb-1">
-            <p v-if="!isCollapsed" class="px-2 text-xs font-semibold text-[var(--color-graphite-muted)] mb-1">Tổng quan</p>
-            <div v-else class="w-8 h-px bg-[var(--color-graphite-border)] mx-auto my-2"></div>
+          <div class="h-6 relative flex items-center mb-1">
+            <p class="sidebar-section-title px-2 text-xs font-semibold text-[var(--color-graphite-muted)] whitespace-nowrap">Tổng quan</p>
+            <div class="sidebar-section-rule absolute inset-x-2 h-px bg-[var(--color-graphite-border)]"></div>
           </div>
 
           <!-- 1. Bảng điều khiển -->
           <router-link 
             to="/teacher" 
-            class="flex items-center rounded-xl transition-colors duration-150 font-medium text-sm"
-            :class="[
-              route.path === '/teacher' 
-                ? 'bg-[var(--color-graphite-2)] text-white font-semibold border border-[var(--color-graphite-border)]' 
-                : 'text-[var(--color-graphite-muted)] hover:bg-[var(--color-graphite-2)] hover:text-white active:bg-[var(--color-graphite-border)]',
-              isCollapsed 
-                ? 'w-11 h-11 mx-auto justify-center p-0' 
-                : 'w-full px-3 py-2 justify-start gap-3'
-            ]"
+            class="flex items-center h-10 w-full pl-[14px] pr-3 rounded-xl transition-colors duration-150 font-medium text-sm"
+            :class="route.path === '/teacher' 
+              ? 'bg-[var(--color-graphite-2)] text-white font-semibold border border-[var(--color-graphite-border)]' 
+              : 'text-[var(--color-graphite-muted)] hover:bg-[var(--color-graphite-2)] hover:text-white active:bg-[var(--color-graphite-border)] border border-transparent'"
             title="Bảng điều khiển"
           >
             <!-- LayoutDashboard Icon -->
@@ -110,22 +96,17 @@
               <rect width="7" height="9" x="14" y="12" rx="1"/>
               <rect width="7" height="5" x="3" y="16" rx="1"/>
             </svg>
-            <span v-if="!isCollapsed" class="truncate">Bảng điều khiển</span>
+            <span class="sidebar-label ml-3 truncate">Bảng điều khiển</span>
           </router-link>
 
           <!-- 2. Giám sát trực tiếp (Live Proctoring Hub) -->
           <button 
             @click="openExamPicker('live')"
             type="button"
-            class="flex items-center rounded-xl transition-colors duration-150 font-medium text-sm cursor-pointer"
-            :class="[
-              isLiveRoute 
-                ? 'bg-[var(--color-graphite-2)] text-[var(--color-graphite-ink)] font-semibold border border-[var(--color-graphite-border)]' 
-                : 'text-[var(--color-graphite-muted)] hover:bg-[var(--color-graphite-2)] hover:text-[var(--color-graphite-ink)] active:bg-[var(--color-graphite-border)]',
-              isCollapsed 
-                ? 'w-11 h-11 mx-auto justify-center p-0' 
-                : 'w-full px-3 py-2 justify-start gap-3 text-left'
-            ]"
+            class="flex items-center h-10 w-full pl-[14px] pr-3 rounded-xl transition-colors duration-150 font-medium text-sm text-left cursor-pointer"
+            :class="isLiveRoute 
+              ? 'bg-[var(--color-graphite-2)] text-[var(--color-graphite-ink)] font-semibold border border-[var(--color-graphite-border)]' 
+              : 'text-[var(--color-graphite-muted)] hover:bg-[var(--color-graphite-2)] hover:text-[var(--color-graphite-ink)] active:bg-[var(--color-graphite-border)] border border-transparent'"
             title="Giám sát trực tiếp (Live)"
           >
             <div class="relative shrink-0 flex items-center justify-center">
@@ -134,14 +115,14 @@
                 <path d="m22 8-6 4 6 4V8Z"/>
                 <rect width="14" height="12" x="2" y="6" rx="2" ry="2"/>
               </svg>
-              <!-- Collapsed Live indicator dot -->
-              <span v-if="isCollapsed" class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[var(--color-ok)] ring-2 ring-[var(--color-graphite)]"></span>
+              <!-- Collapsed Live indicator dot (fades in smoothly) -->
+              <span class="sidebar-collapsed-badge absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[var(--color-ok)] ring-2 ring-[var(--color-graphite)]"></span>
             </div>
 
-            <span v-if="!isCollapsed" class="truncate flex-1">Giám sát trực tiếp</span>
+            <span class="sidebar-label ml-3 truncate flex-1">Giám sát trực tiếp</span>
             
             <!-- Live badge when expanded -->
-            <span v-if="!isCollapsed" class="ml-auto inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-medium bg-[var(--color-graphite-2)] text-[var(--color-ok-border)] border border-[var(--color-graphite-border)] shrink-0">
+            <span class="sidebar-label ml-auto inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-medium bg-[var(--color-graphite-2)] text-[var(--color-ok-border)] border border-[var(--color-graphite-border)] shrink-0">
               <span class="w-1.5 h-1.5 rounded-full bg-[var(--color-ok)]"></span>
               Live
             </span>
@@ -150,15 +131,10 @@
           <!-- 3. Nhật ký vi phạm -->
           <router-link 
             to="/teacher/logs" 
-            class="flex items-center rounded-xl transition-colors duration-150 font-medium text-sm"
-            :class="[
-              route.path === '/teacher/logs' 
-                ? 'bg-[var(--color-graphite-2)] text-white font-semibold border border-[var(--color-graphite-border)]' 
-                : 'text-[var(--color-graphite-muted)] hover:bg-[var(--color-graphite-2)] hover:text-white active:bg-[var(--color-graphite-border)]',
-              isCollapsed 
-                ? 'w-11 h-11 mx-auto justify-center p-0' 
-                : 'w-full px-3 py-2 justify-start gap-3'
-            ]"
+            class="flex items-center h-10 w-full pl-[14px] pr-3 rounded-xl transition-colors duration-150 font-medium text-sm"
+            :class="route.path === '/teacher/logs' 
+              ? 'bg-[var(--color-graphite-2)] text-white font-semibold border border-[var(--color-graphite-border)]' 
+              : 'text-[var(--color-graphite-muted)] hover:bg-[var(--color-graphite-2)] hover:text-white active:bg-[var(--color-graphite-border)] border border-transparent'"
             :title="violationCount > 0 ? `Nhật ký vi phạm (${violationCount} sự vụ)` : 'Nhật ký vi phạm'"
           >
             <div class="relative shrink-0 flex items-center justify-center">
@@ -170,19 +146,19 @@
               </svg>
               <!-- Mini badge when collapsed -->
               <span 
-                v-if="isCollapsed && violationCount > 0" 
-                class="absolute -top-1.5 -right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-[var(--color-bad)] text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-[var(--color-graphite)] num"
+                v-if="violationCount > 0" 
+                class="sidebar-collapsed-badge absolute -top-1.5 -right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-[var(--color-bad)] text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-[var(--color-graphite)] num"
               >
                 {{ violationCount > 99 ? '99+' : violationCount }}
               </span>
             </div>
 
-            <span v-if="!isCollapsed" class="truncate flex-1">Nhật ký vi phạm</span>
+            <span class="sidebar-label ml-3 truncate flex-1">Nhật ký vi phạm</span>
 
             <!-- Counter badge when expanded -->
             <span 
-              v-if="!isCollapsed && violationCount > 0" 
-              class="ml-auto inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-[var(--color-bad-soft)] text-[var(--color-bad)] border border-[var(--color-bad-border)] shrink-0 num"
+              v-if="violationCount > 0" 
+              class="sidebar-label ml-auto inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-[var(--color-bad-soft)] text-[var(--color-bad)] border border-[var(--color-bad-border)] shrink-0 num"
               title="Tổng số sự vụ vi phạm được AI ghi nhận"
             >
               {{ violationCount > 99 ? '99+' : violationCount }}
@@ -190,23 +166,18 @@
           </router-link>
 
           <!-- Section 2: Quản lý thi cử -->
-          <div class="pt-2 pb-1">
-            <p v-if="!isCollapsed" class="px-2 text-xs font-semibold text-[var(--color-graphite-muted)] mb-1">Quản lý thi cử</p>
-            <div v-else class="w-8 h-px bg-[var(--color-graphite-border)] mx-auto my-2"></div>
+          <div class="h-6 relative flex items-center mt-3 mb-1">
+            <p class="sidebar-section-title px-2 text-xs font-semibold text-[var(--color-graphite-muted)] whitespace-nowrap">Quản lý thi cử</p>
+            <div class="sidebar-section-rule absolute inset-x-2 h-px bg-[var(--color-graphite-border)]"></div>
           </div>
 
           <!-- 4. Tạo đề thi mới -->
           <router-link 
             to="/teacher/create-exam" 
-            class="flex items-center rounded-xl transition-colors duration-150 font-medium text-sm"
-            :class="[
-              route.path === '/teacher/create-exam' 
-                ? 'bg-[var(--color-graphite-2)] text-white font-semibold border border-[var(--color-graphite-border)]' 
-                : 'text-[var(--color-graphite-muted)] hover:bg-[var(--color-graphite-2)] hover:text-white active:bg-[var(--color-graphite-border)]',
-              isCollapsed 
-                ? 'w-11 h-11 mx-auto justify-center p-0' 
-                : 'w-full px-3 py-2 justify-start gap-3'
-            ]"
+            class="flex items-center h-10 w-full pl-[14px] pr-3 rounded-xl transition-colors duration-150 font-medium text-sm"
+            :class="route.path === '/teacher/create-exam' 
+              ? 'bg-[var(--color-graphite-2)] text-white font-semibold border border-[var(--color-graphite-border)]' 
+              : 'text-[var(--color-graphite-muted)] hover:bg-[var(--color-graphite-2)] hover:text-white active:bg-[var(--color-graphite-border)] border border-transparent'"
             title="Tạo đề thi mới"
           >
             <!-- PlusCircle Icon -->
@@ -215,22 +186,17 @@
               <line x1="12" x2="12" y1="8" y2="16"/>
               <line x1="8" x2="16" y1="12" y2="12"/>
             </svg>
-            <span v-if="!isCollapsed" class="truncate">Tạo đề thi mới</span>
+            <span class="sidebar-label ml-3 truncate">Tạo đề thi mới</span>
           </router-link>
 
           <!-- 5. Phổ điểm & Đo lường CTT -->
           <button 
             @click="openExamPicker('leaderboard')"
             type="button"
-            class="flex items-center rounded-xl transition-colors duration-150 font-medium text-sm cursor-pointer"
-            :class="[
-              isLeaderboardRoute 
-                ? 'bg-[var(--color-graphite-2)] text-white font-semibold border border-[var(--color-graphite-border)]' 
-                : 'text-[var(--color-graphite-muted)] hover:bg-[var(--color-graphite-2)] hover:text-white active:bg-[var(--color-graphite-border)]',
-              isCollapsed 
-                ? 'w-11 h-11 mx-auto justify-center p-0' 
-                : 'w-full px-3 py-2 justify-start gap-3 text-left'
-            ]"
+            class="flex items-center h-10 w-full pl-[14px] pr-3 rounded-xl transition-colors duration-150 font-medium text-sm text-left cursor-pointer"
+            :class="isLeaderboardRoute 
+              ? 'bg-[var(--color-graphite-2)] text-white font-semibold border border-[var(--color-graphite-border)]' 
+              : 'text-[var(--color-graphite-muted)] hover:bg-[var(--color-graphite-2)] hover:text-white active:bg-[var(--color-graphite-border)] border border-transparent'"
             title="Báo cáo & Phổ điểm CTT"
           >
             <!-- BarChart3 Icon -->
@@ -240,49 +206,43 @@
               <path d="M13 17V5"/>
               <path d="M8 17v-3"/>
             </svg>
-            <span v-if="!isCollapsed" class="truncate flex-1">Báo cáo & Đo lường CTT</span>
+            <span class="sidebar-label ml-3 truncate flex-1">Báo cáo & Đo lường CTT</span>
           </button>
         </template>
 
         <!-- STUDENT MENU -->
         <template v-if="auth.role === 'Student'">
-          <div class="pt-1 pb-1">
-            <p v-if="!isCollapsed" class="px-2 text-xs font-semibold text-[var(--color-graphite-muted)] mb-1">Học tập</p>
-            <div v-else class="w-8 h-px bg-[var(--color-graphite-border)] mx-auto my-2"></div>
+          <div class="h-6 relative flex items-center mb-1">
+            <p class="sidebar-section-title px-2 text-xs font-semibold text-[var(--color-graphite-muted)] whitespace-nowrap">Học tập</p>
+            <div class="sidebar-section-rule absolute inset-x-2 h-px bg-[var(--color-graphite-border)]"></div>
           </div>
 
           <router-link 
             to="/student" 
-            class="flex items-center rounded-xl transition-colors duration-150 font-medium text-sm"
-            :class="[
-              route.path === '/student' 
-                ? 'bg-[var(--color-graphite-2)] text-white font-semibold border border-[var(--color-graphite-border)]' 
-                : 'text-[var(--color-graphite-muted)] hover:bg-[var(--color-graphite-2)] hover:text-white active:bg-[var(--color-graphite-border)]',
-              isCollapsed 
-                ? 'w-11 h-11 mx-auto justify-center p-0' 
-                : 'w-full px-3 py-2 justify-start gap-3'
-            ]"
+            class="flex items-center h-10 w-full pl-[14px] pr-3 rounded-xl transition-colors duration-150 font-medium text-sm"
+            :class="route.path === '/student' 
+              ? 'bg-[var(--color-graphite-2)] text-white font-semibold border border-[var(--color-graphite-border)]' 
+              : 'text-[var(--color-graphite-muted)] hover:bg-[var(--color-graphite-2)] hover:text-white active:bg-[var(--color-graphite-border)] border border-transparent'"
             title="Kỳ thi của tôi"
           >
             <!-- BookOpen Icon -->
             <svg aria-hidden="true" class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
             </svg>
-            <span v-if="!isCollapsed" class="truncate">Kỳ thi của tôi</span>
+            <span class="sidebar-label ml-3 truncate">Kỳ thi của tôi</span>
           </router-link>
         </template>
 
         <!-- SYSTEM & GUIDELINES -->
-        <div class="pt-2 pb-1">
-          <p v-if="!isCollapsed" class="px-2 text-xs font-semibold text-[var(--color-graphite-muted)] mb-1">Hệ thống</p>
-          <div v-else class="w-8 h-px bg-[var(--color-graphite-border)] mx-auto my-2"></div>
+        <div class="h-6 relative flex items-center mt-3 mb-1">
+          <p class="sidebar-section-title px-2 text-xs font-semibold text-[var(--color-graphite-muted)] whitespace-nowrap">Hệ thống</p>
+          <div class="sidebar-section-rule absolute inset-x-2 h-px bg-[var(--color-graphite-border)]"></div>
         </div>
 
         <!-- Cổng thông tin (Landing) -->
         <router-link 
           to="/" 
-          class="flex items-center rounded-xl transition-colors duration-150 font-medium text-sm text-[var(--color-graphite-muted)] hover:bg-[var(--color-graphite-2)] hover:text-white active:bg-[var(--color-graphite-border)]"
-          :class="isCollapsed ? 'w-11 h-11 mx-auto justify-center p-0' : 'w-full px-3 py-2 justify-start gap-3'"
+          class="flex items-center h-10 w-full pl-[14px] pr-3 rounded-xl transition-colors duration-150 font-medium text-sm text-[var(--color-graphite-muted)] hover:bg-[var(--color-graphite-2)] hover:text-white active:bg-[var(--color-graphite-border)] border border-transparent"
           title="Cổng thông tin & Trang chủ"
         >
           <!-- Globe Icon -->
@@ -291,16 +251,15 @@
             <line x1="2" x2="22" y1="12" y2="12"/>
             <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
           </svg>
-          <span v-if="!isCollapsed" class="truncate flex-1">Cổng thông tin</span>
-          <span v-if="!isCollapsed" class="text-xs text-[var(--color-graphite-muted)]">Hub</span>
+          <span class="sidebar-label ml-3 truncate flex-1">Cổng thông tin</span>
+          <span class="sidebar-label ml-auto text-xs text-[var(--color-graphite-muted)] shrink-0">Hub</span>
         </router-link>
 
         <!-- Quy chế & Hướng dẫn AI Proctoring -->
         <button 
           @click="showGuidelinesModal = true"
           type="button"
-          class="flex items-center rounded-xl transition-colors duration-150 font-medium text-sm text-[var(--color-graphite-muted)] hover:bg-[var(--color-graphite-2)] hover:text-white active:bg-[var(--color-graphite-border)] cursor-pointer"
-          :class="isCollapsed ? 'w-11 h-11 mx-auto justify-center p-0' : 'w-full px-3 py-2 justify-start gap-3 text-left'"
+          class="flex items-center h-10 w-full pl-[14px] pr-3 rounded-xl transition-colors duration-150 font-medium text-sm text-left text-[var(--color-graphite-muted)] hover:bg-[var(--color-graphite-2)] hover:text-white active:bg-[var(--color-graphite-border)] border border-transparent cursor-pointer"
           title="Quy chế & Hướng dẫn AI"
         >
           <!-- Info Icon -->
@@ -309,39 +268,37 @@
             <path d="M12 16v-4"/>
             <path d="M12 8h.01"/>
           </svg>
-          <span v-if="!isCollapsed" class="truncate flex-1">Quy chế & Hướng dẫn AI</span>
+          <span class="sidebar-label ml-3 truncate flex-1">Quy chế & Hướng dẫn AI</span>
         </button>
 
-        <!-- AI Engine Status Widget (Expanded Mode) -->
-        <div v-if="!isCollapsed" class="pt-4 px-1">
-          <div class="p-2.5 rounded-lg bg-[var(--color-graphite-2)] border border-[var(--color-graphite-border)] flex items-center justify-between text-xs">
-            <div class="flex items-center gap-2">
-              <span class="relative flex h-2 w-2">
-                <span class="relative inline-flex rounded-full h-2 w-2 bg-[var(--color-ok)]"></span>
+        <!-- AI Engine Status Widget (Smooth height + opacity fold) -->
+        <div class="sidebar-widget pt-3">
+          <div class="overflow-hidden">
+            <div class="p-2.5 rounded-lg bg-[var(--color-graphite-2)] border border-[var(--color-graphite-border)] flex items-center justify-between text-xs whitespace-nowrap">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="relative flex h-2 w-2 shrink-0">
+                  <span class="relative inline-flex rounded-full h-2 w-2 bg-[var(--color-ok)]"></span>
+                </span>
+                <span class="text-[var(--color-graphite-ink)] font-medium text-xs truncate">AI Proctor Engine</span>
+              </div>
+              <span class="text-xs font-medium text-[var(--color-ok-border)] shrink-0">
+                Hoạt động
               </span>
-              <span class="text-[var(--color-graphite-ink)] font-medium text-xs">AI Proctor Engine</span>
             </div>
-            <span class="text-xs font-medium text-[var(--color-ok-border)]">
-              Hoạt động
-            </span>
           </div>
         </div>
 
       </nav>
 
-      <!-- User Profile & Logout -->
-      <div 
-        class="border-t border-[var(--color-graphite-border)] shrink-0 bg-[var(--color-graphite)] transition-colors duration-150"
-        :class="isCollapsed ? 'py-3 px-1 flex flex-col items-center gap-2' : 'p-2.5'"
-      >
+      <!-- User Profile & Logout (Fixed-rail alignment) -->
+      <div class="border-t border-[var(--color-graphite-border)] shrink-0 bg-[var(--color-graphite)] px-3 py-3 space-y-1.5">
         <!-- Profile Link -->
         <router-link 
           to="/profile" 
-          class="flex items-center rounded-xl hover:bg-[var(--color-graphite-2)] cursor-pointer transition-colors duration-150 group"
-          :class="isCollapsed ? 'w-11 h-11 justify-center p-0 mx-auto' : 'gap-2.5 p-2 mb-1.5 w-full'"
-          :title="`${auth.fullName} (${auth.role === 'Teacher' ? 'Giám thị' : 'Thí sinh'})`"
+          class="flex items-center h-12 w-full pl-[6px] pr-2 rounded-xl hover:bg-[var(--color-graphite-2)] cursor-pointer transition-colors duration-150 group"
+          :title="`${auth.fullName} (${isStaff ? 'Giám thị' : 'Thí sinh'})`"
         >
-          <!-- User Avatar with Online Indicator -->
+          <!-- User Avatar with Online Indicator (36px: 12+6 = 18px centered in 72px) -->
           <div class="relative shrink-0">
             <div 
               v-if="auth.avatarUrl"
@@ -359,22 +316,20 @@
             <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-[var(--color-ok)] ring-2 ring-[var(--color-graphite)]"></span>
           </div>
 
-          <!-- Profile Details (Hidden when collapsed) -->
-          <div v-if="!isCollapsed" class="flex-1 min-w-0">
+          <!-- Profile Details -->
+          <div class="sidebar-label flex-1 min-w-0 ml-2.5">
             <p class="text-sm font-semibold text-[var(--color-graphite-ink)] truncate leading-snug">
               {{ auth.fullName }}
             </p>
             <div class="flex items-center gap-1.5 mt-0.5">
-              <span 
-                class="text-xs font-medium text-[var(--color-graphite-muted)]"
-              >
-                {{ auth.role === 'Teacher' ? 'Giám thị' : 'Thí sinh' }}
+              <span class="text-xs font-medium text-[var(--color-graphite-muted)]">
+                {{ auth.role === 'Admin' ? 'Quản trị viên' : (auth.role === 'Teacher' ? 'Giám thị' : 'Thí sinh') }}
               </span>
             </div>
           </div>
 
           <!-- Chevron when expanded -->
-          <svg aria-hidden="true" v-if="!isCollapsed" class="w-4 h-4 text-[var(--color-graphite-muted)] group-hover:text-white transition-colors duration-150 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <svg aria-hidden="true" class="sidebar-label w-4 h-4 text-[var(--color-graphite-muted)] group-hover:text-white transition-colors duration-150 shrink-0 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
           </svg>
         </router-link>
@@ -383,16 +338,16 @@
         <button 
           @click="logout" 
           type="button"
-          class="flex items-center rounded-lg hover:bg-[var(--color-graphite-2)] hover:text-[var(--color-bad-border)] active:bg-[var(--color-graphite-border)] transition-colors duration-150 text-[var(--color-graphite-muted)] text-xs font-medium cursor-pointer group"
-          :class="isCollapsed ? 'w-11 h-11 justify-center p-0 mx-auto' : 'gap-2.5 px-3 py-2 w-full'"
+          class="flex items-center h-10 w-full pl-[14px] pr-3 rounded-lg hover:bg-[var(--color-graphite-2)] hover:text-[var(--color-bad-border)] active:bg-[var(--color-graphite-border)] transition-colors duration-150 text-[var(--color-graphite-muted)] text-xs font-medium cursor-pointer group"
           title="Đăng xuất khỏi hệ thống"
         >
           <!-- LogOut Icon -->
           <svg aria-hidden="true" class="w-5 h-5 shrink-0 group-hover:text-[var(--color-bad-border)] transition-colors duration-150" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
           </svg>
-          <span v-if="!isCollapsed" class="truncate group-hover:text-[var(--color-bad-border)] transition-colors duration-150">Đăng xuất</span>
+          <span class="sidebar-label ml-3 truncate group-hover:text-[var(--color-bad-border)] transition-colors duration-150">Đăng xuất</span>
         </button>
+      </div>
       </div>
     </aside>
 
@@ -403,10 +358,10 @@
       class="md:hidden fixed inset-0 bg-black/60 z-30 transition-opacity duration-150"
     ></div>
 
-    <!-- Main Content Area -->
+    <!-- Main Content Area (Lockstep margin-left transition matching sidebar width) -->
     <main 
-      class="flex-1 flex flex-col min-h-screen transition-transform motion-reduce:transition-none duration-200 ease-out min-w-0 max-w-full w-full overflow-x-clip"
-      :class="isCollapsed ? 'md:ml-20' : 'md:ml-64'"
+      class="sidebar-main flex-1 flex flex-col min-h-screen min-w-0 max-w-full w-full overflow-x-clip"
+      :class="isCollapsed ? 'md:ml-[72px]' : 'md:ml-64'"
     >
       <!-- Mobile Header -->
       <header class="md:hidden h-16 bg-[var(--color-paper-card)] border-b border-[var(--color-rule)] flex items-center justify-between px-4 sticky top-0 z-20">
@@ -746,8 +701,10 @@ const route = useRoute()
 const toast = useToast()
 
 // Điều hướng thông minh về Bảng điều khiển chính theo Role
+const isStaff = computed(() => auth.role === 'Teacher' || auth.role === 'Admin')
+
 const dashboardRoute = computed(() => {
-  if (auth.role === 'Teacher') return '/teacher'
+  if (isStaff.value) return '/teacher'
   if (auth.role === 'Student') return '/student'
   return '/'
 })
@@ -783,7 +740,7 @@ const violationCount = ref<number>(0)
 let violationTimer: any = null
 
 const fetchViolationCount = async () => {
-  if (auth.role !== 'Teacher') return
+  if (!isStaff.value) return
   try {
     const res = await api.get('/Public/stats')
     const count = res.data?.totalCheating ?? res.data?.TotalCheating ?? 0
@@ -872,6 +829,121 @@ const logout = () => {
 </script>
 
 <style scoped>
+/* Synchronized Butter-Smooth Sidebar Collapse / Expand System */
+.sidebar-shell {
+  transition:
+    width 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: width, transform;
+}
+
+.sidebar-main {
+  transition: margin-left 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: margin-left;
+}
+
+.sidebar-chevron {
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sidebar-label {
+  white-space: nowrap;
+  overflow: hidden;
+  max-width: 190px;
+  opacity: 1;
+  transform: translateX(0);
+  transition:
+    opacity 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    max-width 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    margin-left 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sidebar-section-title {
+  opacity: 1;
+  transform: translateX(0);
+  transition:
+    opacity 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sidebar-section-rule {
+  opacity: 0;
+  transform: scaleX(0.4);
+  transition:
+    opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sidebar-collapsed-badge {
+  opacity: 0;
+  transform: scale(0.6);
+  pointer-events: none;
+  transition:
+    opacity 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sidebar-widget {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-rows 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    padding-top 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Collapse visuals apply ONLY on desktop (>=768px); mobile drawer always stays expanded */
+@media (min-width: 768px) {
+  .sidebar-collapsed .sidebar-label {
+    opacity: 0;
+    transform: translateX(-6px);
+    max-width: 0;
+    margin-left: 0;
+    padding-left: 0;
+    padding-right: 0;
+    border-width: 0;
+    pointer-events: none;
+  }
+
+  .sidebar-collapsed .sidebar-section-title {
+    opacity: 0;
+    transform: translateX(-6px);
+    pointer-events: none;
+  }
+
+  .sidebar-collapsed .sidebar-section-rule {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+
+  .sidebar-collapsed .sidebar-collapsed-badge {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .sidebar-collapsed .sidebar-widget {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    padding-top: 0;
+    pointer-events: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-shell,
+  .sidebar-main,
+  .sidebar-chevron,
+  .sidebar-label,
+  .sidebar-section-title,
+  .sidebar-section-rule,
+  .sidebar-collapsed-badge,
+  .sidebar-widget {
+    transition: none !important;
+  }
+}
+
 .custom-scrollbar::-webkit-scrollbar { width: 5px; height: 0px; }
 .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
 .custom-scrollbar::-webkit-scrollbar-thumb { background-color: var(--color-graphite-border); border-radius: 10px; }
