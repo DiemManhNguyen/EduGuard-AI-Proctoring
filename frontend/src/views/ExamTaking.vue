@@ -993,9 +993,10 @@ const saveStatus = ref<'idle' | 'saving' | 'saved'>('idle')
 const lastSavedText = ref('Đã lưu bài')
 let autoSaveDebounceTimer: any = null
 
-// Timer
+// Timer & Server Heartbeat
 const timeLeft = ref(60 * 60)
 let timer: any = null
+let heartbeatInterval: any = null
 
 // AI Proctoring Refs & Counters
 const videoRef = ref<HTMLVideoElement | null>(null)
@@ -1740,6 +1741,9 @@ const startExamProcess = async (isResuming = false, checkinSnapshotBase64?: stri
     }
   }, 1000)
 
+  // Khởi chạy nhịp tim 6 giây/lần để nhận lệnh Giám thị tức thì và đồng bộ đồng hồ máy chủ
+  startHeartbeat()
+
   await nextTick()
 
   // Gắn screenStream vào thẻ <video> sau khi DOM phòng thi đã mount để chụp bằng chứng màn hình hoạt động
@@ -2300,33 +2304,21 @@ const removeAntiCheatListeners = () => {
   window.removeEventListener('blur', handleWindowBlur)
 }
 
-// 5. Nộp bài thi
-const promptSubmitModal = () => {
-  showConfirmModal.value = true
-}
-
-const confirmAndSubmit = () => {
-  showConfirmModal.value = false
-  submitExam()
-}
-
-const submitExam = async () => {
-  if (isSubmitting.value) return
-  isSubmitting.value = true
-  hasStarted.value = false // Dừng ngay trạng thái thi để mọi event chống gian lận bị vô hiệu hóa
-  isAntiCheatActive.value = false
-  if (startupGraceTimer) clearTimeout(startupGraceTimer)
-
-  // Gỡ ngay lập tức toàn bộ Event Listeners chống gian lận TRƯỚC KHI xử lý nộp bài & thoát Fullscreen
+// 5. Nộp bài thi & Dọn dẹp tài nguyên phòng thi
+const stopAllExamRuntimes = () => {
+  if (startupGraceTimer) {
+    clearTimeout(startupGraceTimer)
+    startupGraceTimer = null
+  }
   removeAntiCheatListeners()
-
-  // Dọn sạch toàn bộ bộ đếm thời gian và luồng media AI
   clearInterval(timer)
   clearInterval(waitingTimer)
+  clearInterval(heartbeatInterval)
+  heartbeatInterval = null
   clearInterval(faceDetectionInterval)
   clearInterval(audioInterval)
   clearTimeout(autoSaveDebounceTimer)
-  if (audioContext) {
+  if (audioContext && audioContext.state !== 'closed') {
     try { audioContext.close() } catch (e) {}
   }
   if (videoRef.value && videoRef.value.srcObject) {
@@ -2348,6 +2340,87 @@ const submitExam = async () => {
   pcmRingBuffer = null
   pcmWriteIndex = 0
   pcmFilledSamples = 0
+}
+
+const handleForcedDisqualification = async () => {
+  if (isSubmitting.value) return
+  isSubmitting.value = true
+  hasStarted.value = false
+  isAntiCheatActive.value = false
+  stopAllExamRuntimes()
+  localStorage.removeItem(`exam_answers_${examId}`)
+  localStorage.removeItem(`exam_flags_${examId}`)
+
+  if (document.fullscreenElement) {
+    try { await document.exitFullscreen() } catch {}
+  }
+
+  toast.error('Bạn đã bị giám thị đình chỉ thi do vi phạm quy chế!', { timeout: 6000 })
+  router.push('/student')
+}
+
+const startHeartbeat = () => {
+  if (heartbeatInterval) {
+    clearInterval(heartbeatInterval)
+    heartbeatInterval = null
+  }
+  heartbeatInterval = setInterval(async () => {
+    if (!hasStarted.value || isSubmitting.value || currentSessionId <= 0) return
+    try {
+      const res = await api.get(`/ExamSession/${currentSessionId}/heartbeat`)
+      const data = res.data || {}
+
+      if (data.isBanned || data.status === 'Banned') {
+        await handleForcedDisqualification()
+        return
+      }
+
+      if (data.status === 'Submitted') {
+        isSubmitting.value = true
+        hasStarted.value = false
+        isAntiCheatActive.value = false
+        stopAllExamRuntimes()
+        if (document.fullscreenElement) {
+          try { await document.exitFullscreen() } catch {}
+        }
+        router.push(`/exam-result/${currentSessionId}`)
+        return
+      }
+
+      if (data.proctorWarning) {
+        activeProctorWarning.value = data.proctorWarning
+        toast.warning(`GIÁM THỊ NHẮC NHỞ: ${data.proctorWarning}`, { timeout: 6000 })
+      }
+
+      if (typeof data.remainingSeconds === 'number') {
+        if (data.remainingSeconds <= 0) {
+          toast.warning('Hết giờ làm bài theo đồng hồ máy chủ! Hệ thống đang tự động nộp bài...')
+          submitExam()
+        } else if (Math.abs(timeLeft.value - data.remainingSeconds) > 5) {
+          timeLeft.value = data.remainingSeconds
+        }
+      }
+    } catch {
+      // Mạng chập chờn tạm thời — giữ nguyên bộ đếm cục bộ và thử lại ở nhịp tiếp theo
+    }
+  }, 6000)
+}
+
+const promptSubmitModal = () => {
+  showConfirmModal.value = true
+}
+
+const confirmAndSubmit = () => {
+  showConfirmModal.value = false
+  submitExam()
+}
+
+const submitExam = async () => {
+  if (isSubmitting.value) return
+  isSubmitting.value = true
+  hasStarted.value = false // Dừng ngay trạng thái thi để mọi event chống gian lận bị vô hiệu hóa
+  isAntiCheatActive.value = false
+  stopAllExamRuntimes()
 
   try {
     const res = await api.post('/ExamSession/submit', {
@@ -2382,36 +2455,8 @@ const submitExam = async () => {
 }
 
 onUnmounted(() => {
-  if (startupGraceTimer) clearTimeout(startupGraceTimer)
   stopCheckinCamera()
-  removeAntiCheatListeners()
-  clearInterval(timer)
-  clearInterval(waitingTimer)
-  clearInterval(faceDetectionInterval)
-  clearInterval(audioInterval)
-  clearTimeout(autoSaveDebounceTimer)
-  if (audioContext && audioContext.state !== 'closed') {
-    try { audioContext.close() } catch (e) {}
-  }
-  if (videoRef.value && videoRef.value.srcObject) {
-    const stream = videoRef.value.srcObject as MediaStream
-    stream.getTracks().forEach(track => track.stop())
-  }
-  if (screenStream) {
-    screenStream.getTracks().forEach(track => track.stop())
-    screenStream = null
-  }
-  if (audioProcessorNode) {
-    try { audioProcessorNode.disconnect() } catch (e) {}
-    audioProcessorNode = null
-  }
-  if (audioMuteGainNode) {
-    try { audioMuteGainNode.disconnect() } catch (e) {}
-    audioMuteGainNode = null
-  }
-  pcmRingBuffer = null
-  pcmWriteIndex = 0
-  pcmFilledSamples = 0
+  stopAllExamRuntimes()
 })
 </script>
 

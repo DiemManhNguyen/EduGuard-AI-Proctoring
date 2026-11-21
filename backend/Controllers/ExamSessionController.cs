@@ -69,6 +69,41 @@ namespace ProctoringApp.API.Controllers
             });
         }
 
+        // Nhịp tim định kỳ (6s) để nhận nhắc nhở/đình chỉ từ Giám thị tức thì và đồng bộ đồng hồ máy chủ
+        [HttpGet("{sessionId}/heartbeat")]
+        public async Task<IActionResult> Heartbeat(int sessionId)
+        {
+            var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!int.TryParse(userIdStr, out int userId)) return Unauthorized();
+
+            var session = await _context.ExamSessions
+                .Include(s => s.Exam)
+                .FirstOrDefaultAsync(s => s.Id == sessionId && s.UserId == userId);
+
+            if (session == null) return NotFound(new { Message = "Không tìm thấy phiên thi." });
+
+            int remainingSeconds = 0;
+            if (session.Exam != null && session.Status == "InProgress")
+            {
+                var elapsedSeconds = (int)(DateTime.UtcNow - session.StartTime).TotalSeconds;
+                var standardRemaining = Math.Max(0, (session.Exam.DurationMinutes * 60) - elapsedSeconds);
+                var endTimeUtc = DateTime.SpecifyKind(session.Exam.EndTime, DateTimeKind.Utc);
+                var secondsUntilExamEnd = Math.Max(0, (int)(endTimeUtc - DateTime.UtcNow).TotalSeconds);
+                remainingSeconds = Math.Min(standardRemaining, secondsUntilExamEnd);
+            }
+
+            ProctorWarnings.TryRemove(session.Id, out var proctorWarning);
+
+            return Ok(new
+            {
+                Status = session.Status,
+                IsBanned = session.Status == "Banned",
+                ProctorWarning = proctorWarning,
+                RemainingSeconds = remainingSeconds,
+                ServerUtcNow = DateTime.UtcNow
+            });
+        }
+
         public class StartExamDto
         {
             public string? CheckinSnapshotBase64 { get; set; }
@@ -444,8 +479,16 @@ namespace ProctoringApp.API.Controllers
         [Authorize(Roles = "Teacher,Admin")]
         public async Task<IActionResult> WarnStudent(int sessionId, [FromBody] WarnDto dto)
         {
-            var session = await _context.ExamSessions.Include(s => s.User).FirstOrDefaultAsync(s => s.Id == sessionId);
+            var callerIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!int.TryParse(callerIdStr, out int callerId)) return Unauthorized();
+            var role = User.FindFirstValue(ClaimTypes.Role) ?? string.Empty;
+
+            var session = await _context.ExamSessions
+                .Include(s => s.User)
+                .Include(s => s.Exam)
+                .FirstOrDefaultAsync(s => s.Id == sessionId);
             if (session == null) return NotFound("Phiên thi không tồn tại.");
+            if (role != "Admin" && session.Exam?.CreatedById != callerId) return Forbid();
 
             var cleanMsg = string.IsNullOrWhiteSpace(dto.Message) ? "Vui lòng tập trung nhìn thẳng camera và tuân thủ quy chế thi!" : dto.Message.Trim();
             ProctorWarnings[sessionId] = cleanMsg;
@@ -458,8 +501,16 @@ namespace ProctoringApp.API.Controllers
         [Authorize(Roles = "Teacher,Admin")]
         public async Task<IActionResult> DisqualifyStudent(int sessionId)
         {
-            var session = await _context.ExamSessions.Include(s => s.User).FirstOrDefaultAsync(s => s.Id == sessionId);
+            var callerIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!int.TryParse(callerIdStr, out int callerId)) return Unauthorized();
+            var role = User.FindFirstValue(ClaimTypes.Role) ?? string.Empty;
+
+            var session = await _context.ExamSessions
+                .Include(s => s.User)
+                .Include(s => s.Exam)
+                .FirstOrDefaultAsync(s => s.Id == sessionId);
             if (session == null) return NotFound("Phiên thi không tồn tại.");
+            if (role != "Admin" && session.Exam?.CreatedById != callerId) return Forbid();
 
             session.Status = "Banned";
             session.SubmitTime = DateTime.UtcNow;

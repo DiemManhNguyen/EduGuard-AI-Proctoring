@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -8,6 +9,7 @@ namespace ProctoringApp.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize]
     public class CheatingLogController : ControllerBase
     {
         private readonly ApplicationDbContext _context;
@@ -31,6 +33,19 @@ namespace ProctoringApp.API.Controllers
         [HttpPost]
         public async Task<IActionResult> LogCheating([FromBody] CheatingDto dto)
         {
+            var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!int.TryParse(userIdStr, out int callerId)) return Unauthorized();
+            var role = User.FindFirstValue(ClaimTypes.Role) ?? string.Empty;
+
+            var session = await _context.ExamSessions
+                .AsNoTracking()
+                .FirstOrDefaultAsync(s => s.Id == dto.ExamSessionId);
+
+            if (session == null) return NotFound("Phiên thi không tồn tại.");
+            if (session.UserId != callerId && role != "Teacher" && role != "Admin") return Forbid();
+            if (session.Status != "InProgress")
+                return BadRequest(new { Message = "Phiên thi không còn ở trạng thái đang làm bài." });
+
             var log = new CheatingLog
             {
                 ExamSessionId = dto.ExamSessionId,
@@ -103,14 +118,27 @@ namespace ProctoringApp.API.Controllers
         }
 
         [HttpGet]
+        [Authorize(Roles = "Teacher,Admin")]
         public async Task<IActionResult> GetAllLogs()
         {
-            // Includes ExamSession -> User and Exam to give frontend rich context
-            var logs = await _context.CheatingLogs
+            var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!int.TryParse(userIdStr, out int callerId)) return Unauthorized();
+            var role = User.FindFirstValue(ClaimTypes.Role) ?? string.Empty;
+
+            var query = _context.CheatingLogs
                 .Include(l => l.ExamSession)
                     .ThenInclude(es => es!.User)
                 .Include(l => l.ExamSession)
                     .ThenInclude(es => es!.Exam)
+                .AsQueryable();
+
+            if (role != "Admin")
+            {
+                query = query.Where(l => l.ExamSession != null && l.ExamSession.Exam != null && l.ExamSession.Exam.CreatedById == callerId);
+            }
+
+            // Includes ExamSession -> User and Exam to give frontend rich context
+            var logs = await query
                 .OrderByDescending(l => l.CreatedAt)
                 .Select(l => new {
                     l.Id,
@@ -140,14 +168,29 @@ namespace ProctoringApp.API.Controllers
         [Authorize(Roles = "Teacher,Admin")]
         public async Task<IActionResult> GetTotalCount()
         {
-            var totalCheating = await _context.CheatingLogs.CountAsync();
+            var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!int.TryParse(userIdStr, out int callerId)) return Unauthorized();
+            var role = User.FindFirstValue(ClaimTypes.Role) ?? string.Empty;
+
+            var query = _context.CheatingLogs.AsQueryable();
+            if (role != "Admin")
+            {
+                query = query.Where(l => l.ExamSession != null && l.ExamSession.Exam != null && l.ExamSession.Exam.CreatedById == callerId);
+            }
+
+            var totalCheating = await query.CountAsync();
             return Ok(new { TotalCheating = totalCheating });
         }
 
         // Endpoint phân tích dòng thời gian và chỉ số rủi ro CRI (Cheating Risk Index) cho từng ca thi
         [HttpGet("session/{sessionId}/timeline")]
+        [Authorize(Roles = "Teacher,Admin")]
         public async Task<IActionResult> GetSessionTimeline(int sessionId)
         {
+            var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!int.TryParse(userIdStr, out int callerId)) return Unauthorized();
+            var role = User.FindFirstValue(ClaimTypes.Role) ?? string.Empty;
+
             var session = await _context.ExamSessions
                 .Include(s => s.User)
                 .Include(s => s.Exam)
@@ -155,6 +198,7 @@ namespace ProctoringApp.API.Controllers
                 .FirstOrDefaultAsync(s => s.Id == sessionId);
 
             if (session == null) return NotFound("Không tìm thấy ca thi yêu cầu.");
+            if (role != "Admin" && session.Exam?.CreatedById != callerId) return Forbid();
 
             var durationMinutes = session.Exam?.DurationMinutes ?? 45;
             var startTime = session.StartTime;
@@ -321,10 +365,19 @@ namespace ProctoringApp.API.Controllers
 
         // Xóa / Bỏ qua một sự vụ (dành cho giám thị khi xác định đây là cảnh báo nhầm / false positive)
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Teacher,Admin")]
         public async Task<IActionResult> DeleteLog(int id)
         {
-            var log = await _context.CheatingLogs.FindAsync(id);
+            var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!int.TryParse(userIdStr, out int callerId)) return Unauthorized();
+            var role = User.FindFirstValue(ClaimTypes.Role) ?? string.Empty;
+
+            var log = await _context.CheatingLogs
+                .Include(l => l.ExamSession)
+                    .ThenInclude(es => es!.Exam)
+                .FirstOrDefaultAsync(l => l.Id == id);
             if (log == null) return NotFound("Sự vụ vi phạm không tồn tại.");
+            if (role != "Admin" && log.ExamSession?.Exam?.CreatedById != callerId) return Forbid();
 
             _context.CheatingLogs.Remove(log);
             await _context.SaveChangesAsync();
