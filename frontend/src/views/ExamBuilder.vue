@@ -1,85 +1,86 @@
 <template>
   <MainLayout>
-    <header class="flex justify-between items-center pb-6 border-b border-zinc-200">
+    <div class="max-w-5xl mx-auto">
+    <header class="flex justify-between items-start sm:items-center gap-4 pb-5 border-b border-[var(--color-rule)]">
       <div>
-        <p class="text-xs font-bold tracking-widest text-zinc-500 uppercase mb-1">
-          {{ isEditMode ? 'Cập nhật cấu hình & câu hỏi' : 'Công cụ Giảng viên' }}
-        </p>
-        <h1 class="text-2xl font-black tracking-tight text-zinc-900 flex items-center gap-2">
+        <h1 class="text-2xl font-semibold tracking-tight text-[var(--color-ink)] flex items-center gap-2.5 flex-wrap">
           {{ isEditMode ? 'Chỉnh sửa đề thi' : 'Soạn đề thi mới' }}
-          <span v-if="isEditMode" class="text-xs font-mono font-bold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200">
-            ID: {{ editId }}
+          <span v-if="isEditMode" class="text-xs num font-semibold px-2 py-0.5 rounded-md bg-[var(--color-accent-soft)] text-[var(--color-accent)] border border-[var(--color-accent-border)]">
+            ID #{{ editId }}
           </span>
         </h1>
+        <p class="text-sm text-[var(--color-muted)] mt-1">
+          {{ isEditMode ? 'Cập nhật cấu hình khung giờ, quy tắc chống gian lận và ngân hàng câu hỏi.' : 'Thiết lập khung giờ ca thi, cơ chế xáo trộn đề và nhập câu hỏi trắc nghiệm.' }}
+        </p>
       </div>
-      <router-link to="/teacher" class="text-sm font-semibold text-zinc-600 hover:text-zinc-900 transition-colors border border-zinc-200 px-3.5 py-2 rounded-xl bg-white shadow-2xs">
+      <router-link to="/teacher" class="dossier-btn-secondary text-xs font-medium px-3.5 py-2 rounded-lg shrink-0 whitespace-nowrap">
         &larr; Quay lại
       </router-link>
     </header>
 
     <!-- Loading State for Edit Mode -->
-    <div v-if="isLoadingExam" class="bg-white p-12 rounded-2xl border border-zinc-200 shadow-sm mt-6 text-center space-y-3 animate-in fade-in duration-200">
-      <svg class="w-8 h-8 animate-spin text-blue-600 mx-auto" fill="none" viewBox="0 0 24 24">
+    <div v-if="isLoadingExam" class="dossier-sheet p-12 rounded-xl mt-6 text-center space-y-3">
+      <svg class="w-7 h-7 animate-spin text-[var(--color-accent)] mx-auto" fill="none" viewBox="0 0 24 24">
         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
       </svg>
-      <h3 class="text-sm font-bold text-zinc-900">Đang nạp cấu hình đề thi & ngân hàng câu hỏi...</h3>
-      <p class="text-xs text-zinc-500">Vui lòng chờ trong giây lát trong khi EduGuard đồng bộ dữ liệu.</p>
+      <h3 class="text-sm font-semibold text-[var(--color-ink)]">Đang nạp cấu hình đề thi và ngân hàng câu hỏi...</h3>
+      <p class="text-xs text-[var(--color-muted)]">Vui lòng chờ trong giây lát trong khi EduGuard đồng bộ dữ liệu.</p>
     </div>
 
     <template v-else>
       <!-- Form Info -->
-    <section class="bg-white p-5 md:p-6 rounded-2xl border border-zinc-200 shadow-sm mt-6">
-      <h2 class="text-lg font-bold tracking-tight mb-5 flex items-center gap-2 text-zinc-900">
-        <span class="bg-zinc-100 text-zinc-800 px-2 py-0.5 rounded-lg text-xs font-bold">1</span> 
-        Cấu hình ca thi, khung giờ & Xáo trộn đề
+    <section class="dossier-sheet p-5 md:p-6 rounded-xl mt-6">
+      <h2 class="text-base font-semibold tracking-tight mb-5 flex items-center gap-2 text-[var(--color-ink)]">
+        <span class="bg-[var(--color-paper-2)] text-[var(--color-ink)] border border-[var(--color-rule)] px-2 py-0.5 rounded-md text-xs font-semibold num">01</span> 
+        Cấu hình ca thi, khung giờ và xáo trộn đề
       </h2>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
         <div class="md:col-span-2">
-          <label class="block text-sm font-bold text-zinc-800 mb-1.5">Tên kỳ thi / Học phần</label>
-          <input v-model="exam.title" type="text" class="w-full border border-zinc-200 p-3 rounded-xl text-sm focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20 transition-all font-medium bg-zinc-50/50 hover:bg-white focus:bg-white" placeholder="VD: Kiểm tra Giữa kỳ Mạng Máy Tính...">
+          <label class="block text-xs font-semibold text-[var(--color-ink-2)] mb-1.5">Tên kỳ thi / Học phần</label>
+          <input v-model="exam.title" type="text" class="w-full border border-[var(--color-rule-2)] p-2.5 rounded-lg text-sm focus:outline-none focus:border-[var(--color-accent)] transition-colors font-medium bg-[var(--color-paper)] focus:bg-[var(--color-paper-card)] text-[var(--color-ink)]" placeholder="VD: Kiểm tra Giữa kỳ Mạng Máy Tính...">
         </div>
         <div>
-          <label class="block text-sm font-bold text-zinc-800 mb-1.5">Thời lượng làm bài (Phút)</label>
-          <input v-model="exam.durationMinutes" type="number" min="1" class="w-full border border-zinc-200 p-3 rounded-xl text-sm focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20 transition-all font-medium bg-zinc-50/50 hover:bg-white focus:bg-white">
+          <label class="block text-xs font-semibold text-[var(--color-ink-2)] mb-1.5">Thời lượng làm bài (phút)</label>
+          <input v-model="exam.durationMinutes" type="number" min="1" class="w-full border border-[var(--color-rule-2)] p-2.5 rounded-lg text-sm num focus:outline-none focus:border-[var(--color-accent)] transition-colors font-medium bg-[var(--color-paper)] focus:bg-[var(--color-paper-card)] text-[var(--color-ink)]">
         </div>
       </div>
 
       <!-- Khung giờ ca thi chuẩn Đại học (Scheduled Exam Window & Late Tolerance) -->
-      <div class="mt-5 pt-4 border-t border-zinc-100 grid grid-cols-1 md:grid-cols-3 gap-5">
+      <div class="mt-5 pt-4 border-t border-[var(--color-rule)] grid grid-cols-1 md:grid-cols-3 gap-5">
         <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-zinc-700 mb-1.5 flex items-center gap-1.5">
-            <svg class="w-4 h-4 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <label class="block text-xs font-semibold text-[var(--color-ink-2)] mb-1.5 flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-[var(--color-accent)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
             </svg>
-            Giờ mở ca thi (Start)
+            Giờ mở ca thi
           </label>
           <input 
             v-model="exam.startTime" 
             type="datetime-local" 
-            class="w-full border border-zinc-200 p-2.5 rounded-xl text-xs focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20 transition-all font-medium text-zinc-800 bg-zinc-50/50 hover:bg-white focus:bg-white"
+            class="w-full border border-[var(--color-rule-2)] p-2.5 rounded-lg text-xs num focus:outline-none focus:border-[var(--color-accent)] transition-colors font-medium text-[var(--color-ink)] bg-[var(--color-paper)] focus:bg-[var(--color-paper-card)]"
           >
-          <p class="text-[11px] text-zinc-500 mt-1">Hệ thống mở cổng cho thí sinh bắt đầu vào phòng thi.</p>
+          <p class="text-[11px] text-[var(--color-muted)] mt-1">Hệ thống mở cổng cho thí sinh bắt đầu vào phòng thi.</p>
         </div>
 
         <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-zinc-700 mb-1.5 flex items-center gap-1.5">
-            <svg class="w-4 h-4 text-rose-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <label class="block text-xs font-semibold text-[var(--color-ink-2)] mb-1.5 flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-[var(--color-bad)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
-            Giờ đóng ca thi (End)
+            Giờ đóng ca thi
           </label>
           <input 
             v-model="exam.endTime" 
             type="datetime-local" 
-            class="w-full border border-zinc-200 p-2.5 rounded-xl text-xs focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20 transition-all font-medium text-zinc-800 bg-zinc-50/50 hover:bg-white focus:bg-white"
+            class="w-full border border-[var(--color-rule-2)] p-2.5 rounded-lg text-xs num focus:outline-none focus:border-[var(--color-accent)] transition-colors font-medium text-[var(--color-ink)] bg-[var(--color-paper)] focus:bg-[var(--color-paper-card)]"
           >
-          <p class="text-[11px] text-zinc-500 mt-1">Đóng toàn bộ ca thi, mọi thí sinh đều bị thu bài.</p>
+          <p class="text-[11px] text-[var(--color-muted)] mt-1">Đóng toàn bộ ca thi, mọi thí sinh đều bị thu bài.</p>
         </div>
 
         <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-zinc-700 mb-1.5 flex items-center gap-1.5">
-            <svg class="w-4 h-4 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <label class="block text-xs font-semibold text-[var(--color-ink-2)] mb-1.5 flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-[var(--color-warn)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
             </svg>
             Vào trễ tối đa (0 = Tự do)
@@ -89,90 +90,90 @@
             type="number" 
             min="0" 
             max="120"
-            class="w-full border border-zinc-200 p-2.5 rounded-xl text-xs focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20 transition-all font-medium text-zinc-800 bg-zinc-50/50 hover:bg-white focus:bg-white"
+            class="w-full border border-[var(--color-rule-2)] p-2.5 rounded-lg text-xs num focus:outline-none focus:border-[var(--color-accent)] transition-colors font-medium text-[var(--color-ink)] bg-[var(--color-paper)] focus:bg-[var(--color-paper-card)]"
             placeholder="0: Tự do, 15: Khóa sau 15p"
           >
-          <p class="text-[11px] text-zinc-500 mt-1">
+          <p class="text-[11px] text-[var(--color-muted)] mt-1">
             Đặt <strong>0</strong> để mở tự do (bài tập tuần/ngày). Đặt <strong>15</strong> nếu là ca thi tập trung cố định.
           </p>
         </div>
       </div>
 
       <!-- University Shuffle Security Toggles -->
-      <div class="mt-5 pt-4 border-t border-zinc-100 grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <label class="flex items-center gap-3 p-3.5 rounded-xl border border-zinc-200 bg-zinc-50/70 hover:bg-zinc-50 cursor-pointer transition-colors">
-          <input type="checkbox" v-model="exam.shuffleQuestions" class="w-4.5 h-4.5 text-blue-600 rounded focus:ring-blue-500 cursor-pointer">
+      <div class="mt-5 pt-4 border-t border-[var(--color-rule)] grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <label class="flex items-start gap-3 p-3.5 rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper)] hover:border-[var(--color-rule-2)] cursor-pointer transition-colors">
+          <input type="checkbox" v-model="exam.shuffleQuestions" class="mt-0.5 w-4 h-4 accent-[var(--color-accent)] rounded cursor-pointer">
           <div>
-            <p class="text-xs font-bold text-zinc-900 flex items-center gap-1.5">
-              <svg class="w-4 h-4 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <p class="text-xs font-semibold text-[var(--color-ink)] flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-[var(--color-accent)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
               </svg>
               Xáo trộn thứ tự câu hỏi ngẫu nhiên
             </p>
-            <p class="text-[11px] text-zinc-500 mt-0.5">Mỗi sinh viên sẽ nhận một mã đề với thứ tự câu hỏi khác nhau hoàn toàn.</p>
+            <p class="text-[11px] text-[var(--color-muted)] mt-0.5">Mỗi sinh viên sẽ nhận một mã đề với thứ tự câu hỏi khác nhau hoàn toàn.</p>
           </div>
         </label>
 
-        <label class="flex items-center gap-3 p-3.5 rounded-xl border border-zinc-200 bg-zinc-50/70 hover:bg-zinc-50 cursor-pointer transition-colors">
-          <input type="checkbox" v-model="exam.shuffleOptions" class="w-4.5 h-4.5 text-blue-600 rounded focus:ring-blue-500 cursor-pointer">
+        <label class="flex items-start gap-3 p-3.5 rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper)] hover:border-[var(--color-rule-2)] cursor-pointer transition-colors">
+          <input type="checkbox" v-model="exam.shuffleOptions" class="mt-0.5 w-4 h-4 accent-[var(--color-accent)] rounded cursor-pointer">
           <div>
-            <p class="text-xs font-bold text-zinc-900 flex items-center gap-1.5">
-              <svg class="w-4 h-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <p class="text-xs font-semibold text-[var(--color-ink)] flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-[var(--color-ok)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
               </svg>
               Xáo trộn các đáp án A, B, C, D
             </p>
-            <p class="text-[11px] text-zinc-500 mt-0.5">Thứ tự các lựa chọn trong mỗi câu được hoán vị để chống nhìn trộm bài.</p>
+            <p class="text-[11px] text-[var(--color-muted)] mt-0.5">Thứ tự các lựa chọn trong mỗi câu được hoán vị để chống nhìn trộm bài.</p>
           </div>
         </label>
 
-        <label class="flex items-center gap-3 p-3.5 rounded-xl border border-zinc-200 bg-zinc-50/70 hover:bg-zinc-50 cursor-pointer transition-colors sm:col-span-2">
-          <input type="checkbox" v-model="exam.requireWhitelist" class="w-4.5 h-4.5 text-purple-600 rounded focus:ring-purple-500 cursor-pointer">
+        <label class="flex items-start gap-3 p-3.5 rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper)] hover:border-[var(--color-rule-2)] cursor-pointer transition-colors sm:col-span-2">
+          <input type="checkbox" v-model="exam.requireWhitelist" class="mt-0.5 w-4 h-4 accent-[var(--color-accent)] rounded cursor-pointer">
           <div>
-            <p class="text-xs font-bold text-zinc-900 flex items-center gap-1.5">
-              <svg class="w-4 h-4 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <p class="text-xs font-semibold text-[var(--color-ink)] flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-[var(--color-warn)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
               </svg>
               Khóa phòng theo Danh sách Lớp tín chỉ (Whitelist bảo mật MSSV)
             </p>
-            <p class="text-[11px] text-zinc-500 mt-0.5">Chỉ những sinh viên có trong danh sách lớp được cấp phép mới được vào thi (có thể nhập danh sách MSSV sau khi tạo đề).</p>
+            <p class="text-[11px] text-[var(--color-muted)] mt-0.5">Chỉ những sinh viên có trong danh sách lớp được cấp phép mới được vào thi (có thể nhập danh sách MSSV sau khi tạo đề).</p>
           </div>
         </label>
       </div>
     </section>
 
     <!-- Questions Section -->
-    <section class="bg-white p-6 md:p-8 rounded-2xl border border-zinc-200 shadow-sm mt-6">
-      <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 border-b border-zinc-100 pb-4 gap-4">
+    <section class="dossier-sheet p-5 md:p-6 rounded-xl mt-6">
+      <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-5 border-b border-[var(--color-rule)] pb-4 gap-4">
         <div>
-          <h2 class="text-xl font-bold tracking-tight flex items-center gap-2 text-zinc-900">
-            <span class="bg-zinc-100 text-zinc-800 px-2.5 py-0.5 rounded-lg text-sm font-bold">2</span>
-            Ngân hàng câu hỏi ({{ questions.length }})
+          <h2 class="text-base font-semibold tracking-tight flex items-center gap-2 text-[var(--color-ink)]">
+            <span class="bg-[var(--color-paper-2)] text-[var(--color-ink)] border border-[var(--color-rule)] px-2 py-0.5 rounded-md text-xs font-semibold num">02</span>
+            Ngân hàng câu hỏi (<span class="num">{{ questions.length }}</span>)
           </h2>
-          <p class="text-xs text-zinc-500 mt-0.5">Hỗ trợ soạn thủ công, nhập nhanh từ file Excel hoặc dán đề từ file Word.</p>
+          <p class="text-xs text-[var(--color-muted)] mt-0.5">Hỗ trợ soạn thủ công, nhập nhanh từ file Excel hoặc dán đề từ file Word.</p>
         </div>
 
-        <div class="flex flex-wrap gap-2.5">
+        <div class="flex flex-wrap gap-2">
           <input type="file" ref="excelInputRef" accept=".xlsx, .xls, .csv" class="hidden" @change="handleExcelUpload">
-          <button @click="downloadTemplate" class="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-2 rounded-xl hover:bg-emerald-100 transition-colors flex items-center gap-1.5 border border-emerald-200 cursor-pointer">
+          <button @click="downloadTemplate" type="button" class="text-xs font-medium text-[var(--color-ok)] bg-[var(--color-ok-soft)] px-3 py-2 rounded-lg hover:opacity-90 transition-opacity flex items-center gap-1.5 border border-[var(--color-ok-border)] cursor-pointer">
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
             Mẫu Excel
           </button>
 
-          <button @click="triggerExcelUpload" class="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-2 rounded-xl hover:bg-emerald-100 transition-colors flex items-center gap-1.5 border border-emerald-200 cursor-pointer">
+          <button @click="triggerExcelUpload" type="button" class="text-xs font-medium text-[var(--color-ok)] bg-[var(--color-ok-soft)] px-3 py-2 rounded-lg hover:opacity-90 transition-opacity flex items-center gap-1.5 border border-[var(--color-ok-border)] cursor-pointer">
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
             Nhập Excel
           </button>
 
           <!-- Nút Nhập từ Word / Dán văn bản -->
-          <button @click="openWordImportModal" class="text-xs font-bold text-blue-700 bg-blue-50 px-3.5 py-2 rounded-xl hover:bg-blue-100 transition-colors flex items-center gap-1.5 border border-blue-200 cursor-pointer">
+          <button @click="openWordImportModal" type="button" class="text-xs font-medium text-[var(--color-accent)] bg-[var(--color-accent-soft)] px-3.5 py-2 rounded-lg hover:opacity-90 transition-opacity flex items-center gap-1.5 border border-[var(--color-accent-border)] cursor-pointer">
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
             </svg>
             Nhập từ Word / Dán Text
           </button>
 
-          <button @click="addEmptyQuestion" class="text-xs font-bold text-blue-700 bg-blue-50 px-3.5 py-2 rounded-xl hover:bg-blue-100 transition-colors flex items-center gap-1.5 border border-blue-200 cursor-pointer">
+          <button @click="addEmptyQuestion" type="button" class="dossier-btn-secondary text-xs font-medium px-3.5 py-2 rounded-lg flex items-center gap-1.5 cursor-pointer">
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
             Thêm 1 câu
           </button>
@@ -180,22 +181,22 @@
       </div>
 
       <!-- Question List -->
-      <div class="space-y-5">
-        <div v-for="(q, index) in questions" :key="index" class="relative bg-zinc-50/70 border border-zinc-200 rounded-2xl p-5 group transition-all hover:border-zinc-300">
-          <button @click="removeQuestion(index)" class="absolute top-4 right-4 text-xs font-bold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-lg hover:bg-rose-100 transition-colors opacity-0 group-hover:opacity-100 cursor-pointer">
+      <div class="space-y-4">
+        <div v-for="(q, index) in questions" :key="index" class="relative bg-[var(--color-paper)] border border-[var(--color-rule)] rounded-xl p-4 sm:p-5 group transition-colors hover:border-[var(--color-rule-2)]">
+          <button @click="removeQuestion(index)" type="button" class="absolute top-4 right-4 text-xs font-medium text-[var(--color-bad)] bg-[var(--color-bad-soft)] border border-[var(--color-bad-border)] px-2.5 py-1 rounded-md hover:opacity-90 transition-opacity opacity-0 group-hover:opacity-100 focus:opacity-100 cursor-pointer">
             Xóa câu
           </button>
           
-          <label class="block text-sm font-bold text-zinc-900 mb-2">Câu hỏi {{ index + 1 }}</label>
-          <textarea v-model="q.content" class="w-full bg-white border border-zinc-200 p-3 rounded-xl mb-3 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20 transition-all text-sm font-medium" rows="2" placeholder="Nhập nội dung câu hỏi trắc nghiệm..."></textarea>
+          <label class="block text-sm font-semibold text-[var(--color-ink)] mb-2">Câu hỏi <span class="num">{{ index + 1 }}</span></label>
+          <textarea v-model="q.content" class="w-full bg-[var(--color-paper-card)] border border-[var(--color-rule-2)] p-3 rounded-lg mb-3 focus:outline-none focus:border-[var(--color-accent)] transition-colors text-sm text-[var(--color-ink)]" rows="2" placeholder="Nhập nội dung câu hỏi trắc nghiệm..."></textarea>
           
           <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-            <div v-for="opt in ['A', 'B', 'C', 'D']" :key="opt" class="flex items-center gap-2.5 bg-white border border-zinc-200 p-2.5 rounded-xl focus-within:border-blue-600 focus-within:ring-2 focus-within:ring-blue-500/20 transition-all">
-              <input type="radio" :name="'correct_' + index" :value="opt" v-model="q.correctAnswer" class="w-4 h-4 text-blue-600 focus:ring-blue-500 cursor-pointer">
-              <span class="font-bold text-xs w-5 h-5 rounded-md flex items-center justify-center shrink-0" :class="q.correctAnswer === opt ? 'bg-blue-600 text-white' : 'bg-zinc-100 text-zinc-600'">
+            <div v-for="opt in ['A', 'B', 'C', 'D']" :key="opt" class="flex items-center gap-2.5 bg-[var(--color-paper-card)] border p-2.5 rounded-lg focus-within:border-[var(--color-accent)] transition-colors" :class="q.correctAnswer === opt ? 'border-[var(--color-accent-border)] bg-[var(--color-accent-soft)]' : 'border-[var(--color-rule)]'">
+              <input type="radio" :name="'correct_' + index" :value="opt" v-model="q.correctAnswer" class="w-4 h-4 accent-[var(--color-accent)] cursor-pointer">
+              <span class="font-semibold text-xs w-5 h-5 rounded flex items-center justify-center shrink-0" :class="q.correctAnswer === opt ? 'bg-[var(--color-accent)] text-[var(--color-accent-ink)]' : 'bg-[var(--color-paper-2)] text-[var(--color-muted)]'">
                 {{ opt }}
               </span> 
-              <input v-model="q['opt' + opt]" type="text" class="flex-1 bg-transparent border-none focus:outline-none text-xs text-zinc-900 font-medium" :placeholder="'Nội dung đáp án ' + opt">
+              <input v-model="q['opt' + opt]" type="text" class="flex-1 bg-transparent border-none focus:outline-none text-xs text-[var(--color-ink)] font-medium" :placeholder="'Nội dung đáp án ' + opt">
             </div>
           </div>
         </div>
@@ -206,40 +207,42 @@
     <div class="mt-6">
       <button 
         @click="saveExam" 
+        type="button"
         :disabled="isSaving || isLoadingExam" 
-        class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded-xl transition-all shadow-md shadow-blue-600/20 hover:scale-[1.005] active:scale-[0.99] disabled:bg-blue-400 flex justify-center items-center gap-2 text-base cursor-pointer"
+        class="dossier-btn-primary w-full font-semibold py-3.5 rounded-lg disabled:opacity-60 flex justify-center items-center gap-2 text-sm cursor-pointer"
       >
-        <svg v-if="isSaving" class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+        <svg v-if="isSaving" class="animate-spin h-4 w-4 text-current" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
           <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
           <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
         </svg>
-        {{ isSaving ? (isEditMode ? 'Đang lưu cập nhật...' : 'Đang xuất bản đề thi...') : (isEditMode ? `Lưu Cập Nhật Đề Thi (${questions.length} câu hỏi)` : `Xuất bản Đề Thi (${questions.length} câu hỏi)`) }}
+        {{ isSaving ? (isEditMode ? 'Đang lưu cập nhật...' : 'Đang xuất bản đề thi...') : (isEditMode ? `Lưu cập nhật đề thi (${questions.length} câu hỏi)` : `Xuất bản đề thi (${questions.length} câu hỏi)`) }}
       </button>
     </div>
     </template>
+    </div>
 
     <!-- MODAL: Nhập nhanh từ văn bản Word / Text Parser -->
     <div v-if="showWordModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div class="bg-white rounded-2xl max-w-3xl w-full p-6 shadow-2xl border border-zinc-200 max-h-[90vh] flex flex-col">
-        <div class="flex items-center justify-between pb-4 border-b border-zinc-200 mb-4 shrink-0">
+      <div class="dossier-sheet rounded-xl max-w-3xl w-full p-6 max-h-[90vh] flex flex-col">
+        <div class="flex items-center justify-between pb-4 border-b border-[var(--color-rule)] mb-4 shrink-0">
           <div class="flex items-center gap-2.5">
-            <span class="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center font-bold">
-              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <span class="w-8 h-8 rounded-lg bg-[var(--color-accent-soft)] text-[var(--color-accent)] border border-[var(--color-accent-border)] flex items-center justify-center font-semibold">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
               </svg>
             </span>
             <div>
-              <h3 class="text-base font-bold text-zinc-900">Bóc tách đề thi từ Word / Văn bản (Smart Parser)</h3>
-              <p class="text-xs text-zinc-500">Dán trực tiếp nội dung đề thi từ Microsoft Word hoặc file Text</p>
+              <h3 class="text-base font-semibold text-[var(--color-ink)]">Bóc tách đề thi từ Word / Văn bản</h3>
+              <p class="text-xs text-[var(--color-muted)]">Dán trực tiếp nội dung đề thi từ Microsoft Word hoặc file Text</p>
             </div>
           </div>
-          <button @click="showWordModal = false" class="text-zinc-400 hover:text-zinc-600 text-2xl font-bold cursor-pointer">&times;</button>
+          <button @click="showWordModal = false" type="button" class="text-[var(--color-muted)] hover:text-[var(--color-ink)] text-2xl font-semibold cursor-pointer">&times;</button>
         </div>
 
         <div class="space-y-3 overflow-y-auto flex-1 pr-1">
-          <div class="flex items-center justify-between text-xs">
-            <span class="text-zinc-600 font-semibold">Cú pháp hỗ trợ: <code>Câu 1: ... A. ... B. ... Đáp án: A</code></span>
-            <button @click="loadSampleWordText" class="text-indigo-600 hover:text-indigo-800 font-bold underline cursor-pointer">
+          <div class="flex items-center justify-between text-xs gap-2 flex-wrap">
+            <span class="text-[var(--color-muted)] font-medium">Cú pháp hỗ trợ: <code class="text-[var(--color-ink)] bg-[var(--color-paper-2)] px-1.5 py-0.5 rounded">Câu 1: ... A. ... B. ... Đáp án: A</code></span>
+            <button @click="loadSampleWordText" type="button" class="text-[var(--color-accent)] hover:underline font-semibold cursor-pointer">
               Nạp mẫu đề thử nghiệm
             </button>
           </div>
@@ -249,45 +252,46 @@
             @input="parseWordText"
             rows="8" 
             placeholder="Dán nội dung đề thi vào đây... Ví dụ:&#10;Câu 1: Thủ đô của Việt Nam là gì?&#10;A. Hà Nội&#10;B. TP. Hồ Chí Minh&#10;C. Đà Nẵng&#10;D. Cần Thơ&#10;Đáp án: A&#10;&#10;Câu 2: 1 + 1 bằng mấy?&#10;A. 1&#10;B. 2&#10;C. 3&#10;D. 4&#10;Đáp án: B"
-            class="w-full border border-zinc-300 rounded-xl p-3 text-xs font-mono focus:outline-none focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600"
+            class="w-full border border-[var(--color-rule-2)] bg-[var(--color-paper)] focus:bg-[var(--color-paper-card)] text-[var(--color-ink)] rounded-lg p-3 text-xs font-mono focus:outline-none focus:border-[var(--color-accent)]"
           ></textarea>
 
           <!-- Live Parsed Preview -->
           <div class="mt-2">
             <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-bold uppercase tracking-wider text-zinc-700">
+              <span class="text-xs font-semibold text-[var(--color-ink-2)]">
                 Bản xem trước nhận diện: 
-                <span class="text-indigo-600 font-black">({{ parsedQuestionsPreview.length }} câu hỏi hợp lệ)</span>
+                <span class="text-[var(--color-accent)] font-semibold num">({{ parsedQuestionsPreview.length }} câu hỏi hợp lệ)</span>
               </span>
             </div>
 
-            <div v-if="parsedQuestionsPreview.length === 0" class="p-6 bg-zinc-50 border border-zinc-200 rounded-xl text-center text-xs text-zinc-400">
+            <div v-if="parsedQuestionsPreview.length === 0" class="p-6 bg-[var(--color-paper)] border border-[var(--color-rule)] rounded-lg text-center text-xs text-[var(--color-muted)]">
               Chưa nhận diện được câu hỏi nào. Hãy dán đề thi theo mẫu hoặc bấm "Nạp mẫu đề thử nghiệm".
             </div>
 
-            <div v-else class="max-h-48 overflow-y-auto space-y-2 border border-zinc-200 rounded-xl p-3 bg-zinc-50">
-              <div v-for="(pq, pidx) in parsedQuestionsPreview" :key="pidx" class="p-2.5 bg-white rounded-lg border border-zinc-200 text-xs">
-                <p class="font-bold text-zinc-900 mb-1">Câu {{ pidx + 1 }}: {{ pq.content }}</p>
-                <div class="grid grid-cols-2 gap-1 text-[11px] text-zinc-600">
-                  <span :class="pq.correctAnswer === 'A' ? 'font-bold text-emerald-700' : ''">A. {{ pq.optA }}</span>
-                  <span :class="pq.correctAnswer === 'B' ? 'font-bold text-emerald-700' : ''">B. {{ pq.optB }}</span>
-                  <span :class="pq.correctAnswer === 'C' ? 'font-bold text-emerald-700' : ''">C. {{ pq.optC }}</span>
-                  <span :class="pq.correctAnswer === 'D' ? 'font-bold text-emerald-700' : ''">D. {{ pq.optD }}</span>
+            <div v-else class="max-h-48 overflow-y-auto space-y-2 border border-[var(--color-rule)] rounded-lg p-3 bg-[var(--color-paper)]">
+              <div v-for="(pq, pidx) in parsedQuestionsPreview" :key="pidx" class="p-2.5 bg-[var(--color-paper-card)] rounded-lg border border-[var(--color-rule)] text-xs">
+                <p class="font-semibold text-[var(--color-ink)] mb-1">Câu {{ pidx + 1 }}: {{ pq.content }}</p>
+                <div class="grid grid-cols-2 gap-1 text-[11px] text-[var(--color-muted)]">
+                  <span :class="pq.correctAnswer === 'A' ? 'font-semibold text-[var(--color-ok)]' : ''">A. {{ pq.optA }}</span>
+                  <span :class="pq.correctAnswer === 'B' ? 'font-semibold text-[var(--color-ok)]' : ''">B. {{ pq.optB }}</span>
+                  <span :class="pq.correctAnswer === 'C' ? 'font-semibold text-[var(--color-ok)]' : ''">C. {{ pq.optC }}</span>
+                  <span :class="pq.correctAnswer === 'D' ? 'font-semibold text-[var(--color-ok)]' : ''">D. {{ pq.optD }}</span>
                 </div>
-                <div class="mt-1 text-[11px] font-bold text-emerald-700">✓ Đáp án đúng: {{ pq.correctAnswer }}</div>
+                <div class="mt-1 text-[11px] font-semibold text-[var(--color-ok)]">Đáp án đúng: {{ pq.correctAnswer }}</div>
               </div>
             </div>
           </div>
         </div>
 
-        <div class="pt-4 border-t border-zinc-200 mt-4 flex items-center justify-end gap-2.5 shrink-0">
-          <button @click="showWordModal = false" class="px-4 py-2 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-bold text-xs rounded-xl cursor-pointer">
+        <div class="pt-4 border-t border-[var(--color-rule)] mt-4 flex items-center justify-end gap-2.5 shrink-0">
+          <button @click="showWordModal = false" type="button" class="dossier-btn-secondary px-4 py-2 font-medium text-xs rounded-lg cursor-pointer">
             Hủy
           </button>
           <button 
             @click="applyParsedQuestions" 
+            type="button"
             :disabled="parsedQuestionsPreview.length === 0"
-            class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white font-bold text-xs rounded-xl shadow-sm cursor-pointer"
+            class="dossier-btn-primary px-5 py-2 disabled:opacity-40 font-semibold text-xs rounded-lg cursor-pointer"
           >
             Chèn {{ parsedQuestionsPreview.length }} câu hỏi vào đề
           </button>

@@ -349,7 +349,7 @@ namespace ProctoringApp.API.Controllers
             return Ok(new { SessionId = session.Id, Score = score, Message = "Nộp bài thành công!" });
         }
 
-        // Xem kết quả chi tiết
+        // Xem kết quả chi tiết (Niêm phong đáp án đúng cho tới khi kết thúc khung giờ thi để chống lộ đề)
         [HttpGet("{sessionId}/result")]
         public async Task<IActionResult> GetResult(int sessionId)
         {
@@ -362,9 +362,12 @@ namespace ProctoringApp.API.Controllers
                 .Include(s => s.StudentAnswers)
                 .ThenInclude(sa => sa.Question)
                 .FirstOrDefaultAsync(s => s.Id == sessionId && (role == "Teacher" || role == "Admin" || s.UserId == userId));
-            
+
             if (session == null) return NotFound("Không tìm thấy kết quả hoặc không có quyền truy cập.");
             if (session.Status != "Submitted") return BadRequest("Bài thi chưa hoàn thành.");
+
+            var isStaff = role == "Teacher" || role == "Admin";
+            var canViewAnswers = isStaff || (session.Exam != null && DateTime.UtcNow >= session.Exam.EndTime);
 
             var result = new
             {
@@ -373,13 +376,17 @@ namespace ProctoringApp.API.Controllers
                 ExamTitle = session.Exam?.Title,
                 TotalScore = session.TotalScore,
                 SubmitTime = session.SubmitTime,
+                CanViewAnswers = canViewAnswers,
+                AnswersUnlockTime = session.Exam?.EndTime,
+                TotalQuestions = session.StudentAnswers.Count,
+                CorrectCount = session.StudentAnswers.Count(sa => sa.IsCorrect),
                 Details = session.StudentAnswers.Select(sa => new {
                     QuestionId = sa.QuestionId,
                     Content = sa.Question?.Content,
                     OptionsJSON = sa.Question?.OptionsJSON,
-                    CorrectAnswer = sa.Question?.CorrectAnswer,
+                    CorrectAnswer = canViewAnswers ? sa.Question?.CorrectAnswer : null,
                     SelectedOption = sa.SelectedOption,
-                    IsCorrect = sa.IsCorrect,
+                    IsCorrect = canViewAnswers ? (bool?)sa.IsCorrect : null,
                     Points = sa.Question?.Points
                 })
             };
@@ -387,33 +394,44 @@ namespace ProctoringApp.API.Controllers
             return Ok(result);
         }
 
-        // Đặt lại phiên thi (Reset - Dành cho kiểm thử hoặc cho phép thi lại)
+        // Đặt lại phiên thi (Chỉ Giảng viên phụ trách đề thi hoặc Admin mới có quyền cấp phép thi lại; chặn tuyệt đối Thí sinh tự xóa bài & bằng chứng)
         [HttpPost("reset/{examId}")]
-        public async Task<IActionResult> ResetExam(int examId)
+        [Authorize(Roles = "Teacher,Admin")]
+        public async Task<IActionResult> ResetExam(int examId, [FromQuery] int? studentId = null)
         {
             var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (!int.TryParse(userIdStr, out int userId)) return Unauthorized();
+            var callerRole = User.FindFirstValue(ClaimTypes.Role);
+            if (!int.TryParse(userIdStr, out int callerId)) return Unauthorized();
+
+            if (!studentId.HasValue || studentId.Value <= 0)
+                return BadRequest("Vui lòng chỉ định mã thí sinh (studentId) cần đặt lại phiên thi.");
+
+            var exam = await _context.Exams.FirstOrDefaultAsync(e => e.Id == examId);
+            if (exam == null) return NotFound("Đề thi không tồn tại.");
+
+            if (callerRole != "Admin" && exam.CreatedById != callerId)
+                return Forbid();
 
             var session = await _context.ExamSessions
                 .Include(s => s.StudentAnswers)
                 .Include(s => s.CheatingLogs)
-                .FirstOrDefaultAsync(s => s.ExamId == examId && s.UserId == userId);
+                .FirstOrDefaultAsync(s => s.ExamId == examId && s.UserId == studentId.Value);
 
-            if (session != null)
+            if (session == null)
+                return NotFound("Không tìm thấy phiên thi của thí sinh này.");
+
+            if (session.StudentAnswers != null && session.StudentAnswers.Any())
             {
-                if (session.StudentAnswers != null && session.StudentAnswers.Any())
-                {
-                    _context.StudentAnswers.RemoveRange(session.StudentAnswers);
-                }
-                if (session.CheatingLogs != null && session.CheatingLogs.Any())
-                {
-                    _context.CheatingLogs.RemoveRange(session.CheatingLogs);
-                }
-                _context.ExamSessions.Remove(session);
-                await _context.SaveChangesAsync();
+                _context.StudentAnswers.RemoveRange(session.StudentAnswers);
             }
+            if (session.CheatingLogs != null && session.CheatingLogs.Any())
+            {
+                _context.CheatingLogs.RemoveRange(session.CheatingLogs);
+            }
+            _context.ExamSessions.Remove(session);
+            await _context.SaveChangesAsync();
 
-            return Ok(new { Message = "Đã đặt lại phiên làm bài thành công." });
+            return Ok(new { Message = "Giảng viên đã đặt lại phiên làm bài cho thí sinh thành công." });
         }
 
         public class WarnDto

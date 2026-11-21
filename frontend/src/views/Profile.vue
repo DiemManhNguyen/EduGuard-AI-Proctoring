@@ -1,42 +1,42 @@
 <template>
   <MainLayout>
-    <div class="max-w-2xl mx-auto w-full pt-8">
-      <header class="mb-6 flex justify-between items-start">
+    <div class="max-w-2xl mx-auto w-full pt-4">
+      <header class="mb-6 pb-4 border-b border-[var(--color-rule)] flex justify-between items-start gap-4">
         <div>
-          <h1 class="text-2xl font-black tracking-tight text-zinc-900 mb-1">Hồ sơ cá nhân</h1>
-          <p class="text-sm text-zinc-500">{{ isTeacher ? 'Quản lý thông tin cá nhân, ảnh đại diện và mật khẩu tài khoản.' : 'Quản lý thông tin, ảnh thẻ sinh viên định danh và mật khẩu.' }}</p>
+          <h1 class="text-2xl font-semibold tracking-tight text-[var(--color-ink)] mb-1">Hồ sơ cá nhân</h1>
+          <p class="text-sm text-[var(--color-muted)]">{{ isTeacher ? 'Quản lý thông tin cá nhân, ảnh đại diện và mật khẩu tài khoản.' : 'Quản lý thông tin, ảnh thẻ sinh viên định danh và mật khẩu.' }}</p>
         </div>
-        <button @click="$router.back()" class="text-sm font-semibold text-zinc-500 hover:text-zinc-900 transition-colors border border-zinc-200 px-3.5 py-1.5 rounded-lg bg-white shadow-2xs cursor-pointer">
+        <button @click="$router.back()" type="button" class="dossier-btn-secondary text-xs font-medium px-3.5 py-2 rounded-lg cursor-pointer shrink-0">
           &larr; Quay lại
         </button>
       </header>
 
-      <div class="bg-white border border-zinc-200 rounded-2xl shadow-sm overflow-hidden mb-6">
+      <div class="dossier-sheet rounded-xl overflow-hidden mb-6">
         <div class="p-6 md:p-7 space-y-6">
           
           <!-- Single Unified Profile Header & Avatar Management -->
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-5 pb-6 border-b border-zinc-100">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-5 pb-6 border-b border-[var(--color-rule)]">
             <!-- Left: Avatar + Name + Role -->
             <div class="flex items-center gap-4">
               <!-- Single Avatar Display -->
-              <div class="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-zinc-100 border-2 border-zinc-200 shrink-0 shadow-sm flex items-center justify-center">
+              <div class="relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden bg-[var(--color-paper-2)] border border-[var(--color-rule-2)] shrink-0 flex items-center justify-center">
                 <img v-if="formData.avatarUrl" :src="formData.avatarUrl" class="w-full h-full object-cover" />
-                <span v-else class="text-2xl font-black text-zinc-500">{{ formData.fullName ? formData.fullName.charAt(0).toUpperCase() : formData.username.charAt(0).toUpperCase() }}</span>
+                <span v-else class="text-2xl font-semibold text-[var(--color-muted)]">{{ formData.fullName ? formData.fullName.charAt(0).toUpperCase() : formData.username.charAt(0).toUpperCase() }}</span>
               </div>
 
               <!-- Info -->
               <div class="space-y-1">
-                <div class="flex items-center gap-2">
-                  <span class="text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full"
-                        :class="isTeacher ? 'bg-amber-100 text-amber-900 border border-amber-200' : 'bg-blue-100 text-blue-900 border border-blue-200'">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-xs font-medium px-2 py-0.5 rounded-md border"
+                        :class="isTeacher ? 'bg-[var(--color-warn-soft)] text-[var(--color-warn)] border-[var(--color-warn-border)]' : 'bg-[var(--color-accent-soft)] text-[var(--color-accent)] border-[var(--color-accent-border)]'">
                     {{ roleName }}
                   </span>
-                  <span v-if="!isTeacher && formData.avatarUrl" class="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full border border-emerald-200">
-                    ✓ Đã định danh
+                  <span v-if="!isTeacher && formData.avatarUrl" class="text-xs font-medium text-[var(--color-ok)] bg-[var(--color-ok-soft)] px-2 py-0.5 rounded-md border border-[var(--color-ok-border)]">
+                    Đã định danh
                   </span>
                 </div>
-                <h2 class="text-lg sm:text-xl font-bold text-zinc-900 leading-tight">{{ formData.fullName || formData.username }}</h2>
-                <p class="text-xs text-zinc-500 font-mono">@{{ formData.username }}</p>
+                <h2 class="text-lg sm:text-xl font-semibold text-[var(--color-ink)] leading-tight">{{ formData.fullName || formData.username }}</h2>
+                <p class="text-xs text-[var(--color-muted)] num">@{{ formData.username }}</p>
               </div>
             </div>
 
@@ -48,9 +48,9 @@
                 type="button" 
                 @click="fileInputRef?.click()" 
                 :disabled="isUploadingAvatar"
-                class="px-3.5 py-2 bg-white border border-zinc-300 hover:bg-zinc-50 text-zinc-800 text-xs font-bold rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs disabled:opacity-50"
+                class="dossier-btn-secondary px-3.5 py-2 text-xs font-medium rounded-lg flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
-                <svg class="w-3.5 h-3.5 text-zinc-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg class="w-3.5 h-3.5 text-[var(--color-muted)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
                 </svg>
                 <span>{{ isUploadingAvatar ? 'Đang tải...' : 'Tải ảnh mới' }}</span>
@@ -59,7 +59,7 @@
               <button 
                 type="button" 
                 @click="openWebcamModal" 
-                class="px-3.5 py-2 bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-bold rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                class="px-3.5 py-2 bg-[var(--color-board)] hover:opacity-90 text-[var(--color-board-type)] text-xs font-medium rounded-lg transition-opacity flex items-center gap-1.5 cursor-pointer"
               >
                 <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
@@ -70,8 +70,8 @@
           </div>
 
           <!-- Note for Students only -->
-          <div v-if="!isTeacher" class="p-3 bg-blue-50/70 border border-blue-200/80 rounded-xl text-xs text-blue-950 flex items-center gap-2">
-            <svg class="w-4 h-4 text-blue-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <div v-if="!isTeacher" class="p-3.5 bg-[var(--color-accent-soft)] border border-[var(--color-accent-border)] rounded-lg text-xs text-[var(--color-ink)] flex items-center gap-2.5">
+            <svg class="w-4 h-4 text-[var(--color-accent)] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
             <span>Ảnh chân dung chuẩn làm căn cứ pháp lý để hệ thống AI và Giám thị đối soát sinh trắc học chống thi hộ khi vào phòng thi.</span>
@@ -80,32 +80,32 @@
           <!-- 2. Form chỉnh sửa thông tin -->
           <form @submit.prevent="updateProfile" class="space-y-5 pt-1">
             <div>
-              <label class="block text-xs font-bold uppercase tracking-wider text-zinc-700 mb-1.5">{{ isTeacher ? 'Họ và tên Giáo viên / Giám thị' : 'Họ và tên Thí sinh' }}</label>
+              <label class="block text-xs font-semibold text-[var(--color-ink-2)] mb-1.5">{{ isTeacher ? 'Họ và tên Giảng viên / Giám thị' : 'Họ và tên Thí sinh' }}</label>
               <input 
                 v-model="formData.fullName" 
                 type="text" 
-                class="w-full border border-zinc-200 p-2.5 rounded-xl text-sm focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20 transition-all bg-zinc-50 hover:bg-white focus:bg-white text-zinc-900"
+                class="w-full border border-[var(--color-rule-2)] p-2.5 rounded-lg text-sm focus:outline-none focus:border-[var(--color-accent)] transition-colors bg-[var(--color-paper)] focus:bg-[var(--color-paper-card)] text-[var(--color-ink)]"
                 required
               >
             </div>
 
-            <hr class="border-zinc-100">
+            <hr class="border-[var(--color-rule)]">
             <div>
-              <h3 class="text-sm font-bold text-zinc-900">Đổi mật khẩu tài khoản</h3>
-              <p class="text-xs text-zinc-500 mt-0.5">Bỏ trống nếu không muốn thay đổi mật khẩu.</p>
+              <h3 class="text-sm font-semibold text-[var(--color-ink)]">Đổi mật khẩu tài khoản</h3>
+              <p class="text-xs text-[var(--color-muted)] mt-0.5">Bỏ trống nếu không muốn thay đổi mật khẩu.</p>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label class="block text-xs font-semibold text-zinc-700 mb-1.5">Mật khẩu hiện tại</label>
+                <label class="block text-xs font-medium text-[var(--color-ink-2)] mb-1.5">Mật khẩu hiện tại</label>
                 <div class="relative">
                   <input 
                     v-model="formData.currentPassword" 
                     :type="showCurrentPassword ? 'text' : 'password'" 
-                    class="w-full border border-zinc-200 p-2.5 pr-10 rounded-xl text-sm focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20 transition-all bg-zinc-50 hover:bg-white focus:bg-white text-zinc-900"
+                    class="w-full border border-[var(--color-rule-2)] p-2.5 pr-10 rounded-lg text-sm focus:outline-none focus:border-[var(--color-accent)] transition-colors bg-[var(--color-paper)] focus:bg-[var(--color-paper-card)] text-[var(--color-ink)]"
                     placeholder="••••••••"
                   >
-                  <button type="button" @click="showCurrentPassword = !showCurrentPassword" class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 cursor-pointer">
+                  <button type="button" @click="showCurrentPassword = !showCurrentPassword" class="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--color-muted)] hover:text-[var(--color-ink)] cursor-pointer">
                     <svg v-if="!showCurrentPassword" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
                     <svg v-else class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7a9.978 9.978 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.29 3.29m0 0a9.953 9.953 0 015.71-2.29c4.478 0 8.268 2.943 9.542 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" /></svg>
                   </button>
@@ -113,15 +113,15 @@
               </div>
 
               <div>
-                <label class="block text-xs font-semibold text-zinc-700 mb-1.5">Mật khẩu mới</label>
+                <label class="block text-xs font-medium text-[var(--color-ink-2)] mb-1.5">Mật khẩu mới</label>
                 <div class="relative">
                   <input 
                     v-model="formData.newPassword" 
                     :type="showNewPassword ? 'text' : 'password'" 
-                    class="w-full border border-zinc-200 p-2.5 pr-10 rounded-xl text-sm focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20 transition-all bg-zinc-50 hover:bg-white focus:bg-white text-zinc-900"
+                    class="w-full border border-[var(--color-rule-2)] p-2.5 pr-10 rounded-lg text-sm focus:outline-none focus:border-[var(--color-accent)] transition-colors bg-[var(--color-paper)] focus:bg-[var(--color-paper-card)] text-[var(--color-ink)]"
                     placeholder="••••••••"
                   >
-                  <button type="button" @click="showNewPassword = !showNewPassword" class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 cursor-pointer">
+                  <button type="button" @click="showNewPassword = !showNewPassword" class="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--color-muted)] hover:text-[var(--color-ink)] cursor-pointer">
                     <svg v-if="!showNewPassword" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
                     <svg v-else class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7a9.978 9.978 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.29 3.29m0 0a9.953 9.953 0 015.71-2.29c4.478 0 8.268 2.943 9.542 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" /></svg>
                   </button>
@@ -129,11 +129,11 @@
               </div>
             </div>
 
-            <div class="pt-3">
+            <div class="pt-2">
               <button 
                 type="submit" 
                 :disabled="isSaving"
-                class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-6 rounded-xl transition-all shadow-md shadow-blue-600/20 disabled:bg-blue-400 text-sm cursor-pointer hover:scale-[1.01] active:scale-[0.98]"
+                class="dossier-btn-primary font-semibold py-2.5 px-6 rounded-lg text-sm cursor-pointer disabled:opacity-60"
               >
                 {{ isSaving ? 'Đang lưu...' : 'Lưu thông tin hồ sơ' }}
               </button>
@@ -146,14 +146,14 @@
 
     <!-- Modal Chụp Ảnh Thẻ / Ảnh Đại Diện Bằng Webcam -->
     <div v-if="showWebcamModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-zinc-200 text-center">
-        <h3 class="text-base font-bold text-zinc-900 mb-1">{{ isTeacher ? 'Chụp ảnh đại diện bằng Webcam' : 'Chụp ảnh thẻ sinh viên định danh' }}</h3>
-        <p class="text-xs text-zinc-500 mb-4">{{ isTeacher ? 'Căn chỉnh khuôn mặt vào giữa khung hình để lưu ảnh đại diện.' : 'Vui lòng ngồi thẳng, cởi kính và khẩu trang để ảnh rõ nét.' }}</p>
+      <div class="dossier-sheet rounded-xl max-w-md w-full p-6 text-center">
+        <h3 class="text-base font-semibold text-[var(--color-ink)] mb-1">{{ isTeacher ? 'Chụp ảnh đại diện bằng Webcam' : 'Chụp ảnh thẻ sinh viên định danh' }}</h3>
+        <p class="text-xs text-[var(--color-muted)] mb-4">{{ isTeacher ? 'Căn chỉnh khuôn mặt vào giữa khung hình để lưu ảnh đại diện.' : 'Vui lòng ngồi thẳng, cởi kính và khẩu trang để ảnh rõ nét.' }}</p>
 
-        <div class="relative aspect-4/3 bg-black rounded-xl overflow-hidden mb-4 border border-zinc-300">
+        <div class="relative aspect-4/3 bg-black rounded-lg overflow-hidden mb-4 border border-[var(--color-rule-2)]">
           <video ref="webcamVideoRef" autoplay muted playsinline class="w-full h-full object-cover transform -scale-x-100"></video>
           <div class="absolute inset-0 border-2 border-dashed border-white/40 pointer-events-none flex items-center justify-center">
-            <div class="w-32 h-44 rounded-[50%] border-2 border-emerald-400 shadow-[0_0_20px_rgba(52,211,153,0.3)]"></div>
+            <div class="w-32 h-44 rounded-[50%] border-2 border-[var(--color-ok-border)]"></div>
           </div>
         </div>
 
@@ -161,7 +161,7 @@
           <button 
             type="button" 
             @click="closeWebcamModal" 
-            class="flex-1 py-2 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-bold text-xs rounded-xl cursor-pointer"
+            class="dossier-btn-secondary flex-1 py-2 font-medium text-xs rounded-lg cursor-pointer"
           >
             Hủy
           </button>
@@ -169,7 +169,7 @@
             type="button" 
             @click="captureWebcamPhoto" 
             :disabled="isUploadingAvatar"
-            class="flex-1 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl cursor-pointer shadow-sm"
+            class="dossier-btn-primary flex-1 py-2 font-semibold text-xs rounded-lg cursor-pointer disabled:opacity-60"
           >
             {{ isUploadingAvatar ? 'Đang lưu...' : 'Chụp ảnh & Lưu' }}
           </button>

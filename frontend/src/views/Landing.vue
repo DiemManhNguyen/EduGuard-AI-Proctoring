@@ -624,7 +624,6 @@
 
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted, onUnmounted } from 'vue'
-import api from '../api/axios'
 import { useAuthStore } from '../stores/auth'
 
 const auth = useAuthStore()
@@ -633,24 +632,7 @@ const auth = useAuthStore()
 const activeTab = ref<'hub' | 'exam' | 'guide'>('hub')
 const isMobileMenuOpen = ref(false)
 
-// 1. Database Real Stats
-interface SystemStats {
-  totalTeachers: number
-  totalStudents: number
-  totalExams: number
-  totalSessions: number
-  totalCheating: number
-}
-
-const stats = ref<SystemStats>({
-  totalTeachers: 0,
-  totalStudents: 0,
-  totalExams: 0,
-  totalSessions: 0,
-  totalCheating: 0
-})
-
-// 2. Interactive Simulation Scenario
+// 1. Interactive Simulation Scenario
 const demoScenario = ref<'normal' | 'two_faces' | 'tab_escape'>('normal')
 
 // 3. Countdown timer for simulated exam
@@ -752,7 +734,7 @@ const faqItems = [
   }
 ]
 
-onMounted(async () => {
+onMounted(() => {
   timerInterval = setInterval(() => {
     if (timerSeconds.value > 0) {
       timerSeconds.value--
@@ -760,13 +742,6 @@ onMounted(async () => {
       timerSeconds.value = 38 * 60 + 24
     }
   }, 1000)
-
-  try {
-    const res = await api.get('/Public/stats')
-    stats.value = res.data
-  } catch (error) {
-    console.error('Failed to load real stats', error)
-  }
 })
 
 onUnmounted(() => {

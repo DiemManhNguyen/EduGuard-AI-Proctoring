@@ -299,7 +299,7 @@
             <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Chuyển Tab/Cửa sổ
           </span>
           <span class="inline-flex items-center gap-1.5">
-            <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span> Âm thanh lạ
+            <span class="w-2.5 h-2.5 rounded-full bg-[var(--color-accent)]"></span> Âm thanh lạ
           </span>
         </div>
 
@@ -479,7 +479,7 @@ const recommendationBoxClass = computed(() => {
 const statusBadgeClass = computed(() => {
   const status = timelineData.value?.session?.status
   if (status === 'Banned') return 'bg-rose-100 text-rose-800'
-  if (status === 'Submitted') return 'bg-blue-100 text-blue-800'
+  if (status === 'Submitted') return 'bg-[var(--color-accent-soft)] text-[var(--color-accent)]'
   return 'bg-emerald-100 text-emerald-800'
 })
 
@@ -499,13 +499,13 @@ const getBinBg = (bin: any) => {
 const getMarkerColor = (ev: any) => {
   if (ev.severity === 'critical') return 'bg-rose-600'
   if (ev.severity === 'warning') return 'bg-amber-500'
-  return 'bg-sky-500'
+  return 'bg-[var(--color-accent)]'
 }
 
 const getActiveEventBadgeClass = (ev: any) => {
   if (ev.severity === 'critical') return 'bg-rose-500 text-white'
   if (ev.severity === 'warning') return 'bg-amber-500 text-zinc-900'
-  return 'bg-sky-500 text-white'
+  return 'bg-[var(--color-accent)] text-white'
 }
 
 const formatMinutes = (mins: number) => {

@@ -1,32 +1,21 @@
 import { createRouter, createWebHistory } from 'vue-router';
-import Login from '../views/Login.vue';
-import Register from '../views/Register.vue';
-import TeacherDashboard from '../views/TeacherDashboard.vue'
-import TeacherCheatingLogs from '../views/TeacherCheatingLogs.vue';
-import StudentDashboard from '../views/StudentDashboard.vue';
-import ExamTaking from '../views/ExamTaking.vue';
-import ExamBuilder from '../views/ExamBuilder.vue';
 import { useAuthStore, normalizeRole } from '../stores/auth';
 
 const routes = [
-    {
-      path: '/teacher/logs',
-      name: 'TeacherCheatingLogs',
-      component: TeacherCheatingLogs,
-      meta: { requiresAuth: true, role: 'Teacher' }
-    },
-    { path: '/', component: () => import('../views/Landing.vue'), meta: { requiresAuth: false } },
-    { path: '/login', component: Login },
-    { path: '/register', component: Register },
-    { path: '/teacher', component: TeacherDashboard, meta: { requiresAuth: true, role: 'Teacher' } },
-    { path: '/teacher/create-exam', component: ExamBuilder, meta: { requiresAuth: true, role: 'Teacher' } },
-    { path: '/teacher/exam/:id/live', component: () => import('../views/TeacherLiveMonitoring.vue'), meta: { requiresAuth: true, role: 'Teacher' } },
-    { path: '/teacher/exam/:id/leaderboard', component: () => import('../views/TeacherLeaderboard.vue'), meta: { requiresAuth: true, role: 'Teacher' } },
-    { path: '/teacher/incident-report/:sessionId', component: () => import('../views/TeacherIncidentReport.vue'), meta: { requiresAuth: true, role: 'Teacher' } },
-    { path: '/student', component: StudentDashboard, meta: { requiresAuth: true, role: 'Student' } },
-    { path: '/exam/:id', component: ExamTaking, meta: { requiresAuth: true, role: 'Student' } },
-    { path: '/exam-result/:id', component: () => import('../views/ExamResult.vue'), meta: { requiresAuth: true, role: 'Student' } },
-    { path: '/profile', component: () => import('../views/Profile.vue'), meta: { requiresAuth: true } }
+    { path: '/', name: 'Landing', component: () => import('../views/Landing.vue'), meta: { requiresAuth: false } },
+    { path: '/login', name: 'Login', component: () => import('../views/Login.vue') },
+    { path: '/register', name: 'Register', component: () => import('../views/Register.vue') },
+    { path: '/teacher', name: 'TeacherDashboard', component: () => import('../views/TeacherDashboard.vue'), meta: { requiresAuth: true, role: 'Teacher' } },
+    { path: '/teacher/logs', name: 'TeacherCheatingLogs', component: () => import('../views/TeacherCheatingLogs.vue'), meta: { requiresAuth: true, role: 'Teacher' } },
+    { path: '/teacher/create-exam', name: 'ExamBuilder', component: () => import('../views/ExamBuilder.vue'), meta: { requiresAuth: true, role: 'Teacher' } },
+    { path: '/teacher/exam/:id/live', name: 'TeacherLiveMonitoring', component: () => import('../views/TeacherLiveMonitoring.vue'), meta: { requiresAuth: true, role: 'Teacher' } },
+    { path: '/teacher/exam/:id/leaderboard', name: 'TeacherLeaderboard', component: () => import('../views/TeacherLeaderboard.vue'), meta: { requiresAuth: true, role: 'Teacher' } },
+    { path: '/teacher/incident-report/:sessionId', name: 'TeacherIncidentReport', component: () => import('../views/TeacherIncidentReport.vue'), meta: { requiresAuth: true, role: 'Teacher' } },
+    { path: '/student', name: 'StudentDashboard', component: () => import('../views/StudentDashboard.vue'), meta: { requiresAuth: true, role: 'Student' } },
+    { path: '/exam/:id', name: 'ExamTaking', component: () => import('../views/ExamTaking.vue'), meta: { requiresAuth: true, role: 'Student' } },
+    { path: '/exam-result/:id', name: 'ExamResult', component: () => import('../views/ExamResult.vue'), meta: { requiresAuth: true, role: 'Student' } },
+    { path: '/profile', name: 'Profile', component: () => import('../views/Profile.vue'), meta: { requiresAuth: true } },
+    { path: '/:pathMatch(.*)*', name: 'NotFound', component: () => import('../views/NotFound.vue') }
 ];
 
 const router = createRouter({

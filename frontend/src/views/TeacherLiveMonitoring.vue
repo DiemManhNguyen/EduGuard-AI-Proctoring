@@ -85,9 +85,9 @@
           <p class="text-2xl font-black text-rose-700">{{ stats.violatingStudentsCount }} <span class="text-xs font-bold text-rose-500">({{ stats.totalViolations }} lỗi)</span></p>
         </div>
 
-        <div class="bg-white p-4 rounded-2xl border border-blue-200 bg-blue-50/20 shadow-2xs">
-          <p class="text-[11px] font-bold uppercase tracking-wider text-blue-700 mb-1">Đã nộp bài</p>
-          <p class="text-2xl font-black text-blue-700">{{ stats.submittedCount }}</p>
+        <div class="bg-white p-4 rounded-2xl border border-[var(--color-accent-border)] bg-[var(--color-accent-soft)] shadow-2xs">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-[var(--color-accent)] mb-1">Đã nộp bài</p>
+          <p class="text-2xl font-black text-[var(--color-accent)]">{{ stats.submittedCount }}</p>
         </div>
 
         <div class="bg-white p-4 rounded-2xl border border-zinc-200 shadow-2xs">
@@ -123,7 +123,7 @@
           <button 
             @click="filterStatus = 'submitted'"
             class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer"
-            :class="filterStatus === 'submitted' ? 'bg-white text-blue-700 shadow-xs' : 'text-zinc-600 hover:text-zinc-900'"
+            :class="filterStatus === 'submitted' ? 'bg-white text-[var(--color-accent)] shadow-xs' : 'text-zinc-600 hover:text-zinc-900'"
           >
             Đã nộp bài ({{ stats.submittedCount }})
           </button>
@@ -170,11 +170,11 @@
                   <div 
                     v-if="s.avatarUrl"
                     @click="openLightbox(s.avatarUrl)"
-                    class="w-9 h-11 rounded-lg overflow-hidden border border-blue-400 shrink-0 cursor-pointer relative group bg-zinc-100 shadow-2xs"
+                    class="w-9 h-11 rounded-lg overflow-hidden border border-[var(--color-accent-border)] shrink-0 cursor-pointer relative group bg-zinc-100 shadow-2xs"
                     title="Ảnh thẻ sinh viên gốc (Dữ liệu trường) - Nhấn phóng to"
                   >
                     <img :src="s.avatarUrl" class="w-full h-full object-cover" />
-                    <span class="absolute bottom-0 inset-x-0 bg-blue-900/80 text-[8px] text-white text-center font-bold py-0.2">Hồ sơ</span>
+                    <span class="absolute bottom-0 inset-x-0 bg-[var(--color-board)]/90 text-[8px] text-white text-center font-bold py-0.2">Hồ sơ</span>
                   </div>
                   <div 
                     v-else
@@ -213,7 +213,7 @@
                     <span v-if="s.checkinSnapshotUrl" class="inline-flex items-center text-[9px] text-emerald-700 font-bold bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
                       ✓ Đã điểm danh
                     </span>
-                    <span v-if="s.avatarUrl && s.checkinSnapshotUrl" class="inline-flex items-center text-[9px] text-blue-700 font-bold bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200" title="Có đầy đủ ảnh thẻ và ảnh điểm danh để đối chiếu">
+                    <span v-if="s.avatarUrl && s.checkinSnapshotUrl" class="inline-flex items-center text-[9px] text-[var(--color-accent)] font-bold bg-[var(--color-accent-soft)] px-1.5 py-0.5 rounded border border-[var(--color-accent-border)]" title="Có đầy đủ ảnh thẻ và ảnh điểm danh để đối chiếu">
                       Đã gán ID
                     </span>
                   </div>
@@ -230,7 +230,7 @@
               </span>
               <span 
                 v-else-if="s.status === 'Submitted'"
-                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-50 border border-blue-200 text-blue-700"
+                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[var(--color-accent-soft)] border border-[var(--color-accent-border)] text-[var(--color-accent)]"
               >
                 ✓ Đã nộp ({{ s.totalScore }}đ)
               </span>
@@ -257,7 +257,7 @@
               <div class="w-full h-2 bg-zinc-100 rounded-full overflow-hidden border border-zinc-200">
                 <div 
                   class="h-full rounded-full transition-all duration-500"
-                  :class="s.status === 'Submitted' ? 'bg-blue-600' : 'bg-emerald-500'"
+                  :class="s.status === 'Submitted' ? 'bg-[var(--color-accent)]' : 'bg-emerald-500'"
                   :style="{ width: `${Math.min(100, (s.answeredCount / (s.totalQuestions || 1)) * 100)}%` }"
                 ></div>
               </div>
@@ -304,7 +304,7 @@
                 <div class="flex-1 min-w-0">
                   <div class="flex items-center gap-1.5 flex-wrap">
                     <p class="font-bold text-rose-900 truncate text-[11px]">{{ s.latestLog.cheatingType }}</p>
-                    <span v-if="s.latestLog.audioUrl" class="text-[9px] bg-indigo-100 text-indigo-700 px-1 py-0.2 rounded font-bold shrink-0">Audio</span>
+                    <span v-if="s.latestLog.audioUrl" class="text-[9px] bg-[var(--color-accent-soft)] text-[var(--color-accent)] px-1 py-0.2 rounded font-bold shrink-0">Audio</span>
                   </div>
                   <p class="text-rose-600 text-[10px] font-mono">{{ formatTime(s.latestLog.createdAt) }}</p>
                 </div>
@@ -430,27 +430,27 @@
         </div>
 
         <!-- Top Reference: 3-Way Identity Verification Hub (Đối Chiếu Chống Thi Hộ) -->
-        <div class="mb-4 p-3.5 bg-gradient-to-r from-blue-50/90 via-zinc-50 to-emerald-50/90 rounded-2xl border border-blue-200 shrink-0">
+        <div class="mb-4 p-3.5 bg-[var(--color-accent-soft)] rounded-xl border border-[var(--color-accent-border)] shrink-0">
           <div class="flex items-center justify-between mb-2">
             <div class="flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-blue-600"></span>
-              <p class="text-xs font-black uppercase tracking-wider text-blue-900">
+              <span class="w-2 h-2 rounded-full bg-[var(--color-accent)]"></span>
+              <p class="text-xs font-black uppercase tracking-wider text-[var(--color-ink)]">
                 Xác minh danh tính chống thi hộ (Ground Truth Identity Check)
               </p>
             </div>
-            <span class="text-[10px] font-bold text-blue-800 bg-white px-2 py-0.5 rounded-md border border-blue-200">
+            <span class="text-[10px] font-bold text-[var(--color-accent)] bg-white px-2 py-0.5 rounded-md border border-[var(--color-accent-border)]">
               Đối chiếu song song
             </span>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
             <!-- 1. Ảnh thẻ hồ sơ gốc -->
-            <div class="bg-white p-2 rounded-xl border border-blue-200 flex items-center justify-between gap-2">
+            <div class="bg-white p-2 rounded-xl border border-[var(--color-accent-border)] flex items-center justify-between gap-2">
               <div class="flex items-center gap-2.5 min-w-0">
                 <div 
                   v-if="selectedStudentDetails.avatarUrl"
                   @click="openLightbox(selectedStudentDetails.avatarUrl)"
-                  class="w-12 h-14 rounded-lg bg-zinc-100 overflow-hidden border border-blue-400 shrink-0 cursor-pointer shadow-xs relative group"
+                  class="w-12 h-14 rounded-lg bg-zinc-100 overflow-hidden border border-[var(--color-accent-border)] shrink-0 cursor-pointer shadow-xs relative group"
                   title="Ảnh thẻ hồ sơ gốc - Nhấn phóng to"
                 >
                   <img :src="selectedStudentDetails.avatarUrl" class="w-full h-full object-cover" />
@@ -462,7 +462,7 @@
                   Chưa có ảnh thẻ
                 </div>
                 <div class="min-w-0">
-                  <span class="text-[10px] font-bold text-blue-700 uppercase block">1. Ảnh thẻ SV gốc</span>
+                  <span class="text-[10px] font-bold text-[var(--color-accent)] uppercase block">1. Ảnh thẻ SV gốc</span>
                   <p class="text-[11px] text-zinc-600 font-medium truncate">Dữ liệu trường</p>
                 </div>
               </div>
@@ -479,7 +479,7 @@
                 <button 
                   type="button" 
                   @click="proctorAvatarInputRef?.click()"
-                  class="px-2 py-1 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-lg text-[10px] font-bold transition-colors cursor-pointer"
+                  class="px-2 py-1 bg-[var(--color-accent-soft)] hover:bg-[var(--color-accent-soft)] text-[var(--color-accent)] border border-[var(--color-accent-border)] rounded-lg text-[10px] font-bold transition-colors cursor-pointer"
                   title="Cán bộ giám thị cập nhật ảnh thẻ chuẩn cho thí sinh"
                 >
                   Đổi ảnh
@@ -558,7 +558,7 @@
                 <span 
                   v-if="log.evidenceSource" 
                   class="text-[10px] px-1.5 py-0.5 rounded border font-semibold"
-                  :class="log.evidenceSource === 'screen' ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-zinc-100 text-zinc-700 border-zinc-300'"
+                  :class="log.evidenceSource === 'screen' ? 'bg-[var(--color-accent-soft)] text-[var(--color-accent)] border-[var(--color-accent-border)]' : 'bg-zinc-100 text-zinc-700 border-zinc-300'"
                 >
                   {{ log.evidenceSource === 'screen' ? 'Màn hình' : 'Webcam' }}
                 </span>
@@ -566,9 +566,9 @@
               <p class="text-xs text-zinc-500 font-mono">{{ new Date(log.createdAt).toLocaleString('vi-VN') }}</p>
               
               <!-- Audio player if audio clip is present -->
-              <div v-if="log.audioUrl" class="mt-2 flex items-center gap-2 bg-indigo-50/80 p-1.5 rounded-lg border border-indigo-200">
+              <div v-if="log.audioUrl" class="mt-2 flex items-center gap-2 bg-[var(--color-accent-soft)] p-1.5 rounded-lg border border-[var(--color-accent-border)]">
                 <audio :src="log.audioUrl.startsWith('http') ? log.audioUrl : 'http://localhost:5038' + log.audioUrl" controls class="h-6 w-full max-w-[240px]"></audio>
-                <span class="text-[10px] text-indigo-700 font-semibold shrink-0">File ghi âm</span>
+                <span class="text-[10px] text-[var(--color-accent)] font-semibold shrink-0">File ghi âm</span>
               </div>
             </div>
           </div>
@@ -578,7 +578,7 @@
           <div class="flex items-center gap-3">
             <router-link 
               to="/teacher/logs"
-              class="text-xs font-bold text-blue-600 hover:text-blue-800 flex items-center gap-1.5"
+              class="text-xs font-bold text-[var(--color-accent)] hover:text-[var(--color-accent)] flex items-center gap-1.5"
             >
               <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
@@ -793,7 +793,7 @@ const formatTime = (dateStr: string) => {
 const getCardBorderClass = (s: any) => {
   if (s.violationsCount > 0) return 'border-rose-300 ring-1 ring-rose-500/10'
   if (s.status === 'InProgress') return 'border-emerald-200'
-  if (s.status === 'Submitted') return 'border-blue-200'
+  if (s.status === 'Submitted') return 'border-[var(--color-accent-border)]'
   return 'border-zinc-200'
 }
 

@@ -250,6 +250,12 @@ namespace ProctoringApp.API.Controllers
             var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (!int.TryParse(userIdStr, out int userId)) return Unauthorized();
 
+            // Chặn thí sinh tự rời phòng sau khi đã bắt đầu hoặc hoàn tất làm bài
+            var hasSession = await _context.ExamSessions
+                .AnyAsync(s => s.ExamId == examId && s.UserId == userId);
+            if (hasSession)
+                return BadRequest(new { Message = "Không thể rời khỏi phòng thi khi đã phát sinh phiên làm bài." });
+
             var enrollment = await _context.ExamEnrollments
                 .FirstOrDefaultAsync(e => e.ExamId == examId && e.UserId == userId);
 

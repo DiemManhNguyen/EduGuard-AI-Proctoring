@@ -5,33 +5,33 @@
     <!-- CASE A: Phòng chờ ca thi (Chưa đến giờ mở) -->
     <div v-if="timingStatus === 'waiting'" class="w-full max-w-2xl bg-white rounded-3xl shadow-xl border border-zinc-200 overflow-hidden text-center">
       <!-- Waiting Header -->
-      <div class="bg-gradient-to-br from-indigo-900 via-indigo-800 to-blue-900 text-white p-8 sm:p-10 relative">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-xs font-bold uppercase tracking-widest text-indigo-200 mb-4">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+      <div class="bg-[var(--color-board)] text-[var(--color-board-type)] p-8 sm:p-10 relative">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-xs font-semibold text-[var(--color-graphite-muted)] mb-4">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
           Phòng chờ khảo thí trực tuyến EduGuard
         </div>
-        <h1 class="text-2xl sm:text-3xl font-black text-white leading-tight">
+        <h1 class="text-2xl sm:text-3xl font-semibold text-white leading-tight">
           {{ examData?.title || 'Phòng thi trực tuyến' }}
         </h1>
-        <p class="text-indigo-200 text-xs sm:text-sm mt-2 max-w-lg mx-auto">
+        <p class="text-[var(--color-graphite-muted)] text-xs sm:text-sm mt-2 max-w-lg mx-auto">
           Ca thi chưa đến giờ mở. Hệ thống sẽ tự động kích hoạt phòng thi và chuyển vào bước điểm danh ngay khi đồng hồ đếm ngược kết thúc.
         </p>
 
         <!-- Big Countdown Clock -->
-        <div class="mt-8 flex items-center justify-center gap-3 sm:gap-4 font-mono">
-          <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-3 sm:p-4 min-w-[70px] sm:min-w-[85px]">
-            <span class="text-3xl sm:text-4xl font-black text-white block">{{ formatWaitingCountdown(waitingCountdownSeconds).h }}</span>
-            <span class="text-[10px] uppercase font-bold text-indigo-300 tracking-wider">Giờ</span>
+        <div class="mt-8 flex items-center justify-center gap-3 sm:gap-4 num">
+          <div class="bg-white/10 border border-white/20 rounded-xl p-3 sm:p-4 min-w-[70px] sm:min-w-[85px]">
+            <span class="text-3xl sm:text-4xl font-semibold text-white block">{{ formatWaitingCountdown(waitingCountdownSeconds).h }}</span>
+            <span class="text-[11px] font-medium text-[var(--color-graphite-muted)]">Giờ</span>
           </div>
-          <span class="text-2xl sm:text-3xl font-black text-indigo-300">:</span>
-          <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-3 sm:p-4 min-w-[70px] sm:min-w-[85px]">
-            <span class="text-3xl sm:text-4xl font-black text-white block">{{ formatWaitingCountdown(waitingCountdownSeconds).m }}</span>
-            <span class="text-[10px] uppercase font-bold text-indigo-300 tracking-wider">Phút</span>
+          <span class="text-2xl sm:text-3xl font-semibold text-[var(--color-graphite-muted)]">:</span>
+          <div class="bg-white/10 border border-white/20 rounded-xl p-3 sm:p-4 min-w-[70px] sm:min-w-[85px]">
+            <span class="text-3xl sm:text-4xl font-semibold text-white block">{{ formatWaitingCountdown(waitingCountdownSeconds).m }}</span>
+            <span class="text-[11px] font-medium text-[var(--color-graphite-muted)]">Phút</span>
           </div>
-          <span class="text-2xl sm:text-3xl font-black text-indigo-300">:</span>
-          <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-3 sm:p-4 min-w-[70px] sm:min-w-[85px]">
-            <span class="text-3xl sm:text-4xl font-black text-amber-300 block animate-pulse">{{ formatWaitingCountdown(waitingCountdownSeconds).s }}</span>
-            <span class="text-[10px] uppercase font-bold text-indigo-300 tracking-wider">Giây</span>
+          <span class="text-2xl sm:text-3xl font-semibold text-[var(--color-graphite-muted)]">:</span>
+          <div class="bg-white/10 border border-white/20 rounded-xl p-3 sm:p-4 min-w-[70px] sm:min-w-[85px]">
+            <span class="text-3xl sm:text-4xl font-semibold text-amber-300 block">{{ formatWaitingCountdown(waitingCountdownSeconds).s }}</span>
+            <span class="text-[11px] font-medium text-[var(--color-graphite-muted)]">Giây</span>
           </div>
         </div>
       </div>
@@ -48,19 +48,19 @@
             <span class="font-bold text-zinc-900 text-sm">{{ formatDateTime(examData?.endTime) }}</span>
           </div>
           <div class="pt-2 border-t border-zinc-200 sm:col-span-2 flex items-center justify-between">
-            <span class="text-zinc-600 font-semibold">Thời lượng làm bài: <strong class="text-blue-700">{{ examData?.durationMinutes }} phút</strong></span>
+            <span class="text-zinc-600 font-semibold">Thời lượng làm bài: <strong class="text-[var(--color-accent)]">{{ examData?.durationMinutes }} phút</strong></span>
             <span class="text-amber-800 font-bold bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200">
               Vào trễ tối đa: {{ examData?.lateToleranceMinutes || 15 }} phút
             </span>
           </div>
         </div>
 
-        <div class="p-4 rounded-2xl bg-blue-50 border border-blue-200 text-xs text-blue-950 space-y-1.5">
-          <p class="font-bold flex items-center gap-1.5 text-blue-800">
+        <div class="p-4 rounded-2xl bg-[var(--color-accent-soft)] border border-[var(--color-accent-border)] text-xs text-[var(--color-ink)] space-y-1.5">
+          <p class="font-bold flex items-center gap-1.5 text-[var(--color-accent)]">
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
             Chuẩn bị trước khi ca thi mở cổng:
           </p>
-          <ul class="list-disc list-inside space-y-1 text-blue-900 text-[11px] leading-relaxed">
+          <ul class="list-disc list-inside space-y-1 text-[var(--color-ink)] text-[11px] leading-relaxed">
             <li>Đảm bảo webcam và micro hoạt động tốt để quét khuôn mặt điểm danh.</li>
             <li>Sắp xếp không gian yên tĩnh, đủ ánh sáng và ổn định đường truyền mạng.</li>
             <li>Trang web sẽ tự chuyển bước điểm danh khi hết giờ đếm ngược, bạn không cần nhấn F5.</li>
@@ -140,7 +140,7 @@
       <!-- Card Header: Title & Info Strip -->
       <div class="px-6 py-4 border-b border-zinc-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white">
         <div>
-          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-blue-600 mb-0.5">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--color-accent)] mb-0.5">
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
             </svg>
@@ -152,8 +152,8 @@
         </div>
         
         <div class="flex items-center gap-3 text-sm font-semibold text-zinc-700 bg-zinc-50 border border-zinc-200/80 px-4 py-2 rounded-xl shrink-0">
-          <span class="flex items-center gap-1.5 text-blue-700 font-bold">
-            <svg class="w-4 h-4 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+          <span class="flex items-center gap-1.5 text-[var(--color-accent)] font-bold">
+            <svg class="w-4 h-4 text-[var(--color-accent)]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
             {{ examData?.durationMinutes || 60 }} phút
           </span>
           <span class="text-zinc-300">|</span>
@@ -167,10 +167,10 @@
       <!-- Mode badges strip (Shuffle questions / Shuffle options) -->
       <div v-if="examData?.shuffleQuestions || examData?.shuffleOptions" class="px-6 py-2.5 bg-zinc-50 border-b border-zinc-100 flex flex-wrap items-center gap-2 text-xs">
         <span class="text-zinc-500 font-semibold">Chế độ khảo thí:</span>
-        <span v-if="examData?.shuffleQuestions" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 font-bold">
+        <span v-if="examData?.shuffleQuestions" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[var(--color-accent-soft)] border border-[var(--color-accent-border)] text-[var(--color-accent)] font-bold">
           🔀 Xáo trộn câu hỏi ngẫu nhiên
         </span>
-        <span v-if="examData?.shuffleOptions" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-purple-50 border border-purple-200 text-purple-700 font-bold">
+        <span v-if="examData?.shuffleOptions" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[var(--color-warn-soft)] border border-[var(--color-warn-border)] text-[var(--color-warn)] font-bold">
           🔀 Xáo trộn thứ tự đáp án (A,B,C,D)
         </span>
       </div>
@@ -185,7 +185,7 @@
         <!-- 2x2 Grid for Rules -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
           <div class="flex items-start gap-3 p-3.5 rounded-xl bg-zinc-50/80 border border-zinc-100 hover:border-zinc-200 transition-colors">
-            <div class="w-6 h-6 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">1</div>
+            <div class="w-6 h-6 rounded-full bg-[var(--color-accent-soft)] text-[var(--color-accent)] flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">1</div>
             <div>
               <p class="font-bold text-zinc-900 text-sm leading-snug">Bật toàn màn hình (Fullscreen)</p>
               <p class="text-xs text-zinc-600 mt-1 leading-relaxed">
@@ -195,7 +195,7 @@
           </div>
 
           <div class="flex items-start gap-3 p-3.5 rounded-xl bg-zinc-50/80 border border-zinc-100 hover:border-zinc-200 transition-colors">
-            <div class="w-6 h-6 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">2</div>
+            <div class="w-6 h-6 rounded-full bg-[var(--color-accent-soft)] text-[var(--color-accent)] flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">2</div>
             <div>
               <p class="font-bold text-zinc-900 text-sm leading-snug">Không chuyển Tab hoặc thu nhỏ trình duyệt</p>
               <p class="text-xs text-zinc-600 mt-1 leading-relaxed">
@@ -205,7 +205,7 @@
           </div>
 
           <div class="flex items-start gap-3 p-3.5 rounded-xl bg-zinc-50/80 border border-zinc-100 hover:border-zinc-200 transition-colors">
-            <div class="w-6 h-6 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">3</div>
+            <div class="w-6 h-6 rounded-full bg-[var(--color-accent-soft)] text-[var(--color-accent)] flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">3</div>
             <div>
               <p class="font-bold text-zinc-900 text-sm leading-snug">Tự động lưu bài đám mây</p>
               <p class="text-xs text-zinc-600 mt-1 leading-relaxed">
@@ -215,7 +215,7 @@
           </div>
 
           <div class="flex items-start gap-3 p-3.5 rounded-xl bg-zinc-50/80 border border-zinc-100 hover:border-zinc-200 transition-colors">
-            <div class="w-6 h-6 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">4</div>
+            <div class="w-6 h-6 rounded-full bg-[var(--color-accent-soft)] text-[var(--color-accent)] flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">4</div>
             <div>
               <p class="font-bold text-zinc-900 text-sm leading-snug">Điểm danh khuôn mặt & Giám sát AI</p>
               <p class="text-xs text-zinc-600 mt-1 leading-relaxed">
@@ -249,7 +249,7 @@
       <!-- Card Footer: Integrity Pledge + Next Button -->
       <div class="px-6 py-4 bg-zinc-50/80 border-t border-zinc-100 flex flex-col sm:flex-row items-center justify-between gap-4">
         <label class="flex items-center gap-2.5 cursor-pointer select-none">
-          <input type="checkbox" v-model="hasAgreedRules" class="w-4 h-4 rounded border-zinc-300 text-blue-600 focus:ring-blue-500 cursor-pointer">
+          <input type="checkbox" v-model="hasAgreedRules" class="w-4 h-4 rounded border-zinc-300 text-[var(--color-accent)] focus:ring-[var(--color-accent)] cursor-pointer">
           <span class="text-sm font-semibold text-zinc-800">
             Tôi đã đọc, hiểu rõ nội quy và cam kết làm bài trung thực.
           </span>
@@ -264,7 +264,7 @@
           </button>
 
           <div v-if="isLoadingExam" class="flex items-center gap-2 px-5 py-2 rounded-xl bg-zinc-200 text-zinc-600 text-sm font-semibold">
-            <svg class="animate-spin w-4 h-4 text-blue-600" fill="none" viewBox="0 0 24 24">
+            <svg class="animate-spin w-4 h-4 text-[var(--color-accent)]" fill="none" viewBox="0 0 24 24">
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
               <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
             </svg>
@@ -276,7 +276,7 @@
             @click="goToStep2Checkin" 
             :disabled="!hasAgreedRules"
             class="px-6 py-2 rounded-xl font-bold text-sm text-white transition-all shadow-sm flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-            :class="hasAgreedRules ? 'bg-blue-600 hover:bg-blue-700 shadow-blue-500/20' : 'bg-zinc-400'"
+            :class="hasAgreedRules ? 'bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] shadow-none' : 'bg-zinc-400'"
           >
             <span>ĐIỂM DANH KHUÔN MẶT →</span>
           </button>
@@ -362,8 +362,8 @@
           </div>
 
           <!-- Micro & Camera Permission Tip -->
-          <div class="mt-2.5 px-3.5 py-2.5 rounded-xl bg-blue-50/80 border border-blue-200/80 text-[11px] text-blue-900 w-full max-w-md flex items-center gap-2.5 shadow-2xs">
-            <svg class="w-4 h-4 text-blue-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <div class="mt-2.5 px-3.5 py-2.5 rounded-xl bg-[var(--color-accent-soft)] border border-[var(--color-accent-border)] text-[11px] text-[var(--color-ink)] w-full max-w-md flex items-center gap-2.5 shadow-2xs">
+            <svg class="w-4 h-4 text-[var(--color-accent)] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
             <span>Vui lòng chọn <strong>"Cho phép" (Allow)</strong> cả Camera và Micro trên thông báo trình duyệt để chuẩn bị thiết bị vào phòng thi.</span>
@@ -398,7 +398,7 @@
               <div class="space-y-1 text-zinc-700 min-w-0">
                 <p class="truncate"><span class="font-semibold text-zinc-500">Thí sinh:</span> <strong class="text-zinc-900 text-sm ml-1">{{ auth.fullName || 'Thí sinh' }}</strong></p>
                 <p><span class="font-semibold text-zinc-500">Mã kỳ thi:</span> <span class="font-mono font-bold text-zinc-900 ml-1">#{{ examId }}</span></p>
-                <p><span class="font-semibold text-zinc-500">Thời lượng:</span> <span class="font-bold text-blue-700 ml-1">{{ examData?.durationMinutes }} phút</span></p>
+                <p><span class="font-semibold text-zinc-500">Thời lượng:</span> <span class="font-bold text-[var(--color-accent)] ml-1">{{ examData?.durationMinutes }} phút</span></p>
                 <p class="text-[11px] text-zinc-500 leading-tight pt-0.5">
                   {{ examData?.userAvatarUrl || auth.avatarUrl ? 'Hệ thống AI và Giám thị trực tiếp đối soát sinh trắc học khuôn mặt webcam với ảnh hồ sơ này.' : 'Ảnh webcam này sẽ được lưu làm ảnh hồ sơ và cán bộ giám thị đối soát trực tiếp.' }}
                 </p>
@@ -408,7 +408,7 @@
 
           <!-- Kết quả đối soát sinh trắc học AI (Biometric Match Card) -->
           <div class="p-3.5 rounded-xl border text-xs space-y-2 transition-all"
-               :class="faceMatchStatus === 'matched' ? 'bg-emerald-50/80 border-emerald-200 text-emerald-950' : (faceMatchStatus === 'mismatched' ? 'bg-rose-50 border-rose-300 text-rose-950' : 'bg-blue-50/70 border-blue-200/80 text-blue-950')">
+               :class="faceMatchStatus === 'matched' ? 'bg-emerald-50/80 border-emerald-200 text-emerald-950' : (faceMatchStatus === 'mismatched' ? 'bg-rose-50 border-rose-300 text-rose-950' : 'bg-[var(--color-accent-soft)] border-[var(--color-accent-border)] text-[var(--color-ink)]')">
             <div class="flex items-center justify-between font-bold">
               <span class="flex items-center gap-1.5">
                 <svg v-if="faceMatchStatus === 'matched'" class="w-4 h-4 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -417,7 +417,7 @@
                 <svg v-else-if="faceMatchStatus === 'mismatched'" class="w-4 h-4 text-rose-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                 </svg>
-                <svg v-else class="w-4 h-4 text-blue-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg v-else class="w-4 h-4 text-[var(--color-accent)] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
                 <span>{{ faceMatchStatus === 'matched' ? 'ĐỐI SOÁT SINH TRẮC HỌC: ĐÃ TRÙNG KHỚP' : (faceMatchStatus === 'mismatched' ? 'CẢNH BÁO: KHÔNG TRÙNG KHỚP HỒ SƠ' : 'ĐỐI SOÁT DANH TÍNH ĐẦU VÀO') }}</span>
@@ -483,7 +483,7 @@
   </div>
 
   <!-- Main Active Exam Taking View (Fixed App Layout: Pinned Header + Independent Question Scroll + Pinned Proctoring Sidebar) -->
-  <div v-else class="h-screen w-screen overflow-hidden flex flex-col bg-zinc-100/60 font-sans selection:bg-blue-200 text-zinc-900"
+  <div v-else class="h-screen w-screen overflow-hidden flex flex-col bg-zinc-100/60 font-sans selection:bg-[var(--color-accent-soft)] text-zinc-900"
        @contextmenu.prevent 
        @copy.prevent 
        @paste.prevent 
@@ -494,7 +494,7 @@
       <div class="max-w-7xl mx-auto px-4 sm:px-6 h-full flex items-center justify-between gap-4">
         <!-- Exam Title & Auto-Save Status -->
         <div class="flex items-center gap-3.5 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm shadow-blue-500/25 shrink-0">
+          <div class="w-9 h-9 rounded-xl bg-[var(--color-accent)] text-white flex items-center justify-center shadow-sm shadow-none shrink-0">
             <!-- Lucide: ShieldCheck -->
             <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
@@ -533,10 +533,10 @@
           <!-- Submit Button -->
           <button 
             @click="promptSubmitModal" 
-            class="bg-blue-600 hover:bg-blue-700 text-white px-4.5 py-2 rounded-xl text-sm font-bold transition-all shadow-md shadow-blue-600/20 active:scale-[0.98] cursor-pointer flex items-center gap-2"
+            class="bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] text-white px-4.5 py-2 rounded-xl text-sm font-bold transition-all shadow-md shadow-none active:scale-[0.98] cursor-pointer flex items-center gap-2"
           >
             <span>Nộp bài</span>
-            <svg class="w-4 h-4 text-blue-100" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg class="w-4 h-4 text-[var(--color-graphite-muted)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
           </button>
@@ -639,7 +639,7 @@
                 :key="optIdx" 
                 class="flex items-start gap-3 p-3.5 rounded-xl border transition-all cursor-pointer"
                 :class="answers[q.id] === opt.originalKey 
-                  ? 'border-blue-600 bg-blue-50/70 text-blue-950 font-semibold ring-1 ring-blue-600 shadow-2xs' 
+                  ? 'border-[var(--color-accent)] bg-[var(--color-accent-soft)] text-[var(--color-ink)] font-semibold ring-1 ring-[var(--color-accent)] shadow-2xs' 
                   : 'border-zinc-200 hover:border-zinc-300 hover:bg-zinc-50 text-zinc-800 font-medium'"
               >
                 <input 
@@ -648,11 +648,11 @@
                   :value="opt.originalKey" 
                   :checked="answers[q.id] === opt.originalKey"
                   @change="onAnswerSelected(q.id, opt.originalKey)"
-                  class="mt-1 w-4 h-4 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                  class="mt-1 w-4 h-4 text-[var(--color-accent)] focus:ring-[var(--color-accent)] cursor-pointer"
                 >
                 <div class="flex-1 min-w-0 flex items-baseline gap-2">
                   <span class="w-5 h-5 rounded-md flex items-center justify-center text-xs font-bold shrink-0"
-                        :class="answers[q.id] === opt.originalKey ? 'bg-blue-600 text-white' : 'bg-zinc-100 text-zinc-600'">
+                        :class="answers[q.id] === opt.originalKey ? 'bg-[var(--color-accent)] text-white' : 'bg-zinc-100 text-zinc-600'">
                     {{ opt.displayLetter }}
                   </span>
                   <span class="text-sm leading-relaxed">{{ opt.text }}</span>
@@ -710,7 +710,7 @@
             <!-- Palette Header & Progress Counter -->
             <div class="flex items-center justify-between mb-2">
               <h3 class="font-bold text-xs uppercase tracking-wider text-zinc-700">Bảng câu hỏi</h3>
-              <span class="text-xs font-bold text-blue-600">
+              <span class="text-xs font-bold text-[var(--color-accent)]">
                 {{ answeredCount }} / {{ questions.length }} câu ({{ Math.round((answeredCount / (questions.length || 1)) * 100) }}%)
               </span>
             </div>
@@ -718,7 +718,7 @@
             <!-- Animated Progress Bar -->
             <div class="w-full bg-zinc-100 h-1.5 rounded-full overflow-hidden mb-4 shrink-0">
               <div 
-                class="bg-blue-600 h-full rounded-full transition-all duration-300"
+                class="bg-[var(--color-accent)] h-full rounded-full transition-all duration-300"
                 :style="{ width: `${(answeredCount / (questions.length || 1)) * 100}%` }"
               ></div>
             </div>
@@ -726,7 +726,7 @@
             <!-- Legend Bar -->
             <div class="flex items-center justify-between text-[11px] font-medium text-zinc-500 mb-3.5 pb-2.5 border-b border-zinc-100 shrink-0">
               <span class="flex items-center gap-1">
-                <span class="w-2.5 h-2.5 rounded-sm bg-blue-600"></span> Đã làm
+                <span class="w-2.5 h-2.5 rounded-sm bg-[var(--color-accent)]"></span> Đã làm
               </span>
               <span class="flex items-center gap-1">
                 <span class="w-2.5 h-2.5 rounded-sm bg-amber-400"></span> Xem lại
@@ -755,7 +755,7 @@
             <button 
               type="button"
               @click="promptSubmitModal"
-              class="w-full mt-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-blue-600/20 active:scale-[0.98] flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+              class="w-full mt-4 py-2.5 bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-none active:scale-[0.98] flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
             >
               Nộp bài thi ngay
             </button>
@@ -768,7 +768,7 @@
     <!-- Submit Confirmation Modal -->
     <div v-if="showConfirmModal" class="fixed inset-0 z-50 flex items-center justify-center bg-zinc-900/60 backdrop-blur-xs p-4" @click="showConfirmModal = false">
       <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-zinc-200 text-center" @click.stop>
-        <div class="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-3.5">
+        <div class="w-12 h-12 rounded-full bg-[var(--color-accent-soft)] text-[var(--color-accent)] flex items-center justify-center mx-auto mb-3.5">
           <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
@@ -800,7 +800,7 @@
             type="button" 
             @click="confirmAndSubmit" 
             :disabled="isSubmitting"
-            class="flex-1 py-2.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded-xl font-bold text-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5 shadow-md shadow-blue-600/20 active:scale-[0.98]"
+            class="flex-1 py-2.5 bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] disabled:opacity-50 text-white rounded-xl font-bold text-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5 shadow-md shadow-none active:scale-[0.98]"
           >
             <svg v-if="isSubmitting" class="animate-spin w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24">
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -1059,7 +1059,7 @@ const startWaitingCountdown = (startTime: Date) => {
 
 const getPaletteClass = (qId: number) => {
   if (answers.value[qId]) {
-    return 'bg-blue-600 text-white shadow-2xs'
+    return 'bg-[var(--color-accent)] text-white shadow-2xs'
   }
   if (flaggedQuestions.value.has(qId)) {
     return 'bg-amber-50 text-amber-900 border border-amber-300'

@@ -28,22 +28,60 @@ namespace ProctoringApp.API.Controllers
         [HttpPost("register")]
         public async Task<IActionResult> Register(RegisterDto dto)
         {
-            if (await _context.Users.AnyAsync(u => u.Username == dto.Username))
+            var username = dto.Username?.Trim() ?? string.Empty;
+            var fullName = dto.FullName?.Trim() ?? string.Empty;
+            var password = dto.Password?.Trim() ?? string.Empty;
+
+            if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(fullName) || password.Length < 6)
+                return BadRequest("Thông tin đăng ký không hợp lệ (mật khẩu tối thiểu 6 ký tự).");
+
+            if (await _context.Users.AnyAsync(u => u.Username == username))
                 return BadRequest("Tài khoản đã tồn tại.");
+
+            // Bảo mật phân quyền: Chặn tuyệt đối tự đăng ký Admin hoặc vai trò tùy tiện
+            var requestedRole = (dto.Role ?? "Student").Trim();
+            string assignedRole;
+
+            if (string.Equals(requestedRole, "Admin", StringComparison.OrdinalIgnoreCase))
+            {
+                return StatusCode(403, "Không được phép tự đăng ký tài khoản Quản trị viên.");
+            }
+            else if (string.Equals(requestedRole, "Teacher", StringComparison.OrdinalIgnoreCase))
+            {
+                var expectedInviteCode = _configuration["Registration:TeacherInviteCode"]?.Trim();
+                var providedCode = dto.TeacherInviteCode?.Trim();
+
+                if (string.IsNullOrEmpty(expectedInviteCode) ||
+                    string.IsNullOrEmpty(providedCode) ||
+                    !string.Equals(providedCode, expectedInviteCode, StringComparison.Ordinal))
+                {
+                    return BadRequest("Mã mời Giảng viên không hợp lệ. Vui lòng liên hệ Phòng Khảo thí để được cấp mã.");
+                }
+
+                assignedRole = "Teacher";
+            }
+            else if (string.Equals(requestedRole, "Student", StringComparison.OrdinalIgnoreCase))
+            {
+                assignedRole = "Student";
+            }
+            else
+            {
+                return BadRequest("Vai trò đăng ký không hợp lệ.");
+            }
 
             var user = new User
             {
-                Username = dto.Username,
-                FullName = dto.FullName,
-                Role = dto.Role,
+                Username = username,
+                FullName = fullName,
+                Role = assignedRole,
                 // Băm mật khẩu bằng BCrypt
-                PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password)
+                PasswordHash = BCrypt.Net.BCrypt.HashPassword(password)
             };
 
             _context.Users.Add(user);
             await _context.SaveChangesAsync();
 
-            return Ok(new { Message = "Đăng ký thành công" });
+            return Ok(new { Message = "Đăng ký thành công", Role = assignedRole });
         }
 
                 [HttpPost("login")]

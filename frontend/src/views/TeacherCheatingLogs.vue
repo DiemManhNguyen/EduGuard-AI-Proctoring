@@ -549,7 +549,7 @@
                     <div 
                       v-if="log.evidenceSource"
                       class="absolute top-1 left-1 px-1.5 py-0.5 rounded text-[9px] font-bold z-10 shadow-xs"
-                      :class="log.evidenceSource === 'screen' ? 'bg-blue-600 text-white' : 'bg-zinc-800 text-zinc-100'"
+                      :class="log.evidenceSource === 'screen' ? 'bg-[var(--color-accent)] text-white' : 'bg-zinc-800 text-zinc-100'"
                     >
                       {{ log.evidenceSource === 'screen' ? 'Màn hình' : 'Webcam' }}
                     </div>
@@ -615,7 +615,7 @@
                       <span 
                         v-if="log.evidenceSource"
                         class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium border"
-                        :class="log.evidenceSource === 'screen' ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-zinc-100 text-zinc-700 border-zinc-200'"
+                        :class="log.evidenceSource === 'screen' ? 'bg-[var(--color-accent-soft)] text-[var(--color-accent)] border-[var(--color-accent-border)]' : 'bg-zinc-100 text-zinc-700 border-zinc-200'"
                       >
                         <svg v-if="log.evidenceSource === 'screen'" class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
@@ -629,10 +629,10 @@
                       <!-- Audio badge if available -->
                       <span 
                         v-if="log.audioUrl"
-                        class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200"
+                        class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold bg-[var(--color-accent-soft)] text-[var(--color-accent)] border border-[var(--color-accent-border)]"
                         title="Có kèm file ghi âm tiếng nói / nghi vấn nhắc bài"
                       >
-                        <svg class="w-3 h-3 text-indigo-600 animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg class="w-3 h-3 text-[var(--color-accent)] animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
                         </svg>
                         Ghi âm 5s
@@ -894,7 +894,7 @@
                   <td class="py-4 px-6 text-center">
                     <span 
                       class="text-xs font-bold px-2.5 py-1 rounded-lg border" 
-                      :class="candidate.sessionStatus === 'Banned' ? 'bg-red-50 text-red-700 border-red-200' : candidate.sessionStatus === 'Submitted' ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'"
+                      :class="candidate.sessionStatus === 'Banned' ? 'bg-red-50 text-red-700 border-red-200' : candidate.sessionStatus === 'Submitted' ? 'bg-[var(--color-accent-soft)] text-[var(--color-accent)] border-[var(--color-accent-border)]' : 'bg-emerald-50 text-emerald-700 border-emerald-200'"
                     >
                       {{ candidate.sessionStatus === 'Banned' ? 'Đã đình chỉ' : candidate.sessionStatus === 'Submitted' ? 'Đã nộp bài' : 'Đang làm bài' }}
                     </span>
@@ -1012,7 +1012,7 @@
                     </div>
                   </div>
                   <div class="w-full text-center mt-2.5">
-                    <span class="inline-block px-2.5 py-1 rounded-md text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                    <span class="inline-block px-2.5 py-1 rounded-md text-xs font-bold bg-[var(--color-accent-soft)] text-[var(--color-accent)] border border-[var(--color-accent-border)]">
                       2. Ảnh quét mặt lúc vào phòng
                     </span>
                     <p class="text-xs text-zinc-500 mt-1">Xác thực lúc phát đề</p>
@@ -1046,19 +1046,19 @@
             </div>
 
             <!-- Bằng chứng âm thanh (Audio clip if available) -->
-            <div v-if="selectedLog.audioUrl" class="bg-indigo-50/90 border border-indigo-200 rounded-2xl p-4 flex flex-col gap-2 shadow-2xs">
+            <div v-if="selectedLog.audioUrl" class="bg-[var(--color-accent-soft)] border border-[var(--color-accent-border)] rounded-2xl p-4 flex flex-col gap-2 shadow-2xs">
               <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2 text-indigo-900 font-bold text-sm">
-                  <svg class="w-5 h-5 text-indigo-600 animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <div class="flex items-center gap-2 text-[var(--color-ink)] font-bold text-sm">
+                  <svg class="w-5 h-5 text-[var(--color-accent)] animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
                   </svg>
                   <span>Bằng chứng âm thanh (Ghi âm giọng nói / nghi vấn nhắc bài):</span>
                 </div>
-                <span class="text-xs px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-semibold border border-indigo-200">
+                <span class="text-xs px-2.5 py-0.5 rounded-full bg-[var(--color-accent-soft)] text-[var(--color-accent)] font-semibold border border-[var(--color-accent-border)]">
                   5s Clip VAD
                 </span>
               </div>
-              <audio :src="'http://localhost:5038' + selectedLog.audioUrl" controls class="w-full mt-1 accent-indigo-600"></audio>
+              <audio :src="'http://localhost:5038' + selectedLog.audioUrl" controls class="w-full mt-1 accent-[var(--color-accent)]"></audio>
             </div>
 
             <!-- Detail Grid -->
@@ -1084,7 +1084,7 @@
 
               <div>
                 <span class="text-zinc-500 block text-xs uppercase font-bold tracking-wider">Nguồn bằng chứng:</span>
-                <span class="inline-flex items-center gap-1.5 font-bold text-sm" :class="selectedLog.evidenceSource === 'screen' ? 'text-blue-700' : 'text-zinc-800'">
+                <span class="inline-flex items-center gap-1.5 font-bold text-sm" :class="selectedLog.evidenceSource === 'screen' ? 'text-[var(--color-accent)]' : 'text-zinc-800'">
                   {{ selectedLog.evidenceSource === 'screen' ? 'Chụp Màn hình vi tính' : 'Chụp từ Webcam trực diện' }}
                 </span>
               </div>
@@ -1383,7 +1383,7 @@ const groupedCandidates = computed(() => {
       }
     })
 
-    const sessionStatusClass = c.sessionStatus === 'Banned' ? 'bg-red-50 text-red-700 border-red-200' : c.sessionStatus === 'Submitted' ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+    const sessionStatusClass = c.sessionStatus === 'Banned' ? 'bg-red-50 text-red-700 border-red-200' : c.sessionStatus === 'Submitted' ? 'bg-[var(--color-accent-soft)] text-[var(--color-accent)] border-[var(--color-accent-border)]' : 'bg-emerald-50 text-emerald-700 border-emerald-200'
     const sessionStatusText = c.sessionStatus === 'Banned' ? 'Đã đình chỉ' : c.sessionStatus === 'Submitted' ? 'Đã nộp bài' : 'Đang làm bài'
 
     return {

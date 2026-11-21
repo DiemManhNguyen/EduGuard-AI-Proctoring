@@ -88,21 +88,21 @@
                   ({{ reportData.session.totalScore }} điểm)
                 </p>
                 <div class="col-span-1 sm:col-span-2 p-2.5 bg-white rounded-lg border border-zinc-300 text-[11px] leading-relaxed text-zinc-600">
-                  <span class="font-bold text-zinc-900">Quy chuẩn đối soát danh tính:</span> Hai ảnh chân dung dưới đây được Hội đồng khảo thí sử dụng để xác minh tính chính chủ của thí sinh dự thi. Mọi trường hợp sai lệch khuôn mặt giữa <span class="font-semibold text-blue-700">Ảnh thẻ hồ sơ</span> và <span class="font-semibold text-emerald-700">Ảnh quét mặt lúc vào phòng thi</span> là bằng chứng pháp lý xác thực hành vi thi hộ theo Quy chế thi của Bộ GD&ĐT.
+                  <span class="font-bold text-zinc-900">Quy chuẩn đối soát danh tính:</span> Hai ảnh chân dung dưới đây được Hội đồng khảo thí sử dụng để xác minh tính chính chủ của thí sinh dự thi. Mọi trường hợp sai lệch khuôn mặt giữa <span class="font-semibold text-[var(--color-accent)]">Ảnh thẻ hồ sơ</span> và <span class="font-semibold text-emerald-700">Ảnh quét mặt lúc vào phòng thi</span> là bằng chứng pháp lý xác thực hành vi thi hộ theo Quy chế thi của Bộ GD&ĐT.
                 </div>
               </div>
 
               <!-- Side-by-side Portrait comparison boxes -->
               <div class="flex items-center gap-3 shrink-0 mx-auto lg:mx-0">
                 <!-- 1. Ảnh thẻ sinh viên gốc -->
-                <div class="text-center border border-blue-300 p-1.5 rounded-xl bg-white shadow-2xs">
+                <div class="text-center border border-[var(--color-accent-border)] p-1.5 rounded-xl bg-white shadow-2xs">
                   <div class="w-24 h-28 sm:w-28 sm:h-32 rounded-lg overflow-hidden bg-zinc-100 border border-zinc-200">
                     <img v-if="reportData.student.avatarUrl" :src="reportData.student.avatarUrl" class="w-full h-full object-cover" />
                     <div v-else class="w-full h-full flex flex-col items-center justify-center text-zinc-400 text-[10px] font-bold p-2 text-center bg-zinc-50">
                       Chưa có ảnh thẻ hồ sơ
                     </div>
                   </div>
-                  <p class="text-[9px] font-black text-blue-800 mt-1 uppercase tracking-tight">1. Ảnh thẻ SV gốc</p>
+                  <p class="text-[9px] font-black text-[var(--color-accent)] mt-1 uppercase tracking-tight">1. Ảnh thẻ SV gốc</p>
                   <p class="text-[8px] text-zinc-500">(Hồ sơ Nhà trường)</p>
                 </div>
 
@@ -151,7 +151,7 @@
                         <span 
                           v-if="v.evidenceSource" 
                           class="text-[10px] px-1.5 py-0.5 rounded border font-semibold"
-                          :class="v.evidenceSource === 'screen' ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-zinc-100 text-zinc-700 border-zinc-300'"
+                          :class="v.evidenceSource === 'screen' ? 'bg-[var(--color-accent-soft)] text-[var(--color-accent)] border-[var(--color-accent-border)]' : 'bg-zinc-100 text-zinc-700 border-zinc-300'"
                         >
                           {{ v.evidenceSource === 'screen' ? 'Chụp Màn hình' : 'Webcam' }}
                         </span>
@@ -159,12 +159,12 @@
                       <p class="text-[11px] text-zinc-500 mt-0.5">Phát hiện tự động bởi mô-đun giám sát AI (Camera/Mic/Màn hình).</p>
                       
                       <!-- Audio evidence player (Web view) -->
-                      <div v-if="v.audioUrl" class="mt-2 flex items-center gap-2 print:hidden bg-indigo-50/70 p-1.5 rounded-lg border border-indigo-200">
+                      <div v-if="v.audioUrl" class="mt-2 flex items-center gap-2 print:hidden bg-[var(--color-accent-soft)] p-1.5 rounded-lg border border-[var(--color-accent-border)]">
                         <audio :src="v.audioUrl.startsWith('http') ? v.audioUrl : 'http://localhost:5038' + v.audioUrl" controls class="h-6 max-w-[200px]"></audio>
-                        <span class="text-[10px] text-indigo-700 font-semibold">Tệp ghi âm 5s</span>
+                        <span class="text-[10px] text-[var(--color-accent)] font-semibold">Tệp ghi âm 5s</span>
                       </div>
                       <!-- Audio evidence note (Print view) -->
-                      <div v-if="v.audioUrl" class="hidden print:block text-[10px] text-indigo-800 font-semibold mt-1">
+                      <div v-if="v.audioUrl" class="hidden print:block text-[10px] text-[var(--color-accent)] font-semibold mt-1">
                         [Đính kèm tệp ghi âm giọng nói: {{ v.audioUrl.split('/').pop() }}]
                       </div>
                     </td>

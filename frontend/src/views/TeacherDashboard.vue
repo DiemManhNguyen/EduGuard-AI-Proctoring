@@ -62,7 +62,7 @@
               <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
             </svg>
           </div>
-          <p class="text-2xl font-semibold text-[var(--color-ink)] num">{{ normalSessionsCount }}</p>
+          <p class="text-2xl font-semibold text-[var(--color-ink)] num">{{ totalSessionsCount }}</p>
         </div>
 
         <div class="dossier-sheet p-4 rounded-xl flex flex-col justify-between gap-2.5">
@@ -125,7 +125,7 @@
               <Doughnut v-if="chartData.datasets[0].data.length" :data="chartData" :options="chartOptions" />
               <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
                 <span class="text-lg font-semibold text-[var(--color-ink)] num leading-none">{{ safeComplianceRate }}</span>
-                <span class="text-[11px] text-[var(--color-muted)] mt-1">Tuân thủ</span>
+                <span class="text-[11px] text-[var(--color-muted)] mt-1">{{ totalSessionsCount > 0 ? 'Tuân thủ' : 'Chưa có ca' }}</span>
               </div>
             </div>
 
@@ -136,16 +136,16 @@
                   <span>Phiên hợp lệ</span>
                 </span>
                 <span class="text-[var(--color-ink)] font-semibold">
-                  <span class="num">{{ normalSessionsCount }}</span> ca
+                  <span class="num">{{ cleanSessionsCount }}</span> ca
                 </span>
               </div>
               <div class="flex items-center justify-between gap-2">
                 <span class="font-medium text-[var(--color-bad)] flex items-center gap-1.5">
                   <span class="w-2 h-2 rounded-full bg-[var(--color-bad)] shrink-0"></span>
-                  <span>Phát hiện vi phạm</span>
+                  <span>Phiên có cảnh báo</span>
                 </span>
                 <span class="text-[var(--color-ink)] font-semibold">
-                  <span class="num">{{ logs.length }}</span> vụ
+                  <span class="num">{{ flaggedSessionsCount }}</span> ca
                 </span>
               </div>
             </div>
@@ -1055,48 +1055,63 @@ const audioPercent = computed(() => {
   return Math.round((audioLogsCount.value / logs.value.length) * 100)
 })
 
-// Chart Data (Harmonized Coral Palette: Muted Sage + Pressed Crimson Coral)
-const chartData = ref<{
-  labels: string[]
-  datasets: {
-    data: number[]
-    backgroundColor: string[]
-    borderWidth: number
-    hoverOffset: number
-  }[]
-}>({
-  labels: ['Hợp lệ (Tuân thủ)', 'Phát hiện vi phạm'],
-  datasets: [{
-    data: [100, 0],
-    backgroundColor: ['#317a58', '#b94435'],
-    borderWidth: 0,
-    hoverOffset: 3
-  }]
+// Real Session Metrics (grounded in Exam.sessionsCount and distinct flagged ExamSessionId)
+const totalSessionsCount = computed(() => {
+  return exams.value.reduce((sum, exam) => sum + (Number(exam.sessionsCount) || 0), 0)
 })
 
-const normalSessionsCount = computed(() => {
-  return chartData.value.datasets[0]?.data?.[0] || 0
+const flaggedSessionsCount = computed(() => {
+  const uniqueFlaggedSessions = new Set(
+    logs.value
+      .map(l => l.examSessionId)
+      .filter((id): id is number => typeof id === 'number' && id > 0)
+  )
+  if (totalSessionsCount.value > 0) {
+    return Math.min(uniqueFlaggedSessions.size, totalSessionsCount.value)
+  }
+  return uniqueFlaggedSessions.size
+})
+
+const cleanSessionsCount = computed(() => {
+  return Math.max(0, totalSessionsCount.value - flaggedSessionsCount.value)
 })
 
 const safeViolationRate = computed(() => {
-  if (logs.value.length === 0) return '0%'
-  const normal = normalSessionsCount.value
-  const total = normal + logs.value.length
-  if (total === 0) return '0%'
-  const rate = Math.round((logs.value.length / total) * 100)
-  return (isNaN(rate) ? 0 : rate) + '%'
+  if (totalSessionsCount.value === 0) return '0%'
+  const rate = Math.round((flaggedSessionsCount.value / totalSessionsCount.value) * 100)
+  return `${isNaN(rate) ? 0 : rate}%`
 })
 
 const safeComplianceRate = computed(() => {
-  if (logs.value.length === 0) return '100%'
-  const normal = normalSessionsCount.value
-  const total = normal + logs.value.length
-  if (total === 0) return '100%'
-  const rate = Math.round((normal / total) * 100)
-  return (isNaN(rate) ? 100 : rate) + '%'
+  if (totalSessionsCount.value === 0) return '—'
+  const rate = Math.round((cleanSessionsCount.value / totalSessionsCount.value) * 100)
+  return `${isNaN(rate) ? 0 : rate}%`
 })
 
-const chartOptions = {
+const chartData = computed(() => {
+  if (totalSessionsCount.value === 0) {
+    return {
+      labels: ['Chưa có lượt thi'],
+      datasets: [{
+        data: [1],
+        backgroundColor: ['#dcdce2'],
+        borderWidth: 0,
+        hoverOffset: 0
+      }]
+    }
+  }
+  return {
+    labels: ['Phiên hợp lệ', 'Phiên có cảnh báo'],
+    datasets: [{
+      data: [cleanSessionsCount.value, flaggedSessionsCount.value],
+      backgroundColor: ['#317a58', '#b94435'],
+      borderWidth: 0,
+      hoverOffset: 3
+    }]
+  }
+})
+
+const chartOptions = computed(() => ({
   responsive: true,
   maintainAspectRatio: false,
   cutout: '76%',
@@ -1105,6 +1120,7 @@ const chartOptions = {
       display: false
     },
     tooltip: {
+      enabled: totalSessionsCount.value > 0,
       backgroundColor: '#24211e',
       padding: 10,
       titleFont: { size: 13, family: 'Be Vietnam Pro, sans-serif' },
@@ -1113,7 +1129,7 @@ const chartOptions = {
       displayColors: false
     }
   }
-}
+}))
 
 const fetchData = async () => {
   try {
@@ -1123,11 +1139,6 @@ const fetchData = async () => {
     ])
     logs.value = resLogs.data || []
     exams.value = resExams.data || []
-
-    const cheatCount = logs.value.length
-    const normalCount = cheatCount === 0 ? 100 : Math.max(50, cheatCount * 3)
-
-    chartData.value.datasets[0].data = [normalCount, cheatCount]
   } catch (error: any) {
     console.error('fetchData error in TeacherDashboard:', error)
     if (error?.response?.status === 401) {

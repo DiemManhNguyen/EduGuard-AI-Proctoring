@@ -199,16 +199,8 @@
                 <svg aria-hidden="true" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                 </svg>
-                <span>Xem kết quả</span>
+                <span>Xem kết quả bài thi</span>
               </router-link>
-              <button
-                @click="resetAndRetake(exam)"
-                type="button"
-                title="Đặt lại bài thi để thi lại thử nghiệm"
-                class="dossier-btn-secondary px-3 py-2 rounded-lg font-medium text-xs cursor-pointer whitespace-nowrap"
-              >
-                Thi lại
-              </button>
             </div>
 
             <!-- 2. ĐANG LÀM DỞ -->
@@ -260,8 +252,9 @@
               Bắt đầu làm bài
             </router-link>
 
-            <!-- Rời phòng thi -->
+            <!-- Rời phòng thi (Chỉ cho phép khi chưa phát sinh phiên làm bài) -->
             <button
+              v-if="!exam.session"
               @click="leaveExam(exam)"
               type="button"
               class="w-full text-center text-[var(--color-muted)] hover:text-[var(--color-bad)] font-medium text-xs py-1 transition-colors duration-150 cursor-pointer"
@@ -377,22 +370,6 @@ const joinExam = async () => {
     toast.error(err.response?.data?.message || 'Mã phòng thi không chính xác hoặc không tồn tại!')
   } finally {
     isJoining.value = false
-  }
-}
-
-const resetAndRetake = async (exam: any) => {
-  if (!confirm(`Bạn có chắc muốn làm lại bài thi "${exam.title}"? Kết quả thi trước sẽ bị xóa để bạn làm lại từ đầu.`)) {
-    return
-  }
-
-  try {
-    await api.post(`/ExamSession/reset/${exam.id}`)
-    localStorage.removeItem(`exam_answers_${exam.id}`)
-    localStorage.removeItem(`exam_flags_${exam.id}`)
-    toast.success('Đã đặt lại bài thi thành công!')
-    router.push(`/exam/${exam.id}`)
-  } catch (err: any) {
-    toast.error('Không thể đặt lại bài thi: ' + (err.response?.data?.message || err.message))
   }
 }
 

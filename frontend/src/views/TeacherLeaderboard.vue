@@ -2,7 +2,7 @@
   <MainLayout>
     <div v-if="loading" class="flex justify-center items-center py-24">
       <div class="flex flex-col items-center gap-3">
-        <div class="animate-spin rounded-full h-9 w-9 border-b-2 border-indigo-600"></div>
+        <div class="animate-spin rounded-full h-9 w-9 border-b-2 border-[var(--color-accent)]"></div>
         <p class="text-xs font-bold text-zinc-500">Đang đồng bộ dữ liệu Khảo thí & Chỉ số Sư phạm...</p>
       </div>
     </div>
@@ -26,11 +26,11 @@
             <h1 class="text-2xl font-extrabold tracking-tight text-zinc-900">
               {{ examTitle || 'Kỳ thi Trực tuyến' }}
             </h1>
-            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[var(--color-accent-soft)] text-[var(--color-accent)] border border-[var(--color-accent-border)]">
               PIN: {{ accessCode || '------' }}
             </span>
-            <span v-if="requireWhitelist" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-50 text-purple-700 border border-purple-200 flex items-center gap-1">
-              <span class="w-1.5 h-1.5 rounded-full bg-purple-500"></span>
+            <span v-if="requireWhitelist" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[var(--color-warn-soft)] text-[var(--color-warn)] border border-[var(--color-warn-border)] flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-[var(--color-warn)]"></span>
               Khóa Whitelist MSSV
             </span>
             <span v-else class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
@@ -75,7 +75,7 @@
           @click="activeTab = 'grades'"
           :class="[
             activeTab === 'grades'
-              ? 'border-indigo-600 text-indigo-600 font-extrabold'
+              ? 'border-[var(--color-accent)] text-[var(--color-accent)] font-extrabold'
               : 'border-transparent text-zinc-500 hover:text-zinc-700 hover:border-zinc-300 font-bold',
             'whitespace-nowrap py-3 px-4 border-b-2 text-xs flex items-center gap-2 cursor-pointer transition-colors'
           ]"
@@ -93,7 +93,7 @@
           @click="activeTab = 'psychometrics'"
           :class="[
             activeTab === 'psychometrics'
-              ? 'border-indigo-600 text-indigo-600 font-extrabold'
+              ? 'border-[var(--color-accent)] text-[var(--color-accent)] font-extrabold'
               : 'border-transparent text-zinc-500 hover:text-zinc-700 hover:border-zinc-300 font-bold',
             'whitespace-nowrap py-3 px-4 border-b-2 text-xs flex items-center gap-2 cursor-pointer transition-colors'
           ]"
@@ -111,7 +111,7 @@
           @click="activeTab = 'whitelist'"
           :class="[
             activeTab === 'whitelist'
-              ? 'border-indigo-600 text-indigo-600 font-extrabold'
+              ? 'border-[var(--color-accent)] text-[var(--color-accent)] font-extrabold'
               : 'border-transparent text-zinc-500 hover:text-zinc-700 hover:border-zinc-300 font-bold',
             'whitespace-nowrap py-3 px-4 border-b-2 text-xs flex items-center gap-2 cursor-pointer transition-colors'
           ]"
@@ -120,7 +120,7 @@
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
           </svg>
           3. Quản Lý Lớp Tín Chỉ & Điểm Danh (MSSV)
-          <span class="px-2 py-0.5 rounded-full text-[10px] bg-purple-50 text-purple-700 font-bold border border-purple-200">
+          <span class="px-2 py-0.5 rounded-full text-[10px] bg-[var(--color-warn-soft)] text-[var(--color-warn)] font-bold border border-[var(--color-warn-border)]">
             {{ whitelistStudents.length }} SV
           </span>
         </button>
@@ -140,7 +140,7 @@
 
           <div class="bg-white border border-zinc-200 rounded-2xl p-4 shadow-2xs">
             <p class="text-[11px] font-bold text-zinc-500 uppercase tracking-wider">Điểm TB (Hệ 10)</p>
-            <p class="text-2xl font-black text-indigo-600 mt-1 font-mono">
+            <p class="text-2xl font-black text-[var(--color-accent)] mt-1 font-mono">
               {{ classStats?.averageScore10 ? classStats.averageScore10.toFixed(1) : '0.0' }}
             </p>
             <p class="text-[10px] text-zinc-400 mt-0.5">Thang 10 Bộ GD&ĐT</p>
@@ -212,12 +212,12 @@
                   <span class="font-mono font-bold text-emerald-900 text-xs">{{ classStats?.countA ?? 0 }} SV</span>
                 </div>
 
-                <div class="flex items-center justify-between p-2.5 rounded-xl bg-blue-50 border border-blue-100">
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-[var(--color-accent-soft)] border border-[var(--color-accent-border)]">
                   <div class="flex items-center gap-2">
-                    <span class="w-6 h-6 rounded-lg bg-blue-600 text-white font-black text-xs flex items-center justify-center">B</span>
-                    <span class="text-xs font-bold text-blue-950">Khá (7.0 - 8.4)</span>
+                    <span class="w-6 h-6 rounded-lg bg-[var(--color-accent)] text-white font-black text-xs flex items-center justify-center">B</span>
+                    <span class="text-xs font-bold text-[var(--color-ink)]">Khá (7.0 - 8.4)</span>
                   </div>
-                  <span class="font-mono font-bold text-blue-900 text-xs">{{ classStats?.countB ?? 0 }} SV</span>
+                  <span class="font-mono font-bold text-[var(--color-ink)] text-xs">{{ classStats?.countB ?? 0 }} SV</span>
                 </div>
 
                 <div class="flex items-center justify-between p-2.5 rounded-xl bg-amber-50 border border-amber-100">
@@ -318,7 +318,7 @@
                       class="inline-block px-2 py-0.5 rounded-md font-black text-xs"
                       :class="{
                         'bg-emerald-100 text-emerald-800': student.letterGrade === 'A',
-                        'bg-blue-100 text-blue-800': student.letterGrade === 'B',
+                        'bg-[var(--color-accent-soft)] text-[var(--color-accent)]': student.letterGrade === 'B',
                         'bg-amber-100 text-amber-800': student.letterGrade === 'C',
                         'bg-orange-100 text-orange-800': student.letterGrade === 'D',
                         'bg-rose-100 text-rose-800': student.letterGrade === 'F'
@@ -369,34 +369,34 @@
       <!-- ======================================================== -->
       <div v-show="activeTab === 'psychometrics'" class="space-y-6">
         <!-- Theoretical Methodology Card -->
-        <div class="bg-gradient-to-r from-blue-950 via-zinc-900 to-zinc-950 rounded-2xl p-6 text-white shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6 border border-zinc-800">
+        <div class="bg-[var(--color-board)] rounded-xl p-6 text-[var(--color-board-type)] flex flex-col md:flex-row md:items-center justify-between gap-6 border border-[var(--color-graphite-border)]">
           <div class="space-y-1.5 max-w-2xl">
-            <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-black tracking-wider uppercase bg-indigo-500/30 text-indigo-200 border border-indigo-400/30">
-              Lý Thuyết Khảo Thí Cổ Điển (Classical Test Theory - CTT)
+            <span class="inline-block px-2.5 py-0.5 rounded-md text-xs font-medium bg-[var(--color-graphite-2)] text-[var(--color-graphite-muted)] border border-[var(--color-graphite-border)]">
+              Lý thuyết Khảo thí Cổ điển (Classical Test Theory - CTT)
             </span>
-            <h2 class="text-lg font-black tracking-tight text-white">
-              Đo Lường Độ Khó ($P$-value), Độ Phân Cách ($D$-index) & Phương Án Nhiễu
+            <h2 class="text-lg font-semibold tracking-tight text-white">
+              Đo lường Độ khó (P-value), Độ phân cách (D-index) &amp; Phương án nhiễu
             </h2>
-            <p class="text-xs text-indigo-100 leading-relaxed">
-              Hệ thống sử dụng phương pháp phân tích <strong>Kelley 27%</strong> (so sánh 27% thí sinh điểm cao nhất với 27% thí sinh điểm thấp nhất) để đánh giá câu hỏi nào có giá trị phân loại học lực và phát hiện các câu hỏi bị lỗi/đáp án sai.
+            <p class="text-xs text-[var(--color-graphite-muted)] leading-relaxed">
+              Hệ thống sử dụng phương pháp phân tích <strong class="text-white">Kelley 27%</strong> (so sánh 27% thí sinh điểm cao nhất với 27% thí sinh điểm thấp nhất) để đánh giá câu hỏi nào có giá trị phân loại học lực và phát hiện các câu hỏi bị lỗi/đáp án sai.
             </p>
           </div>
 
-          <div class="flex items-center gap-4 bg-white/10 backdrop-blur-md px-5 py-3.5 rounded-xl border border-white/10 shrink-0">
+          <div class="flex items-center gap-4 bg-[var(--color-graphite-2)] px-5 py-3.5 rounded-lg border border-[var(--color-graphite-border)] shrink-0">
             <div>
-              <p class="text-[10px] font-bold text-indigo-200 uppercase tracking-wider">Cỡ mẫu phân nhóm</p>
-              <p class="text-xl font-black font-mono text-white mt-0.5">
+              <p class="text-[11px] font-medium text-[var(--color-graphite-muted)]">Cỡ mẫu phân nhóm</p>
+              <p class="text-xl font-semibold num text-white mt-0.5">
                 {{ itemAnalysisSummary?.kelleyGroupSize ?? 0 }} SV
               </p>
-              <p class="text-[10px] text-indigo-300">Mỗi nhóm Cao & Thấp</p>
+              <p class="text-[10px] text-[var(--color-graphite-muted)]">Mỗi nhóm Cao &amp; Thấp</p>
             </div>
             <div class="w-px h-8 bg-white/20"></div>
             <div>
-              <p class="text-[10px] font-bold text-indigo-200 uppercase tracking-wider">Tổng số câu hỏi</p>
+              <p class="text-[11px] font-medium text-[var(--color-graphite-muted)]">Tổng số câu hỏi</p>
               <p class="text-xl font-black font-mono text-emerald-400 mt-0.5">
                 {{ itemAnalysisQuestions.length }}
               </p>
-              <p class="text-[10px] text-indigo-300">Đã kiểm định</p>
+              <p class="text-[10px] text-[var(--color-graphite-muted)]">Đã kiểm định</p>
             </div>
           </div>
         </div>
@@ -405,12 +405,12 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="bg-white border border-zinc-200 rounded-xl p-3.5 text-xs">
             <p class="font-bold text-zinc-900 mb-1.5 flex items-center gap-1.5">
-              <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-[var(--color-accent)]"></span>
               Thang chuẩn Độ khó (P-value):
             </p>
             <div class="flex flex-wrap gap-2 text-[11px] text-zinc-600">
               <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold">P ≥ 0.85: Rất dễ</span>
-              <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-bold">0.40 ≤ P &lt; 0.85: Đạt chuẩn ĐH</span>
+              <span class="px-2 py-0.5 rounded bg-[var(--color-accent-soft)] text-[var(--color-accent)] font-bold">0.40 ≤ P &lt; 0.85: Đạt chuẩn ĐH</span>
               <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700 font-bold">0.20 ≤ P &lt; 0.40: Khó</span>
               <span class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 font-bold">P &lt; 0.20: Rất khó/Lỗi</span>
             </div>
@@ -472,7 +472,7 @@
                     class="font-mono font-black text-sm px-2 py-0.5 rounded"
                     :class="{
                       'bg-emerald-100 text-emerald-800': q.difficultyP >= 0.85,
-                      'bg-blue-100 text-blue-800': q.difficultyP >= 0.40 && q.difficultyP < 0.85,
+                      'bg-[var(--color-accent-soft)] text-[var(--color-accent)]': q.difficultyP >= 0.40 && q.difficultyP < 0.85,
                       'bg-amber-100 text-amber-800': q.difficultyP >= 0.20 && q.difficultyP < 0.40,
                       'bg-rose-100 text-rose-800': q.difficultyP < 0.20
                     }"
@@ -548,13 +548,13 @@
             <!-- Pedagogical Recommendation Box -->
             <div 
               class="p-3 rounded-xl text-xs flex items-start gap-2.5"
-              :class="q.discriminationD < 0 ? 'bg-rose-50 text-rose-900 border border-rose-200' : 'bg-indigo-50/70 text-indigo-950 border border-indigo-100'"
+              :class="q.discriminationD < 0 ? 'bg-rose-50 text-rose-900 border border-rose-200' : 'bg-[var(--color-accent-soft)] text-[var(--color-ink)] border border-[var(--color-accent-border)]'"
             >
-              <svg class="w-4 h-4 shrink-0 mt-0.5" :class="q.discriminationD < 0 ? 'text-rose-600' : 'text-indigo-600'" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg class="w-4 h-4 shrink-0 mt-0.5" :class="q.discriminationD < 0 ? 'text-rose-600' : 'text-[var(--color-accent)]'" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
               <div>
-                <span class="font-bold uppercase tracking-wider text-[10px] block" :class="q.discriminationD < 0 ? 'text-rose-700' : 'text-indigo-700'">
+                <span class="font-bold uppercase tracking-wider text-[10px] block" :class="q.discriminationD < 0 ? 'text-rose-700' : 'text-[var(--color-accent)]'">
                   Khuyến nghị Khảo thí:
                 </span>
                 <p class="font-medium mt-0.5 leading-relaxed">{{ q.recommendation }}</p>
@@ -575,7 +575,7 @@
               <span class="font-extrabold text-sm text-zinc-900">Chế độ Bảo Mật Lớp Tín Chỉ:</span>
               <span 
                 class="px-2.5 py-0.5 rounded-full text-xs font-black"
-                :class="requireWhitelist ? 'bg-purple-100 text-purple-800 border border-purple-300' : 'bg-zinc-100 text-zinc-700'"
+                :class="requireWhitelist ? 'bg-[var(--color-warn-soft)] text-[var(--color-warn)] border border-[var(--color-warn-border)]' : 'bg-zinc-100 text-zinc-700'"
               >
                 {{ requireWhitelist ? 'ĐANG BẬT: CHỈ MSSV TRONG DANH SÁCH MỚI ĐƯỢC VÀO THI' : 'ĐANG TẮT: VÀO THI TỰ DO BẰNG MÃ PIN' }}
               </span>
@@ -588,7 +588,7 @@
           <div class="flex flex-wrap items-center gap-2.5 shrink-0">
             <button
               @click="toggleWhitelistMode"
-              :class="requireWhitelist ? 'bg-zinc-100 hover:bg-zinc-200 text-zinc-800' : 'bg-purple-600 hover:bg-purple-700 text-white'"
+              :class="requireWhitelist ? 'bg-zinc-100 hover:bg-zinc-200 text-zinc-800' : 'bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] text-white'"
               class="font-bold px-4 py-2 rounded-xl text-xs transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer"
             >
               <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -599,7 +599,7 @@
 
             <button
               @click="openImportModal"
-              class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold px-4 py-2 rounded-xl text-xs transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer"
+              class="bg-[var(--color-accent-soft)] hover:bg-[var(--color-accent-soft)] text-[var(--color-accent)] border border-[var(--color-accent-border)] font-bold px-4 py-2 rounded-xl text-xs transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer"
             >
               <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
@@ -634,7 +634,7 @@
 
           <div class="bg-white border border-zinc-200 rounded-2xl p-4 shadow-2xs">
             <p class="text-[11px] font-bold text-zinc-500 uppercase tracking-wider">Đã Nộp Bài</p>
-            <p class="text-2xl font-black text-indigo-600 mt-1 font-mono">{{ whitelistStats?.submittedCount ?? 0 }}</p>
+            <p class="text-2xl font-black text-[var(--color-accent)] mt-1 font-mono">{{ whitelistStats?.submittedCount ?? 0 }}</p>
             <p class="text-[10px] text-zinc-400 mt-0.5">Hoàn tất thi</p>
           </div>
 
@@ -646,7 +646,7 @@
 
           <div class="bg-white border border-zinc-200 rounded-2xl p-4 shadow-2xs">
             <p class="text-[11px] font-bold text-zinc-500 uppercase tracking-wider">Tỷ Lệ Dự Thi</p>
-            <p class="text-2xl font-black text-purple-600 mt-1 font-mono">{{ whitelistStats?.attendanceRate ?? 0 }}%</p>
+            <p class="text-2xl font-black text-[var(--color-warn)] mt-1 font-mono">{{ whitelistStats?.attendanceRate ?? 0 }}%</p>
             <p class="text-[10px] text-zinc-400 mt-0.5">Chuyên cần ca thi</p>
           </div>
         </div>
@@ -660,7 +660,7 @@
           <p class="text-zinc-400 text-xs mt-1">Bấm "Nhập Danh Sách Lớp" để nạp danh sách MSSV từ file Excel hoặc dán danh sách sinh viên.</p>
           <button 
             @click="openImportModal"
-            class="mt-4 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-xs cursor-pointer inline-flex items-center gap-1.5"
+            class="mt-4 px-4 py-2 bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] text-white font-bold text-xs rounded-xl shadow-xs cursor-pointer inline-flex items-center gap-1.5"
           >
             + Nhập Danh Sách Ngay
           </button>
@@ -698,7 +698,7 @@
                   <td class="px-4 py-3 text-center font-bold text-zinc-400">
                     {{ idx + 1 }}
                   </td>
-                  <td class="px-4 py-3 font-mono font-bold text-indigo-700 text-xs">
+                  <td class="px-4 py-3 font-mono font-bold text-[var(--color-accent)] text-xs">
                     {{ st.studentCode }}
                   </td>
                   <td class="px-4 py-3 font-bold text-zinc-900 text-xs">
@@ -717,9 +717,9 @@
                     </span>
                     <span 
                       v-else-if="st.status === 'InProgress'"
-                      class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200 animate-pulse"
+                      class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[var(--color-accent-soft)] text-[var(--color-accent)] border border-[var(--color-accent-border)] animate-pulse"
                     >
-                      <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
+                      <span class="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)]"></span>
                       Đang làm bài
                     </span>
                     <span 
@@ -744,7 +744,7 @@
                       class="inline-block px-2 py-0.5 rounded-md font-black text-xs"
                       :class="{
                         'bg-emerald-100 text-emerald-800': st.letterGrade === 'A',
-                        'bg-blue-100 text-blue-800': st.letterGrade === 'B',
+                        'bg-[var(--color-accent-soft)] text-[var(--color-accent)]': st.letterGrade === 'B',
                         'bg-amber-100 text-amber-800': st.letterGrade === 'C',
                         'bg-orange-100 text-orange-800': st.letterGrade === 'D',
                         'bg-rose-100 text-rose-800': st.letterGrade === 'F'
@@ -806,7 +806,7 @@
               </label>
               <button 
                 @click="loadSampleWhitelist"
-                class="text-[11px] font-bold text-indigo-600 hover:text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg border border-indigo-200 cursor-pointer"
+                class="text-[11px] font-bold text-[var(--color-accent)] hover:text-[var(--color-accent)] bg-[var(--color-accent-soft)] px-2.5 py-1 rounded-lg border border-[var(--color-accent-border)] cursor-pointer"
               >
                 + Nạp danh sách mẫu nhanh
               </button>
@@ -814,7 +814,7 @@
 
             <p class="text-[11px] text-zinc-500 bg-zinc-50 p-2.5 rounded-xl border border-zinc-200 leading-relaxed">
               <strong>Cú pháp hỗ trợ:</strong> Mỗi sinh viên trên 1 dòng, định dạng:<br/>
-              <code class="text-indigo-700 font-mono">Mã_SV, Họ và Tên, Lớp_Sinh_Hoạt</code><br/>
+              <code class="text-[var(--color-accent)] font-mono">Mã_SV, Họ và Tên, Lớp_Sinh_Hoạt</code><br/>
               (Hoặc phân cách bằng dấu phẩy, dấu chấm phẩy, hoặc phím Tab từ Excel).
             </p>
 
@@ -844,7 +844,7 @@ vanmanh, Nguyễn Văn Mạnh, D21CQCN02"
             <button 
               @click="submitImportWhitelist" 
               :disabled="importSubmitting || parsedImportPreview.length === 0"
-              class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white font-bold text-xs rounded-xl shadow-xs cursor-pointer flex items-center gap-1.5"
+              class="px-5 py-2 bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] disabled:opacity-40 text-white font-bold text-xs rounded-xl shadow-xs cursor-pointer flex items-center gap-1.5"
             >
               <span v-if="importSubmitting" class="animate-spin w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full"></span>
               Lưu {{ parsedImportPreview.length }} Sinh Viên Vào Lớp
