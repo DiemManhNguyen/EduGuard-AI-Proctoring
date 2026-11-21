@@ -1,0 +1,136 @@
+:root {
+  color-scheme: light;
+
+  /* Spacing Scale (4px-based) */
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+  --space-4xl: 144px;
+
+  /* Typography Scale */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 0.9375rem;
+  --text-lg: 1.0625rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 2rem;
+  --text-display-s: 1.5rem;
+  --text-display: 2.5rem;
+  --text-section: 1.5rem;
+  --text-title: 1.125rem;
+  --text-lead: 1rem;
+
+  /* Easings & Durations */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 200ms;
+  --dur-long: 340ms;
+
+  /* Container & Z-indices */
+  --container: 1360px;
+  --gutter: 32px;
+  --gap-columns: 24px;
+  --section-gap-s: 56px;
+  --section-gap: 88px;
+  --section-gap-l: 120px;
+  --z-base: 1;
+  --z-raised: 10;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-sticky-nav: 300;
+  --z-modal: 400;
+  --z-toast: 500;
+  --z-tooltip: 600;
+
+  /* =========================================================================
+     IMPECCABLE WORLD: HỒ SƠ KHẢO THÍ NIÊM PHONG (Exam Packet & Registry Print)
+     Bleached archival bond paper · carbon print ink · Prussian Indigo seal ·
+     red-pencil grading crimson strictly for violations · sharp 4px geometry
+     ========================================================================= */
+
+  /* 1. Archival Bond Paper Surfaces */
+  --color-paper: oklch(97.6% 0.004 95);          /* Bleached institutional bond paper */
+  --color-desk: oklch(95.4% 0.006 248);          /* Subtle slate-indigo ledger tint */
+  --color-cotton: oklch(99.6% 0.002 95);         /* Pure archival print sheet */
+  --color-paper-card: var(--color-cotton);       /* Sheet surface */
+  --color-paper-2: oklch(94.8% 0.008 248);       /* Ruled ledger header / recessed well */
+  --color-paper-3: oklch(91.6% 0.012 248);       /* Active subtle tint */
+
+  /* 2. Carbon Print Ink Layers (WCAG AAA >= 14:1 on paper) */
+  --color-ink: oklch(16.5% 0.014 252);           /* Primary carbon ink */
+  --color-ink-2: oklch(34% 0.018 250);           /* Secondary body copy */
+  --color-print: var(--color-ink);
+  --color-muted: oklch(48% 0.016 250);           /* Captions, metadata labels */
+
+  /* 3. Ruled Registry Borders */
+  --color-rule: oklch(86.5% 0.012 248);          /* Standard 1px table / sheet hairline */
+  --color-rule-2: oklch(72% 0.020 252);          /* Emphasized control rule */
+  --color-rule-heavy: oklch(22% 0.022 254);      /* Official dossier double-rule border */
+
+  /* 4. Official Prussian Indigo Board (Masthead, Sidebar Shell & Primary Actions) */
+  --color-board: oklch(24.5% 0.068 256);         /* Deep Institutional Prussian Indigo */
+  --color-board-hover: oklch(30% 0.078 256);
+  --color-board-type: oklch(98% 0.004 95);       /* Crisp paper-white ink on indigo board */
+  --color-graphite: var(--color-board);          /* Sidebar shell */
+  --color-graphite-2: oklch(30.5% 0.065 256);    /* Active sidebar / raised indigo cell */
+  --color-graphite-border: oklch(36% 0.058 256); /* Subtle indigo divider */
+  --color-graphite-ink: var(--color-board-type);
+  --color-graphite-muted: oklch(80% 0.022 252);  /* Secondary text on indigo board */
+
+  /* 5. University Stamp Ink (Prussian Indigo Signal) */
+  --color-accent: oklch(34% 0.115 258);          /* Official Prussian Indigo stamp ink */
+  --color-accent-hover: oklch(27% 0.105 258);
+  --color-accent-soft: oklch(94.5% 0.022 256);   /* Pale indigo tint */
+  --color-accent-border: oklch(79% 0.055 256);
+  --color-accent-ink: oklch(99% 0.002 95);
+  --color-paid: var(--color-accent);
+  --color-focus: oklch(38% 0.135 258);           /* Instant focus-visible outline */
+
+  /* 6. Grading & Proctoring Semantic Stamps */
+  --color-ok: oklch(44% 0.115 156);              /* Archival green: Compliant / Verified */
+  --color-ok-soft: oklch(95.5% 0.020 156);
+  --color-ok-border: oklch(82% 0.050 156);
+  --color-success: var(--color-ok);
+
+  --color-warn: oklch(54% 0.130 70);             /* Archival ochre: Caution / Whitelist */
+  --color-warn-soft: oklch(96.5% 0.024 70);
+  --color-warn-border: oklch(84% 0.058 70);
+
+  --color-bad: oklch(48% 0.190 24);              /* Red-pencil crimson: Violation Stamp */
+  --color-bad-soft: oklch(96% 0.024 24);
+  --color-bad-border: oklch(82% 0.072 24);
+  --color-error: var(--color-bad);
+
+  /* 7. Minimal Archival Depth (Crisp borders lead; shadows whisper) */
+  --shade: 24% 0.04 256;
+  --lit: 100% 0 0;
+  --shadow-card: 0 1px 2px oklch(24% 0.04 256 / 0.06);
+  --edge-stock: 0 1px 1px oklch(24% 0.04 256 / 0.05);
+  --cast-stock: 0 2px 4px -1px oklch(24% 0.04 256 / 0.12);
+  --cast-stock-lift: 0 4px 10px -2px oklch(24% 0.04 256 / 0.16);
+  --press-groove: inset 0 1px 2px oklch(24% 0.04 256 / 0.08);
+
+  /* 8. Typography & Sharp Document Geometry */
+  --font-display: 'Noto Serif', 'Times New Roman', serif;
+  --font-body: 'Be Vietnam Pro', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-outlier: 'JetBrains Mono', ui-monospace, 'SF Mono', monospace;
+  --font-mono: var(--font-outlier);
+
+  --radius-card: 4px;
+  --radius-stock: 4px;
+  --radius-input: 4px;
+  --radius-control: 4px;
+  --radius-pill: 9999px;
+  --rule-hair: 1px;
+  --tracking-display: -0.02em;
+  --display-weight: 700;
+}
