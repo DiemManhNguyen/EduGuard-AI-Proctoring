@@ -146,12 +146,34 @@
                     <td class="p-2.5 text-center font-bold border-r border-zinc-200">{{ Number(index) + 1 }}</td>
                     <td class="p-2.5 font-mono text-[11px] border-r border-zinc-200">{{ formatDateTime(v.createdAt) }}</td>
                     <td class="p-2.5 border-r border-zinc-200">
-                      <span class="font-bold text-rose-800">{{ v.cheatingType }}</span>
-                      <p class="text-[11px] text-zinc-500 mt-0.5">Phát hiện tự động bởi mô-đun phân tích camera/âm thanh AI.</p>
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="font-bold text-rose-800">{{ v.cheatingType }}</span>
+                        <span 
+                          v-if="v.evidenceSource" 
+                          class="text-[10px] px-1.5 py-0.5 rounded border font-semibold"
+                          :class="v.evidenceSource === 'screen' ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-zinc-100 text-zinc-700 border-zinc-300'"
+                        >
+                          {{ v.evidenceSource === 'screen' ? 'Chụp Màn hình' : 'Webcam' }}
+                        </span>
+                      </div>
+                      <p class="text-[11px] text-zinc-500 mt-0.5">Phát hiện tự động bởi mô-đun giám sát AI (Camera/Mic/Màn hình).</p>
+                      
+                      <!-- Audio evidence player (Web view) -->
+                      <div v-if="v.audioUrl" class="mt-2 flex items-center gap-2 print:hidden bg-indigo-50/70 p-1.5 rounded-lg border border-indigo-200">
+                        <audio :src="v.audioUrl.startsWith('http') ? v.audioUrl : 'http://localhost:5038' + v.audioUrl" controls class="h-6 max-w-[200px]"></audio>
+                        <span class="text-[10px] text-indigo-700 font-semibold">Tệp ghi âm 5s</span>
+                      </div>
+                      <!-- Audio evidence note (Print view) -->
+                      <div v-if="v.audioUrl" class="hidden print:block text-[10px] text-indigo-800 font-semibold mt-1">
+                        [Đính kèm tệp ghi âm giọng nói: {{ v.audioUrl.split('/').pop() }}]
+                      </div>
                     </td>
                     <td class="p-2.5 text-center">
-                      <div v-if="v.snapshotUrl" class="w-24 h-16 mx-auto rounded overflow-hidden border border-zinc-300 bg-zinc-100">
-                        <img :src="v.snapshotUrl" class="w-full h-full object-cover" />
+                      <div v-if="v.snapshotUrl" class="w-24 h-16 mx-auto rounded overflow-hidden border border-zinc-300 bg-zinc-100 relative">
+                        <img :src="v.snapshotUrl.startsWith('http') ? v.snapshotUrl : 'http://localhost:5038' + v.snapshotUrl" class="w-full h-full object-cover" />
+                        <span v-if="v.evidenceSource" class="absolute bottom-0 inset-x-0 bg-black/70 text-white text-[9px] py-0.5 font-bold">
+                          {{ v.evidenceSource === 'screen' ? 'Màn hình' : 'Webcam' }}
+                        </span>
                       </div>
                       <span v-else class="text-[10px] text-zinc-400 italic">Ghi nhận log hệ thống</span>
                     </td>

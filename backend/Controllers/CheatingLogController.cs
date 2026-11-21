@@ -22,7 +22,9 @@ namespace ProctoringApp.API.Controllers
         {
             public int ExamSessionId { get; set; }
             public string CheatingType { get; set; } = string.Empty;
-            public string Base64Image { get; set; } = string.Empty;
+            public string? Base64Image { get; set; }
+            public string? Base64Audio { get; set; }
+            public string? EvidenceSource { get; set; } // "Screen" or "Webcam"
         }
 
         [HttpPost]
@@ -32,28 +34,66 @@ namespace ProctoringApp.API.Controllers
             {
                 ExamSessionId = dto.ExamSessionId,
                 CheatingType = dto.CheatingType,
+                EvidenceSource = dto.EvidenceSource ?? (dto.CheatingType.Contains("Tab") || dto.CheatingType.Contains("màn hình") ? "Screen" : "Webcam"),
                 CreatedAt = DateTime.UtcNow
             };
 
+            // 1. Lưu ảnh chụp bằng chứng (Màn hình hoặc Webcam)
             if (!string.IsNullOrEmpty(dto.Base64Image))
             {
-                var base64Data = dto.Base64Image.Split(',').Last();
-                var bytes = Convert.FromBase64String(base64Data);
-                
-                var folderPath = Path.Combine(_env.ContentRootPath, "wwwroot", "snapshots");
-                if (!Directory.Exists(folderPath)) Directory.CreateDirectory(folderPath);
+                try
+                {
+                    var base64Data = dto.Base64Image.Split(',').Last();
+                    var bytes = Convert.FromBase64String(base64Data);
+                    
+                    var folderPath = Path.Combine(_env.ContentRootPath, "wwwroot", "snapshots");
+                    if (!Directory.Exists(folderPath)) Directory.CreateDirectory(folderPath);
 
-                var fileName = $"cheat_{dto.ExamSessionId}_{DateTime.Now.Ticks}.jpg";
-                var filePath = Path.Combine(folderPath, fileName);
-                
-                await System.IO.File.WriteAllBytesAsync(filePath, bytes);
-                log.SnapshotUrl = $"/snapshots/{fileName}";
+                    var fileName = $"cheat_{dto.ExamSessionId}_{DateTime.Now.Ticks}.jpg";
+                    var filePath = Path.Combine(folderPath, fileName);
+                    
+                    await System.IO.File.WriteAllBytesAsync(filePath, bytes);
+                    log.SnapshotUrl = $"/snapshots/{fileName}";
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"[CheatingLog] Lỗi lưu ảnh snapshot: {ex.Message}");
+                }
+            }
+
+            // 2. Lưu đoạn ghi âm bằng chứng vi phạm âm thanh (Audio clip .webm)
+            if (!string.IsNullOrEmpty(dto.Base64Audio))
+            {
+                try
+                {
+                    var base64AudioData = dto.Base64Audio.Split(',').Last();
+                    var audioBytes = Convert.FromBase64String(base64AudioData);
+
+                    var audioFolderPath = Path.Combine(_env.ContentRootPath, "wwwroot", "audio_evidence");
+                    if (!Directory.Exists(audioFolderPath)) Directory.CreateDirectory(audioFolderPath);
+
+                    var audioFileName = $"audio_{dto.ExamSessionId}_{DateTime.Now.Ticks}.webm";
+                    var audioFilePath = Path.Combine(audioFolderPath, audioFileName);
+
+                    await System.IO.File.WriteAllBytesAsync(audioFilePath, audioBytes);
+                    log.AudioUrl = $"/audio_evidence/{audioFileName}";
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"[CheatingLog] Lỗi lưu file âm thanh: {ex.Message}");
+                }
             }
 
             _context.CheatingLogs.Add(log);
             await _context.SaveChangesAsync();
 
-            return Ok(new { Message = "Đã lưu bằng chứng gian lận", LogId = log.Id });
+            return Ok(new { 
+                Message = "Đã lưu bằng chứng gian lận", 
+                LogId = log.Id,
+                SnapshotUrl = log.SnapshotUrl,
+                AudioUrl = log.AudioUrl,
+                EvidenceSource = log.EvidenceSource
+            });
         }
 
         [HttpGet]
@@ -71,6 +111,8 @@ namespace ProctoringApp.API.Controllers
                     l.ExamSessionId,
                     l.CheatingType,
                     l.SnapshotUrl,
+                    l.AudioUrl,
+                    l.EvidenceSource,
                     l.CreatedAt,
                     StudentName = l.ExamSession != null && l.ExamSession.User != null ? l.ExamSession.User.FullName : "Thí sinh ẩn danh",
                     StudentUsername = l.ExamSession != null && l.ExamSession.User != null ? l.ExamSession.User.Username : "",
@@ -189,6 +231,8 @@ namespace ProctoringApp.API.Controllers
                     l.Id,
                     l.CheatingType,
                     l.SnapshotUrl,
+                    l.AudioUrl,
+                    l.EvidenceSource,
                     l.CreatedAt,
                     RelativeSeconds = (int)relSeconds,
                     RelativeMinutes = relMinutes,

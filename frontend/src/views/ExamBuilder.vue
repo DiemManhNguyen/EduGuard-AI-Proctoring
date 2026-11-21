@@ -2,15 +2,33 @@
   <MainLayout>
     <header class="flex justify-between items-center pb-6 border-b border-zinc-200">
       <div>
-        <p class="text-xs font-bold tracking-widest text-zinc-500 uppercase mb-1">Công cụ Giảng viên</p>
-        <h1 class="text-2xl font-black tracking-tight text-zinc-900">Soạn đề thi mới</h1>
+        <p class="text-xs font-bold tracking-widest text-zinc-500 uppercase mb-1">
+          {{ isEditMode ? 'Cập nhật cấu hình & câu hỏi' : 'Công cụ Giảng viên' }}
+        </p>
+        <h1 class="text-2xl font-black tracking-tight text-zinc-900 flex items-center gap-2">
+          {{ isEditMode ? 'Chỉnh sửa đề thi' : 'Soạn đề thi mới' }}
+          <span v-if="isEditMode" class="text-xs font-mono font-bold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200">
+            ID: {{ editId }}
+          </span>
+        </h1>
       </div>
       <router-link to="/teacher" class="text-sm font-semibold text-zinc-600 hover:text-zinc-900 transition-colors border border-zinc-200 px-3.5 py-2 rounded-xl bg-white shadow-2xs">
         &larr; Quay lại
       </router-link>
     </header>
 
-    <!-- Form Info -->
+    <!-- Loading State for Edit Mode -->
+    <div v-if="isLoadingExam" class="bg-white p-12 rounded-2xl border border-zinc-200 shadow-sm mt-6 text-center space-y-3 animate-in fade-in duration-200">
+      <svg class="w-8 h-8 animate-spin text-blue-600 mx-auto" fill="none" viewBox="0 0 24 24">
+        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+      </svg>
+      <h3 class="text-sm font-bold text-zinc-900">Đang nạp cấu hình đề thi & ngân hàng câu hỏi...</h3>
+      <p class="text-xs text-zinc-500">Vui lòng chờ trong giây lát trong khi EduGuard đồng bộ dữ liệu.</p>
+    </div>
+
+    <template v-else>
+      <!-- Form Info -->
     <section class="bg-white p-5 md:p-6 rounded-2xl border border-zinc-200 shadow-sm mt-6">
       <h2 class="text-lg font-bold tracking-tight mb-5 flex items-center gap-2 text-zinc-900">
         <span class="bg-zinc-100 text-zinc-800 px-2 py-0.5 rounded-lg text-xs font-bold">1</span> 
@@ -186,14 +204,19 @@
 
     <!-- Submit Action Bar -->
     <div class="mt-6">
-      <button @click="saveExam" :disabled="isSaving" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded-xl transition-all shadow-md shadow-blue-600/20 hover:scale-[1.005] active:scale-[0.99] disabled:bg-blue-400 flex justify-center items-center gap-2 text-base cursor-pointer">
+      <button 
+        @click="saveExam" 
+        :disabled="isSaving || isLoadingExam" 
+        class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded-xl transition-all shadow-md shadow-blue-600/20 hover:scale-[1.005] active:scale-[0.99] disabled:bg-blue-400 flex justify-center items-center gap-2 text-base cursor-pointer"
+      >
         <svg v-if="isSaving" class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
           <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
           <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
         </svg>
-        {{ isSaving ? 'Đang xuất bản đề thi...' : `Xuất bản Đề Thi (${questions.length} câu hỏi)` }}
+        {{ isSaving ? (isEditMode ? 'Đang lưu cập nhật...' : 'Đang xuất bản đề thi...') : (isEditMode ? `Lưu Cập Nhật Đề Thi (${questions.length} câu hỏi)` : `Xuất bản Đề Thi (${questions.length} câu hỏi)`) }}
       </button>
     </div>
+    </template>
 
     <!-- MODAL: Nhập nhanh từ văn bản Word / Text Parser -->
     <div v-if="showWordModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
@@ -276,16 +299,24 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { ref, computed, onMounted } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
 import api from '../api/axios'
 import { useToast } from 'vue-toastification'
 import MainLayout from '../components/MainLayout.vue'
 import * as XLSX from 'xlsx'
 
 const router = useRouter()
+const route = useRoute()
 const toast = useToast()
 const isSaving = ref(false)
+const isLoadingExam = ref(false)
+
+const editId = computed(() => {
+  const q = route.query.edit
+  return q ? Number(q) : null
+})
+const isEditMode = computed(() => !!editId.value && !isNaN(editId.value))
 
 const toLocalDatetimeInput = (date: Date) => {
   const pad = (n: number) => n.toString().padStart(2, '0')
@@ -330,6 +361,87 @@ const removeQuestion = (idx: number) => {
   if (questions.value.length === 1) return toast.warning('Phải có ít nhất 1 câu hỏi!')
   questions.value.splice(idx, 1)
 }
+
+// Nạp dữ liệu ca thi & câu hỏi khi ở chế độ chỉnh sửa
+const loadExistingExam = async () => {
+  if (!editId.value) return
+  isLoadingExam.value = true
+  try {
+    const res = await api.get(`/Exam/${editId.value}`)
+    const data = res.data
+    if (!data) throw new Error('Không tìm thấy dữ liệu đề thi')
+
+    exam.value.title = data.title || ''
+    exam.value.durationMinutes = data.durationMinutes || 60
+    if (data.startTime) exam.value.startTime = toLocalDatetimeInput(new Date(data.startTime))
+    if (data.endTime) exam.value.endTime = toLocalDatetimeInput(new Date(data.endTime))
+    exam.value.lateToleranceMinutes = data.lateToleranceMinutes ?? 0
+    exam.value.shuffleQuestions = data.shuffleQuestions ?? true
+    exam.value.shuffleOptions = data.shuffleOptions ?? true
+    exam.value.requireWhitelist = data.requireWhitelist ?? false
+
+    if (data.questions && data.questions.length > 0) {
+      questions.value = data.questions.map((q: any) => {
+        let opts: string[] = []
+        if (Array.isArray(q.optionsJSON)) {
+          opts = q.optionsJSON
+        } else if (typeof q.optionsJSON === 'string') {
+          try {
+            opts = JSON.parse(q.optionsJSON)
+          } catch {
+            opts = []
+          }
+        }
+
+        const cleanOpt = (optStr?: string) => {
+          if (!optStr) return ''
+          const match = String(optStr).match(/^[A-D]\s*[\.:\)]\s*(.*)$/i)
+          return match ? match[1].trim() : String(optStr).trim()
+        }
+
+        const optA = cleanOpt(opts[0])
+        const optB = cleanOpt(opts[1])
+        const optC = cleanOpt(opts[2])
+        const optD = cleanOpt(opts[3])
+
+        let ans = (q.correctAnswer || 'A').trim().toUpperCase()
+        if (ans.length > 1) {
+          const m = ans.match(/^([A-D])\s*[\.:\)]/i)
+          if (m) ans = m[1].toUpperCase()
+          else {
+            if (ans === optA || ans === opts[0]) ans = 'A'
+            else if (ans === optB || ans === opts[1]) ans = 'B'
+            else if (ans === optC || ans === opts[2]) ans = 'C'
+            else if (ans === optD || ans === opts[3]) ans = 'D'
+          }
+        }
+
+        return {
+          id: q.id,
+          content: q.content || '',
+          optA,
+          optB,
+          optC,
+          optD,
+          correctAnswer: ans
+        }
+      })
+    }
+    toast.info(`Đã nạp thành công đề thi "${data.title}"`)
+  } catch (err: any) {
+    console.error('Error loading exam for edit:', err)
+    toast.error('Không thể tải dữ liệu đề thi để chỉnh sửa: ' + (err.response?.data?.message || err.message))
+    router.push('/teacher')
+  } finally {
+    isLoadingExam.value = false
+  }
+}
+
+onMounted(() => {
+  if (isEditMode.value) {
+    loadExistingExam()
+  }
+})
 
 // 1. Nhập Excel
 const excelInputRef = ref<HTMLInputElement | null>(null)
@@ -541,6 +653,36 @@ const saveExam = async () => {
   
   isSaving.value = true
   try {
+    if (isEditMode.value) {
+      const questionsPayload = questions.value.map(q => {
+        const optionsArray = [`A. ${q.optA}`, `B. ${q.optB}`, `C. ${q.optC}`, `D. ${q.optD}`]
+        return {
+          id: (q as any).id,
+          content: q.content,
+          optionsJSON: JSON.stringify(optionsArray.filter(o => o.length > 3)),
+          correctAnswer: q.correctAnswer,
+          points: 1
+        }
+      })
+
+      await api.put(`/Exam/${editId.value}`, {
+        title: exam.value.title,
+        description: 'Bài thi trắc nghiệm trực tuyến EduGuard',
+        startTime: startDate.toISOString(),
+        endTime: endDate.toISOString(),
+        durationMinutes: Number(exam.value.durationMinutes) || 60,
+        lateToleranceMinutes: Number(exam.value.lateToleranceMinutes) >= 0 ? Number(exam.value.lateToleranceMinutes) : 0,
+        shuffleQuestions: exam.value.shuffleQuestions,
+        shuffleOptions: exam.value.shuffleOptions,
+        requireWhitelist: exam.value.requireWhitelist,
+        questions: questionsPayload
+      })
+
+      toast.success('Đã lưu cập nhật đề thi thành công!')
+      router.push('/teacher')
+      return
+    }
+
     const examRes = await api.post('/Exam', {
       title: exam.value.title,
       description: 'Bài thi trắc nghiệm trực tuyến EduGuard',

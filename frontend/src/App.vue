@@ -1,3 +1,10 @@
+<script setup lang="ts">
+import { AnimateUIProvider } from '@animate-ui/vue/provider';
+</script>
+
 <template>
-  <router-view></router-view>
+  <AnimateUIProvider :tempo="1.0">
+    <router-view></router-view>
+  </AnimateUIProvider>
 </template>
+

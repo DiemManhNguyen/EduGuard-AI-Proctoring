@@ -495,6 +495,8 @@ namespace ProctoringApp.API.Controllers
                     cl.Id,
                     cl.CheatingType,
                     cl.SnapshotUrl,
+                    cl.AudioUrl,
+                    cl.EvidenceSource,
                     cl.CreatedAt
                 }).ToList()
             };

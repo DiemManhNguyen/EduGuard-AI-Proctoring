@@ -1,0 +1,191 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-21T07:55:00Z",
+  "title": "Design System: EduGuard",
+  "extensions": {
+    "colorMeta": {
+      "archival-paper": {
+        "role": "neutral",
+        "displayName": "Archival Bond Paper",
+        "canonical": "oklch(97.6% 0.004 95)",
+        "tonalRamp": [
+          "oklch(18% 0.008 95)",
+          "oklch(32% 0.008 95)",
+          "oklch(48% 0.007 95)",
+          "oklch(64% 0.006 95)",
+          "oklch(78% 0.005 95)",
+          "oklch(90% 0.004 95)",
+          "oklch(97.6% 0.004 95)",
+          "oklch(99.6% 0.002 95)"
+        ]
+      },
+      "prussian-board": {
+        "role": "primary",
+        "displayName": "Institutional Prussian Indigo",
+        "canonical": "oklch(24.5% 0.068 256)",
+        "tonalRamp": [
+          "oklch(16% 0.055 256)",
+          "oklch(24.5% 0.068 256)",
+          "oklch(34% 0.115 258)",
+          "oklch(46% 0.120 258)",
+          "oklch(60% 0.095 258)",
+          "oklch(78% 0.055 256)",
+          "oklch(90% 0.028 256)",
+          "oklch(96% 0.015 256)"
+        ]
+      },
+      "violation-crimson": {
+        "role": "error",
+        "displayName": "Red-Pencil Violation Crimson",
+        "canonical": "oklch(48% 0.190 24)",
+        "tonalRamp": [
+          "oklch(22% 0.09 24)",
+          "oklch(34% 0.15 24)",
+          "oklch(48% 0.19 24)",
+          "oklch(58% 0.17 24)",
+          "oklch(70% 0.12 24)",
+          "oklch(82% 0.072 24)",
+          "oklch(92% 0.036 24)",
+          "oklch(96% 0.024 24)"
+        ]
+      },
+      "compliant-seal": {
+        "role": "success",
+        "displayName": "Archival Compliant Seal Green",
+        "canonical": "oklch(44% 0.115 156)",
+        "tonalRamp": [
+          "oklch(20% 0.06 156)",
+          "oklch(32% 0.09 156)",
+          "oklch(44% 0.115 156)",
+          "oklch(56% 0.105 156)",
+          "oklch(70% 0.075 156)",
+          "oklch(82% 0.050 156)",
+          "oklch(91% 0.028 156)",
+          "oklch(95.5% 0.020 156)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Editorial Display",
+        "purpose": "Landing page hero headline and major monograph section titles in native Vietnamese Noto Serif."
+      },
+      "body": {
+        "displayName": "Operational UI",
+        "purpose": "Navigation, exam questions, tables, forms, and proctoring logs in Be Vietnam Pro."
+      },
+      "figure": {
+        "displayName": "Tabular Registry Figures",
+        "purpose": "Room PINs, countdown timers, MSSV identifiers, percentages, and CTT P/D metrics in JetBrains Mono."
+      }
+    },
+    "shadows": [
+      {
+        "name": "shadow-card",
+        "value": "0 1px 2px oklch(24% 0.04 256 / 0.06)",
+        "purpose": "Minimal contact edge under archival paper sheets."
+      },
+      {
+        "name": "cast-stock",
+        "value": "0 2px 4px -1px oklch(24% 0.04 256 / 0.12)",
+        "purpose": "Crisp lift on primary Prussian Indigo action buttons."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Instant, disciplined state transitions for buttons, tabs, and stamps (120ms-200ms)."
+      }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Official Prussian Indigo primary CTA button.",
+      "html": "<button class=\"ds-btn-primary\">Tạo tài khoản miễn phí</button>",
+      "css": ".ds-btn-primary { background: var(--color-accent); color: var(--color-accent-ink); border: 1px solid var(--color-accent); border-radius: 4px; padding: 10px 20px; font-family: var(--font-body); font-size: 0.875rem; font-weight: 500; cursor: pointer; transition: background-color 120ms cubic-bezier(0.16, 1, 0.3, 1), transform 120ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-primary:hover { background: var(--color-accent-hover); } .ds-btn-primary:active { transform: translateY(1px); } .ds-btn-primary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Crisp archival paper outline action button.",
+      "html": "<button class=\"ds-btn-secondary\">Thử phòng thi mô phỏng</button>",
+      "css": ".ds-btn-secondary { background: var(--color-paper-card); color: var(--color-ink); border: 1px solid var(--color-rule-2); border-radius: 4px; padding: 10px 20px; font-family: var(--font-body); font-size: 0.875rem; font-weight: 500; cursor: pointer; transition: background-color 120ms ease, border-color 120ms ease; } .ds-btn-secondary:hover { background: var(--color-paper-2); border-color: var(--color-ink); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }"
+    },
+    {
+      "name": "Registry Rubber Stamp",
+      "kind": "chip",
+      "refersTo": "dossier-sheet",
+      "description": "Tilted double-bordered compliance or disciplinary stamp.",
+      "html": "<span class=\"ds-stamp ds-stamp--ok\">ĐẠT QUY CHẾ</span> <span class=\"ds-stamp ds-stamp--bad\">LẬP BIÊN BẢN</span>",
+      "css": ".ds-stamp { display: inline-flex; align-items: center; padding: 4px 12px; border: 2px double; border-radius: 2px; font-family: var(--font-body); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em; transform: rotate(-3deg); } .ds-stamp--ok { color: var(--color-ok); border-color: var(--color-ok); background: var(--color-ok-soft); } .ds-stamp--bad { color: var(--color-bad); border-color: var(--color-bad); background: var(--color-bad-soft); }"
+    },
+    {
+      "name": "Print-Ruled Switcher",
+      "kind": "nav",
+      "refersTo": "dossier-sheet",
+      "description": "Adjacent segmented scenario switcher inside a shared 1px heavy dossier border.",
+      "html": "<div class=\"ds-switch\"><button class=\"ds-switch-btn is-active\">1 người hợp lệ</button><button class=\"ds-switch-btn\">2 người (vi phạm)</button><button class=\"ds-switch-btn\">Thoát tab</button></div>",
+      "css": ".ds-switch { display: inline-flex; border: 1px solid var(--color-rule-heavy); border-radius: 2px; overflow: hidden; } .ds-switch-btn { padding: 6px 12px; font-family: var(--font-body); font-size: 0.75rem; font-weight: 500; background: var(--color-paper-card); color: var(--color-ink); border: 0; border-right: 1px solid var(--color-rule-heavy); cursor: pointer; } .ds-switch-btn:last-child { border-right: 0; } .ds-switch-btn.is-active { background: var(--color-board); color: var(--color-board-type); font-weight: 600; }"
+    },
+    {
+      "name": "Official Masthead",
+      "kind": "nav",
+      "refersTo": "masthead-nav",
+      "description": "Deep Prussian Indigo institutional header bar with underlined navigation tabs.",
+      "html": "<header class=\"ds-masthead\"><span class=\"ds-brand\">EduGuard</span><nav class=\"ds-nav\"><a class=\"ds-nav-link is-active\">Tổng quan</a><a class=\"ds-nav-link\">Phòng thi AI</a><a class=\"ds-nav-link\">Đo lường CTT</a></nav></header>",
+      "css": ".ds-masthead { height: 64px; background: var(--color-board); color: var(--color-board-type); padding: 0 24px; display: flex; align-items: center; justify-content: space-between; font-family: var(--font-body); } .ds-brand { font-family: var(--font-display); font-weight: 700; font-size: 1.125rem; } .ds-nav { display: flex; gap: 16px; height: 100%; } .ds-nav-link { display: inline-flex; align-items: center; font-size: 0.75rem; color: var(--color-graphite-muted); border-bottom: 2px solid transparent; } .ds-nav-link.is-active { color: var(--color-board-type); border-bottom-color: var(--color-board-type); font-weight: 600; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Hồ sơ Khảo thí Niêm phong",
+    "overview": "EduGuard adopts the visual authority of a Vietnamese university examination office. Every surface reads like a printed institutional exam dossier: bleached archival bond paper, dense carbon typography, official Prussian Indigo university-seal ink for structural authority, and red-pencil grading crimson reserved exclusively for confirmed proctoring violations.",
+    "keyCharacteristics": [
+      "Bleached archival bond paper paired with crisp 1px and 2px ruled structural borders rather than soft drop-shadow cards.",
+      "Deep Institutional Prussian Indigo anchors top mastheads, dark inspection stages, and sidebar shells.",
+      "Native Vietnamese serif editorial display (Noto Serif) paired with Be Vietnam Pro UI copy and JetBrains Mono tabular figures.",
+      "Tilted double-bordered rubber-stamp seals marking live session compliance versus disciplinary escalation."
+    ],
+    "rules": [
+      {
+        "name": "The Seal-and-Ink Rule",
+        "body": "Neutral bleached bond paper and carbon print carry 90% of the viewport; Prussian Indigo owns the institutional masthead, sidebar shell, and primary action controls; crimson red appears only on violation counters, destructive actions, and disciplinary stamps.",
+        "section": "colors"
+      },
+      {
+        "name": "The Vietnamese Clarity Rule",
+        "body": "Every typeface ships full native Vietnamese diacritic coverage at every used weight — never mix non-Vietnamese display fonts that cause broken tone marks.",
+        "section": "typography"
+      },
+      {
+        "name": "The Print-Rule Hierarchy Rule",
+        "body": "Structure comes from crisp 1px hairlines and 2px heavy dossier borders, not layered drop shadows or translucent glass blur.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do use CSS custom properties from frontend/src/tokens.css for every surface, border, and ink value.",
+      "Do wrap reset rules inside @layer base in frontend/src/base.css so Tailwind v4 utility classes always win.",
+      "Do use tables and ruled multi-column dividers for exam lists and evidence breakdowns rather than nested cards.",
+      "Do reserve .num (JetBrains Mono, tabular-nums) for real codes, countdowns, scores, and CTT indices.",
+      "Do verify rendered Vietnamese double-diacritics at desktop (1440px) and mobile (390px) breakpoints."
+    ],
+    "donts": [
+      "Don't add kickers/eyebrows, uppercase tracked micro-labels, or decorative section numbers (01 / 02 / 03) above headings.",
+      "Don't use purple-to-blue gradients, blurred background orbs (blur-3xl), glassmorphism (backdrop-blur), or spinning neon borders.",
+      "Don't place a card inside a card or use one-sided colored accent stripes (border-l-4) on rounded boxes.",
+      "Don't invent fake university partner logos, student counts, or customer testimonials.",
+      "Don't use emojis as UI icons; draw consistent stroke SVGs with aria-hidden=\"true\"."
+    ]
+  }
+}

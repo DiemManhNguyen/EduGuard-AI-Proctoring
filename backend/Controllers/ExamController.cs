@@ -61,6 +61,7 @@ namespace ProctoringApp.API.Controllers
                     e.ShuffleQuestions,
                     e.ShuffleOptions,
                     e.RequireWhitelist,
+                    e.IsArchived,
                     e.CreatedById,
                     e.Questions,
                     EnrollmentsCount = e.Enrollments.Count,
@@ -149,6 +150,7 @@ namespace ProctoringApp.API.Controllers
                     exam.ShuffleOptions,
                     exam.LateToleranceMinutes,
                     exam.RequireWhitelist,
+                    exam.IsArchived,
                     ServerTimeUtc = DateTime.UtcNow,
                     UserAvatarUrl = avatarUrl,
                     Questions = exam.Questions.Select(q => new
@@ -175,6 +177,7 @@ namespace ProctoringApp.API.Controllers
                 exam.ShuffleOptions,
                 exam.LateToleranceMinutes,
                 exam.RequireWhitelist,
+                exam.IsArchived,
                 exam.CreatedById,
                 exam.Questions
             };
@@ -193,6 +196,11 @@ namespace ProctoringApp.API.Controllers
             var cleanCode = dto.AccessCode.Trim();
             var exam = await _context.Exams.Include(e => e.Questions).FirstOrDefaultAsync(e => e.AccessCode == cleanCode);
             if (exam == null) return NotFound(new { Message = "Mã phòng thi không chính xác hoặc không tồn tại!" });
+
+            if (exam.IsArchived)
+            {
+                return BadRequest(new { Message = "Ca thi này đã được Giảng viên đóng và lưu trữ. Không thể tham gia thi nữa!" });
+            }
 
             // Kiểm tra Whitelist nếu ca thi yêu cầu danh sách lớp cố định
             if (exam.RequireWhitelist)
@@ -286,6 +294,151 @@ namespace ProctoringApp.API.Controllers
             _context.Exams.Add(exam);
             await _context.SaveChangesAsync();
             return CreatedAtAction(nameof(GetExam), new { id = exam.Id }, exam);
+        }
+
+        public class UpdateExamDto : CreateExamDto
+        {
+            public List<UpdateQuestionDto>? Questions { get; set; }
+        }
+
+        public class UpdateQuestionDto
+        {
+            public int? Id { get; set; }
+            public string Content { get; set; } = string.Empty;
+            public string OptionsJSON { get; set; } = string.Empty;
+            public string CorrectAnswer { get; set; } = string.Empty;
+            public int Points { get; set; } = 1;
+        }
+
+        [HttpPut("{id}")]
+        [Authorize(Roles = "Teacher,Admin")]
+        public async Task<IActionResult> UpdateExam(int id, [FromBody] UpdateExamDto dto)
+        {
+            var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var role = User.FindFirstValue(ClaimTypes.Role);
+            if (!int.TryParse(userIdStr, out int userId)) return Unauthorized();
+
+            var exam = await _context.Exams
+                .Include(e => e.Questions)
+                .FirstOrDefaultAsync(e => e.Id == id);
+
+            if (exam == null) return NotFound(new { Message = "Đề thi không tồn tại!" });
+
+            if (role != "Admin" && exam.CreatedById != userId)
+            {
+                return Forbid();
+            }
+
+            exam.Title = dto.Title;
+            exam.Description = dto.Description;
+            exam.StartTime = dto.StartTime;
+            exam.EndTime = dto.EndTime;
+            exam.DurationMinutes = dto.DurationMinutes;
+            exam.LateToleranceMinutes = dto.LateToleranceMinutes >= 0 ? dto.LateToleranceMinutes : 0;
+            exam.ShuffleQuestions = dto.ShuffleQuestions;
+            exam.ShuffleOptions = dto.ShuffleOptions;
+            exam.RequireWhitelist = dto.RequireWhitelist;
+
+            // Nếu người dùng cập nhật lại danh sách câu hỏi
+            if (dto.Questions != null && dto.Questions.Any())
+            {
+                if (exam.Questions.Any())
+                {
+                    _context.Questions.RemoveRange(exam.Questions);
+                }
+
+                foreach (var q in dto.Questions)
+                {
+                    _context.Questions.Add(new Question
+                    {
+                        ExamId = exam.Id,
+                        Content = q.Content,
+                        OptionsJSON = q.OptionsJSON,
+                        CorrectAnswer = q.CorrectAnswer,
+                        Points = q.Points > 0 ? q.Points : 1
+                    });
+                }
+            }
+
+            await _context.SaveChangesAsync();
+            return Ok(new { Message = "Cập nhật đề thi thành công!", Exam = exam });
+        }
+
+        [HttpDelete("{id}")]
+        [Authorize(Roles = "Teacher,Admin")]
+        public async Task<IActionResult> DeleteExam(int id)
+        {
+            var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var role = User.FindFirstValue(ClaimTypes.Role);
+            if (!int.TryParse(userIdStr, out int userId)) return Unauthorized();
+
+            var exam = await _context.Exams
+                .Include(e => e.Questions)
+                .Include(e => e.Enrollments)
+                .Include(e => e.Whitelists)
+                .FirstOrDefaultAsync(e => e.Id == id);
+
+            if (exam == null) return NotFound(new { Message = "Đề thi không tồn tại!" });
+
+            if (role != "Admin" && exam.CreatedById != userId)
+            {
+                return Forbid();
+            }
+
+            // Kiểm tra quy chế khảo thí: Chặn xóa cứng nếu đề thi đã có sinh viên làm bài hoặc có bằng chứng gian lận
+            var sessionCount = await _context.ExamSessions.CountAsync(s => s.ExamId == id);
+            if (sessionCount > 0)
+            {
+                var cheatCount = await _context.CheatingLogs.CountAsync(l => l.ExamSession != null && l.ExamSession.ExamId == id);
+                return BadRequest(new
+                {
+                    Message = $"Theo quy chế khảo thí và an toàn dữ liệu, bạn không thể xóa vĩnh viễn đề thi đã phát sinh {sessionCount} lượt làm bài và {cheatCount} bằng chứng giám sát AI. Vui lòng sử dụng tính năng 'Lưu trữ ca thi' (Archive) để bảo tồn hồ sơ thanh tra và phúc khảo!",
+                    Code = "EXAM_HAS_SESSIONS_CANNOT_DELETE",
+                    SessionsCount = sessionCount,
+                    CheatingLogsCount = cheatCount
+                });
+            }
+
+            // Nếu đề thi nháp (chưa có ai làm bài), cho phép xóa vĩnh viễn
+            if (exam.Questions.Any()) _context.Questions.RemoveRange(exam.Questions);
+            if (exam.Enrollments.Any()) _context.ExamEnrollments.RemoveRange(exam.Enrollments);
+            if (exam.Whitelists.Any()) _context.ExamWhitelists.RemoveRange(exam.Whitelists);
+
+            _context.Exams.Remove(exam);
+            await _context.SaveChangesAsync();
+
+            return Ok(new { Message = "Đã xóa vĩnh viễn đề thi thành công!" });
+        }
+
+        [HttpPut("{id}/archive")]
+        [Authorize(Roles = "Teacher,Admin")]
+        public async Task<IActionResult> ToggleArchiveExam(int id)
+        {
+            var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var role = User.FindFirstValue(ClaimTypes.Role);
+            if (!int.TryParse(userIdStr, out int userId)) return Unauthorized();
+
+            var exam = await _context.Exams.FirstOrDefaultAsync(e => e.Id == id);
+            if (exam == null) return NotFound(new { Message = "Đề thi không tồn tại!" });
+
+            if (role != "Admin" && exam.CreatedById != userId)
+            {
+                return Forbid();
+            }
+
+            exam.IsArchived = !exam.IsArchived;
+            await _context.SaveChangesAsync();
+
+            var msg = exam.IsArchived
+                ? "Đã lưu trữ ca thi thành công! Hồ sơ điểm số và bằng chứng AI được bảo toàn an toàn."
+                : "Đã khôi phục ca thi về danh sách hoạt động!";
+
+            return Ok(new
+            {
+                Message = msg,
+                ExamId = exam.Id,
+                IsArchived = exam.IsArchived
+            });
         }
 
         [HttpGet("{id}/leaderboard")]
@@ -405,12 +558,16 @@ namespace ProctoringApp.API.Controllers
                         l.Id,
                         l.CheatingType,
                         l.SnapshotUrl,
+                        l.AudioUrl,
+                        l.EvidenceSource,
                         l.CreatedAt
                     }).FirstOrDefault(),
                     RecentLogs = logs.Take(5).Select(l => new {
                         l.Id,
                         l.CheatingType,
                         l.SnapshotUrl,
+                        l.AudioUrl,
+                        l.EvidenceSource,
                         l.CreatedAt
                     }).ToList()
                 };
