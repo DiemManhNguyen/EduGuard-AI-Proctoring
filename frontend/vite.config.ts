@@ -11,6 +11,7 @@ export default defineConfig({
     proxy: {
       '/avatars': 'http://localhost:5038',
       '/snapshots': 'http://localhost:5038',
+      '/audio_evidence': 'http://localhost:5038',
     }
   }
 })

@@ -1,5 +1,4 @@
 <template>
-  <MainLayout>
     <header class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b border-[var(--color-rule)]">
       <div class="min-w-0">
         <h1 class="text-2xl font-semibold tracking-tight text-[var(--color-ink)]">Kỳ thi của bạn</h1>
@@ -265,7 +264,6 @@
         </article>
       </div>
     </div>
-  </MainLayout>
 </template>
 
 <script setup lang="ts">
@@ -274,7 +272,6 @@ import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import api from '../api/axios'
 import { useToast } from 'vue-toastification'
-import MainLayout from '../components/MainLayout.vue'
 
 const router = useRouter()
 const auth = useAuthStore()

@@ -29,7 +29,7 @@
           <div class="w-12 h-12 rounded-2xl bg-zinc-100 border border-zinc-200 overflow-hidden flex items-center justify-center text-zinc-800 font-extrabold text-base shrink-0 shadow-2xs">
             <img 
               v-if="timelineData.student.checkinSnapshotUrl" 
-              :src="'http://localhost:5038' + timelineData.student.checkinSnapshotUrl" 
+              :src="resolveMediaUrl(timelineData.student.checkinSnapshotUrl)" 
               class="w-full h-full object-cover" 
               alt="Face" 
             />
@@ -203,7 +203,7 @@
                   </div>
                   <p class="font-bold text-white leading-tight line-clamp-1">{{ ev.cheatingType }}</p>
                   <div v-if="ev.snapshotUrl" class="mt-2 w-full h-20 rounded-lg overflow-hidden bg-black border border-zinc-700">
-                    <img :src="'http://localhost:5038' + ev.snapshotUrl" class="w-full h-full object-cover" alt="Thumb" />
+                    <img :src="resolveMediaUrl(ev.snapshotUrl)" class="w-full h-full object-cover" alt="Thumb" />
                   </div>
                 </div>
               </div>
@@ -313,7 +313,7 @@
           <div class="w-full md:w-56 h-36 rounded-xl overflow-hidden bg-black border border-zinc-800 shrink-0 relative flex items-center justify-center">
             <img 
               v-if="activeEvent.snapshotUrl" 
-              :src="'http://localhost:5038' + activeEvent.snapshotUrl" 
+              :src="resolveMediaUrl(activeEvent.snapshotUrl)" 
               class="w-full h-full object-contain" 
               alt="Snapshot"
             />
@@ -377,7 +377,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
-import api from '../api/axios'
+import api, { resolveMediaUrl } from '../api/axios'
 
 const props = defineProps<{
   sessionId: number

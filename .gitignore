@@ -22,3 +22,10 @@ frontend/*.log
 .idea/
 .DS_Store
 Thumbs.db
+
+# Internal AI Tooling & Design Scratch
+.agent/
+.impeccable/
+DESIGN.md
+PRODUCT.md
+PROJECT_HANDOVER.md

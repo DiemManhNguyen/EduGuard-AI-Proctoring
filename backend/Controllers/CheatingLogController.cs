@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ProctoringApp.API.Data;
@@ -61,22 +62,27 @@ namespace ProctoringApp.API.Controllers
                 }
             }
 
-            // 2. Lưu đoạn ghi âm bằng chứng vi phạm âm thanh (Audio clip .webm)
+            // 2. Lưu đoạn ghi âm bằng chứng vi phạm âm thanh (ưu tiên chuẩn .wav từ PCM Ring Buffer)
             if (!string.IsNullOrEmpty(dto.Base64Audio))
             {
                 try
                 {
+                    var isWav = dto.Base64Audio.StartsWith("data:audio/wav", StringComparison.OrdinalIgnoreCase);
                     var base64AudioData = dto.Base64Audio.Split(',').Last();
                     var audioBytes = Convert.FromBase64String(base64AudioData);
 
-                    var audioFolderPath = Path.Combine(_env.ContentRootPath, "wwwroot", "audio_evidence");
-                    if (!Directory.Exists(audioFolderPath)) Directory.CreateDirectory(audioFolderPath);
+                    if (audioBytes.Length >= 44)
+                    {
+                        var audioFolderPath = Path.Combine(_env.ContentRootPath, "wwwroot", "audio_evidence");
+                        if (!Directory.Exists(audioFolderPath)) Directory.CreateDirectory(audioFolderPath);
 
-                    var audioFileName = $"audio_{dto.ExamSessionId}_{DateTime.Now.Ticks}.webm";
-                    var audioFilePath = Path.Combine(audioFolderPath, audioFileName);
+                        var ext = isWav ? ".wav" : ".webm";
+                        var audioFileName = $"audio_{dto.ExamSessionId}_{DateTime.Now.Ticks}{ext}";
+                        var audioFilePath = Path.Combine(audioFolderPath, audioFileName);
 
-                    await System.IO.File.WriteAllBytesAsync(audioFilePath, audioBytes);
-                    log.AudioUrl = $"/audio_evidence/{audioFileName}";
+                        await System.IO.File.WriteAllBytesAsync(audioFilePath, audioBytes);
+                        log.AudioUrl = $"/audio_evidence/{audioFileName}";
+                    }
                 }
                 catch (Exception ex)
                 {
@@ -128,6 +134,14 @@ namespace ProctoringApp.API.Controllers
                 })
                 .ToListAsync();
             return Ok(logs);
+        }
+
+        [HttpGet("count")]
+        [Authorize(Roles = "Teacher,Admin")]
+        public async Task<IActionResult> GetTotalCount()
+        {
+            var totalCheating = await _context.CheatingLogs.CountAsync();
+            return Ok(new { TotalCheating = totalCheating });
         }
 
         // Endpoint phân tích dòng thời gian và chỉ số rủi ro CRI (Cheating Risk Index) cho từng ca thi

@@ -3,58 +3,55 @@
     
     <!-- Sidebar -->
     <aside 
-      class="sidebar-shell bg-[var(--color-graphite)] text-[var(--color-graphite-muted)] fixed inset-y-0 left-0 z-40 border-r border-[var(--color-graphite-border)] select-none w-72"
+      class="sidebar-shell print:hidden bg-[var(--color-graphite)] text-[var(--color-graphite-muted)] fixed inset-y-0 left-0 z-40 border-r border-[var(--color-graphite-border)] select-none w-72"
       :class="[
         isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0',
         isCollapsed ? 'sidebar-collapsed md:w-[72px]' : 'md:w-64'
       ]"
     >
-      <!-- Desktop Edge Collapse/Expand Toggle (Always reachable, rotates smoothly 180deg) -->
-      <button
-        @click="toggleCollapse"
-        type="button"
-        class="hidden md:flex absolute top-[18px] -right-3.5 z-50 w-7 h-7 rounded-full bg-[var(--color-paper-card)] text-[var(--color-ink-2)] border border-[var(--color-rule-2)] shadow-sm hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] active:scale-95 items-center justify-center transition-colors duration-150 cursor-pointer"
-        :title="isCollapsed ? 'Mở rộng thanh điều hướng (Ctrl+B)' : 'Thu gọn thanh điều hướng (Ctrl+B)'"
-        :aria-label="isCollapsed ? 'Mở rộng thanh điều hướng' : 'Thu gọn thanh điều hướng'"
-        :aria-expanded="!isCollapsed"
-      >
-        <svg
-          aria-hidden="true"
-          class="w-3.5 h-3.5 sidebar-chevron"
-          :class="isCollapsed ? 'rotate-180' : 'rotate-0'"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2.2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <polyline points="11 17 6 12 11 7"></polyline>
-          <polyline points="18 17 13 12 18 7"></polyline>
-        </svg>
-      </button>
-
       <!-- Clipped Inner Column so text never overflows during smooth width glide -->
       <div class="flex flex-col h-full w-full overflow-x-clip">
-      <!-- Top Header: Fixed-Rail Brand Logo -->
+      <!-- Top Header: Fixed-Rail Brand Logo + Inline Collapse Button -->
       <div class="h-16 flex items-center justify-between pl-[18px] pr-3 border-b border-[var(--color-graphite-border)] shrink-0">
-        <router-link 
-          :to="dashboardRoute" 
-          class="text-[var(--color-graphite-ink)] font-bold text-lg tracking-tight flex items-center group min-w-0"
-          :title="isStaff ? 'Về Bảng điều khiển Giám thị' : (auth.role === 'Student' ? 'Về Kỳ thi của tôi' : 'EduGuard AI Proctoring')"
+        <button
+          @click="handleBrandClick"
+          type="button"
+          class="text-[var(--color-graphite-ink)] font-bold text-lg tracking-tight flex items-center group min-w-0 cursor-pointer text-left"
+          :title="isCollapsed ? 'Mở rộng thanh điều hướng (Ctrl+B)' : (isStaff ? 'Về Bảng điều khiển Giám thị' : (auth.role === 'Student' ? 'Về Kỳ thi của tôi' : 'EduGuard AI Proctoring'))"
+          :aria-label="isCollapsed ? 'Mở rộng thanh điều hướng' : 'Về trang chính EduGuard'"
         >
-          <div class="w-9 h-9 rounded-lg bg-[var(--color-accent)] flex items-center justify-center text-[var(--color-accent-ink)] shrink-0 group-hover:bg-[var(--color-accent-hover)] transition-colors duration-150">
+          <div class="relative w-9 h-9 rounded-lg bg-[var(--color-accent)] flex items-center justify-center text-[var(--color-accent-ink)] shrink-0 group-hover:bg-[var(--color-accent-hover)] transition-colors duration-150">
             <!-- ShieldCheck Icon -->
-            <svg aria-hidden="true" class="w-5 h-5 text-[var(--color-accent-ink)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <svg aria-hidden="true" class="w-5 h-5 text-[var(--color-accent-ink)] sidebar-logo-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
               <path d="m9 12 2 2 4-4"/>
+            </svg>
+            <!-- Expand Chevron Icon (hover-only when collapsed) -->
+            <svg aria-hidden="true" class="w-4 h-4 text-[var(--color-accent-ink)] absolute inset-0 m-auto sidebar-logo-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="13 17 18 12 13 7"></polyline>
+              <polyline points="6 17 11 12 6 7"></polyline>
             </svg>
           </div>
           <div class="sidebar-label flex flex-col min-w-0 ml-2.5">
             <span class="group-hover:text-[var(--color-accent-border)] transition-colors duration-150 font-semibold text-base leading-none text-[var(--color-graphite-ink)]">EduGuard</span>
             <span class="text-[11px] text-[var(--color-graphite-muted)] font-normal mt-1">AI Proctoring</span>
           </div>
-        </router-link>
+        </button>
+
+        <!-- Inline Desktop Collapse Button (smoothly fades & collapses away when sidebar is hidden) -->
+        <button
+          @click="toggleCollapse"
+          type="button"
+          class="sidebar-collapse-btn hidden md:flex items-center justify-center w-7 h-7 rounded-lg text-[var(--color-graphite-muted)] hover:text-white hover:bg-[var(--color-graphite-2)] active:scale-95 cursor-pointer shrink-0"
+          title="Thu gọn thanh điều hướng (Ctrl+B)"
+          aria-label="Thu gọn thanh điều hướng"
+          :tabindex="isCollapsed ? -1 : 0"
+        >
+          <svg aria-hidden="true" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="11 17 6 12 11 7"></polyline>
+            <polyline points="18 17 13 12 18 7"></polyline>
+          </svg>
+        </button>
 
         <!-- Mobile Close Button (shown on mobile drawer only) -->
         <button 
@@ -271,23 +268,6 @@
           <span class="sidebar-label ml-3 truncate flex-1">Quy chế & Hướng dẫn AI</span>
         </button>
 
-        <!-- AI Engine Status Widget (Smooth height + opacity fold) -->
-        <div class="sidebar-widget pt-3">
-          <div class="overflow-hidden">
-            <div class="p-2.5 rounded-lg bg-[var(--color-graphite-2)] border border-[var(--color-graphite-border)] flex items-center justify-between text-xs whitespace-nowrap">
-              <div class="flex items-center gap-2 min-w-0">
-                <span class="relative flex h-2 w-2 shrink-0">
-                  <span class="relative inline-flex rounded-full h-2 w-2 bg-[var(--color-ok)]"></span>
-                </span>
-                <span class="text-[var(--color-graphite-ink)] font-medium text-xs truncate">AI Proctor Engine</span>
-              </div>
-              <span class="text-xs font-medium text-[var(--color-ok-border)] shrink-0">
-                Hoạt động
-              </span>
-            </div>
-          </div>
-        </div>
-
       </nav>
 
       <!-- User Profile & Logout (Fixed-rail alignment) -->
@@ -360,15 +340,15 @@
 
     <!-- Main Content Area (Lockstep margin-left transition matching sidebar width) -->
     <main 
-      class="sidebar-main flex-1 flex flex-col min-h-screen min-w-0 max-w-full w-full overflow-x-clip"
+      class="sidebar-main print:ml-0 flex-1 flex flex-col min-h-screen min-w-0 max-w-full w-full overflow-x-clip"
       :class="isCollapsed ? 'md:ml-[72px]' : 'md:ml-64'"
     >
       <!-- Mobile Header -->
-      <header class="md:hidden h-16 bg-[var(--color-paper-card)] border-b border-[var(--color-rule)] flex items-center justify-between px-4 sticky top-0 z-20">
+      <header class="print:hidden md:hidden h-16 bg-[var(--color-paper-card)] border-b border-[var(--color-rule)] flex items-center justify-between px-4 sticky top-0 z-20">
         <router-link 
           :to="dashboardRoute" 
           class="flex items-center gap-2.5 font-bold text-[var(--color-ink)]"
-          :title="auth.role === 'Teacher' ? 'Về Bảng điều khiển Giám thị' : (auth.role === 'Student' ? 'Về Kỳ thi của tôi' : 'EduGuard AI Proctoring')"
+          :title="isStaff ? 'Về Bảng điều khiển Giám thị' : (auth.role === 'Student' ? 'Về Kỳ thi của tôi' : 'EduGuard AI Proctoring')"
         >
           <div class="w-8 h-8 rounded-lg bg-[var(--color-accent)] flex items-center justify-center text-white">
             <svg aria-hidden="true" class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -395,7 +375,7 @@
       <!-- Page Content Slot -->
       <div class="flex-1 p-3 sm:p-5 md:p-6 lg:p-8 overflow-x-clip w-full max-w-full min-w-0">
         <div class="max-w-7xl mx-auto space-y-6 sm:space-y-8 w-full min-w-0">
-          <slot />
+          <slot><router-view /></slot>
         </div>
       </div>
     </main>
@@ -718,6 +698,14 @@ const toggleCollapse = () => {
   localStorage.setItem('edu_sidebar_collapsed', isCollapsed.value ? 'true' : 'false')
 }
 
+const handleBrandClick = () => {
+  if (isCollapsed.value && window.innerWidth >= 768) {
+    toggleCollapse()
+    return
+  }
+  router.push(dashboardRoute.value)
+}
+
 // Global Keyboard Shortcut: Ctrl + B or Cmd + B to toggle sidebar
 const handleGlobalKeydown = (e: KeyboardEvent) => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') {
@@ -742,11 +730,16 @@ let violationTimer: any = null
 const fetchViolationCount = async () => {
   if (!isStaff.value) return
   try {
-    const res = await api.get('/Public/stats')
+    const res = await api.get('/CheatingLog/count')
     const count = res.data?.totalCheating ?? res.data?.TotalCheating ?? 0
     violationCount.value = Number(count) || 0
   } catch {
-    // Silently continue
+    try {
+      const fallback = await api.get('/CheatingLog')
+      violationCount.value = Array.isArray(fallback.data) ? fallback.data.length : 0
+    } catch {
+      // Silently continue
+    }
   }
 }
 
@@ -842,8 +835,28 @@ const logout = () => {
   will-change: margin-left;
 }
 
-.sidebar-chevron {
-  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+.sidebar-collapse-btn {
+  opacity: 1;
+  transform: scale(1);
+  overflow: hidden;
+  transition:
+    opacity 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.sidebar-logo-shield,
+.sidebar-logo-expand {
+  transition:
+    opacity 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sidebar-logo-expand {
+  opacity: 0;
+  transform: scale(0.75);
 }
 
 .sidebar-label {
@@ -884,16 +897,6 @@ const logout = () => {
     transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.sidebar-widget {
-  display: grid;
-  grid-template-rows: 1fr;
-  opacity: 1;
-  transition:
-    grid-template-rows 280ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 200ms cubic-bezier(0.22, 1, 0.36, 1),
-    padding-top 280ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
 /* Collapse visuals apply ONLY on desktop (>=768px); mobile drawer always stays expanded */
 @media (min-width: 768px) {
   .sidebar-collapsed .sidebar-label {
@@ -905,6 +908,26 @@ const logout = () => {
     padding-right: 0;
     border-width: 0;
     pointer-events: none;
+  }
+
+  .sidebar-collapsed .sidebar-collapse-btn {
+    opacity: 0;
+    width: 0;
+    min-width: 0;
+    padding: 0;
+    margin: 0;
+    transform: scale(0.75);
+    pointer-events: none;
+  }
+
+  .sidebar-collapsed .group:hover .sidebar-logo-shield {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+
+  .sidebar-collapsed .group:hover .sidebar-logo-expand {
+    opacity: 1;
+    transform: scale(1);
   }
 
   .sidebar-collapsed .sidebar-section-title {
@@ -922,24 +945,18 @@ const logout = () => {
     opacity: 1;
     transform: scale(1);
   }
-
-  .sidebar-collapsed .sidebar-widget {
-    grid-template-rows: 0fr;
-    opacity: 0;
-    padding-top: 0;
-    pointer-events: none;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .sidebar-shell,
   .sidebar-main,
-  .sidebar-chevron,
+  .sidebar-collapse-btn,
+  .sidebar-logo-shield,
+  .sidebar-logo-expand,
   .sidebar-label,
   .sidebar-section-title,
   .sidebar-section-rule,
-  .sidebar-collapsed-badge,
-  .sidebar-widget {
+  .sidebar-collapsed-badge {
     transition: none !important;
   }
 }

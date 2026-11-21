@@ -1,5 +1,4 @@
 <template>
-  <MainLayout>
     <div class="w-full max-w-full space-y-6 pb-12 min-w-0">
       
       <!-- 1. Header: Clean, Executive, High-contrast -->
@@ -319,7 +318,7 @@
                 <div class="w-12 h-12 rounded-xl bg-zinc-200 border border-zinc-300 overflow-hidden flex items-center justify-center text-zinc-800 font-extrabold text-base shrink-0">
                   <img 
                     v-if="candidate.checkinSnapshotUrl" 
-                    :src="'http://localhost:5038' + candidate.checkinSnapshotUrl" 
+                    :src="resolveMediaUrl(candidate.checkinSnapshotUrl)" 
                     class="w-full h-full object-cover"
                     alt="Face"
                   />
@@ -464,7 +463,7 @@
                   >
                     <div class="w-28 h-18 sm:w-32 sm:h-20 rounded-xl overflow-hidden border border-zinc-200 group-hover:border-zinc-900 group-hover:shadow-md transition-all bg-zinc-100 relative">
                       <img 
-                        :src="'http://localhost:5038' + log.snapshotUrl" 
+                        :src="resolveMediaUrl(log.snapshotUrl)" 
                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200" 
                         alt="Bằng chứng"
                       />
@@ -539,7 +538,7 @@
                   >
                     <img 
                       v-if="log.snapshotUrl && !imageErrors[log.id]"
-                      :src="'http://localhost:5038' + log.snapshotUrl"
+                      :src="resolveMediaUrl(log.snapshotUrl)"
                       @error="handleImageError(log.id)"
                       class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
                       alt="Ảnh vi phạm"
@@ -766,7 +765,7 @@
               :class="selectedHeatmapSessionId === c.examSessionId ? 'bg-zinc-900 text-white border-zinc-900 shadow-sm' : 'bg-zinc-50 text-zinc-900 border-zinc-200 hover:border-zinc-300 hover:bg-white'"
             >
               <div class="w-10 h-10 rounded-xl overflow-hidden bg-zinc-200 flex items-center justify-center font-bold shrink-0 text-zinc-900">
-                <img v-if="c.checkinSnapshotUrl" :src="'http://localhost:5038' + c.checkinSnapshotUrl" class="w-full h-full object-cover" />
+                <img v-if="c.checkinSnapshotUrl" :src="resolveMediaUrl(c.checkinSnapshotUrl)" class="w-full h-full object-cover" />
                 <img v-else-if="c.studentAvatar" :src="c.studentAvatar" class="w-full h-full object-cover" />
                 <span v-else>{{ c.studentName.charAt(0) }}</span>
               </div>
@@ -842,7 +841,7 @@
                   <td class="py-4 px-6">
                     <div class="flex items-center gap-3">
                       <div class="w-9 h-9 rounded-xl overflow-hidden bg-zinc-200 shrink-0 font-bold flex items-center justify-center text-zinc-800 text-xs">
-                        <img v-if="candidate.checkinSnapshotUrl" :src="'http://localhost:5038' + candidate.checkinSnapshotUrl" class="w-full h-full object-cover" />
+                        <img v-if="candidate.checkinSnapshotUrl" :src="resolveMediaUrl(candidate.checkinSnapshotUrl)" class="w-full h-full object-cover" />
                         <img v-else-if="candidate.studentAvatar" :src="candidate.studentAvatar" class="w-full h-full object-cover" />
                         <span v-else>{{ candidate.studentName.charAt(0) }}</span>
                       </div>
@@ -978,7 +977,7 @@
                   <div class="w-full h-44 rounded-xl overflow-hidden bg-black flex items-center justify-center relative">
                     <img 
                       v-if="selectedLog.snapshotUrl && !imageErrors[selectedLog.id]"
-                      :src="'http://localhost:5038' + selectedLog.snapshotUrl"
+                      :src="resolveMediaUrl(selectedLog.snapshotUrl)"
                       class="w-full h-full object-contain"
                       alt="Bằng chứng sự vụ"
                     />
@@ -1002,7 +1001,7 @@
                   <div class="w-full h-44 rounded-xl overflow-hidden bg-zinc-100 flex items-center justify-center border border-zinc-200">
                     <img 
                       v-if="selectedLog.checkinSnapshotUrl"
-                      :src="'http://localhost:5038' + selectedLog.checkinSnapshotUrl"
+                      :src="resolveMediaUrl(selectedLog.checkinSnapshotUrl)"
                       class="w-full h-full object-contain"
                       alt="Check-in Face"
                     />
@@ -1047,18 +1046,29 @@
 
             <!-- Bằng chứng âm thanh (Audio clip if available) -->
             <div v-if="selectedLog.audioUrl" class="bg-[var(--color-accent-soft)] border border-[var(--color-accent-border)] rounded-2xl p-4 flex flex-col gap-2 shadow-2xs">
-              <div class="flex items-center justify-between">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
                 <div class="flex items-center gap-2 text-[var(--color-ink)] font-bold text-sm">
-                  <svg class="w-5 h-5 text-[var(--color-accent)] animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg class="w-5 h-5 text-[var(--color-accent)] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
                   </svg>
                   <span>Bằng chứng âm thanh (Ghi âm giọng nói / nghi vấn nhắc bài):</span>
                 </div>
                 <span class="text-xs px-2.5 py-0.5 rounded-full bg-[var(--color-accent-soft)] text-[var(--color-accent)] font-semibold border border-[var(--color-accent-border)]">
-                  5s Clip VAD
+                  6s Clip VAD
                 </span>
               </div>
-              <audio :src="'http://localhost:5038' + selectedLog.audioUrl" controls class="w-full mt-1 accent-[var(--color-accent)]"></audio>
+              <audio
+                v-if="!audioErrors[selectedLog.id]"
+                :key="selectedLog.audioUrl"
+                :src="resolveMediaUrl(selectedLog.audioUrl)"
+                controls
+                preload="metadata"
+                @error="audioErrors[selectedLog.id] = true"
+                class="w-full mt-1 accent-[var(--color-accent)]"
+              ></audio>
+              <div v-else class="mt-1 p-3 rounded-lg bg-[var(--color-bad-soft)] border border-[var(--color-bad-border)] text-xs text-[var(--color-bad)] font-medium">
+                Không thể phát tệp ghi âm này (tệp cũ bị lỗi định dạng trước khi cập nhật bộ đệm âm thanh). Các bản ghi mới sẽ phát đầy đủ.
+              </div>
             </div>
 
             <!-- Detail Grid -->
@@ -1183,14 +1193,12 @@
       </div>
 
     </div>
-  </MainLayout>
 </template>
 
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, computed } from 'vue'
-import api from '../api/axios'
+import api, { resolveMediaUrl } from '../api/axios'
 import { useToast } from 'vue-toastification'
-import MainLayout from '../components/MainLayout.vue'
 import SessionTimelinePlayer from '../components/SessionTimelinePlayer.vue'
 
 const toast = useToast()
@@ -1203,6 +1211,7 @@ const viewMode = ref<'grouped' | 'timeline' | 'heatmap'>('grouped')
 const selectedHeatmapSessionId = ref<number | null>(null)
 const selectedLog = ref<any | null>(null)
 const imageErrors = ref<Record<number, boolean>>({})
+const audioErrors = ref<Record<number, boolean>>({})
 const autoRefresh = ref(false)
 let refreshTimer: any = null
 
@@ -1495,7 +1504,7 @@ const openModal = (log: any) => {
 const downloadSnapshot = (log: any) => {
   if (!log.snapshotUrl) return
   const link = document.createElement('a')
-  link.href = 'http://localhost:5038' + log.snapshotUrl
+  link.href = resolveMediaUrl(log.snapshotUrl)
   link.download = `BangChung_${log.studentName || 'ThiSinh'}_${log.id}.jpg`
   link.target = '_blank'
   link.click()

@@ -1,5 +1,4 @@
 <template>
-  <MainLayout>
     <div class="max-w-2xl mx-auto w-full pt-4">
       <header class="mb-6 pb-4 border-b border-[var(--color-rule)] flex justify-between items-start gap-4">
         <div>
@@ -176,14 +175,12 @@
         </div>
       </div>
     </div>
-  </MainLayout>
 </template>
 
 <script setup lang="ts">
 import { ref, onMounted, computed, onUnmounted } from 'vue'
 import api from '../api/axios'
 import { useToast } from 'vue-toastification'
-import MainLayout from '../components/MainLayout.vue'
 import { useAuthStore } from '../stores/auth'
 
 const toast = useToast()

@@ -1,7 +1,15 @@
 import axios from 'axios';
 
+export const API_ORIGIN = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:5038').replace(/\/+$/, '');
+
+export const resolveMediaUrl = (url?: string | null): string => {
+    if (!url) return '';
+    if (/^(https?:|data:|blob:)/i.test(url)) return url;
+    return `${API_ORIGIN}${url.startsWith('/') ? url : '/' + url}`;
+};
+
 const api = axios.create({
-    baseURL: 'http://localhost:5038/api', // Cổng Backend của bạn
+    baseURL: `${API_ORIGIN}/api`,
 });
 
 // Interceptor Request: Tự động đính kèm Token vào Header của mọi request

@@ -1,5 +1,4 @@
 <template>
-  <MainLayout>
     <div class="max-w-5xl mx-auto">
     <header class="flex justify-between items-start sm:items-center gap-4 pb-5 border-b border-[var(--color-rule)]">
       <div>
@@ -299,7 +298,6 @@
       </div>
     </div>
 
-  </MainLayout>
 </template>
 
 <script setup lang="ts">
@@ -307,7 +305,6 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import api from '../api/axios'
 import { useToast } from 'vue-toastification'
-import MainLayout from '../components/MainLayout.vue'
 import * as XLSX from 'xlsx'
 
 const router = useRouter()

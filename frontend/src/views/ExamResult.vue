@@ -1,5 +1,4 @@
 <template>
-  <MainLayout>
     <div v-if="loading" class="flex flex-col items-center justify-center py-24 text-[var(--color-muted)] gap-3">
       <svg aria-hidden="true" class="w-7 h-7 motion-safe:animate-spin text-[var(--color-accent)]" fill="none" viewBox="0 0 24 24">
         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -122,14 +121,12 @@
         </router-link>
       </div>
     </div>
-  </MainLayout>
 </template>
 
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import api from '../api/axios'
-import MainLayout from '../components/MainLayout.vue'
 import { useToast } from 'vue-toastification'
 
 const route = useRoute()

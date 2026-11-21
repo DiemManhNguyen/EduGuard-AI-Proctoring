@@ -1,5 +1,4 @@
 <template>
-  <MainLayout>
     <div v-if="loading" class="flex justify-center items-center py-24">
       <div class="flex flex-col items-center gap-3">
         <div class="animate-spin rounded-full h-9 w-9 border-b-2 border-[var(--color-accent)]"></div>
@@ -854,14 +853,12 @@ vanmanh, Nguyễn Văn Mạnh, D21CQCN02"
       </div>
 
     </div>
-  </MainLayout>
 </template>
 
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import api from '../api/axios'
-import MainLayout from '../components/MainLayout.vue'
 import { useToast } from 'vue-toastification'
 import { Bar } from 'vue-chartjs'
 import {

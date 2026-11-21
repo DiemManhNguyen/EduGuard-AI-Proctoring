@@ -448,13 +448,66 @@
             </p>
           </div>
 
-          <!-- Capture & Start Exam Action Button -->
-          <div class="pt-2">
+          <!-- Bước 1: Chia sẻ toàn bộ màn hình & Bước 2: Bắt đầu thi (Tách 2 bước để giữ User Activation cho Fullscreen) -->
+          <div class="pt-2 space-y-2.5">
+            <!-- Screen Share Pre-Flight Step -->
+            <div v-if="supportsScreenShare" class="p-3 rounded-xl border text-xs space-y-2" :class="isScreenShareActive ? 'bg-[var(--color-ok-soft)] border-[var(--color-ok-border)] text-[var(--color-ok)]' : 'bg-[var(--color-paper)] border-[var(--color-rule-2)] text-[var(--color-ink)]'">
+              <div v-if="isScreenShareActive" class="flex items-center justify-between gap-2 font-semibold">
+                <span class="flex items-center gap-2">
+                  <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                  <span>Đã kết nối chia sẻ toàn bộ màn hình</span>
+                </span>
+                <span class="text-[11px] font-medium px-2 py-0.5 rounded bg-white/80 border border-[var(--color-ok-border)]">Sẵn sàng</span>
+              </div>
+
+              <template v-else>
+                <button
+                  type="button"
+                  @click="requestScreenShare"
+                  :disabled="isRequestingScreenShare || faceMatchStatus === 'mismatched'"
+                  class="w-full py-2.5 px-3.5 rounded-lg font-semibold text-xs border border-[var(--color-accent-border)] bg-[var(--color-accent-soft)] text-[var(--color-accent)] hover:bg-[var(--color-paper-3)] transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+                    <line x1="8" y1="21" x2="16" y2="21" />
+                    <line x1="12" y1="17" x2="12" y2="21" />
+                  </svg>
+                  <span>{{ isRequestingScreenShare ? 'Đang chờ chọn toàn bộ màn hình...' : '1. Chia sẻ toàn bộ màn hình' }}</span>
+                </button>
+
+                <div v-if="screenShareError && !skippedScreenShare" class="space-y-1.5 text-[11px]">
+                  <p class="text-[var(--color-bad)] font-medium leading-snug">{{ screenShareError }}</p>
+                  <button
+                    type="button"
+                    @click="skippedScreenShare = true"
+                    class="text-[var(--color-muted)] hover:text-[var(--color-ink)] underline font-medium cursor-pointer"
+                  >
+                    Bỏ qua (chỉ giám sát Camera)
+                  </button>
+                </div>
+
+                <div v-else-if="skippedScreenShare" class="flex items-center justify-between gap-2 text-[11px] text-[var(--color-warn)] font-medium">
+                  <span>Đang dùng chế độ chỉ giám sát Camera</span>
+                  <button
+                    type="button"
+                    @click="requestScreenShare"
+                    class="text-[var(--color-accent)] hover:underline font-semibold cursor-pointer shrink-0"
+                  >
+                    Bật chia sẻ màn hình
+                  </button>
+                </div>
+              </template>
+            </div>
+
+            <!-- Capture & Start Exam Action Button -->
             <button 
+              type="button"
               @click="captureAndStartExam"
-              :disabled="!canStartExam"
+              :disabled="!canEnterExamRoom"
               class="w-full py-3 px-4 rounded-xl font-bold text-sm text-white transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-              :class="canStartExam ? 'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-600/25' : (faceMatchStatus === 'mismatched' ? 'bg-rose-600' : 'bg-zinc-400')"
+              :class="canEnterExamRoom ? 'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-600/25' : (faceMatchStatus === 'mismatched' ? 'bg-rose-600' : 'bg-zinc-400')"
             >
               <template v-if="faceMatchStatus === 'mismatched'">
                 <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -466,11 +519,14 @@
                 <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
                 </svg>
-                <span>CHỤP ẢNH & BẮT ĐẦU THI</span>
+                <span>{{ supportsScreenShare ? '2. BẬT TOÀN MÀN HÌNH & BẮT ĐẦU THI' : 'BẬT TOÀN MÀN HÌNH & BẮT ĐẦU THI' }}</span>
               </template>
             </button>
             <p v-if="faceMatchStatus === 'mismatched'" class="text-center text-[11px] text-rose-600 font-bold mt-2">
               Hệ thống đã khóa nút vào thi do phát hiện sai lệch khuôn mặt so với ảnh hồ sơ.
+            </p>
+            <p v-else-if="canStartExam && !canEnterExamRoom" class="text-center text-[11px] text-[var(--color-muted)] mt-2">
+              Vui lòng hoàn tất bước 1 (Chia sẻ toàn bộ màn hình) trước khi bật chế độ toàn màn hình và vào thi.
             </p>
             <p v-else-if="!canStartExam && !cameraError" class="text-center text-[11px] text-zinc-500 mt-2">
               Vui lòng nhìn thẳng camera để hệ thống hoàn tất so khớp sinh trắc học trước khi vào thi.
@@ -544,16 +600,16 @@
       </div>
     </header>
      
-    <!-- Lost Fullscreen Urgent Alert Banner -->
-    <div v-if="!isFullscreen && isAntiCheatActive" class="bg-rose-600 text-white px-4 py-2.5 flex items-center justify-between text-xs font-bold shrink-0 z-30 shadow-md animate-pulse">
+    <!-- Lost Fullscreen Urgent Alert Banner (Only shown after student genuinely entered Fullscreen at least once) -->
+    <div v-if="!isFullscreen && isAntiCheatActive && hasEnteredFullscreenOnce" class="bg-rose-600 text-white px-4 py-2.5 flex items-center justify-between text-xs font-bold shrink-0 z-30 shadow-md animate-pulse">
       <div class="flex items-center gap-2">
         <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
         </svg>
         <span>CẢNH BÁO: BẠN ĐÃ THOÁT TOÀN MÀN HÌNH! Vui lòng bấm vào đây để bật lại toàn màn hình và tiếp tục làm bài.</span>
       </div>
-      <button @click="reenterFullscreen" class="bg-white text-rose-700 px-3.5 py-1.5 rounded-lg font-black hover:bg-rose-50 transition-colors shadow-sm cursor-pointer whitespace-nowrap text-xs">
-        BẬT LẠI TOÀN MÀN HÌNH ⛶
+      <button @click="reenterFullscreen" type="button" class="bg-white text-rose-700 px-3.5 py-1.5 rounded-lg font-black hover:bg-rose-50 transition-colors shadow-sm cursor-pointer whitespace-nowrap text-xs">
+        BẬT LẠI TOÀN MÀN HÌNH
       </button>
     </div>
 
@@ -684,8 +740,8 @@
             <div class="relative rounded-xl overflow-hidden bg-black aspect-video border border-zinc-200 shadow-inner">
               <video ref="videoRef" autoplay muted playsinline class="w-full h-full object-cover"></video>
               <canvas ref="canvasRef" class="absolute inset-0 w-full h-full object-cover"></canvas>
-              <!-- Hidden Video for Screen Share Stream (Used for forensic screen capture on tab leave) -->
-              <video ref="screenVideoRef" autoplay muted playsinline class="hidden"></video>
+              <!-- Offscreen decoded video for Screen Share Stream (Used for forensic screen capture on tab leave; display:none stalls decoding) -->
+              <video ref="screenVideoRef" autoplay muted playsinline class="fixed -left-[9999px] top-0 w-px h-px opacity-0 pointer-events-none"></video>
             </div>
 
             <!-- Real-time AI Status Indicator -->
@@ -764,6 +820,33 @@
         </aside>
       </div>
     </main>
+
+    <!-- Non-punitive Fullscreen Entry Gate (when browser blocked auto-fullscreen, e.g. F5 resume) -->
+    <div v-if="needsFullscreenGate" class="fixed inset-0 z-50 bg-[var(--color-board)]/90 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-[var(--color-paper-card)] border border-[var(--color-rule)] rounded-2xl max-w-md w-full p-6 shadow-2xl text-center space-y-4">
+        <div class="w-12 h-12 rounded-xl bg-[var(--color-accent-soft)] text-[var(--color-accent)] border border-[var(--color-accent-border)] flex items-center justify-center mx-auto">
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3" />
+          </svg>
+        </div>
+        <div class="space-y-1.5">
+          <h3 class="text-lg font-bold text-[var(--color-ink)]">Kích hoạt chế độ Toàn màn hình</h3>
+          <p class="text-xs text-[var(--color-muted)] leading-relaxed">
+            Trình duyệt yêu cầu thao tác bấm trực tiếp để đưa phòng thi vào chế độ toàn màn hình trước khi giám sát AI bắt đầu ghi nhận.
+          </p>
+        </div>
+        <button
+          type="button"
+          @click="enterFullscreenAndActivate"
+          class="dossier-btn-primary w-full py-3 px-4 rounded-xl font-bold text-sm cursor-pointer"
+        >
+          Vào Toàn màn hình &amp; Tiếp tục làm bài
+        </button>
+        <p class="text-[11px] font-medium text-[var(--color-ok)]">
+          Thao tác này không bị tính vi phạm.
+        </p>
+      </div>
+    </div>
 
     <!-- Submit Confirmation Modal -->
     <div v-if="showConfirmModal" class="fixed inset-0 z-50 flex items-center justify-center bg-zinc-900/60 backdrop-blur-xs p-4" @click="showConfirmModal = false">
@@ -924,7 +1007,8 @@ let currentSessionId = 0
 let lastLogTime = 0
 
 // Anti-Cheat Engine, Fullscreen & Screen Share State
-const isFullscreen = ref(true)
+const isFullscreen = ref(false)
+const hasEnteredFullscreenOnce = ref(false)
 const isAntiCheatActive = ref(false)
 let startupGraceTimer: any = null
 let lastViolationTimestamp = 0
@@ -934,10 +1018,28 @@ const VIOLATION_DEBOUNCE_MS = 3500 // 3.5s cooldown giữa 2 vi phạm để ch�
 const screenVideoRef = ref<HTMLVideoElement | null>(null)
 let screenStream: MediaStream | null = null
 const isScreenShareActive = ref(false)
+const supportsScreenShare = typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getDisplayMedia
+const screenShareError = ref('')
+const skippedScreenShare = ref(false)
+const isRequestingScreenShare = ref(false)
 
-// Audio Evidence Buffer (Ghi âm 5-6s làm bằng chứng khi có tiếng nói / thì thầm)
-let mediaRecorder: MediaRecorder | null = null
-let audioChunksBuffer: Blob[] = []
+const canEnterExamRoom = computed(() => {
+  return canStartExam.value && (!supportsScreenShare || isScreenShareActive.value || skippedScreenShare.value)
+})
+
+const needsFullscreenGate = computed(() => {
+  return hasStarted.value && !isSubmitting.value && !isFullscreen.value && !hasEnteredFullscreenOnce.value
+})
+
+// Audio Evidence Buffer (PCM Ring Buffer 6s -> WAV 16kHz Mono để luôn phát được mượt mà)
+const AUDIO_BUFFER_SECONDS = 6
+const WAV_TARGET_SAMPLE_RATE = 16000
+let pcmRingBuffer: Float32Array | null = null
+let pcmWriteIndex = 0
+let pcmFilledSamples = 0
+let pcmSourceSampleRate = 48000
+let audioProcessorNode: ScriptProcessorNode | null = null
+let audioMuteGainNode: GainNode | null = null
 
 // Smart AI Debounce Filters (Chống bắt oan)
 let consecutiveNoFaceCount = 0      // Cần >= 4s liên tục mất mặt mới log
@@ -1301,10 +1403,73 @@ const goToStep2Checkin = async () => {
   await startCheckinCamera()
 }
 
+// Dừng luồng chia sẻ màn hình (dùng khi quay lại bước 1 hoặc hủy)
+const stopScreenShareStream = () => {
+  if (screenStream) {
+    screenStream.getTracks().forEach(track => track.stop())
+    screenStream = null
+  }
+  isScreenShareActive.value = false
+}
+
 // Quay lại Bước 1: Đọc nội quy
 const backToStep1 = () => {
   stopCheckinCamera()
+  stopScreenShareStream()
+  screenShareError.value = ''
+  skippedScreenShare.value = false
   onboardingStep.value = 1
+}
+
+// Bước 1 của Điểm danh: Yêu cầu chia sẻ Toàn bộ màn hình TRƯỚC khi bấm Vào thi (tách riêng User Activation khỏi Fullscreen)
+const requestScreenShare = async () => {
+  if (!supportsScreenShare || isRequestingScreenShare.value) return
+  screenShareError.value = ''
+  skippedScreenShare.value = false
+  isRequestingScreenShare.value = true
+
+  stopScreenShareStream()
+
+  try {
+    const stream = await navigator.mediaDevices.getDisplayMedia({
+      video: { displaySurface: 'monitor' } as any,
+      audio: false
+    })
+
+    const videoTrack = stream.getVideoTracks()[0]
+    const settings = videoTrack?.getSettings?.() as (MediaTrackSettings & { displaySurface?: string }) | undefined
+
+    // Nếu trình duyệt trả về thông tin vùng chia sẻ mà không phải Toàn bộ màn hình (monitor), yêu cầu chọn lại nhẹ nhàng (không phạt)
+    if (settings?.displaySurface && settings.displaySurface !== 'monitor') {
+      stream.getTracks().forEach(t => t.stop())
+      isScreenShareActive.value = false
+      screenShareError.value = 'Bạn vừa chọn Cửa sổ/Tab thay vì Toàn bộ màn hình. Vui lòng chọn tab "Toàn bộ màn hình" (Entire Screen).'
+      toast.warning('Vui lòng chọn tab "Toàn bộ màn hình" (Entire Screen) để tiếp tục!')
+      return
+    }
+
+    screenStream = stream
+    isScreenShareActive.value = true
+    screenShareError.value = ''
+
+    if (videoTrack) {
+      videoTrack.onended = () => {
+        isScreenShareActive.value = false
+        screenStream = null
+        if (hasStarted.value && !isSubmitting.value && isAntiCheatActive.value) {
+          recordViolation('Cố ý dừng chia sẻ màn hình', 'CẢNH BÁO ĐẶC BIỆT: Bạn đã dừng chia sẻ màn hình!', false, 'screen')
+        } else if (!hasStarted.value) {
+          toast.warning('Bạn vừa dừng chia sẻ màn hình. Vui lòng bật lại trước khi vào thi.')
+        }
+      }
+    }
+  } catch (errScreen) {
+    console.warn("Chưa kích hoạt được chia sẻ màn hình:", errScreen)
+    isScreenShareActive.value = false
+    screenShareError.value = 'Chưa cấp quyền chia sẻ màn hình. Vui lòng bấm thử lại và chọn "Toàn bộ màn hình".'
+  } finally {
+    isRequestingScreenShare.value = false
+  }
 }
 
 // Khởi chạy camera quét khuôn mặt điểm danh
@@ -1442,9 +1607,33 @@ const stopCheckinCamera = () => {
   isDetectingCheckinFrame = false
 }
 
-// Chụp ảnh điểm danh và vào thi
+// Hẹn giờ 4s ổn định rồi mới bật Anti-Cheat (chỉ bật khi thực sự đã ở chế độ Toàn màn hình)
+const scheduleAntiCheatActivation = () => {
+  if (startupGraceTimer) {
+    clearTimeout(startupGraceTimer)
+    startupGraceTimer = null
+  }
+  startupGraceTimer = setTimeout(() => {
+    startupGraceTimer = null
+    if (!hasStarted.value || isSubmitting.value) return
+
+    const currentlyFs = !!document.fullscreenElement
+    isFullscreen.value = currentlyFs
+    if (!currentlyFs) {
+      // Nếu trình duyệt vẫn chưa vào toàn màn hình, giữ tạm tắt Anti-Cheat để hiển thị Gate không phạt lỗi
+      isAntiCheatActive.value = false
+      return
+    }
+
+    hasEnteredFullscreenOnce.value = true
+    isAntiCheatActive.value = true
+    toast.success("Phòng thi đã ổn định. Hệ thống giám sát AI chính thức kích hoạt!", { timeout: 3000 })
+  }, 4000)
+}
+
+// Chụp ảnh điểm danh và vào thi (Click #2: requestFullscreen NGAY LẬP TỨC trên User Gesture sạch)
 const captureAndStartExam = async () => {
-  if (!canStartExam.value) return
+  if (!canEnterExamRoom.value) return
 
   let snapshotBase64 = ''
   if (checkinVideoRef.value && checkinVideoRef.value.videoWidth > 0) {
@@ -1456,46 +1645,43 @@ const captureAndStartExam = async () => {
     snapshotBase64 = canvas.toDataURL('image/jpeg', 0.85)
   }
 
-  stopCheckinCamera()
-
-  // Yêu cầu cấp quyền Chia sẻ Toàn bộ màn hình TRƯỚC KHI vào Toàn màn hình
-  // Giúp chụp ảnh bằng chứng chính xác nội dung tab khác / ứng dụng khác khi thí sinh vi phạm
+  // Gọi requestFullscreen NGAY LẬP TỨC trước bất kỳ await khác để không mất User Activation
   try {
-    screenStream = await navigator.mediaDevices.getDisplayMedia({
-      video: { displaySurface: 'monitor' },
-      audio: false
-    })
-    isScreenShareActive.value = true
-    if (screenVideoRef.value) {
-      screenVideoRef.value.srcObject = screenStream
+    if (!document.fullscreenElement) {
+      await document.documentElement.requestFullscreen()
     }
-    screenStream.getVideoTracks()[0].onended = () => {
-      isScreenShareActive.value = false
-      if (hasStarted.value && !isSubmitting.value) {
-        recordViolation('Cố ý dừng chia sẻ màn hình', 'CẢNH BÁO ĐẶC BIỆT: Bạn đã dừng chia sẻ màn hình!', false, 'screen')
-      }
-    }
-  } catch (errScreen) {
-    console.warn("Không thể kích hoạt chia sẻ màn hình (hoặc thí sinh từ chối):", errScreen)
-    toast.info("Chế độ thi sẽ tiếp tục với giám sát camera.")
+  } catch (e) {
+    console.warn("Trình duyệt không cho phép bật Fullscreen tự động:", e)
   }
 
+  const enteredFs = !!document.fullscreenElement
+  isFullscreen.value = enteredFs
+  if (enteredFs) {
+    hasEnteredFullscreenOnce.value = true
+  }
+
+  stopCheckinCamera()
   await startExamProcess(false, snapshotBase64)
 }
 
 // 3. Khởi tạo quy trình thi & Fullscreen
 const startExamProcess = async (isResuming = false, checkinSnapshotBase64?: string) => {
   hasStarted.value = true
-  isAntiCheatActive.value = false // Tạm thời khóa Anti-cheat trong 4s khởi động
+  isAntiCheatActive.value = false // Tạm thời khóa Anti-cheat cho tới khi Fullscreen & AI ổn định
 
-  // Bật Fullscreen
-  try {
-    if (!document.fullscreenElement) {
+  // Dự phòng nếu chưa ở Fullscreen (VD: gọi trực tiếp từ F5 resume)
+  if (!document.fullscreenElement) {
+    try {
       await document.documentElement.requestFullscreen()
-      isFullscreen.value = true
+    } catch (e) {
+      console.warn("Trình duyệt chặn tự động bật Fullscreen (sẽ hiển thị nút kích hoạt an toàn):", e)
     }
-  } catch (e) {
-    console.warn("Trình duyệt không hỗ trợ tự động bật Fullscreen:", e)
+  }
+
+  const currentlyFs = !!document.fullscreenElement
+  isFullscreen.value = currentlyFs
+  if (currentlyFs) {
+    hasEnteredFullscreenOnce.value = true
   }
 
   // Kích hoạt toàn diện bộ lọc phím tắt, chuột phải, clipboard & devtools
@@ -1555,55 +1741,162 @@ const startExamProcess = async (isResuming = false, checkinSnapshotBase64?: stri
   }, 1000)
 
   await nextTick()
+
+  // Gắn screenStream vào thẻ <video> sau khi DOM phòng thi đã mount để chụp bằng chứng màn hình hoạt động
+  if (screenStream && screenVideoRef.value) {
+    screenVideoRef.value.srcObject = screenStream
+    screenVideoRef.value.play().catch(() => {})
+  }
+
   await startAI()
 
-  // 4. Grace Period 4 giây: Chờ toàn màn hình & camera ổn định 100% trước khi kích hoạt giám sát vi phạm
-  if (startupGraceTimer) clearTimeout(startupGraceTimer)
-  startupGraceTimer = setTimeout(() => {
-    if (hasStarted.value && !isSubmitting.value) {
-      isAntiCheatActive.value = true
-      isFullscreen.value = !!document.fullscreenElement
-      toast.success("Phòng thi đã ổn định. Hệ thống giám sát AI chính thức kích hoạt!", { timeout: 3000 })
-    }
-  }, 4000)
-}
-
-// Khởi chạy bộ ghi âm ngầm để lưu bằng chứng âm thanh (MediaRecorder rolling buffer)
-const startAudioRecorder = (stream: MediaStream) => {
-  if (!stream || stream.getAudioTracks().length === 0) return
-  try {
-    const audioTrackStream = new MediaStream([stream.getAudioTracks()[0]])
-    mediaRecorder = new MediaRecorder(audioTrackStream, { mimeType: 'audio/webm' })
-    mediaRecorder.ondataavailable = (event) => {
-      if (event.data && event.data.size > 0) {
-        audioChunksBuffer.push(event.data)
-        // Duy trì bộ đệm tối đa 6 chu kỳ (khoảng 6 giây gần nhất)
-        if (audioChunksBuffer.length > 6) {
-          audioChunksBuffer.shift()
-        }
-      }
-    }
-    mediaRecorder.start(1000)
-  } catch (e) {
-    console.warn("MediaRecorder không hỗ trợ trên trình duyệt này:", e)
+  // 4. Grace Period 4 giây: Chỉ hẹn giờ kích hoạt Anti-Cheat nếu thực sự đang ở Toàn màn hình
+  if (document.fullscreenElement) {
+    scheduleAntiCheatActivation()
   }
 }
 
-// Trích xuất đoạn audio 5-6s dạng base64
+// Bật toàn màn hình từ Non-punitive Gate (khi resume sau F5 hoặc trình duyệt chặn requestFullscreen ban đầu)
+const enterFullscreenAndActivate = async () => {
+  try {
+    if (!document.fullscreenElement) {
+      await document.documentElement.requestFullscreen()
+    }
+  } catch (e) {
+    toast.warning('Trình duyệt không cho phép bật Toàn màn hình. Vui lòng nhấn F11 hoặc thử lại.')
+    console.warn("Lỗi bật Fullscreen tại Entry Gate:", e)
+  }
+
+  const currentlyFs = !!document.fullscreenElement
+  isFullscreen.value = currentlyFs
+  if (currentlyFs) {
+    hasEnteredFullscreenOnce.value = true
+    if (!isAntiCheatActive.value) {
+      scheduleAntiCheatActivation()
+    }
+  }
+}
+
+// Mã hóa PCM Float32 sang tệp WAV 16-bit Mono (tự động nén về 16kHz, luôn có header RIFF/WAVE chuẩn)
+const encodePcmToWavBlob = (
+  samples: Float32Array,
+  sourceSampleRate: number,
+  targetSampleRate = WAV_TARGET_SAMPLE_RATE
+): Blob => {
+  const outSampleRate = sourceSampleRate > targetSampleRate ? targetSampleRate : sourceSampleRate
+  const ratio = sourceSampleRate / outSampleRate
+  const outLength = Math.max(1, Math.floor(samples.length / ratio))
+  const dataByteLength = outLength * 2
+  const buffer = new ArrayBuffer(44 + dataByteLength)
+  const view = new DataView(buffer)
+
+  const writeAscii = (offset: number, text: string) => {
+    for (let i = 0; i < text.length; i++) {
+      view.setUint8(offset + i, text.charCodeAt(i))
+    }
+  }
+
+  writeAscii(0, 'RIFF')
+  view.setUint32(4, 36 + dataByteLength, true)
+  writeAscii(8, 'WAVE')
+  writeAscii(12, 'fmt ')
+  view.setUint32(16, 16, true) // PCM fmt chunk size
+  view.setUint16(20, 1, true)  // AudioFormat = 1 (PCM)
+  view.setUint16(22, 1, true)  // NumChannels = 1 (Mono)
+  view.setUint32(24, outSampleRate, true)
+  view.setUint32(28, outSampleRate * 2, true) // ByteRate
+  view.setUint16(32, 2, true)  // BlockAlign
+  view.setUint16(34, 16, true) // BitsPerSample
+  writeAscii(36, 'data')
+  view.setUint32(40, dataByteLength, true)
+
+  let byteOffset = 44
+  for (let i = 0; i < outLength; i++) {
+    const pos = i * ratio
+    const idx = Math.min(samples.length - 1, Math.floor(pos))
+    const nextIdx = Math.min(samples.length - 1, idx + 1)
+    const frac = pos - idx
+    const s0 = samples[idx] ?? 0
+    const s1 = samples[nextIdx] ?? s0
+    const interpolated = s0 * (1 - frac) + s1 * frac
+    const clamped = Math.max(-1, Math.min(1, interpolated))
+    const pcm16 = Math.round(clamped * (clamped < 0 ? 0x8000 : 0x7FFF))
+    view.setInt16(byteOffset, pcm16, true)
+    byteOffset += 2
+  }
+
+  return new Blob([buffer], { type: 'audio/wav' })
+}
+
+// Khởi chạy bộ ghi âm ngầm dạng Circular PCM Ring Buffer (luôn giữ 6s gần nhất, không bao giờ mất header)
+const startAudioRecorder = (ctx: AudioContext, source: MediaStreamAudioSourceNode) => {
+  try {
+    if (audioProcessorNode) {
+      try { audioProcessorNode.disconnect() } catch {}
+      audioProcessorNode = null
+    }
+    if (audioMuteGainNode) {
+      try { audioMuteGainNode.disconnect() } catch {}
+      audioMuteGainNode = null
+    }
+
+    pcmSourceSampleRate = ctx.sampleRate || 48000
+    pcmRingBuffer = new Float32Array(Math.floor(pcmSourceSampleRate * AUDIO_BUFFER_SECONDS))
+    pcmWriteIndex = 0
+    pcmFilledSamples = 0
+
+    audioProcessorNode = ctx.createScriptProcessor(4096, 1, 1)
+    audioMuteGainNode = ctx.createGain()
+    audioMuteGainNode.gain.value = 0 // Tắt tiếng đầu ra để tránh vọng âm nhưng vẫn giữ đồ thị WebAudio chạy
+
+    audioProcessorNode.onaudioprocess = (event) => {
+      if (!pcmRingBuffer) return
+      const input = event.inputBuffer.getChannelData(0)
+      const ringLen = pcmRingBuffer.length
+      for (let i = 0; i < input.length; i++) {
+        pcmRingBuffer[pcmWriteIndex] = input[i] ?? 0
+        pcmWriteIndex = (pcmWriteIndex + 1) % ringLen
+        if (pcmFilledSamples < ringLen) {
+          pcmFilledSamples++
+        }
+      }
+    }
+
+    source.connect(audioProcessorNode)
+    audioProcessorNode.connect(audioMuteGainNode)
+    audioMuteGainNode.connect(ctx.destination)
+  } catch (e) {
+    console.warn("Không thể khởi tạo PCM Ring Buffer ghi âm:", e)
+  }
+}
+
+// Trích xuất đoạn audio 6s gần nhất dạng base64 audio/wav
 const getAudioBufferBase64 = (): Promise<string> => {
   return new Promise((resolve) => {
-    if (audioChunksBuffer.length === 0) {
+    if (!pcmRingBuffer || pcmFilledSamples < Math.floor(pcmSourceSampleRate * 0.5)) {
       resolve('')
       return
     }
     try {
-      const combined = new Blob(audioChunksBuffer, { type: 'audio/webm' })
+      const ringLen = pcmRingBuffer.length
+      const ordered = new Float32Array(pcmFilledSamples)
+      if (pcmFilledSamples < ringLen) {
+        ordered.set(pcmRingBuffer.subarray(0, pcmFilledSamples), 0)
+      } else {
+        const tailLen = ringLen - pcmWriteIndex
+        ordered.set(pcmRingBuffer.subarray(pcmWriteIndex), 0)
+        if (pcmWriteIndex > 0) {
+          ordered.set(pcmRingBuffer.subarray(0, pcmWriteIndex), tailLen)
+        }
+      }
+
+      const wavBlob = encodePcmToWavBlob(ordered, pcmSourceSampleRate, WAV_TARGET_SAMPLE_RATE)
       const reader = new FileReader()
       reader.onloadend = () => {
         resolve((reader.result as string) || '')
       }
       reader.onerror = () => resolve('')
-      reader.readAsDataURL(combined)
+      reader.readAsDataURL(wavBlob)
     } catch {
       resolve('')
     }
@@ -1626,18 +1919,17 @@ const startAI = async () => {
       stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false })
     }
 
-    // Bắt đầu ghi âm ngầm
-    if (stream.getAudioTracks().length > 0) {
-      startAudioRecorder(stream)
-    }
-    
-    // Audio Context Setup nếu có âm thanh
+    // Audio Context Setup nếu có âm thanh (kích hoạt cả VAD lẫn Circular PCM Ring Buffer)
     if (stream.getAudioTracks().length > 0) {
       try {
         audioContext = new (window.AudioContext || (window as any).webkitAudioContext)()
+        if (audioContext.state === 'suspended') {
+          await audioContext.resume().catch(() => {})
+        }
         analyser = audioContext.createAnalyser()
         microphone = audioContext.createMediaStreamSource(stream)
         microphone.connect(analyser)
+        startAudioRecorder(audioContext, microphone)
         analyser.fftSize = 256
         const bufferLength = analyser.frequencyBinCount
         const dataArray = new Uint8Array(bufferLength)
@@ -1866,10 +2158,20 @@ const handleVisibilityChange = () => {
   }
 }
 
-// Bắt sự kiện thoát Fullscreen -> CHỤP MÀN HÌNH
+// Bắt sự kiện thoát Fullscreen -> CHỤP MÀN HÌNH (Chỉ phạt nếu thí sinh thực sự đã vào Fullscreen trước đó)
 const handleFullscreenChange = () => {
-  isFullscreen.value = !!document.fullscreenElement
-  if (!document.fullscreenElement && hasStarted.value && isAntiCheatActive.value && !isSubmitting.value) {
+  const currentlyFs = !!document.fullscreenElement
+  isFullscreen.value = currentlyFs
+
+  if (currentlyFs) {
+    hasEnteredFullscreenOnce.value = true
+    if (hasStarted.value && !isAntiCheatActive.value && !isSubmitting.value && !startupGraceTimer) {
+      scheduleAntiCheatActivation()
+    }
+    return
+  }
+
+  if (hasEnteredFullscreenOnce.value && hasStarted.value && isAntiCheatActive.value && !isSubmitting.value) {
     recordViolation('Thoát Toàn màn hình', 'CẢNH BÁO: Bạn vừa thoát chế độ toàn màn hình!', false, 'screen')
   }
 }
@@ -1879,7 +2181,11 @@ const reenterFullscreen = async () => {
   try {
     if (!document.fullscreenElement) {
       await document.documentElement.requestFullscreen()
-      isFullscreen.value = true
+    }
+    const currentlyFs = !!document.fullscreenElement
+    isFullscreen.value = currentlyFs
+    if (currentlyFs) {
+      hasEnteredFullscreenOnce.value = true
     }
   } catch (e) {
     console.warn("Lỗi khi bật lại toàn màn hình:", e)
@@ -2031,10 +2337,17 @@ const submitExam = async () => {
     screenStream.getTracks().forEach(track => track.stop())
     screenStream = null
   }
-  if (mediaRecorder && mediaRecorder.state !== 'inactive') {
-    try { mediaRecorder.stop() } catch (e) {}
-    mediaRecorder = null
+  if (audioProcessorNode) {
+    try { audioProcessorNode.disconnect() } catch (e) {}
+    audioProcessorNode = null
   }
+  if (audioMuteGainNode) {
+    try { audioMuteGainNode.disconnect() } catch (e) {}
+    audioMuteGainNode = null
+  }
+  pcmRingBuffer = null
+  pcmWriteIndex = 0
+  pcmFilledSamples = 0
 
   try {
     const res = await api.post('/ExamSession/submit', {
@@ -2088,10 +2401,17 @@ onUnmounted(() => {
     screenStream.getTracks().forEach(track => track.stop())
     screenStream = null
   }
-  if (mediaRecorder && mediaRecorder.state !== 'inactive') {
-    try { mediaRecorder.stop() } catch (e) {}
-    mediaRecorder = null
+  if (audioProcessorNode) {
+    try { audioProcessorNode.disconnect() } catch (e) {}
+    audioProcessorNode = null
   }
+  if (audioMuteGainNode) {
+    try { audioMuteGainNode.disconnect() } catch (e) {}
+    audioMuteGainNode = null
+  }
+  pcmRingBuffer = null
+  pcmWriteIndex = 0
+  pcmFilledSamples = 0
 })
 </script>
 

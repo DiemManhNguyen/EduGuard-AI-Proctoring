@@ -1,5 +1,4 @@
 <template>
-  <MainLayout>
     <div class="max-w-4xl mx-auto space-y-6">
       
       <!-- Action Bar (Hidden when printing) -->
@@ -160,8 +159,20 @@
                       
                       <!-- Audio evidence player (Web view) -->
                       <div v-if="v.audioUrl" class="mt-2 flex items-center gap-2 print:hidden bg-[var(--color-accent-soft)] p-1.5 rounded-lg border border-[var(--color-accent-border)]">
-                        <audio :src="v.audioUrl.startsWith('http') ? v.audioUrl : 'http://localhost:5038' + v.audioUrl" controls class="h-6 max-w-[200px]"></audio>
-                        <span class="text-[10px] text-[var(--color-accent)] font-semibold">Tệp ghi âm 5s</span>
+                        <template v-if="!audioErrors[v.id]">
+                          <audio
+                            :key="v.audioUrl"
+                            :src="resolveMediaUrl(v.audioUrl)"
+                            controls
+                            preload="metadata"
+                            @error="audioErrors[v.id] = true"
+                            class="h-6 max-w-[200px]"
+                          ></audio>
+                          <span class="text-[10px] text-[var(--color-accent)] font-semibold">Tệp ghi âm VAD</span>
+                        </template>
+                        <span v-else class="text-[10px] text-[var(--color-bad)] font-medium px-1">
+                          Tệp ghi âm cũ bị lỗi định dạng (các bản ghi mới sẽ phát đầy đủ).
+                        </span>
                       </div>
                       <!-- Audio evidence note (Print view) -->
                       <div v-if="v.audioUrl" class="hidden print:block text-[10px] text-[var(--color-accent)] font-semibold mt-1">
@@ -170,7 +181,7 @@
                     </td>
                     <td class="p-2.5 text-center">
                       <div v-if="v.snapshotUrl" class="w-24 h-16 mx-auto rounded overflow-hidden border border-zinc-300 bg-zinc-100 relative">
-                        <img :src="v.snapshotUrl.startsWith('http') ? v.snapshotUrl : 'http://localhost:5038' + v.snapshotUrl" class="w-full h-full object-cover" />
+                        <img :src="resolveMediaUrl(v.snapshotUrl)" class="w-full h-full object-cover" />
                         <span v-if="v.evidenceSource" class="absolute bottom-0 inset-x-0 bg-black/70 text-white text-[9px] py-0.5 font-bold">
                           {{ v.evidenceSource === 'screen' ? 'Màn hình' : 'Webcam' }}
                         </span>
@@ -224,15 +235,13 @@
         </div>
       </div>
     </div>
-  </MainLayout>
 </template>
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
-import api from '../api/axios'
+import api, { resolveMediaUrl } from '../api/axios'
 import { useToast } from 'vue-toastification'
-import MainLayout from '../components/MainLayout.vue'
 
 const route = useRoute()
 const toast = useToast()
@@ -240,6 +249,7 @@ const sessionId = route.params.sessionId
 
 const loading = ref(true)
 const reportData = ref<any>(null)
+const audioErrors = ref<Record<number, boolean>>({})
 const currentDate = new Date()
 
 const fetchReportData = async () => {

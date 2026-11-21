@@ -1,5 +1,4 @@
 <template>
-  <MainLayout>
     <div class="space-y-6 max-w-7xl mx-auto">
       
       <!-- Top Navigation & Live Header -->
@@ -567,8 +566,20 @@
               
               <!-- Audio player if audio clip is present -->
               <div v-if="log.audioUrl" class="mt-2 flex items-center gap-2 bg-[var(--color-accent-soft)] p-1.5 rounded-lg border border-[var(--color-accent-border)]">
-                <audio :src="log.audioUrl.startsWith('http') ? log.audioUrl : 'http://localhost:5038' + log.audioUrl" controls class="h-6 w-full max-w-[240px]"></audio>
-                <span class="text-[10px] text-[var(--color-accent)] font-semibold shrink-0">File ghi âm</span>
+                <template v-if="!audioErrors[log.id]">
+                  <audio
+                    :key="log.audioUrl"
+                    :src="resolveMediaUrl(log.audioUrl)"
+                    controls
+                    preload="metadata"
+                    @error="audioErrors[log.id] = true"
+                    class="h-6 w-full max-w-[240px]"
+                  ></audio>
+                  <span class="text-[10px] text-[var(--color-accent)] font-semibold shrink-0">File ghi âm</span>
+                </template>
+                <span v-else class="text-[11px] text-[var(--color-bad)] font-medium px-1">
+                  Tệp ghi âm cũ bị lỗi định dạng — các bản ghi mới sẽ phát đầy đủ.
+                </span>
               </div>
             </div>
           </div>
@@ -612,15 +623,13 @@
       <img :src="lightboxUrl" class="max-w-full max-h-[90vh] rounded-lg shadow-2xl object-contain" />
     </div>
 
-  </MainLayout>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
-import api from '../api/axios'
+import api, { resolveMediaUrl } from '../api/axios'
 import { useToast } from 'vue-toastification'
-import MainLayout from '../components/MainLayout.vue'
 
 const route = useRoute()
 const toast = useToast()
@@ -652,6 +661,7 @@ const isSubmittingWarn = ref(false)
 
 const selectedStudentDetails = ref<any>(null)
 const lightboxUrl = ref<string | null>(null)
+const audioErrors = ref<Record<number, boolean>>({})
 
 const warningTemplates = [
   'Cảnh báo: Khuôn mặt trước camera không khớp với ảnh thẻ hồ sơ! Yêu cầu xác thực lại.',

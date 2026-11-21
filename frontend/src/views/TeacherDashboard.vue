@@ -1,5 +1,4 @@
 <template>
-  <MainLayout>
     <div class="max-w-7xl mx-auto space-y-6">
       <!-- 1. Page Header -->
       <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 pb-3 border-b border-[var(--color-rule)]">
@@ -793,7 +792,6 @@
       </Teleport>
 
     </div>
-  </MainLayout>
 </template>
 
 <script setup lang="ts">
@@ -801,7 +799,6 @@ import { ref, computed, onMounted } from 'vue'
 import { useAuthStore } from '../stores/auth'
 import api from '../api/axios'
 import { useToast } from 'vue-toastification'
-import MainLayout from '../components/MainLayout.vue'
 
 // Chart.js Setup
 import { Chart as ChartJS, ArcElement, Tooltip, Legend } from 'chart.js'
