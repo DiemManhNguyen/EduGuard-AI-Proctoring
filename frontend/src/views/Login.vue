@@ -149,7 +149,7 @@ const login = async () => {
       }
     )
 
-    if (auth.role === 'Teacher') router.push('/teacher')
+    if (auth.role === 'Teacher' || auth.role === 'Admin') router.push('/teacher')
     else router.push('/student')
   } catch (error) {
     toast.error('Sai tài khoản hoặc mật khẩu!')
