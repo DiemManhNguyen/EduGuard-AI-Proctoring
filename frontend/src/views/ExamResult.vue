@@ -93,6 +93,14 @@
             <p class="font-medium text-[var(--color-ink)] text-sm sm:text-base leading-relaxed">{{ q.content }}</p>
           </div>
 
+          <div v-if="q.imageUrl" class="pl-0 sm:pl-10">
+            <img
+              :src="resolveMediaUrl(q.imageUrl)"
+              alt="Hình minh họa câu hỏi"
+              class="max-h-64 rounded-sm border border-[var(--color-rule)] object-contain bg-[var(--color-paper)] p-1.5"
+            />
+          </div>
+
           <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 pl-0 sm:pl-10">
             <div
               v-for="opt in parseOptions(q.optionsJSON)"
@@ -126,7 +134,7 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
 import { useRoute } from 'vue-router'
-import api from '../api/axios'
+import api, { resolveMediaUrl } from '../api/axios'
 import { useToast } from 'vue-toastification'
 
 const route = useRoute()

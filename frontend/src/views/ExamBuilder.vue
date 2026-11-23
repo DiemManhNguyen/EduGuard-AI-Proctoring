@@ -138,6 +138,32 @@
             <p class="text-[11px] text-[var(--color-muted)] mt-0.5">Chỉ những sinh viên có trong danh sách lớp được cấp phép mới được vào thi (có thể nhập danh sách MSSV sau khi tạo đề).</p>
           </div>
         </label>
+
+        <!-- Per-Exam AI Proctoring & Violation Limit -->
+        <label class="flex items-start gap-3 p-3.5 rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper)] hover:border-[var(--color-rule-2)] cursor-pointer transition-colors">
+          <input type="checkbox" v-model="exam.requireAiProctoring" class="mt-0.5 w-4 h-4 accent-[var(--color-accent)] rounded cursor-pointer">
+          <div>
+            <p class="text-xs font-semibold text-[var(--color-ink)]">Giám sát AI Proctoring (Camera, Toàn màn hình, Âm thanh &amp; Chống chuyển tab)</p>
+            <p class="text-[11px] text-[var(--color-muted)] mt-0.5">Bỏ chọn nếu là bài ôn tập / tự luyện không cần bật webcam và khóa màn hình.</p>
+          </div>
+        </label>
+
+        <div class="p-3.5 rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper)] space-y-1.5">
+          <label class="block text-xs font-semibold text-[var(--color-ink)]">
+            Ngưỡng vi phạm tối đa trước khi tự thu bài
+          </label>
+          <div class="flex items-center gap-2.5">
+            <input
+              v-model="exam.maxViolations"
+              type="number"
+              min="0"
+              max="20"
+              :disabled="!exam.requireAiProctoring"
+              class="w-28 border border-[var(--color-rule-2)] px-3 py-1.5 rounded-lg text-xs num font-semibold focus:outline-none focus:border-[var(--color-accent)] bg-[var(--color-paper-card)] text-[var(--color-ink)] disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+            <span class="text-[11px] text-[var(--color-muted)]">0 = Chỉ ghi nhận (không tự thu bài), 1–20 lần</span>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -195,6 +221,44 @@
           
           <label class="block text-sm font-semibold text-[var(--color-ink)] mb-2">Câu hỏi <span class="num">{{ index + 1 }}</span></label>
           <textarea v-model="q.content" :disabled="isQuestionsLocked" class="w-full bg-[var(--color-paper-card)] border border-[var(--color-rule-2)] p-3 rounded-lg mb-3 focus:outline-none focus:border-[var(--color-accent)] transition-colors text-sm text-[var(--color-ink)] disabled:opacity-75 disabled:cursor-not-allowed" rows="2" placeholder="Nhập nội dung câu hỏi trắc nghiệm..."></textarea>
+
+          <!-- Question Illustration Attachment -->
+          <div class="mb-3 space-y-2">
+            <div v-if="!isQuestionsLocked" class="flex flex-wrap items-center gap-2">
+              <label
+                class="dossier-btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer"
+                :class="{ 'opacity-60 pointer-events-none': uploadingQuestionIndex === index }"
+              >
+                <svg class="w-3.5 h-3.5 text-[var(--color-accent)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span>{{ uploadingQuestionIndex === index ? 'Đang tải ảnh...' : (q.imageUrl ? 'Đổi ảnh minh họa' : 'Đính kèm ảnh minh họa') }}</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  class="hidden"
+                  @change="handleQuestionImageUpload(index, $event)"
+                >
+              </label>
+
+              <button
+                v-if="q.imageUrl"
+                @click="q.imageUrl = ''"
+                type="button"
+                class="text-xs font-medium text-[var(--color-bad)] bg-[var(--color-bad-soft)] border border-[var(--color-bad-border)] px-2.5 py-1.5 rounded-lg hover:opacity-90 cursor-pointer"
+              >
+                Xóa ảnh
+              </button>
+            </div>
+
+            <div v-if="q.imageUrl" class="inline-block">
+              <img
+                :src="resolveMediaUrl(q.imageUrl)"
+                alt="Ảnh minh họa câu hỏi"
+                class="max-h-48 rounded-lg border border-[var(--color-rule)] object-contain bg-[var(--color-paper-card)] p-1"
+              >
+            </div>
+          </div>
           
           <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
             <div v-for="opt in ['A', 'B', 'C', 'D']" :key="opt" class="flex items-center gap-2.5 bg-[var(--color-paper-card)] border p-2.5 rounded-lg focus-within:border-[var(--color-accent)] transition-colors" :class="q.correctAnswer === opt ? 'border-[var(--color-accent-border)] bg-[var(--color-accent-soft)]' : 'border-[var(--color-rule)]'">
@@ -310,7 +374,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import api from '../api/axios'
+import api, { resolveMediaUrl } from '../api/axios'
 import { useToast } from 'vue-toastification'
 import * as XLSX from 'xlsx'
 
@@ -320,6 +384,7 @@ const toast = useToast()
 const isSaving = ref(false)
 const isLoadingExam = ref(false)
 const sessionCount = ref(0)
+const uploadingQuestionIndex = ref<number | null>(null)
 
 const editId = computed(() => {
   const q = route.query.edit
@@ -346,7 +411,9 @@ const exam = ref({
   lateToleranceMinutes: 0,
   shuffleQuestions: true,
   shuffleOptions: true,
-  requireWhitelist: false
+  requireWhitelist: false,
+  maxViolations: 3,
+  requireAiProctoring: true
 })
 
 interface QuestionForm {
@@ -356,15 +423,39 @@ interface QuestionForm {
   optC: string;
   optD: string;
   correctAnswer: string;
-  [key: string]: string;
+  imageUrl?: string;
+  [key: string]: string | undefined;
 }
 
 const questions = ref<QuestionForm[]>([
-  { content: '', optA: '', optB: '', optC: '', optD: '', correctAnswer: 'A' }
+  { content: '', optA: '', optB: '', optC: '', optD: '', correctAnswer: 'A', imageUrl: '' }
 ])
 
 const addEmptyQuestion = () => {
-  questions.value.push({ content: '', optA: '', optB: '', optC: '', optD: '', correctAnswer: 'A' })
+  questions.value.push({ content: '', optA: '', optB: '', optC: '', optD: '', correctAnswer: 'A', imageUrl: '' })
+}
+
+const handleQuestionImageUpload = async (index: number, event: Event) => {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  if (!file) return
+
+  uploadingQuestionIndex.value = index
+  try {
+    const formData = new FormData()
+    formData.append('file', file)
+    const res = await api.post('/Question/upload-image', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    })
+    questions.value[index].imageUrl = res.data.imageUrl || res.data.ImageUrl || ''
+    toast.success(`Đã tải ảnh minh họa cho Câu ${index + 1}`)
+  } catch (err: any) {
+    const msg = err.response?.data?.message || (typeof err.response?.data === 'string' ? err.response.data : err.message)
+    toast.error('Lỗi tải ảnh câu hỏi: ' + msg)
+  } finally {
+    uploadingQuestionIndex.value = null
+    input.value = ''
+  }
 }
 
 const removeQuestion = (idx: number) => {
@@ -390,6 +481,8 @@ const loadExistingExam = async () => {
     exam.value.shuffleQuestions = data.shuffleQuestions ?? true
     exam.value.shuffleOptions = data.shuffleOptions ?? true
     exam.value.requireWhitelist = data.requireWhitelist ?? false
+    exam.value.maxViolations = data.maxViolations ?? 3
+    exam.value.requireAiProctoring = data.requireAiProctoring ?? true
 
     if (data.questions && data.questions.length > 0) {
       questions.value = data.questions.map((q: any) => {
@@ -434,7 +527,8 @@ const loadExistingExam = async () => {
           optB,
           optC,
           optD,
-          correctAnswer: ans
+          correctAnswer: ans,
+          imageUrl: q.imageUrl || ''
         }
       })
     }
@@ -665,6 +759,7 @@ const saveExam = async () => {
   }
   
   isSaving.value = true
+  const clampedMaxViolations = Math.min(20, Math.max(0, Number(exam.value.maxViolations ?? 3)))
   try {
     if (isEditMode.value) {
       const updatePayload: Record<string, any> = {
@@ -676,7 +771,9 @@ const saveExam = async () => {
         lateToleranceMinutes: Number(exam.value.lateToleranceMinutes) >= 0 ? Number(exam.value.lateToleranceMinutes) : 0,
         shuffleQuestions: exam.value.shuffleQuestions,
         shuffleOptions: exam.value.shuffleOptions,
-        requireWhitelist: exam.value.requireWhitelist
+        requireWhitelist: exam.value.requireWhitelist,
+        maxViolations: clampedMaxViolations,
+        requireAiProctoring: exam.value.requireAiProctoring
       }
 
       if (!isQuestionsLocked.value) {
@@ -687,7 +784,8 @@ const saveExam = async () => {
             content: q.content,
             optionsJSON: JSON.stringify(optionsArray.filter(o => o.length > 3)),
             correctAnswer: q.correctAnswer,
-            points: 1
+            points: 1,
+            imageUrl: q.imageUrl || null
           }
         })
       }
@@ -708,7 +806,9 @@ const saveExam = async () => {
       lateToleranceMinutes: Number(exam.value.lateToleranceMinutes) >= 0 ? Number(exam.value.lateToleranceMinutes) : 15,
       shuffleQuestions: exam.value.shuffleQuestions,
       shuffleOptions: exam.value.shuffleOptions,
-      requireWhitelist: exam.value.requireWhitelist
+      requireWhitelist: exam.value.requireWhitelist,
+      maxViolations: clampedMaxViolations,
+      requireAiProctoring: exam.value.requireAiProctoring
     })
     
     const newExamId = examRes.data.id
@@ -720,7 +820,8 @@ const saveExam = async () => {
         content: q.content,
         optionsJSON: JSON.stringify(optionsArray.filter(o => o.length > 3)),
         correctAnswer: q.correctAnswer,
-        points: 1
+        points: 1,
+        imageUrl: q.imageUrl || null
       })
     }
 

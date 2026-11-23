@@ -30,6 +30,8 @@ namespace ProctoringApp.API.Models
         public int LateToleranceMinutes { get; set; } = 15;
         public bool RequireWhitelist { get; set; } = false;
         public bool IsArchived { get; set; } = false;
+        public int MaxViolations { get; set; } = 3; // 0 = không tự động thu bài (chỉ ghi nhận), 1..20 = ngưỡng thu bài
+        public bool RequireAiProctoring { get; set; } = true;
         
         public ICollection<Question> Questions { get; set; } = new List<Question>();
         public ICollection<ExamEnrollment> Enrollments { get; set; } = new List<ExamEnrollment>();

@@ -236,12 +236,32 @@
         </div>
 
         <!-- Compact Notice Box -->
-        <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200/80 flex items-center gap-3 text-xs text-amber-950 font-medium leading-relaxed">
+        <div
+          v-if="requireAiProctoring"
+          class="p-3.5 rounded-xl bg-amber-50 border border-amber-200/80 flex items-center gap-3 text-xs text-amber-950 font-medium leading-relaxed"
+        >
           <svg class="w-5 h-5 text-amber-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
           </svg>
           <div>
-            <strong>Lưu ý:</strong> Hệ thống tự động ghi lại bằng chứng khi phát hiện vi phạm. Vi phạm <strong class="text-red-700 font-bold">quá 3 lần</strong> sẽ tự động đình chỉ và nộp bài.
+            <strong>Lưu ý:</strong> Hệ thống tự động ghi lại bằng chứng khi phát hiện vi phạm.
+            <span v-if="maxViolations > 0">
+              Vi phạm <strong class="text-red-700 font-bold">từ {{ maxViolations }} lần</strong> sẽ tự động đình chỉ và nộp bài.
+            </span>
+            <span v-else>
+              Hệ thống ghi nhận toàn bộ vi phạm vào nhật ký (không tự thu bài).
+            </span>
+          </div>
+        </div>
+        <div
+          v-else
+          class="p-3.5 rounded-xl bg-[var(--color-accent-soft)] border border-[var(--color-accent-border)] flex items-center gap-3 text-xs text-[var(--color-ink)] font-medium leading-relaxed"
+        >
+          <svg class="w-5 h-5 text-[var(--color-accent)] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <div>
+            <strong>Chế độ thi tiêu chuẩn:</strong> Kỳ thi này không yêu cầu bật Camera, Micro hoặc Chia sẻ màn hình giám sát AI. Bạn có thể bắt đầu làm bài ngay sau khi xác nhận nội quy.
           </div>
         </div>
       </div>
@@ -272,13 +292,23 @@
           </div>
 
           <button 
-            v-else 
+            v-else-if="requireAiProctoring"
             @click="goToStep2Checkin" 
             :disabled="!hasAgreedRules"
             class="px-6 py-2 rounded-xl font-bold text-sm text-white transition-all shadow-sm flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             :class="hasAgreedRules ? 'bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] shadow-none' : 'bg-zinc-400'"
           >
             <span>ĐIỂM DANH KHUÔN MẶT →</span>
+          </button>
+
+          <button
+            v-else
+            @click="startExamWithoutProctoring"
+            :disabled="!hasAgreedRules"
+            class="px-6 py-2 rounded-xl font-bold text-sm text-white transition-all shadow-sm flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            :class="hasAgreedRules ? 'bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] shadow-none' : 'bg-zinc-400'"
+          >
+            <span>BẮT ĐẦU LÀM BÀI →</span>
           </button>
         </div>
       </div>
@@ -601,7 +631,7 @@
     </header>
      
     <!-- Lost Fullscreen Urgent Alert Banner (Only shown after student genuinely entered Fullscreen at least once) -->
-    <div v-if="!isFullscreen && isAntiCheatActive && hasEnteredFullscreenOnce" class="bg-rose-600 text-white px-4 py-2.5 flex items-center justify-between text-xs font-bold shrink-0 z-30 shadow-md animate-pulse">
+    <div v-if="requireAiProctoring && !isFullscreen && isAntiCheatActive && hasEnteredFullscreenOnce" class="bg-rose-600 text-white px-4 py-2.5 flex items-center justify-between text-xs font-bold shrink-0 z-30 shadow-md animate-pulse">
       <div class="flex items-center gap-2">
         <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
@@ -614,7 +644,7 @@
     </div>
 
     <!-- Startup Grace Period Alert Bar -->
-    <div v-if="!isAntiCheatActive" class="bg-amber-500 text-white px-4 py-2 flex items-center justify-center text-xs font-semibold shrink-0 gap-2.5 shadow-xs z-30">
+    <div v-if="requireAiProctoring && !isAntiCheatActive" class="bg-amber-500 text-white px-4 py-2 flex items-center justify-center text-xs font-semibold shrink-0 gap-2.5 shadow-xs z-30">
       <span class="w-2 h-2 rounded-full bg-white animate-ping"></span>
       <span>Hệ thống đang ổn định thiết bị và kiểm tra phòng thi... Giám sát AI sẽ bắt đầu ghi nhận sau giây lát.</span>
     </div>
@@ -687,6 +717,14 @@
             <h3 class="font-bold text-base text-zinc-900 leading-relaxed mb-4">
               {{ q.content }}
             </h3>
+            <div v-if="q.imageUrl" class="mb-4">
+              <img
+                :src="resolveMediaUrl(q.imageUrl)"
+                alt="Hình minh họa câu hỏi"
+                @click="zoomedQuestionImage = resolveMediaUrl(q.imageUrl)"
+                class="max-h-72 rounded-xl border border-zinc-200 object-contain bg-zinc-50 p-1.5 cursor-zoom-in"
+              />
+            </div>
 
             <!-- Options List -->
             <div class="space-y-2.5">
@@ -725,14 +763,14 @@
         <aside class="hidden lg:flex lg:col-span-4 h-full flex-col gap-4 overflow-y-auto custom-exam-scrollbar pr-1 select-none">
           
           <!-- 1. AI Proctoring Feed Card -->
-          <div class="bg-white p-4.5 rounded-2xl border border-zinc-200 shadow-2xs shrink-0">
+          <div v-if="requireAiProctoring" class="bg-white p-4.5 rounded-2xl border border-zinc-200 shadow-2xs shrink-0">
             <div class="flex items-center justify-between mb-3">
               <h3 class="font-bold text-xs uppercase tracking-wider text-zinc-700 flex items-center gap-1.5">
                 <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                 Giám sát AI Camera
               </h3>
               <span class="text-xs font-semibold" :class="cheatViolations > 0 ? 'text-rose-600 font-bold' : 'text-zinc-500'">
-                Vi phạm: {{ cheatViolations }}/3
+                {{ maxViolations > 0 ? `Vi phạm: ${cheatViolations}/${maxViolations}` : `Vi phạm: ${cheatViolations}` }}
               </span>
             </div>
 
@@ -759,6 +797,10 @@
               </svg>
               <span>{{ statusMessage }}</span>
             </div>
+          </div>
+
+          <div v-else class="bg-white p-4.5 rounded-2xl border border-zinc-200 shadow-2xs shrink-0 text-xs text-zinc-600 font-medium">
+            Chế độ thi tiêu chuẩn &mdash; Không yêu cầu Camera AI
           </div>
 
           <!-- 2. Question Navigation Palette Grid Card -->
@@ -895,6 +937,25 @@
       </div>
     </div>
 
+    <!-- Question Image Lightbox -->
+    <div
+      v-if="zoomedQuestionImage"
+      class="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4"
+      @click="zoomedQuestionImage = null"
+    >
+      <div class="relative max-w-4xl max-h-[90vh]" @click.stop>
+        <button
+          @click="zoomedQuestionImage = null"
+          type="button"
+          class="absolute -top-3 -right-3 w-8 h-8 rounded-full bg-white text-zinc-900 font-bold shadow-md flex items-center justify-center cursor-pointer"
+          aria-label="Đóng ảnh"
+        >
+          &times;
+        </button>
+        <img :src="zoomedQuestionImage" alt="Phóng to hình minh họa câu hỏi" class="max-h-[85vh] rounded-xl bg-white p-1.5 object-contain" />
+      </div>
+    </div>
+
   </div>
 </template>
 
@@ -903,7 +964,7 @@ import { ref, onMounted, onUnmounted, nextTick, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useToast } from 'vue-toastification'
 import * as faceapi from 'face-api.js'
-import api from '../api/axios'
+import api, { resolveMediaUrl } from '../api/axios'
 import { useAuthStore } from '../stores/auth'
 
 const router = useRouter()
@@ -962,6 +1023,14 @@ const examData = ref<any>(null)
 const questions = ref<any[]>([])
 const answers = ref<{ [key: number]: string }>({})
 const flaggedQuestions = ref<Set<number>>(new Set())
+const zoomedQuestionImage = ref<string | null>(null)
+
+const requireAiProctoring = computed(() => examData.value?.requireAiProctoring !== false)
+const maxViolations = computed(() => {
+  const raw = examData.value?.maxViolations
+  const v = Number(raw)
+  return raw !== undefined && raw !== null && Number.isFinite(v) && v >= 0 ? v : 3
+})
 
 // PRNG Seeded Linear Congruential Generator (LCG)
 function createRng(seed: number) {
@@ -1029,6 +1098,7 @@ const canEnterExamRoom = computed(() => {
 })
 
 const needsFullscreenGate = computed(() => {
+  if (!requireAiProctoring.value) return false
   return hasStarted.value && !isSubmitting.value && !isFullscreen.value && !hasEnteredFullscreenOnce.value
 })
 
@@ -1404,6 +1474,12 @@ const goToStep2Checkin = async () => {
   await startCheckinCamera()
 }
 
+// Bắt đầu ngay khi đề thi không yêu cầu AI Proctoring
+const startExamWithoutProctoring = async () => {
+  if (!hasAgreedRules.value) return
+  await startExamProcess(false)
+}
+
 // Dừng luồng chia sẻ màn hình (dùng khi quay lại bước 1 hoặc hủy)
 const stopScreenShareStream = () => {
   if (screenStream) {
@@ -1670,23 +1746,25 @@ const startExamProcess = async (isResuming = false, checkinSnapshotBase64?: stri
   hasStarted.value = true
   isAntiCheatActive.value = false // Tạm thời khóa Anti-cheat cho tới khi Fullscreen & AI ổn định
 
-  // Dự phòng nếu chưa ở Fullscreen (VD: gọi trực tiếp từ F5 resume)
-  if (!document.fullscreenElement) {
-    try {
-      await document.documentElement.requestFullscreen()
-    } catch (e) {
-      console.warn("Trình duyệt chặn tự động bật Fullscreen (sẽ hiển thị nút kích hoạt an toàn):", e)
+  if (requireAiProctoring.value) {
+    // Dự phòng nếu chưa ở Fullscreen (VD: gọi trực tiếp từ F5 resume)
+    if (!document.fullscreenElement) {
+      try {
+        await document.documentElement.requestFullscreen()
+      } catch (e) {
+        console.warn("Trình duyệt chặn tự động bật Fullscreen (sẽ hiển thị nút kích hoạt an toàn):", e)
+      }
     }
-  }
 
-  const currentlyFs = !!document.fullscreenElement
-  isFullscreen.value = currentlyFs
-  if (currentlyFs) {
-    hasEnteredFullscreenOnce.value = true
-  }
+    const currentlyFs = !!document.fullscreenElement
+    isFullscreen.value = currentlyFs
+    if (currentlyFs) {
+      hasEnteredFullscreenOnce.value = true
+    }
 
-  // Kích hoạt toàn diện bộ lọc phím tắt, chuột phải, clipboard & devtools
-  registerAntiCheatListeners()
+    // Kích hoạt toàn diện bộ lọc phím tắt, chuột phải, clipboard & devtools
+    registerAntiCheatListeners()
+  }
 
   // Nếu không phải là khôi phục phiên cũ thì gọi start kèm ảnh điểm danh
   if (!isResuming) {
@@ -1746,17 +1824,19 @@ const startExamProcess = async (isResuming = false, checkinSnapshotBase64?: stri
 
   await nextTick()
 
-  // Gắn screenStream vào thẻ <video> sau khi DOM phòng thi đã mount để chụp bằng chứng màn hình hoạt động
-  if (screenStream && screenVideoRef.value) {
-    screenVideoRef.value.srcObject = screenStream
-    screenVideoRef.value.play().catch(() => {})
-  }
+  if (requireAiProctoring.value) {
+    // Gắn screenStream vào thẻ <video> sau khi DOM phòng thi đã mount để chụp bằng chứng màn hình hoạt động
+    if (screenStream && screenVideoRef.value) {
+      screenVideoRef.value.srcObject = screenStream
+      screenVideoRef.value.play().catch(() => {})
+    }
 
-  await startAI()
+    await startAI()
 
-  // 4. Grace Period 4 giây: Chỉ hẹn giờ kích hoạt Anti-Cheat nếu thực sự đang ở Toàn màn hình
-  if (document.fullscreenElement) {
-    scheduleAntiCheatActivation()
+    // 4. Grace Period 4 giây: Chỉ hẹn giờ kích hoạt Anti-Cheat nếu thực sự đang ở Toàn màn hình
+    if (document.fullscreenElement) {
+      scheduleAntiCheatActivation()
+    }
   }
 }
 
@@ -2090,7 +2170,7 @@ const detectFaces = () => {
 
 // Ghi nhận vi phạm tập trung, chống phạt chùm
 const recordViolation = (type: string, message: string, force = false, source: 'screen' | 'camera' = 'camera', base64Audio?: string) => {
-  if (!hasStarted.value || !isAntiCheatActive.value || isSubmitting.value) {
+  if (!requireAiProctoring.value || !hasStarted.value || !isAntiCheatActive.value || isSubmitting.value) {
     return
   }
 
@@ -2104,13 +2184,15 @@ const recordViolation = (type: string, message: string, force = false, source: '
   cheatViolations.value++
   logCheating(type, source, base64Audio)
 
-  if (cheatViolations.value >= 3) {
-    toast.error('CẢNH BÁO TỐI ĐA: Bạn đã vi phạm nội quy 3 lần. Hệ thống tự động thu bài!', { timeout: 6000 })
+  const limit = maxViolations.value
+  if (limit > 0 && cheatViolations.value >= limit) {
+    toast.error(`CẢNH BÁO TỐI ĐA: Bạn đã vi phạm nội quy ${limit} lần. Hệ thống tự động thu bài!`, { timeout: 6000 })
     setTimeout(() => {
       submitExam()
     }, 1500)
   } else {
-    toast.warning(`${message} (Vi phạm ${cheatViolations.value}/3)`, { timeout: 4000 })
+    const countLabel = limit > 0 ? `${cheatViolations.value}/${limit}` : `lần ${cheatViolations.value}`
+    toast.warning(`${message} (Vi phạm ${countLabel})`, { timeout: 4000 })
   }
 }
 

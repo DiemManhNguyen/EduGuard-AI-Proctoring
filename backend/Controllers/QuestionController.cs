@@ -14,10 +14,12 @@ namespace ProctoringApp.API.Controllers
     public class QuestionController : ControllerBase
     {
         private readonly ApplicationDbContext _context;
+        private readonly IWebHostEnvironment _env;
 
-        public QuestionController(ApplicationDbContext context)
+        public QuestionController(ApplicationDbContext context, IWebHostEnvironment env)
         {
             _context = context;
+            _env = env;
         }
 
         [HttpPost]
@@ -42,12 +44,48 @@ namespace ProctoringApp.API.Controllers
                 Content = dto.Content,
                 OptionsJSON = dto.OptionsJSON, // Cần truyền dạng chuỗi JSON: "[\"A. 1\",\"B. 2\"]"
                 CorrectAnswer = dto.CorrectAnswer,
-                Points = dto.Points
+                Points = dto.Points,
+                ImageUrl = string.IsNullOrWhiteSpace(dto.ImageUrl) ? null : dto.ImageUrl.Trim()
             };
 
             _context.Questions.Add(question);
             await _context.SaveChangesAsync();
             return Ok(question);
+        }
+
+        [HttpPost("upload-image")]
+        public async Task<IActionResult> UploadQuestionImage(IFormFile? file)
+        {
+            if (file == null || file.Length == 0)
+            {
+                return BadRequest(new { Message = "Vui lòng chọn tệp hình ảnh hợp lệ." });
+            }
+
+            const long maxBytes = 5 * 1024 * 1024;
+            if (file.Length > maxBytes)
+            {
+                return BadRequest(new { Message = "Dung lượng ảnh tối đa là 5MB." });
+            }
+
+            var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
+            var allowedExts = new HashSet<string> { ".jpg", ".jpeg", ".png", ".webp", ".gif" };
+            if (!allowedExts.Contains(ext))
+            {
+                return BadRequest(new { Message = "Chỉ hỗ trợ định dạng ảnh .jpg, .jpeg, .png, .webp hoặc .gif." });
+            }
+
+            var folderPath = Path.Combine(_env.ContentRootPath, "wwwroot", "uploads", "questions");
+            if (!Directory.Exists(folderPath)) Directory.CreateDirectory(folderPath);
+
+            var fileName = $"q_{Guid.NewGuid():N}{ext}";
+            var filePath = Path.Combine(folderPath, fileName);
+
+            await using (var stream = new FileStream(filePath, FileMode.Create))
+            {
+                await file.CopyToAsync(stream);
+            }
+
+            return Ok(new { ImageUrl = $"/uploads/questions/{fileName}" });
         }
     }
 }

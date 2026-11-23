@@ -61,6 +61,8 @@ namespace ProctoringApp.API.Controllers
                     e.ShuffleQuestions,
                     e.ShuffleOptions,
                     e.RequireWhitelist,
+                    e.MaxViolations,
+                    e.RequireAiProctoring,
                     e.IsArchived,
                     e.CreatedById,
                     e.Questions,
@@ -102,6 +104,8 @@ namespace ProctoringApp.API.Controllers
                         e.AccessCode,
                         e.LateToleranceMinutes,
                         e.RequireWhitelist,
+                        e.MaxViolations,
+                        e.RequireAiProctoring,
                         ServerTimeUtc = DateTime.UtcNow,
                         e.Questions,
                         Session = s == null ? null : new
@@ -150,6 +154,8 @@ namespace ProctoringApp.API.Controllers
                     exam.ShuffleOptions,
                     exam.LateToleranceMinutes,
                     exam.RequireWhitelist,
+                    exam.MaxViolations,
+                    exam.RequireAiProctoring,
                     exam.IsArchived,
                     ServerTimeUtc = DateTime.UtcNow,
                     UserAvatarUrl = avatarUrl,
@@ -158,7 +164,8 @@ namespace ProctoringApp.API.Controllers
                         q.Id,
                         q.Content,
                         q.OptionsJSON,
-                        q.Points
+                        q.Points,
+                        q.ImageUrl
                     })
                 };
                 return Ok(studentView);
@@ -185,6 +192,8 @@ namespace ProctoringApp.API.Controllers
                 exam.ShuffleOptions,
                 exam.LateToleranceMinutes,
                 exam.RequireWhitelist,
+                exam.MaxViolations,
+                exam.RequireAiProctoring,
                 exam.IsArchived,
                 exam.CreatedById,
                 SessionCount = sessionCount,
@@ -304,7 +313,9 @@ namespace ProctoringApp.API.Controllers
                 ShuffleQuestions = dto.ShuffleQuestions,
                 ShuffleOptions = dto.ShuffleOptions,
                 LateToleranceMinutes = dto.LateToleranceMinutes >= 0 ? dto.LateToleranceMinutes : 0,
-                RequireWhitelist = dto.RequireWhitelist
+                RequireWhitelist = dto.RequireWhitelist,
+                MaxViolations = Math.Clamp(dto.MaxViolations, 0, 20),
+                RequireAiProctoring = dto.RequireAiProctoring
             };
 
             _context.Exams.Add(exam);
@@ -324,6 +335,7 @@ namespace ProctoringApp.API.Controllers
             public string OptionsJSON { get; set; } = string.Empty;
             public string CorrectAnswer { get; set; } = string.Empty;
             public int Points { get; set; } = 1;
+            public string? ImageUrl { get; set; }
         }
 
         [HttpPut("{id}")]
@@ -354,6 +366,8 @@ namespace ProctoringApp.API.Controllers
             exam.ShuffleQuestions = dto.ShuffleQuestions;
             exam.ShuffleOptions = dto.ShuffleOptions;
             exam.RequireWhitelist = dto.RequireWhitelist;
+            exam.MaxViolations = Math.Clamp(dto.MaxViolations, 0, 20);
+            exam.RequireAiProctoring = dto.RequireAiProctoring;
 
             // Nếu người dùng cập nhật lại danh sách câu hỏi
             if (dto.Questions != null && dto.Questions.Any())
@@ -380,7 +394,8 @@ namespace ProctoringApp.API.Controllers
                         Content = q.Content,
                         OptionsJSON = q.OptionsJSON,
                         CorrectAnswer = q.CorrectAnswer,
-                        Points = q.Points > 0 ? q.Points : 1
+                        Points = q.Points > 0 ? q.Points : 1,
+                        ImageUrl = string.IsNullOrWhiteSpace(q.ImageUrl) ? null : q.ImageUrl.Trim()
                     });
                 }
             }
@@ -631,6 +646,8 @@ namespace ProctoringApp.API.Controllers
                     exam.EndTime,
                     exam.ShuffleQuestions,
                     exam.ShuffleOptions,
+                    exam.MaxViolations,
+                    exam.RequireAiProctoring,
                     TotalQuestions = exam.Questions.Count
                 },
                 Stats = stats,

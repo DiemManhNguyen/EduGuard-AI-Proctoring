@@ -89,6 +89,12 @@ namespace ProctoringApp.API.Migrations
                     b.Property<int>("LateToleranceMinutes")
                         .HasColumnType("int");
 
+                    b.Property<int>("MaxViolations")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("RequireAiProctoring")
+                        .HasColumnType("tinyint(1)");
+
                     b.Property<bool>("RequireWhitelist")
                         .HasColumnType("tinyint(1)");
 
@@ -238,6 +244,10 @@ namespace ProctoringApp.API.Migrations
 
                     b.Property<int>("ExamId")
                         .HasColumnType("int");
+
+                    b.Property<string>("ImageUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
 
                     b.Property<string>("OptionsJSON")
                         .IsRequired()

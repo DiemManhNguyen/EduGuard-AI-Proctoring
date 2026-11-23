@@ -17,5 +17,8 @@ namespace ProctoringApp.API.DTOs.Question
         public string CorrectAnswer { get; set; } = string.Empty;
         
         public int Points { get; set; } = 1;
+
+        [MaxLength(500)]
+        public string? ImageUrl { get; set; }
     }
 }

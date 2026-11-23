@@ -422,7 +422,8 @@ namespace ProctoringApp.API.Controllers
                     CorrectAnswer = canViewAnswers ? sa.Question?.CorrectAnswer : null,
                     SelectedOption = sa.SelectedOption,
                     IsCorrect = canViewAnswers ? (bool?)sa.IsCorrect : null,
-                    Points = sa.Question?.Points
+                    Points = sa.Question?.Points,
+                    ImageUrl = sa.Question?.ImageUrl
                 })
             };
 

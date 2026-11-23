@@ -39,6 +39,7 @@ namespace ProctoringApp.API.Controllers
 
             var session = await _context.ExamSessions
                 .AsNoTracking()
+                .Include(s => s.Exam)
                 .FirstOrDefaultAsync(s => s.Id == dto.ExamSessionId);
 
             if (session == null) return NotFound("Phiên thi không tồn tại.");
@@ -108,12 +109,18 @@ namespace ProctoringApp.API.Controllers
             _context.CheatingLogs.Add(log);
             await _context.SaveChangesAsync();
 
+            var totalViolations = await _context.CheatingLogs.CountAsync(cl => cl.ExamSessionId == dto.ExamSessionId);
+            var maxViolations = session.Exam?.MaxViolations ?? 3;
+
             return Ok(new { 
                 Message = "Đã lưu bằng chứng gian lận", 
                 LogId = log.Id,
                 SnapshotUrl = log.SnapshotUrl,
                 AudioUrl = log.AudioUrl,
-                EvidenceSource = log.EvidenceSource
+                EvidenceSource = log.EvidenceSource,
+                ViolationsCount = totalViolations,
+                MaxViolations = maxViolations,
+                ThresholdReached = maxViolations > 0 && totalViolations >= maxViolations
             });
         }
 
