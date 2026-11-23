@@ -1,18 +1,25 @@
 using System.Text;
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
 using ProctoringApp.API.Data;
 using ProctoringApp.API.Models;
-using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // DB Context
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseMySql(connectionString, new MySqlServerVersion(new Version(8, 0, 2))));
+    options.UseMySql(
+        connectionString,
+        new MySqlServerVersion(new Version(8, 0, 2)),
+        mySqlOptions => mySqlOptions.EnableRetryOnFailure(
+            maxRetryCount: 3,
+            maxRetryDelay: TimeSpan.FromSeconds(5),
+            errorNumbersToAdd: null)));
 
 // JWT Configuration
 var jwtKey = builder.Configuration["Jwt:Key"];
@@ -50,27 +57,45 @@ if (app.Environment.IsDevelopment())
 
 app.UseCors(policy => policy.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader());
 
+var wwwrootPath = Path.Combine(app.Environment.ContentRootPath, "wwwroot");
+Directory.CreateDirectory(wwwrootPath);
+
 var contentTypeProvider = new FileExtensionContentTypeProvider();
 contentTypeProvider.Mappings[".wav"] = "audio/wav";
 contentTypeProvider.Mappings[".webm"] = "audio/webm";
 
 app.UseStaticFiles(new StaticFileOptions
 {
+    FileProvider = new PhysicalFileProvider(wwwrootPath),
     ContentTypeProvider = contentTypeProvider
 }); // Bật tính năng cho phép đọc ảnh & âm thanh từ thư mục wwwroot (có CORS header)
-app.UseHttpsRedirection();
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
 
 // Authentication phải đứng trước Authorization
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+app.MapGet("/health", () => Results.Ok(new { status = "ok", utc = DateTime.UtcNow }));
 
-// Đảm bảo luôn có ít nhất 1 tài khoản Quản trị viên mặc định khi khởi tạo lần đầu
+// Tự động chạy migration (nếu bật) và đảm bảo luôn có ít nhất 1 tài khoản Quản trị viên mặc định
 using (var scope = app.Services.CreateScope())
 {
     try
     {
         var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var autoMigrate = !string.Equals(
+            builder.Configuration["Database:AutoMigrate"],
+            "false",
+            StringComparison.OrdinalIgnoreCase);
+        if (autoMigrate)
+        {
+            await db.Database.MigrateAsync();
+        }
+
         if (!await db.Users.AnyAsync(u => u.Role == "Admin"))
         {
             var adminUsername = builder.Configuration["DefaultAdmin:Username"]?.Trim();
@@ -94,7 +119,7 @@ using (var scope = app.Services.CreateScope())
     }
     catch (Exception ex)
     {
-        app.Logger.LogWarning(ex, "Không thể kiểm tra hoặc khởi tạo tài khoản Admin mặc định.");
+        app.Logger.LogWarning(ex, "Không thể chạy migration hoặc khởi tạo tài khoản Admin mặc định.");
     }
 }
 

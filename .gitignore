@@ -5,6 +5,7 @@ backend/appsettings.Development.json
 backend/wwwroot/snapshots/
 backend/wwwroot/avatars/
 backend/wwwroot/audio_evidence/
+backend/wwwroot/uploads/
 backend/*.db
 backend/*.db-journal
 *.original
