@@ -354,6 +354,9 @@
                         <span class="font-semibold text-[var(--color-ink)] leading-snug" :title="exam.title">
                           {{ exam.title }}
                         </span>
+                        <span v-if="exam.courseClassCode" class="text-[11px] font-medium px-1.5 py-0.5 rounded bg-[var(--color-accent-soft)] text-[var(--color-accent)] border border-[var(--color-accent-border)] whitespace-nowrap" :title="exam.courseClassName">
+                          Lớp {{ exam.courseClassCode }}
+                        </span>
                         <span v-if="exam.requireWhitelist" class="text-[11px] font-medium px-1.5 py-0.5 rounded bg-[var(--color-warn-soft)] text-[var(--color-warn)] border border-[var(--color-warn-border)] whitespace-nowrap">
                           Whitelist
                         </span>

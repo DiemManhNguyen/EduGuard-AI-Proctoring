@@ -147,6 +147,33 @@ namespace ProctoringApp.API.Controllers
                 });
             }
 
+            // 2.5a. Kiểm tra quyền vào ca thi theo Lớp học phần (nếu kỳ thi gắn với lớp học phần)
+            if (exam.CourseClassId.HasValue)
+            {
+                var classUser = await _context.Users.FindAsync(userId);
+                var classUserCodeLower = (classUser?.Username ?? string.Empty).Trim().ToLower();
+                var inCourseClass = await _context.CourseClassMembers.AnyAsync(m =>
+                    m.CourseClassId == exam.CourseClassId.Value &&
+                    (m.UserId == userId || (classUserCodeLower != "" && m.StudentCode.ToLower() == classUserCodeLower)));
+
+                if (!inCourseClass)
+                {
+                    return BadRequest(new
+                    {
+                        Message = "Ca thi này chỉ dành riêng cho sinh viên thuộc lớp học phần được gán!",
+                        Code = "NOT_IN_CLASS",
+                        ServerTimeUtc = now
+                    });
+                }
+
+                var hasEnrollment = await _context.ExamEnrollments.AnyAsync(ee => ee.ExamId == examId && ee.UserId == userId);
+                if (!hasEnrollment)
+                {
+                    _context.ExamEnrollments.Add(new ExamEnrollment { ExamId = examId, UserId = userId });
+                    await _context.SaveChangesAsync();
+                }
+            }
+
             // 2.5. Kiểm tra quyền vào phòng thi theo danh sách Whitelist lớp tín chỉ (nếu kỳ thi kích hoạt)
             if (exam.RequireWhitelist)
             {

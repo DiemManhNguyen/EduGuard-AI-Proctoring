@@ -1775,8 +1775,8 @@ const startExamProcess = async (isResuming = false, checkinSnapshotBase64?: stri
       currentSessionId = res.data.id || res.data.Id
     } catch (err: any) {
       const errData = err.response?.data
-      if (errData?.code === 'NOT_IN_WHITELIST') {
-        toast.error(errData.message || 'Mã sinh viên của bạn không có trong danh sách được cấp phép dự thi ca thi này!')
+      if (errData?.code === 'NOT_IN_CLASS' || errData?.code === 'NOT_IN_WHITELIST') {
+        toast.error(errData.message || 'Bạn không nằm trong danh sách sinh viên được cấp phép dự thi ca thi này!')
         hasStarted.value = false
         removeAntiCheatListeners()
         router.push('/student')

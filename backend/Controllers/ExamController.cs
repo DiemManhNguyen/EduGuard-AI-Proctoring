@@ -34,6 +34,7 @@ namespace ProctoringApp.API.Controllers
                     .Where(e => e.CreatedById == userId)
                     .Include(e => e.Questions)
                     .Include(e => e.Enrollments)
+                    .Include(e => e.CourseClass)
                     .ToListAsync();
 
                 var examIds = exams.Select(e => e.Id).ToList();
@@ -63,6 +64,9 @@ namespace ProctoringApp.API.Controllers
                     e.RequireWhitelist,
                     e.MaxViolations,
                     e.RequireAiProctoring,
+                    e.CourseClassId,
+                    CourseClassCode = e.CourseClass != null ? e.CourseClass.Code : null,
+                    CourseClassName = e.CourseClass != null ? e.CourseClass.Name : null,
                     e.IsArchived,
                     e.CreatedById,
                     e.Questions,
@@ -74,20 +78,33 @@ namespace ProctoringApp.API.Controllers
             }
             else
             {
-                // Học sinh CHỈ thấy những bài đã tham gia (nhập mã PIN)
+                // Học sinh thấy các đề đã tham gia bằng PIN HOẶC được gán qua Lớp học phần của mình
+                var currentStudent = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId);
+                var studentUsernameLower = (currentStudent?.Username ?? string.Empty).Trim().ToLower();
+
+                var studentClassIds = await _context.CourseClassMembers
+                    .Where(m => m.CourseClass != null && !m.CourseClass.IsArchived &&
+                        (m.UserId == userId || (studentUsernameLower != "" && m.StudentCode.ToLower() == studentUsernameLower)))
+                    .Select(m => m.CourseClassId)
+                    .Distinct()
+                    .ToListAsync();
+
                 var enrolledExamIds = await _context.ExamEnrollments
                     .Where(e => e.UserId == userId)
                     .Select(e => e.ExamId)
                     .ToListAsync();
                     
                 var exams = await _context.Exams
-                    .Where(e => enrolledExamIds.Contains(e.Id))
+                    .Where(e => enrolledExamIds.Contains(e.Id) ||
+                                (e.CourseClassId.HasValue && studentClassIds.Contains(e.CourseClassId.Value) && !e.IsArchived))
                     .Include(e => e.Questions)
+                    .Include(e => e.CourseClass)
                     .OrderByDescending(e => e.Id)
                     .ToListAsync();
 
+                var visibleExamIds = exams.Select(e => e.Id).ToList();
                 var sessions = await _context.ExamSessions
-                    .Where(s => enrolledExamIds.Contains(s.ExamId) && s.UserId == userId)
+                    .Where(s => visibleExamIds.Contains(s.ExamId) && s.UserId == userId)
                     .ToListAsync();
 
                 var result = exams.Select(e =>
@@ -106,6 +123,10 @@ namespace ProctoringApp.API.Controllers
                         e.RequireWhitelist,
                         e.MaxViolations,
                         e.RequireAiProctoring,
+                        e.CourseClassId,
+                        CourseClassCode = e.CourseClass != null ? e.CourseClass.Code : null,
+                        CourseClassName = e.CourseClass != null ? e.CourseClass.Name : null,
+                        AssignedViaClass = e.CourseClassId.HasValue && studentClassIds.Contains(e.CourseClassId.Value),
                         ServerTimeUtc = DateTime.UtcNow,
                         e.Questions,
                         Session = s == null ? null : new
@@ -127,18 +148,31 @@ namespace ProctoringApp.API.Controllers
         public async Task<IActionResult> GetExam(int id)
         {
             var role = User.FindFirstValue(ClaimTypes.Role);
-            var exam = await _context.Exams.Include(e => e.Questions).FirstOrDefaultAsync(e => e.Id == id);
+            var exam = await _context.Exams
+                .Include(e => e.Questions)
+                .Include(e => e.CourseClass)
+                .FirstOrDefaultAsync(e => e.Id == id);
             if (exam == null) return NotFound();
 
             // Nếu là Thí sinh: Bảo mật đề thi, KHÔNG trả về đáp án đúng (CorrectAnswer) trong JSON để chống F12
             if (role == "Student")
             {
                 var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
-                string? avatarUrl = null;
-                if (int.TryParse(userIdStr, out int uid))
+                if (!int.TryParse(userIdStr, out int uid)) return Unauthorized();
+
+                var u = await _context.Users.FindAsync(uid);
+                var avatarUrl = u?.AvatarUrl;
+
+                if (exam.CourseClassId.HasValue)
                 {
-                    var u = await _context.Users.FindAsync(uid);
-                    avatarUrl = u?.AvatarUrl;
+                    var uCodeLower = (u?.Username ?? string.Empty).Trim().ToLower();
+                    var inClass = await _context.CourseClassMembers.AnyAsync(m =>
+                        m.CourseClassId == exam.CourseClassId.Value &&
+                        (m.UserId == uid || (uCodeLower != "" && m.StudentCode.ToLower() == uCodeLower)));
+                    if (!inClass)
+                    {
+                        return Forbid();
+                    }
                 }
 
                 var studentView = new
@@ -156,6 +190,9 @@ namespace ProctoringApp.API.Controllers
                     exam.RequireWhitelist,
                     exam.MaxViolations,
                     exam.RequireAiProctoring,
+                    exam.CourseClassId,
+                    CourseClassCode = exam.CourseClass?.Code,
+                    CourseClassName = exam.CourseClass?.Name,
                     exam.IsArchived,
                     ServerTimeUtc = DateTime.UtcNow,
                     UserAvatarUrl = avatarUrl,
@@ -194,6 +231,9 @@ namespace ProctoringApp.API.Controllers
                 exam.RequireWhitelist,
                 exam.MaxViolations,
                 exam.RequireAiProctoring,
+                exam.CourseClassId,
+                CourseClassCode = exam.CourseClass?.Code,
+                CourseClassName = exam.CourseClass?.Name,
                 exam.IsArchived,
                 exam.CreatedById,
                 SessionCount = sessionCount,
@@ -219,6 +259,25 @@ namespace ProctoringApp.API.Controllers
             if (exam.IsArchived)
             {
                 return BadRequest(new { Message = "Ca thi này đã được Giảng viên đóng và lưu trữ. Không thể tham gia thi nữa!" });
+            }
+
+            // Kiểm tra quyền vào lớp học phần nếu ca thi gắn với một lớp cố định
+            if (exam.CourseClassId.HasValue)
+            {
+                var joinUser = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId);
+                var joinCodeLower = (joinUser?.Username ?? string.Empty).Trim().ToLower();
+                var isClassMember = await _context.CourseClassMembers.AnyAsync(m =>
+                    m.CourseClassId == exam.CourseClassId.Value &&
+                    (m.UserId == userId || (joinCodeLower != "" && m.StudentCode.ToLower() == joinCodeLower)));
+
+                if (!isClassMember)
+                {
+                    return BadRequest(new
+                    {
+                        Message = "Ca thi này chỉ dành riêng cho sinh viên thuộc lớp học phần được gán. Bạn không thuộc danh sách lớp này!",
+                        Code = "NOT_IN_CLASS"
+                    });
+                }
             }
 
             // Kiểm tra Whitelist nếu ca thi yêu cầu danh sách lớp cố định
@@ -292,7 +351,21 @@ namespace ProctoringApp.API.Controllers
         public async Task<IActionResult> CreateExam(CreateExamDto dto)
         {
             var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var role = User.FindFirstValue(ClaimTypes.Role) ?? string.Empty;
             if (!int.TryParse(userIdStr, out int userId)) return Unauthorized();
+
+            if (dto.CourseClassId.HasValue)
+            {
+                var targetClass = await _context.CourseClasses.AsNoTracking().FirstOrDefaultAsync(c => c.Id == dto.CourseClassId.Value);
+                if (targetClass == null)
+                {
+                    return BadRequest(new { Message = "Lớp học phần được chọn không tồn tại." });
+                }
+                if (role != "Admin" && targetClass.TeacherId != userId)
+                {
+                    return Forbid();
+                }
+            }
 
             // Random mã PIN 6 số duy nhất
             string accessCode;
@@ -315,7 +388,8 @@ namespace ProctoringApp.API.Controllers
                 LateToleranceMinutes = dto.LateToleranceMinutes >= 0 ? dto.LateToleranceMinutes : 0,
                 RequireWhitelist = dto.RequireWhitelist,
                 MaxViolations = Math.Clamp(dto.MaxViolations, 0, 20),
-                RequireAiProctoring = dto.RequireAiProctoring
+                RequireAiProctoring = dto.RequireAiProctoring,
+                CourseClassId = dto.CourseClassId
             };
 
             _context.Exams.Add(exam);
@@ -357,6 +431,19 @@ namespace ProctoringApp.API.Controllers
                 return Forbid();
             }
 
+            if (dto.CourseClassId.HasValue)
+            {
+                var targetClass = await _context.CourseClasses.AsNoTracking().FirstOrDefaultAsync(c => c.Id == dto.CourseClassId.Value);
+                if (targetClass == null)
+                {
+                    return BadRequest(new { Message = "Lớp học phần được chọn không tồn tại." });
+                }
+                if (role != "Admin" && targetClass.TeacherId != userId)
+                {
+                    return Forbid();
+                }
+            }
+
             exam.Title = dto.Title;
             exam.Description = dto.Description;
             exam.StartTime = dto.StartTime;
@@ -368,6 +455,7 @@ namespace ProctoringApp.API.Controllers
             exam.RequireWhitelist = dto.RequireWhitelist;
             exam.MaxViolations = Math.Clamp(dto.MaxViolations, 0, 20);
             exam.RequireAiProctoring = dto.RequireAiProctoring;
+            exam.CourseClassId = dto.CourseClassId;
 
             // Nếu người dùng cập nhật lại danh sách câu hỏi
             if (dto.Questions != null && dto.Questions.Any())
@@ -567,6 +655,7 @@ namespace ProctoringApp.API.Controllers
 
             var exam = await _context.Exams
                 .Include(e => e.Questions)
+                .Include(e => e.CourseClass)
                 .FirstOrDefaultAsync(e => e.Id == id && (role == "Admin" || e.CreatedById == userId));
             if (exam == null) return NotFound(new { Message = "Kỳ thi không tồn tại hoặc bạn không có quyền xem." });
 
@@ -582,7 +671,39 @@ namespace ProctoringApp.API.Controllers
                 .Include(s => s.CheatingLogs)
                 .ToListAsync();
 
-            var enrolledUsers = enrollments.Select(ee => ee.User).Where(u => u != null).Distinct().ToList();
+            var candidateUsers = new List<User>();
+            candidateUsers.AddRange(enrollments.Select(ee => ee.User).Where(u => u != null)!);
+            candidateUsers.AddRange(sessions.Select(s => s.User).Where(u => u != null)!);
+
+            if (exam.CourseClassId.HasValue)
+            {
+                var classMembers = await _context.CourseClassMembers
+                    .Where(m => m.CourseClassId == exam.CourseClassId.Value)
+                    .Include(m => m.User)
+                    .ToListAsync();
+
+                candidateUsers.AddRange(classMembers.Where(m => m.User != null).Select(m => m.User!));
+
+                var unlinkedCodes = classMembers
+                    .Where(m => m.User == null && !string.IsNullOrWhiteSpace(m.StudentCode))
+                    .Select(m => m.StudentCode.Trim().ToLower())
+                    .Distinct()
+                    .ToList();
+
+                if (unlinkedCodes.Count > 0)
+                {
+                    var matchedClassUsers = await _context.Users
+                        .AsNoTracking()
+                        .Where(u => unlinkedCodes.Contains(u.Username.ToLower()))
+                        .ToListAsync();
+                    candidateUsers.AddRange(matchedClassUsers);
+                }
+            }
+
+            var enrolledUsers = candidateUsers
+                .GroupBy(u => u.Id)
+                .Select(g => g.First())
+                .ToList();
 
             var students = enrolledUsers.Select(user =>
             {

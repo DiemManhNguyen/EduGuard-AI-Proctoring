@@ -126,6 +126,22 @@
           </div>
         </label>
 
+        <div>
+          <label class="block text-xs font-semibold text-[var(--color-ink-2)] mb-1.5">Lớp học phần áp dụng (tùy chọn)</label>
+          <select
+            v-model="exam.courseClassId"
+            class="w-full border border-[var(--color-rule-2)] p-2.5 rounded-lg text-xs focus:outline-none focus:border-[var(--color-accent)] transition-colors font-medium text-[var(--color-ink)] bg-[var(--color-paper)] focus:bg-[var(--color-paper-card)] cursor-pointer"
+          >
+            <option :value="null">Không gắn lớp cố định (Dùng mã PIN / Whitelist riêng)</option>
+            <option v-for="cls in courseClasses" :key="cls.id" :value="cls.id">
+              {{ cls.code }} &mdash; {{ cls.name }}{{ cls.semester ? ` (${cls.semester})` : '' }}
+            </option>
+          </select>
+          <p class="text-[11px] text-[var(--color-muted)] mt-1">
+            Nếu chọn lớp, mọi sinh viên thuộc lớp đó tự động thấy đề thi mà không cần nhập Whitelist lại.
+          </p>
+        </div>
+
         <label class="flex items-start gap-3 p-3.5 rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper)] hover:border-[var(--color-rule-2)] cursor-pointer transition-colors sm:col-span-2">
           <input type="checkbox" v-model="exam.requireWhitelist" class="mt-0.5 w-4 h-4 accent-[var(--color-accent)] rounded cursor-pointer">
           <div>
@@ -385,6 +401,7 @@ const isSaving = ref(false)
 const isLoadingExam = ref(false)
 const sessionCount = ref(0)
 const uploadingQuestionIndex = ref<number | null>(null)
+const courseClasses = ref<any[]>([])
 
 const editId = computed(() => {
   const q = route.query.edit
@@ -413,7 +430,8 @@ const exam = ref({
   shuffleOptions: true,
   requireWhitelist: false,
   maxViolations: 3,
-  requireAiProctoring: true
+  requireAiProctoring: true,
+  courseClassId: null as number | null
 })
 
 interface QuestionForm {
@@ -483,6 +501,7 @@ const loadExistingExam = async () => {
     exam.value.requireWhitelist = data.requireWhitelist ?? false
     exam.value.maxViolations = data.maxViolations ?? 3
     exam.value.requireAiProctoring = data.requireAiProctoring ?? true
+    exam.value.courseClassId = data.courseClassId ?? null
 
     if (data.questions && data.questions.length > 0) {
       questions.value = data.questions.map((q: any) => {
@@ -542,9 +561,24 @@ const loadExistingExam = async () => {
   }
 }
 
-onMounted(() => {
+const fetchCourseClasses = async () => {
+  try {
+    const res = await api.get('/CourseClass')
+    courseClasses.value = (res.data || []).filter((c: any) => !c.isArchived)
+  } catch {
+    courseClasses.value = []
+  }
+}
+
+onMounted(async () => {
+  await fetchCourseClasses()
   if (isEditMode.value) {
     loadExistingExam()
+  } else if (route.query.classId) {
+    const cid = Number(route.query.classId)
+    if (!isNaN(cid) && cid > 0) {
+      exam.value.courseClassId = cid
+    }
   }
 })
 
@@ -773,7 +807,8 @@ const saveExam = async () => {
         shuffleOptions: exam.value.shuffleOptions,
         requireWhitelist: exam.value.requireWhitelist,
         maxViolations: clampedMaxViolations,
-        requireAiProctoring: exam.value.requireAiProctoring
+        requireAiProctoring: exam.value.requireAiProctoring,
+        courseClassId: exam.value.courseClassId || null
       }
 
       if (!isQuestionsLocked.value) {
@@ -808,7 +843,8 @@ const saveExam = async () => {
       shuffleOptions: exam.value.shuffleOptions,
       requireWhitelist: exam.value.requireWhitelist,
       maxViolations: clampedMaxViolations,
-      requireAiProctoring: exam.value.requireAiProctoring
+      requireAiProctoring: exam.value.requireAiProctoring,
+      courseClassId: exam.value.courseClassId || null
     })
     
     const newExamId = examRes.data.id

@@ -60,6 +60,57 @@
         </div>
       </section>
 
+      <!-- Lớp học phần của tôi & Tham gia bằng mã lớp -->
+      <section class="dossier-sheet rounded-xl p-5 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-semibold text-[var(--color-ink)]">
+              Lớp học phần của tôi (<span class="num">{{ myClasses.length }}</span>)
+            </h2>
+            <p class="text-xs text-[var(--color-muted)] mt-0.5">
+              Các đề thi được giảng viên giao cho lớp học phần sẽ tự động hiển thị ở danh sách bên dưới.
+            </p>
+          </div>
+
+          <form @submit.prevent="joinClassByCode" class="flex items-center gap-2 shrink-0">
+            <input
+              v-model="joinClassCode"
+              type="text"
+              maxlength="20"
+              aria-label="Mã lớp học phần"
+              placeholder="Nhập mã lớp (VD: A9B2K7)"
+              class="w-48 px-3 py-1.5 rounded-lg text-xs font-mono bg-[var(--color-paper)] border border-[var(--color-rule-2)] text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-accent)] uppercase"
+            >
+            <button
+              type="submit"
+              :disabled="isJoiningClass || !joinClassCode.trim()"
+              class="dossier-btn-secondary px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer disabled:opacity-50 whitespace-nowrap"
+            >
+              {{ isJoiningClass ? 'Đang tham gia...' : 'Tham gia lớp' }}
+            </button>
+          </form>
+        </div>
+
+        <div v-if="myClasses.length > 0" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div
+            v-for="cls in myClasses"
+            :key="cls.id"
+            class="p-3.5 rounded-lg bg-[var(--color-paper)] border border-[var(--color-rule)] space-y-1"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-[var(--color-accent-soft)] text-[var(--color-accent)] border border-[var(--color-accent-border)]">
+                {{ cls.code }}
+              </span>
+              <span class="text-[11px] text-[var(--color-muted)] num">{{ cls.examsCount }} đề thi</span>
+            </div>
+            <p class="text-xs font-semibold text-[var(--color-ink)] line-clamp-1 pt-0.5">{{ cls.name }}</p>
+            <p class="text-[11px] text-[var(--color-muted)] truncate">
+              GV: {{ cls.teacherName || 'Giảng viên phụ trách' }}
+            </p>
+          </div>
+        </div>
+      </section>
+
       <!-- Search & Coral Groove Filter Tabs -->
       <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
         <div class="dossier-groove p-1 rounded-lg flex items-center gap-1 overflow-x-auto" role="tablist" aria-label="Bộ lọc trạng thái bài thi">
@@ -130,12 +181,21 @@
           class="dossier-sheet rounded-xl p-5 transition-colors duration-150 flex flex-col justify-between hover:border-[var(--color-rule-2)]"
         >
           <div>
-            <!-- Header Card: PIN & Status Badge -->
+            <!-- Header Card: PIN, Class Badge & Status Badge -->
             <div class="flex items-start justify-between gap-2.5 mb-3">
-              <span class="inline-flex items-center gap-1.5 text-xs bg-[var(--color-paper-2)] border border-[var(--color-rule)] text-[var(--color-ink-2)] px-2.5 py-1 rounded-md">
-                <span>Mã phòng</span>
-                <span class="num font-semibold text-[var(--color-ink)]">{{ exam.accessCode }}</span>
-              </span>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="inline-flex items-center gap-1.5 text-xs bg-[var(--color-paper-2)] border border-[var(--color-rule)] text-[var(--color-ink-2)] px-2.5 py-1 rounded-md">
+                  <span>Mã phòng</span>
+                  <span class="num font-semibold text-[var(--color-ink)]">{{ exam.accessCode }}</span>
+                </span>
+                <span
+                  v-if="exam.courseClassCode"
+                  class="text-[11px] font-medium px-2 py-1 rounded-md bg-[var(--color-accent-soft)] text-[var(--color-accent)] border border-[var(--color-accent-border)]"
+                  :title="exam.courseClassName"
+                >
+                  Lớp {{ exam.courseClassCode }}
+                </span>
+              </div>
 
               <span
                 class="border text-xs px-2.5 py-0.5 rounded-md font-medium"
@@ -251,9 +311,9 @@
               Bắt đầu làm bài
             </router-link>
 
-            <!-- Rời phòng thi (Chỉ cho phép khi chưa phát sinh phiên làm bài) -->
+            <!-- Rời phòng thi (Chỉ cho phép khi chưa phát sinh phiên làm bài và không gán cứng qua lớp) -->
             <button
-              v-if="!exam.session"
+              v-if="!exam.session && !exam.assignedViaClass"
               @click="leaveExam(exam)"
               type="button"
               class="w-full text-center text-[var(--color-muted)] hover:text-[var(--color-bad)] font-medium text-xs py-1 transition-colors duration-150 cursor-pointer"
@@ -278,6 +338,9 @@ const auth = useAuthStore()
 const toast = useToast()
 
 const exams = ref<any[]>([])
+const myClasses = ref<any[]>([])
+const joinClassCode = ref('')
+const isJoiningClass = ref(false)
 const accessCode = ref('')
 const searchQuery = ref('')
 const activeFilter = ref<'all' | 'pending' | 'submitted'>('all')
@@ -338,12 +401,32 @@ const getExamScheduleStatus = (exam: any) => {
 const fetchExams = async () => {
   isFetching.value = true
   try {
-    const res = await api.get('/Exam')
-    exams.value = res.data
+    const [examsRes, classesRes] = await Promise.all([
+      api.get('/Exam'),
+      api.get('/CourseClass').catch(() => ({ data: [] }))
+    ])
+    exams.value = examsRes.data
+    myClasses.value = classesRes.data || []
   } catch {
     toast.error('Lỗi tải danh sách kỳ thi')
   } finally {
     isFetching.value = false
+  }
+}
+
+const joinClassByCode = async () => {
+  const code = joinClassCode.value.trim()
+  if (!code) return
+  isJoiningClass.value = true
+  try {
+    const res = await api.post('/CourseClass/join', { joinCode: code })
+    joinClassCode.value = ''
+    toast.success(res.data?.message || 'Đã tham gia lớp học phần!')
+    await fetchExams()
+  } catch (err: any) {
+    toast.error(err.response?.data?.message || 'Mã lớp học phần không chính xác hoặc đã lưu trữ.')
+  } finally {
+    isJoiningClass.value = false
   }
 }
 

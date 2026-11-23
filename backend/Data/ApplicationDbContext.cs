@@ -15,6 +15,8 @@ namespace ProctoringApp.API.Data
         public DbSet<ExamEnrollment> ExamEnrollments { get; set; }
         public DbSet<StudentAnswer> StudentAnswers { get; set; }
         public DbSet<ExamWhitelist> ExamWhitelists { get; set; }
+        public DbSet<CourseClass> CourseClasses { get; set; }
+        public DbSet<CourseClassMember> CourseClassMembers { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -67,6 +69,30 @@ namespace ProctoringApp.API.Data
                 .WithMany(e => e.Whitelists)
                 .HasForeignKey(ew => ew.ExamId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<CourseClass>()
+                .HasOne(cc => cc.Teacher)
+                .WithMany()
+                .HasForeignKey(cc => cc.TeacherId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<CourseClassMember>()
+                .HasOne(cm => cm.CourseClass)
+                .WithMany(cc => cc.Members)
+                .HasForeignKey(cm => cm.CourseClassId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<CourseClassMember>()
+                .HasOne(cm => cm.User)
+                .WithMany()
+                .HasForeignKey(cm => cm.UserId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            modelBuilder.Entity<Exam>()
+                .HasOne(e => e.CourseClass)
+                .WithMany(cc => cc.Exams)
+                .HasForeignKey(e => e.CourseClassId)
+                .OnDelete(DeleteBehavior.SetNull);
         }
     }
 }

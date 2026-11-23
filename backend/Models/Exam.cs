@@ -32,6 +32,9 @@ namespace ProctoringApp.API.Models
         public bool IsArchived { get; set; } = false;
         public int MaxViolations { get; set; } = 3; // 0 = không tự động thu bài (chỉ ghi nhận), 1..20 = ngưỡng thu bài
         public bool RequireAiProctoring { get; set; } = true;
+
+        public int? CourseClassId { get; set; }
+        public CourseClass? CourseClass { get; set; }
         
         public ICollection<Question> Questions { get; set; } = new List<Question>();
         public ICollection<ExamEnrollment> Enrollments { get; set; } = new List<ExamEnrollment>();

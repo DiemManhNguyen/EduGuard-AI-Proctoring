@@ -168,6 +168,23 @@
             <div class="sidebar-section-rule absolute inset-x-2 h-px bg-[var(--color-graphite-border)]"></div>
           </div>
 
+          <!-- 3.5 Lớp học phần -->
+          <router-link 
+            to="/teacher/classes" 
+            class="flex items-center h-10 w-full pl-[14px] pr-3 rounded-xl transition-colors duration-150 font-medium text-sm"
+            :class="route.path === '/teacher/classes' 
+              ? 'bg-[var(--color-graphite-2)] text-white font-semibold border border-[var(--color-graphite-border)]' 
+              : 'text-[var(--color-graphite-muted)] hover:bg-[var(--color-graphite-2)] hover:text-white active:bg-[var(--color-graphite-border)] border border-transparent'"
+            title="Lớp học phần"
+          >
+            <!-- GraduationCap / BookOpen Icon -->
+            <svg aria-hidden="true" class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+              <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+            </svg>
+            <span class="sidebar-label ml-3 truncate">Lớp học phần</span>
+          </router-link>
+
           <!-- 4. Tạo đề thi mới -->
           <router-link 
             to="/teacher/create-exam" 

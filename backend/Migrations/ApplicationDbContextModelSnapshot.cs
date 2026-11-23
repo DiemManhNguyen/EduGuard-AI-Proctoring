@@ -58,6 +58,89 @@ namespace ProctoringApp.API.Migrations
                     b.ToTable("CheatingLogs");
                 });
 
+            modelBuilder.Entity("ProctoringApp.API.Models.CourseClass", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<bool>("IsArchived")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("JoinCode")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("varchar(150)");
+
+                    b.Property<string>("Semester")
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<int>("TeacherId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TeacherId");
+
+                    b.ToTable("CourseClasses");
+                });
+
+            modelBuilder.Entity("ProctoringApp.API.Models.CourseClassMember", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("AddedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("CourseClassId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<string>("StudentCode")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<int?>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CourseClassId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("CourseClassMembers");
+                });
+
             modelBuilder.Entity("ProctoringApp.API.Models.Exam", b =>
                 {
                     b.Property<int>("Id")
@@ -70,6 +153,9 @@ namespace ProctoringApp.API.Migrations
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("varchar(20)");
+
+                    b.Property<int?>("CourseClassId")
+                        .HasColumnType("int");
 
                     b.Property<int>("CreatedById")
                         .HasColumnType("int");
@@ -113,6 +199,8 @@ namespace ProctoringApp.API.Migrations
                         .HasColumnType("varchar(255)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CourseClassId");
 
                     b.HasIndex("CreatedById");
 
@@ -344,13 +432,49 @@ namespace ProctoringApp.API.Migrations
                     b.Navigation("ExamSession");
                 });
 
+            modelBuilder.Entity("ProctoringApp.API.Models.CourseClass", b =>
+                {
+                    b.HasOne("ProctoringApp.API.Models.User", "Teacher")
+                        .WithMany()
+                        .HasForeignKey("TeacherId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Teacher");
+                });
+
+            modelBuilder.Entity("ProctoringApp.API.Models.CourseClassMember", b =>
+                {
+                    b.HasOne("ProctoringApp.API.Models.CourseClass", "CourseClass")
+                        .WithMany("Members")
+                        .HasForeignKey("CourseClassId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ProctoringApp.API.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("CourseClass");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("ProctoringApp.API.Models.Exam", b =>
                 {
+                    b.HasOne("ProctoringApp.API.Models.CourseClass", "CourseClass")
+                        .WithMany("Exams")
+                        .HasForeignKey("CourseClassId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("ProctoringApp.API.Models.User", "CreatedBy")
                         .WithMany()
                         .HasForeignKey("CreatedById")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("CourseClass");
 
                     b.Navigation("CreatedBy");
                 });
@@ -432,6 +556,13 @@ namespace ProctoringApp.API.Migrations
                     b.Navigation("ExamSession");
 
                     b.Navigation("Question");
+                });
+
+            modelBuilder.Entity("ProctoringApp.API.Models.CourseClass", b =>
+                {
+                    b.Navigation("Exams");
+
+                    b.Navigation("Members");
                 });
 
             modelBuilder.Entity("ProctoringApp.API.Models.Exam", b =>

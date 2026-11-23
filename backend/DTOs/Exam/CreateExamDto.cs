@@ -22,5 +22,6 @@ namespace ProctoringApp.API.DTOs.Exam
         public bool RequireWhitelist { get; set; } = false;
         public int MaxViolations { get; set; } = 3;
         public bool RequireAiProctoring { get; set; } = true;
+        public int? CourseClassId { get; set; }
     }
 }
