@@ -985,6 +985,7 @@ import { useToast } from 'vue-toastification'
 import * as faceapi from 'face-api.js'
 import api, { resolveMediaUrl } from '../api/axios'
 import { useAuthStore } from '../stores/auth'
+import { initEyeGazeTracker, analyzeEyeGaze, disposeEyeGazeTracker } from '../services/eyeGazeTracker'
 
 const router = useRouter()
 const route = useRoute()
@@ -1153,6 +1154,8 @@ let consecutiveNoFaceCount = 0      // Cần >= 4s liên tục mất mặt mới
 let consecutiveMultiFaceCount = 0   // Cần >= 3s liên tục nhiều người mới log
 let consecutiveLoudCount = 0        // Cần >= 2 chu kỳ âm thanh lớn mới log
 let consecutiveTurnHeadCount = 0    // Cần >= 3s liên tục quay đầu nghe nhắc bài mới log
+let consecutiveEyeGazeCount = 0     // Cần >= 4s liên tục liếc mắt mới log
+let lastEyeGazeDirection: 'center' | 'left' | 'right' | 'down' = 'center'
 let faceDetectionInterval: any = null
 let lastIdentityCheckAt = 0
 let consecutiveIdentityMismatchCount = 0
@@ -2138,6 +2141,9 @@ const detectFaces = () => {
   lastIdentityCheckAt = Date.now()
   consecutiveIdentityMismatchCount = 0
   isCheckingIdentity = false
+  consecutiveEyeGazeCount = 0
+  lastEyeGazeDirection = 'center'
+  void initEyeGazeTracker()
 
   faceDetectionInterval = setInterval(async () => {
     if (!videoRef.value || !canvasRef.value || isSubmitting.value || !hasStarted.value) return
@@ -2157,6 +2163,8 @@ const detectFaces = () => {
       consecutiveNoFaceCount++
       consecutiveMultiFaceCount = 0
       consecutiveTurnHeadCount = 0
+      consecutiveEyeGazeCount = 0
+      lastEyeGazeDirection = 'center'
       isCheating.value = true
       statusMessage.value = `⚠️ Không phát hiện khuôn mặt (${consecutiveNoFaceCount}/4s)`
 
@@ -2172,6 +2180,8 @@ const detectFaces = () => {
       consecutiveMultiFaceCount++
       consecutiveNoFaceCount = 0
       consecutiveTurnHeadCount = 0
+      consecutiveEyeGazeCount = 0
+      lastEyeGazeDirection = 'center'
       isCheating.value = true
       statusMessage.value = `⚠️ Phát hiện nhiều người (${consecutiveMultiFaceCount}/3s)`
 
@@ -2182,7 +2192,7 @@ const detectFaces = () => {
         consecutiveMultiFaceCount = 0
       }
     } 
-    // C. Đúng 1 khuôn mặt: Kiểm tra góc quay đầu (Head Pose Yaw Tracking)
+    // C. Đúng 1 khuôn mặt: Kiểm tra góc quay đầu (Head Pose Yaw Tracking) & hướng liếc mắt (Eye Gaze)
     else {
       consecutiveNoFaceCount = 0
       consecutiveMultiFaceCount = 0
@@ -2205,6 +2215,8 @@ const detectFaces = () => {
             if (ratio < 0.35 || ratio > 0.65) {
               isTurningHead = true
               consecutiveTurnHeadCount++
+              consecutiveEyeGazeCount = 0
+              lastEyeGazeDirection = 'center'
               const dir = ratio < 0.35 ? 'phải' : 'trái'
               isCheating.value = true
               statusMessage.value = `⚠️ Quay đầu sang ${dir} (${consecutiveTurnHeadCount}/3s)`
@@ -2227,8 +2239,52 @@ const detectFaces = () => {
 
       if (!isTurningHead) {
         consecutiveTurnHeadCount = 0
-        isCheating.value = false
-        statusMessage.value = 'Hệ thống AI giám sát bình thường'
+
+        const gaze = analyzeEyeGaze(videoRef.value, performance.now())
+        if (gaze && !gaze.isBlinking && gaze.direction !== 'center') {
+          if (gaze.direction === lastEyeGazeDirection) {
+            consecutiveEyeGazeCount++
+          } else {
+            lastEyeGazeDirection = gaze.direction
+            consecutiveEyeGazeCount = 1
+          }
+
+          isCheating.value = true
+          if (gaze.direction === 'down') {
+            statusMessage.value = `⚠️ Nhìn xuống dưới (${consecutiveEyeGazeCount}/4s)`
+          } else {
+            const dirText = gaze.direction === 'left' ? 'trái' : 'phải'
+            statusMessage.value = `⚠️ Liếc mắt sang ${dirText} (${consecutiveEyeGazeCount}/4s)`
+          }
+
+          if (consecutiveEyeGazeCount >= 4) {
+            if (isAntiCheatActive.value) {
+              if (gaze.direction === 'down') {
+                recordViolation(
+                  'Liếc mắt nhìn xuống dưới (>4s nghi vấn xem tài liệu/điện thoại)',
+                  'CẢNH BÁO: Vui lòng không nhìn xuống bàn hoặc thiết bị khác trong khi làm bài!',
+                  false,
+                  'camera'
+                )
+              } else {
+                const dirText = gaze.direction === 'left' ? 'trái' : 'phải'
+                recordViolation(
+                  `Liếc mắt sang ${dirText} (>4s nghi vấn nhìn tài liệu)`,
+                  `CẢNH BÁO: Vui lòng nhìn thẳng vào màn hình, không liếc mắt sang ${dirText}!`,
+                  false,
+                  'camera'
+                )
+              }
+            }
+            consecutiveEyeGazeCount = 0
+            lastEyeGazeDirection = 'center'
+          }
+        } else {
+          consecutiveEyeGazeCount = 0
+          lastEyeGazeDirection = 'center'
+          isCheating.value = false
+          statusMessage.value = 'Hệ thống AI giám sát bình thường'
+        }
 
         // Đối soát lại danh tính định kỳ mỗi 45 giây giữa giờ thi (chống đổi người sau điểm danh)
         if (avatarDescriptor.value && isAntiCheatActive.value && !isCheckingIdentity && Date.now() - lastIdentityCheckAt >= 45000) {
@@ -2508,6 +2564,7 @@ const stopAllExamRuntimes = () => {
   clearInterval(heartbeatInterval)
   heartbeatInterval = null
   clearInterval(faceDetectionInterval)
+  disposeEyeGazeTracker()
   clearInterval(audioInterval)
   clearTimeout(autoSaveDebounceTimer)
   if (audioContext && audioContext.state !== 'closed') {
