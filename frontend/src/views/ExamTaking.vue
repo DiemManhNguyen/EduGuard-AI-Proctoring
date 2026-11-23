@@ -356,12 +356,12 @@
 
             <!-- Status Indicator Overlay Badge -->
             <div class="absolute bottom-3 inset-x-3 py-2 px-3 rounded-xl text-center text-xs font-bold backdrop-blur-md transition-all flex items-center justify-center gap-2 shadow-sm"
-                 :class="faceMatchStatus === 'matched' ? 'bg-emerald-600/95 text-white' : (faceMatchStatus === 'mismatched' ? 'bg-rose-600/95 text-white animate-pulse' : (checkinFaceCount > 1 ? 'bg-rose-600/90 text-white animate-pulse' : (checkinFaceCount === 1 ? 'bg-amber-600/90 text-white' : 'bg-zinc-900/80 text-zinc-200')))">
+                 :class="faceMatchStatus === 'matched' ? 'bg-emerald-600/95 text-white' : (faceMatchStatus === 'mismatched' || faceMatchStatus === 'invalid_reference' ? 'bg-rose-600/95 text-white animate-pulse' : (checkinFaceCount > 1 ? 'bg-rose-600/90 text-white animate-pulse' : (checkinFaceCount === 1 ? 'bg-amber-600/90 text-white' : 'bg-zinc-900/80 text-zinc-200')))">
               
               <svg v-if="faceMatchStatus === 'matched'" class="w-4 h-4 text-emerald-200 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
               </svg>
-              <svg v-else-if="faceMatchStatus === 'mismatched' || checkinFaceCount > 1" class="w-4 h-4 text-rose-200 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg v-else-if="faceMatchStatus === 'mismatched' || faceMatchStatus === 'invalid_reference' || checkinFaceCount > 1" class="w-4 h-4 text-rose-200 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
               </svg>
               <svg v-else class="animate-spin w-3.5 h-3.5 text-zinc-400 shrink-0" fill="none" viewBox="0 0 24 24">
@@ -371,15 +371,17 @@
 
               <span class="truncate">
                 {{ 
-                  faceMatchStatus === 'matched'
-                    ? `✓ Trùng khớp ảnh hồ sơ (${faceSimilarityPercent}%) - Sẵn sàng vào thi`
-                    : (faceMatchStatus === 'mismatched'
-                        ? `⚠️ CẢNH BÁO: Không trùng khớp! (${faceSimilarityPercent}% khớp - Nghi vấn thi hộ)`
-                        : (checkinFaceCount > 1 
-                            ? 'Cảnh báo: Phát hiện nhiều người trong khung hình' 
-                            : (checkinFaceCount === 1 
-                                ? (avatarDescriptor ? 'Đang phân tích vector khuôn mặt đối soát...' : 'Khuôn mặt hợp lệ! Sẵn sàng chụp ảnh điểm danh')
-                                : (checkinFaceCount === 0 ? 'Đang căn chỉnh: Hãy nhìn thẳng vào giữa camera' : 'Đang khởi động camera AI...'))))
+                  faceMatchStatus === 'invalid_reference'
+                    ? '⛔ Ảnh hồ sơ chưa rõ khuôn mặt! Vui lòng cập nhật ảnh chân dung trong Hồ sơ'
+                    : (faceMatchStatus === 'matched'
+                        ? `✓ Trùng khớp ảnh hồ sơ (${faceSimilarityPercent}%) - Sẵn sàng vào thi`
+                        : (faceMatchStatus === 'mismatched'
+                            ? `⚠️ CẢNH BÁO: Không trùng khớp! (${faceSimilarityPercent}% khớp - Nghi vấn thi hộ)`
+                            : (checkinFaceCount > 1 
+                                ? 'Cảnh báo: Phát hiện nhiều người trong khung hình' 
+                                : (checkinFaceCount === 1 
+                                    ? (avatarDescriptor ? 'Đang phân tích vector khuôn mặt đối soát...' : 'Khuôn mặt hợp lệ! Sẵn sàng chụp ảnh điểm danh')
+                                    : (checkinFaceCount === 0 ? 'Đang căn chỉnh: Hãy nhìn thẳng vào giữa camera' : 'Đang khởi động camera AI...')))))
                 }}
               </span>
             </div>
@@ -406,7 +408,7 @@
           <div class="bg-zinc-50 p-4 rounded-xl border border-zinc-200 text-xs">
             <h3 class="font-bold text-zinc-900 uppercase text-[11px] tracking-wider border-b border-zinc-200 pb-2 mb-3 flex items-center justify-between">
               <span>ẢNH ĐẠI DIỆN HỒ SƠ</span>
-              <span v-if="examData?.userAvatarUrl || auth.avatarUrl" class="text-emerald-700 bg-emerald-100 font-bold px-2 py-0.5 rounded-full text-[10px]">
+              <span v-if="hasProfileAvatar" class="text-emerald-700 bg-emerald-100 font-bold px-2 py-0.5 rounded-full text-[10px]">
                 ✓ Đã có ảnh hồ sơ
               </span>
               <span v-else class="text-amber-800 bg-amber-100 font-bold px-2 py-0.5 rounded-full text-[10px]">
@@ -416,7 +418,7 @@
 
             <div class="flex items-center gap-3.5">
               <div class="w-16 h-20 rounded-lg overflow-hidden bg-zinc-200 border-2 border-zinc-300 shrink-0 shadow-2xs flex items-center justify-center">
-                <img v-if="examData?.userAvatarUrl || auth.avatarUrl" :src="examData?.userAvatarUrl || auth.avatarUrl" class="w-full h-full object-cover" />
+                <img v-if="hasProfileAvatar" :src="resolveMediaUrl(examData?.userAvatarUrl || auth.avatarUrl)" class="w-full h-full object-cover" />
                 <div v-else class="text-center p-1">
                   <svg class="w-6 h-6 text-zinc-400 mx-auto mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
@@ -430,7 +432,7 @@
                 <p><span class="font-semibold text-zinc-500">Mã kỳ thi:</span> <span class="font-mono font-bold text-zinc-900 ml-1">#{{ examId }}</span></p>
                 <p><span class="font-semibold text-zinc-500">Thời lượng:</span> <span class="font-bold text-[var(--color-accent)] ml-1">{{ examData?.durationMinutes }} phút</span></p>
                 <p class="text-[11px] text-zinc-500 leading-tight pt-0.5">
-                  {{ examData?.userAvatarUrl || auth.avatarUrl ? 'Hệ thống AI và Giám thị trực tiếp đối soát sinh trắc học khuôn mặt webcam với ảnh hồ sơ này.' : 'Ảnh webcam này sẽ được lưu làm ảnh hồ sơ và cán bộ giám thị đối soát trực tiếp.' }}
+                  {{ hasProfileAvatar ? 'Hệ thống AI và Giám thị trực tiếp đối soát sinh trắc học khuôn mặt webcam với ảnh hồ sơ này.' : 'Ảnh webcam này sẽ được lưu làm ảnh hồ sơ và cán bộ giám thị đối soát trực tiếp.' }}
                 </p>
               </div>
             </div>
@@ -438,21 +440,21 @@
 
           <!-- Kết quả đối soát sinh trắc học AI (Biometric Match Card) -->
           <div class="p-3.5 rounded-xl border text-xs space-y-2 transition-all"
-               :class="faceMatchStatus === 'matched' ? 'bg-emerald-50/80 border-emerald-200 text-emerald-950' : (faceMatchStatus === 'mismatched' ? 'bg-rose-50 border-rose-300 text-rose-950' : 'bg-[var(--color-accent-soft)] border-[var(--color-accent-border)] text-[var(--color-ink)]')">
+               :class="faceMatchStatus === 'matched' ? 'bg-emerald-50/80 border-emerald-200 text-emerald-950' : (faceMatchStatus === 'mismatched' || faceMatchStatus === 'invalid_reference' ? 'bg-rose-50 border-rose-300 text-rose-950' : 'bg-[var(--color-accent-soft)] border-[var(--color-accent-border)] text-[var(--color-ink)]')">
             <div class="flex items-center justify-between font-bold">
               <span class="flex items-center gap-1.5">
                 <svg v-if="faceMatchStatus === 'matched'" class="w-4 h-4 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                 </svg>
-                <svg v-else-if="faceMatchStatus === 'mismatched'" class="w-4 h-4 text-rose-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg v-else-if="faceMatchStatus === 'mismatched' || faceMatchStatus === 'invalid_reference'" class="w-4 h-4 text-rose-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                 </svg>
                 <svg v-else class="w-4 h-4 text-[var(--color-accent)] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
-                <span>{{ faceMatchStatus === 'matched' ? 'ĐỐI SOÁT SINH TRẮC HỌC: ĐÃ TRÙNG KHỚP' : (faceMatchStatus === 'mismatched' ? 'CẢNH BÁO: KHÔNG TRÙNG KHỚP HỒ SƠ' : 'ĐỐI SOÁT DANH TÍNH ĐẦU VÀO') }}</span>
+                <span>{{ faceMatchStatus === 'matched' ? 'ĐỐI SOÁT SINH TRẮC HỌC: ĐÃ TRÙNG KHỚP' : (faceMatchStatus === 'mismatched' ? 'CẢNH BÁO: KHÔNG TRÙNG KHỚP HỒ SƠ' : (faceMatchStatus === 'invalid_reference' ? 'ẢNH HỒ SƠ KHÔNG HỢP LỆ' : 'ĐỐI SOÁT DANH TÍNH ĐẦU VÀO')) }}</span>
               </span>
-              <span v-if="faceSimilarityPercent > 0" class="text-xs font-black font-mono"
+              <span v-if="faceSimilarityPercent > 0 && faceMatchStatus !== 'invalid_reference'" class="text-xs font-black font-mono"
                     :class="faceMatchStatus === 'matched' ? 'text-emerald-700' : 'text-rose-700'">
                 {{ faceSimilarityPercent }}% khớp
               </span>
@@ -465,17 +467,25 @@
                    :style="{ width: `${faceSimilarityPercent}%` }"></div>
             </div>
 
-            <p class="text-[11px] leading-relaxed">
-              {{ 
-                faceMatchStatus === 'matched'
-                  ? '✓ Khuôn mặt trước webcam hoàn toàn trùng khớp với ảnh hồ sơ sinh viên. Thí sinh đủ điều kiện vào làm bài thi.'
-                  : (faceMatchStatus === 'mismatched'
-                      ? '⛔ CẢNH BÁO: Khuôn mặt người trước camera KHÔNG PHẢI là thí sinh trong ảnh đại diện hồ sơ. Bạn KHÔNG ĐƯỢC PHÉP vào làm bài thi. Hành vi thi hộ sẽ bị lập biên bản kỷ luật.'
-                      : (avatarDescriptor 
-                          ? 'Vui lòng ngồi thẳng, hướng mặt vào giữa camera để hệ thống AI nhận diện và đối soát với ảnh thẻ.' 
-                          : 'Thí sinh chưa có ảnh thẻ gốc trong hồ sơ. Ảnh chụp điểm danh sẽ được gửi cho Giám thị đối chiếu trực tiếp.'))
-              }}
-            </p>
+            <div class="text-[11px] leading-relaxed">
+              <p v-if="faceMatchStatus === 'matched'">
+                ✓ Khuôn mặt trước webcam hoàn toàn trùng khớp với ảnh hồ sơ sinh viên. Thí sinh đủ điều kiện vào làm bài thi.
+              </p>
+              <p v-else-if="faceMatchStatus === 'mismatched'">
+                ⛔ CẢNH BÁO: Khuôn mặt người trước camera KHÔNG PHẢI là thí sinh trong ảnh đại diện hồ sơ. Bạn KHÔNG ĐƯỢC PHÉP vào làm bài thi. Hành vi thi hộ sẽ bị lập biên bản kỷ luật.
+              </p>
+              <div v-else-if="faceMatchStatus === 'invalid_reference'" class="space-y-1.5">
+                <p>
+                  ⛔ Ảnh đại diện trong hồ sơ bị mờ, chụp quá xa hoặc không rõ khuôn mặt nên AI không thể đối soát danh tính.
+                </p>
+                <router-link to="/profile" class="inline-flex items-center gap-1 font-bold text-rose-700 underline">
+                  Đi tới Hồ sơ cập nhật ảnh chân dung rõ nét &rarr;
+                </router-link>
+              </div>
+              <p v-else>
+                {{ avatarDescriptor ? 'Vui lòng ngồi thẳng, hướng mặt vào giữa camera để hệ thống AI nhận diện và đối soát với ảnh thẻ.' : 'Thí sinh chưa có ảnh thẻ gốc trong hồ sơ. Ảnh chụp điểm danh sẽ được gửi cho Giám thị đối chiếu trực tiếp.' }}
+              </p>
+            </div>
           </div>
 
           <!-- Bước 1: Chia sẻ toàn bộ màn hình & Bước 2: Bắt đầu thi (Tách 2 bước để giữ User Activation cho Fullscreen) -->
@@ -496,7 +506,7 @@
                 <button
                   type="button"
                   @click="requestScreenShare"
-                  :disabled="isRequestingScreenShare || faceMatchStatus === 'mismatched'"
+                  :disabled="isRequestingScreenShare || !canStartExam"
                   class="w-full py-2.5 px-3.5 rounded-lg font-semibold text-xs border border-[var(--color-accent-border)] bg-[var(--color-accent-soft)] text-[var(--color-accent)] hover:bg-[var(--color-paper-3)] transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -537,13 +547,19 @@
               @click="captureAndStartExam"
               :disabled="!canEnterExamRoom"
               class="w-full py-3 px-4 rounded-xl font-bold text-sm text-white transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-              :class="canEnterExamRoom ? 'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-600/25' : (faceMatchStatus === 'mismatched' ? 'bg-rose-600' : 'bg-zinc-400')"
+              :class="canEnterExamRoom ? 'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-600/25' : (faceMatchStatus === 'mismatched' || faceMatchStatus === 'invalid_reference' ? 'bg-rose-600' : 'bg-zinc-400')"
             >
               <template v-if="faceMatchStatus === 'mismatched'">
                 <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
                 </svg>
                 <span>KHÔNG THỂ VÀO THI (ẢNH KHÔNG TRÙNG KHỚP)</span>
+              </template>
+              <template v-else-if="faceMatchStatus === 'invalid_reference'">
+                <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+                </svg>
+                <span>KHÔNG THỂ VÀO THI (CẦN CẬP NHẬT ẢNH HỒ SƠ)</span>
               </template>
               <template v-else>
                 <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -553,13 +569,16 @@
               </template>
             </button>
             <p v-if="faceMatchStatus === 'mismatched'" class="text-center text-[11px] text-rose-600 font-bold mt-2">
-              Hệ thống đã khóa nút vào thi do phát hiện sai lệch khuôn mặt so với ảnh hồ sơ.
+              Hệ thống đã khóa nút chia sẻ màn hình và vào thi do phát hiện sai lệch khuôn mặt so với ảnh hồ sơ.
+            </p>
+            <p v-else-if="faceMatchStatus === 'invalid_reference'" class="text-center text-[11px] text-rose-600 font-bold mt-2">
+              Vui lòng cập nhật ảnh chân dung rõ khuôn mặt trong Hồ sơ trước khi vào phòng thi.
             </p>
             <p v-else-if="canStartExam && !canEnterExamRoom" class="text-center text-[11px] text-[var(--color-muted)] mt-2">
               Vui lòng hoàn tất bước 1 (Chia sẻ toàn bộ màn hình) trước khi bật chế độ toàn màn hình và vào thi.
             </p>
             <p v-else-if="!canStartExam && !cameraError" class="text-center text-[11px] text-zinc-500 mt-2">
-              Vui lòng nhìn thẳng camera để hệ thống hoàn tất so khớp sinh trắc học trước khi vào thi.
+              Vui lòng nhìn thẳng camera để hệ thống hoàn tất so khớp sinh trắc học trước khi chia sẻ màn hình và vào thi.
             </p>
           </div>
         </div>
@@ -996,23 +1015,40 @@ const cameraError = ref<string>('')
 let checkinDetectionInterval: any = null
 
 // Đối soát sinh trắc học khuôn mặt AI (Biometric Face Verification)
-const faceMatchStatus = ref<'idle' | 'verifying' | 'matched' | 'mismatched' | 'no_face' | 'multiple_faces' | 'no_reference'>('idle')
+const FACE_MATCH_DISTANCE_THRESHOLD = 0.44
+const LIVE_REVERIFY_DISTANCE_THRESHOLD = 0.48
+const REQUIRED_CONSECUTIVE_MATCHES = 3
+const REQUIRED_CONSECUTIVE_MISMATCHES = 2
+
+const computeFaceSimilarityPercent = (distance: number): number => {
+  if (distance <= FACE_MATCH_DISTANCE_THRESHOLD) {
+    return Math.max(60, Math.min(99, Math.round(99 - (distance / FACE_MATCH_DISTANCE_THRESHOLD) * 39)))
+  }
+  return Math.max(5, Math.min(59, Math.round(59 - ((distance - FACE_MATCH_DISTANCE_THRESHOLD) / 0.41) * 54)))
+}
+
+const faceMatchStatus = ref<'idle' | 'verifying' | 'matched' | 'mismatched' | 'no_face' | 'multiple_faces' | 'no_reference' | 'invalid_reference'>('idle')
 const faceSimilarityPercent = ref<number>(0)
 const avatarExtractionStatus = ref<'idle' | 'extracting' | 'ready' | 'no_face' | 'error'>('idle')
 const avatarDescriptor = ref<Float32Array | null>(null)
-let consecutiveMatchCount = 0
+const hasProfileAvatar = computed(() => Boolean(examData.value?.userAvatarUrl || auth.avatarUrl))
 let consecutiveMismatchCount = 0
+let recentMatchDistances: number[] = []
 let isDetectingCheckinFrame = false
 
 const canStartExam = computed(() => {
-  if (cameraError.value) return true
+  if (cameraError.value) return false
   if (checkinFaceCount.value !== 1) return false
-  
-  // Nếu có vector đặc trưng ảnh thẻ hồ sơ -> BẮT BUỘC phải trùng khớp (matched)!
-  if (avatarDescriptor.value) {
-    return faceMatchStatus.value === 'matched'
+
+  // Nếu thí sinh có ảnh hồ sơ -> BẮT BUỘC trích xuất được vector hợp lệ và đối soát trùng khớp
+  if (hasProfileAvatar.value) {
+    return (
+      Boolean(avatarDescriptor.value) &&
+      avatarExtractionStatus.value === 'ready' &&
+      faceMatchStatus.value === 'matched'
+    )
   }
-  
+
   // Nếu thí sinh chưa có ảnh đại diện hồ sơ: Cho phép vào và ghi nhận ảnh điểm danh làm hồ sơ
   return true
 })
@@ -1118,6 +1154,9 @@ let consecutiveMultiFaceCount = 0   // Cần >= 3s liên tục nhiều người 
 let consecutiveLoudCount = 0        // Cần >= 2 chu kỳ âm thanh lớn mới log
 let consecutiveTurnHeadCount = 0    // Cần >= 3s liên tục quay đầu nghe nhắc bài mới log
 let faceDetectionInterval: any = null
+let lastIdentityCheckAt = 0
+let consecutiveIdentityMismatchCount = 0
+let isCheckingIdentity = false
 
 // Web Audio Detection
 let audioContext: AudioContext | null = null
@@ -1427,7 +1466,7 @@ const extractAvatarDescriptor = async () => {
 
   try {
     avatarExtractionStatus.value = 'extracting'
-    
+
     // Nạp đầy đủ 3 mô hình Face-API (Detection, Landmarks, Recognition)
     if (!isModelLoaded.value) {
       await Promise.all([
@@ -1440,30 +1479,37 @@ const extractAvatarDescriptor = async () => {
 
     const img = new Image()
     img.crossOrigin = 'anonymous'
-    img.src = avatarUrl
+    img.src = resolveMediaUrl(avatarUrl)
     await new Promise((resolve, reject) => {
       img.onload = resolve
       img.onerror = () => reject(new Error('Không tải được ảnh hồ sơ'))
     })
 
-    const detection = await faceapi
-      .detectSingleFace(img, new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.3 }))
+    const detections = await faceapi
+      .detectAllFaces(img, new faceapi.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.5 }))
       .withFaceLandmarks(true)
-      .withFaceDescriptor()
+      .withFaceDescriptors()
 
-    if (detection && detection.descriptor) {
-      avatarDescriptor.value = detection.descriptor
-      avatarExtractionStatus.value = 'ready'
-      console.log("Trích xuất vector khuôn mặt ảnh thẻ hồ sơ thành công")
-    } else {
-      avatarDescriptor.value = null
-      avatarExtractionStatus.value = 'no_face'
-      console.warn("Không tìm thấy khuôn mặt rõ nét trong ảnh hồ sơ")
+    if (detections.length === 1 && detections[0]?.descriptor) {
+      const det = detections[0]
+      const box = det.detection.box
+      const widthRatio = img.naturalWidth > 0 ? box.width / img.naturalWidth : 0
+      if (box.width >= 45 && box.height >= 45 && widthRatio >= 0.12) {
+        avatarDescriptor.value = det.descriptor
+        avatarExtractionStatus.value = 'ready'
+        return
+      }
     }
+
+    avatarDescriptor.value = null
+    avatarExtractionStatus.value = 'no_face'
+    faceMatchStatus.value = 'invalid_reference'
+    console.warn('Ảnh hồ sơ không có đúng 1 khuôn mặt rõ nét để đối soát')
   } catch (err: any) {
-    console.error("Lỗi khi trích xuất vector khuôn mặt ảnh hồ sơ:", err)
+    console.error('Lỗi khi trích xuất vector khuôn mặt ảnh hồ sơ:', err)
     avatarDescriptor.value = null
     avatarExtractionStatus.value = 'error'
+    faceMatchStatus.value = 'invalid_reference'
   }
 }
 
@@ -1501,6 +1547,10 @@ const backToStep1 = () => {
 // Bước 1 của Điểm danh: Yêu cầu chia sẻ Toàn bộ màn hình TRƯỚC khi bấm Vào thi (tách riêng User Activation khỏi Fullscreen)
 const requestScreenShare = async () => {
   if (!supportsScreenShare || isRequestingScreenShare.value) return
+  if (!canStartExam.value) {
+    toast.error('Vui lòng hoàn tất xác thực khuôn mặt trùng khớp trước khi chia sẻ màn hình!')
+    return
+  }
   screenShareError.value = ''
   skippedScreenShare.value = false
   isRequestingScreenShare.value = true
@@ -1555,8 +1605,8 @@ const startCheckinCamera = async () => {
   checkinFaceCount.value = -1
   faceMatchStatus.value = 'idle'
   faceSimilarityPercent.value = 0
-  consecutiveMatchCount = 0
   consecutiveMismatchCount = 0
+  recentMatchDistances = []
   
   try {
     if (!isModelLoaded.value) {
@@ -1618,13 +1668,15 @@ const runCheckinDetection = () => {
       checkinFaceCount.value = detections.length
 
       if (detections.length === 0) {
-        faceMatchStatus.value = 'no_face'
-        consecutiveMatchCount = 0
+        faceMatchStatus.value = hasProfileAvatar.value && !avatarDescriptor.value ? 'invalid_reference' : 'no_face'
+        faceSimilarityPercent.value = 0
         consecutiveMismatchCount = 0
+        recentMatchDistances = []
       } else if (detections.length > 1) {
-        faceMatchStatus.value = 'multiple_faces'
-        consecutiveMatchCount = 0
+        faceMatchStatus.value = hasProfileAvatar.value && !avatarDescriptor.value ? 'invalid_reference' : 'multiple_faces'
+        faceSimilarityPercent.value = 0
         consecutiveMismatchCount = 0
+        recentMatchDistances = []
       } else {
         // 2. Đúng 1 khuôn mặt: So khớp sinh trắc học với ảnh đại diện hồ sơ
         if (avatarDescriptor.value) {
@@ -1638,26 +1690,36 @@ const runCheckinDetection = () => {
 
           if (webcamFace && webcamFace.descriptor) {
             const distance = faceapi.euclideanDistance(avatarDescriptor.value, webcamFace.descriptor)
-            
-            // Tính độ tương đồng (%) theo khoảng cách Euclidean
-            const similarity = Math.max(5, Math.min(99, Math.round((1 - (distance / 0.85)) * 100)))
-            faceSimilarityPercent.value = similarity
 
-            // Ngưỡng đối soát ResNet-34 FaceNet: distance < 0.55 là cùng 1 người
-            if (distance < 0.55) {
-              consecutiveMatchCount++
+            if (distance <= FACE_MATCH_DISTANCE_THRESHOLD) {
+              recentMatchDistances.push(distance)
+              if (recentMatchDistances.length > REQUIRED_CONSECUTIVE_MATCHES) {
+                recentMatchDistances.shift()
+              }
+              const avgDistance = recentMatchDistances.reduce((sum, d) => sum + d, 0) / recentMatchDistances.length
+              faceSimilarityPercent.value = computeFaceSimilarityPercent(avgDistance)
               consecutiveMismatchCount = 0
-              if (consecutiveMatchCount >= 2) {
+
+              if (recentMatchDistances.length >= REQUIRED_CONSECUTIVE_MATCHES && avgDistance <= FACE_MATCH_DISTANCE_THRESHOLD) {
                 faceMatchStatus.value = 'matched'
+              } else if (faceMatchStatus.value !== 'matched') {
+                faceMatchStatus.value = 'verifying'
               }
             } else {
+              recentMatchDistances = []
               consecutiveMismatchCount++
-              consecutiveMatchCount = 0
-              if (consecutiveMismatchCount >= 2) {
+              faceSimilarityPercent.value = computeFaceSimilarityPercent(distance)
+
+              if (consecutiveMismatchCount >= REQUIRED_CONSECUTIVE_MISMATCHES) {
                 faceMatchStatus.value = 'mismatched'
+              } else if (faceMatchStatus.value !== 'mismatched') {
+                faceMatchStatus.value = 'verifying'
               }
             }
           }
+        } else if (hasProfileAvatar.value) {
+          faceMatchStatus.value = 'invalid_reference'
+          faceSimilarityPercent.value = 0
         } else {
           // Thí sinh chưa có ảnh đại diện hồ sơ gốc
           faceMatchStatus.value = 'no_reference'
@@ -2073,6 +2135,10 @@ const detectFaces = () => {
   const displaySize = { width: videoRef.value.clientWidth, height: videoRef.value.clientHeight }
   faceapi.matchDimensions(canvasRef.value, displaySize)
 
+  lastIdentityCheckAt = Date.now()
+  consecutiveIdentityMismatchCount = 0
+  isCheckingIdentity = false
+
   faceDetectionInterval = setInterval(async () => {
     if (!videoRef.value || !canvasRef.value || isSubmitting.value || !hasStarted.value) return
     
@@ -2163,6 +2229,50 @@ const detectFaces = () => {
         consecutiveTurnHeadCount = 0
         isCheating.value = false
         statusMessage.value = 'Hệ thống AI giám sát bình thường'
+
+        // Đối soát lại danh tính định kỳ mỗi 45 giây giữa giờ thi (chống đổi người sau điểm danh)
+        if (avatarDescriptor.value && isAntiCheatActive.value && !isCheckingIdentity && Date.now() - lastIdentityCheckAt >= 45000) {
+          isCheckingIdentity = true
+          try {
+            const liveFace = await faceapi
+              .detectSingleFace(
+                videoRef.value,
+                new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.5 })
+              )
+              .withFaceLandmarks(true)
+              .withFaceDescriptor()
+
+            if (liveFace && liveFace.descriptor) {
+              const distance = faceapi.euclideanDistance(avatarDescriptor.value, liveFace.descriptor)
+              const now = Date.now()
+              if (distance > LIVE_REVERIFY_DISTANCE_THRESHOLD) {
+                consecutiveIdentityMismatchCount++
+                if (consecutiveIdentityMismatchCount === 1) {
+                  // Kiểm tra xác nhận lại sau 5 giây để tránh báo oan do lệch sáng nhất thời
+                  lastIdentityCheckAt = now - 40000
+                } else {
+                  isCheating.value = true
+                  statusMessage.value = '⚠️ Khuôn mặt không khớp hồ sơ!'
+                  recordViolation(
+                    'Nghi vấn đổi người làm bài (khuôn mặt không khớp ảnh hồ sơ)',
+                    'CẢNH BÁO NGHIÊM TRỌNG: Khuôn mặt trước camera không khớp với ảnh hồ sơ thí sinh!',
+                    false,
+                    'camera'
+                  )
+                  consecutiveIdentityMismatchCount = 0
+                  lastIdentityCheckAt = now
+                }
+              } else {
+                consecutiveIdentityMismatchCount = 0
+                lastIdentityCheckAt = now
+              }
+            }
+          } catch (errReverify) {
+            console.warn('Lỗi đối soát định kỳ khuôn mặt trong khi thi:', errReverify)
+          } finally {
+            isCheckingIdentity = false
+          }
+        }
       }
     }
   }, 1000)

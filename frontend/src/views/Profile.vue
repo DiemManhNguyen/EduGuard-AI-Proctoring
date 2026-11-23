@@ -46,19 +46,20 @@
               <button 
                 type="button" 
                 @click="fileInputRef?.click()" 
-                :disabled="isUploadingAvatar"
+                :disabled="isUploadingAvatar || isValidatingAvatar"
                 class="dossier-btn-secondary px-3.5 py-2 text-xs font-medium rounded-lg flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
                 <svg class="w-3.5 h-3.5 text-[var(--color-muted)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
                 </svg>
-                <span>{{ isUploadingAvatar ? 'Đang tải...' : 'Tải ảnh mới' }}</span>
+                <span>{{ isValidatingAvatar ? 'Đang kiểm tra khuôn mặt AI...' : (isUploadingAvatar ? 'Đang tải...' : 'Tải ảnh mới') }}</span>
               </button>
 
               <button 
                 type="button" 
                 @click="openWebcamModal" 
-                class="px-3.5 py-2 bg-[var(--color-board)] hover:opacity-90 text-[var(--color-board-type)] text-xs font-medium rounded-lg transition-opacity flex items-center gap-1.5 cursor-pointer"
+                :disabled="isUploadingAvatar || isValidatingAvatar"
+                class="px-3.5 py-2 bg-[var(--color-board)] hover:opacity-90 text-[var(--color-board-type)] text-xs font-medium rounded-lg transition-opacity flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
                 <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
@@ -167,10 +168,10 @@
           <button 
             type="button" 
             @click="captureWebcamPhoto" 
-            :disabled="isUploadingAvatar"
+            :disabled="isUploadingAvatar || isValidatingAvatar"
             class="dossier-btn-primary flex-1 py-2 font-semibold text-xs rounded-lg cursor-pointer disabled:opacity-60"
           >
-            {{ isUploadingAvatar ? 'Đang lưu...' : 'Chụp ảnh & Lưu' }}
+            {{ isValidatingAvatar ? 'Đang kiểm tra...' : (isUploadingAvatar ? 'Đang lưu...' : 'Chụp ảnh & Lưu') }}
           </button>
         </div>
       </div>
@@ -179,6 +180,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted, computed, onUnmounted } from 'vue'
+import * as faceapi from 'face-api.js'
 import api from '../api/axios'
 import { useToast } from 'vue-toastification'
 import { useAuthStore } from '../stores/auth'
@@ -187,8 +189,10 @@ const toast = useToast()
 const authStore = useAuthStore()
 const isSaving = ref(false)
 const isUploadingAvatar = ref(false)
+const isValidatingAvatar = ref(false)
 const showCurrentPassword = ref(false)
 const showNewPassword = ref(false)
+let isFaceModelsLoaded = false
 
 const fileInputRef = ref<HTMLInputElement | null>(null)
 const showWebcamModal = ref(false)
@@ -282,8 +286,67 @@ const captureWebcamPhoto = async () => {
   await saveAvatar(base64)
 }
 
+// Kiểm tra ảnh chân dung hợp lệ (đúng 1 khuôn mặt rõ nét) trước khi lưu hồ sơ sinh viên
+const validateStudentAvatarFace = async (base64Image: string): Promise<string | null> => {
+  try {
+    if (!isFaceModelsLoaded) {
+      await Promise.all([
+        faceapi.nets.tinyFaceDetector.loadFromUri('/models'),
+        faceapi.nets.faceLandmark68TinyNet.loadFromUri('/models'),
+        faceapi.nets.faceRecognitionNet.loadFromUri('/models')
+      ])
+      isFaceModelsLoaded = true
+    }
+
+    const img = new Image()
+    img.src = base64Image
+    await new Promise<void>((resolve, reject) => {
+      img.onload = () => resolve()
+      img.onerror = () => reject(new Error('Không đọc được dữ liệu ảnh'))
+    })
+
+    const detections = await faceapi
+      .detectAllFaces(img, new faceapi.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.5 }))
+      .withFaceLandmarks(true)
+      .withFaceDescriptors()
+
+    if (detections.length === 0) {
+      return 'Ảnh chưa nhận diện được khuôn mặt rõ nét. Vui lòng chọn ảnh chân dung chụp cận mặt, đủ sáng và không bị che.'
+    }
+    if (detections.length > 1) {
+      return 'Ảnh có nhiều hơn 1 khuôn mặt. Vui lòng dùng ảnh chân dung cá nhân chỉ có 1 người.'
+    }
+
+    const det = detections[0]
+    const box = det.detection.box
+    const widthRatio = img.naturalWidth > 0 ? box.width / img.naturalWidth : 0
+    if (!det.descriptor || box.width < 55 || box.height < 55 || widthRatio < 0.14) {
+      return 'Khuôn mặt trong ảnh quá nhỏ hoặc chụp quá xa. Vui lòng tải/chụp ảnh chân dung cận mặt hơn.'
+    }
+
+    return null
+  } catch (err) {
+    console.error('Lỗi kiểm tra khuôn mặt ảnh đại diện:', err)
+    return 'Không thể kiểm tra khuôn mặt từ ảnh đã chọn. Vui lòng thử ảnh chân dung khác rõ nét hơn.'
+  }
+}
+
 // Gửi ảnh đại diện lên máy chủ
 const saveAvatar = async (base64Image: string) => {
+  if (!isTeacher.value) {
+    isValidatingAvatar.value = true
+    try {
+      const validationError = await validateStudentAvatarFace(base64Image)
+      if (validationError) {
+        toast.error(validationError)
+        if (fileInputRef.value) fileInputRef.value.value = ''
+        return
+      }
+    } finally {
+      isValidatingAvatar.value = false
+    }
+  }
+
   isUploadingAvatar.value = true
   try {
     const res = await api.post('/Auth/upload-avatar', { base64Image })
