@@ -19,7 +19,7 @@
             <div class="flex items-center gap-4">
               <!-- Single Avatar Display -->
               <div class="relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden bg-[var(--color-paper-2)] border border-[var(--color-rule-2)] shrink-0 flex items-center justify-center">
-                <img v-if="formData.avatarUrl" :src="formData.avatarUrl" class="w-full h-full object-cover" />
+                <img v-if="formData.avatarUrl" :src="resolveMediaUrl(formData.avatarUrl)" class="w-full h-full object-cover" />
                 <span v-else class="text-2xl font-semibold text-[var(--color-muted)]">{{ formData.fullName ? formData.fullName.charAt(0).toUpperCase() : formData.username.charAt(0).toUpperCase() }}</span>
               </div>
 
@@ -39,20 +39,21 @@
               </div>
             </div>
 
-            <!-- Right: Action Buttons (Tải ảnh / Chụp Camera) -->
+            <!-- Right: Action Buttons (Tải ảnh chỉ dành cho GV/Admin; Sinh viên bắt buộc chụp trực tiếp qua Camera) -->
             <div class="flex flex-wrap items-center gap-2 sm:self-center">
-              <input type="file" ref="fileInputRef" accept="image/*" @change="handleFileUpload" class="hidden" />
+              <input v-if="isTeacher" type="file" ref="fileInputRef" accept="image/*" @change="handleFileUpload" class="hidden" />
               
               <button 
+                v-if="isTeacher"
                 type="button" 
                 @click="fileInputRef?.click()" 
-                :disabled="isUploadingAvatar || isValidatingAvatar"
+                :disabled="isUploadingAvatar"
                 class="dossier-btn-secondary px-3.5 py-2 text-xs font-medium rounded-lg flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
                 <svg class="w-3.5 h-3.5 text-[var(--color-muted)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
                 </svg>
-                <span>{{ isValidatingAvatar ? 'Đang kiểm tra khuôn mặt AI...' : (isUploadingAvatar ? 'Đang tải...' : 'Tải ảnh mới') }}</span>
+                <span>{{ isUploadingAvatar ? 'Đang tải...' : 'Tải ảnh mới' }}</span>
               </button>
 
               <button 
@@ -64,7 +65,7 @@
                 <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
                 </svg>
-                <span>Chụp từ Camera</span>
+                <span>{{ isTeacher ? 'Chụp từ Camera' : 'Chụp ảnh định danh bằng Camera' }}</span>
               </button>
             </div>
           </div>
@@ -74,7 +75,7 @@
             <svg class="w-4 h-4 text-[var(--color-accent)] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
-            <span>Ảnh chân dung chuẩn làm căn cứ pháp lý để hệ thống AI và Giám thị đối soát sinh trắc học chống thi hộ khi vào phòng thi.</span>
+            <span>Để đảm bảo AI đối soát sinh trắc học chính xác và chống thi hộ, thí sinh bắt buộc chụp ảnh chân dung trực tiếp qua Camera (hệ thống tự căn chỉnh và cắt ảnh thẻ 3:4).</span>
           </div>
 
           <!-- 2. Form chỉnh sửa thông tin -->
@@ -148,13 +149,33 @@
     <div v-if="showWebcamModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
       <div class="dossier-sheet rounded-xl max-w-md w-full p-6 text-center">
         <h3 class="text-base font-semibold text-[var(--color-ink)] mb-1">{{ isTeacher ? 'Chụp ảnh đại diện bằng Webcam' : 'Chụp ảnh thẻ sinh viên định danh' }}</h3>
-        <p class="text-xs text-[var(--color-muted)] mb-4">{{ isTeacher ? 'Căn chỉnh khuôn mặt vào giữa khung hình để lưu ảnh đại diện.' : 'Vui lòng ngồi thẳng, cởi kính và khẩu trang để ảnh rõ nét.' }}</p>
+        <p class="text-xs text-[var(--color-muted)] mb-4">{{ isTeacher ? 'Căn chỉnh khuôn mặt vào giữa khung hình để lưu ảnh đại diện.' : 'Vui lòng ngồi thẳng, cởi kính/khẩu trang và đưa khuôn mặt vào giữa khung oval.' }}</p>
 
-        <div class="relative aspect-4/3 bg-black rounded-lg overflow-hidden mb-4 border border-[var(--color-rule-2)]">
+        <div class="relative aspect-4/3 bg-black rounded-lg overflow-hidden mb-3 border border-[var(--color-rule-2)]">
           <video ref="webcamVideoRef" autoplay muted playsinline class="w-full h-full object-cover transform -scale-x-100"></video>
           <div class="absolute inset-0 border-2 border-dashed border-white/40 pointer-events-none flex items-center justify-center">
-            <div class="w-32 h-44 rounded-[50%] border-2 border-[var(--color-ok-border)]"></div>
+            <div
+              class="w-36 h-48 rounded-[50%] border-2 transition-colors duration-150"
+              :class="isTeacher
+                ? 'border-[var(--color-ok-border)]'
+                : (webcamGuideStatus === 'ready'
+                    ? 'border-[var(--color-ok-border)]'
+                    : (webcamGuideStatus === 'multiple_faces' ? 'border-[var(--color-bad-border)]' : 'border-[var(--color-warn-border)]'))"
+            ></div>
           </div>
+        </div>
+
+        <!-- Live AI Guidance Strip for Students -->
+        <div
+          v-if="!isTeacher"
+          class="mb-4 px-3 py-2 rounded-lg border text-xs font-medium text-center transition-colors duration-150"
+          :class="webcamGuideStatus === 'ready'
+            ? 'bg-[var(--color-ok-soft)] border-[var(--color-ok-border)] text-[var(--color-ok)]'
+            : (webcamGuideStatus === 'multiple_faces'
+                ? 'bg-[var(--color-bad-soft)] border-[var(--color-bad-border)] text-[var(--color-bad)]'
+                : 'bg-[var(--color-warn-soft)] border-[var(--color-warn-border)] text-[var(--color-warn)]')"
+        >
+          {{ webcamGuideMessage }}
         </div>
 
         <div class="flex items-center gap-2.5">
@@ -168,8 +189,8 @@
           <button 
             type="button" 
             @click="captureWebcamPhoto" 
-            :disabled="isUploadingAvatar || isValidatingAvatar"
-            class="dossier-btn-primary flex-1 py-2 font-semibold text-xs rounded-lg cursor-pointer disabled:opacity-60"
+            :disabled="isUploadingAvatar || isValidatingAvatar || (!isTeacher && webcamGuideStatus !== 'ready')"
+            class="dossier-btn-primary flex-1 py-2 font-semibold text-xs rounded-lg cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {{ isValidatingAvatar ? 'Đang kiểm tra...' : (isUploadingAvatar ? 'Đang lưu...' : 'Chụp ảnh & Lưu') }}
           </button>
@@ -181,7 +202,7 @@
 <script setup lang="ts">
 import { ref, onMounted, computed, onUnmounted } from 'vue'
 import * as faceapi from 'face-api.js'
-import api from '../api/axios'
+import api, { resolveMediaUrl } from '../api/axios'
 import { useToast } from 'vue-toastification'
 import { useAuthStore } from '../stores/auth'
 
@@ -199,6 +220,13 @@ const showWebcamModal = ref(false)
 const webcamVideoRef = ref<HTMLVideoElement | null>(null)
 let webcamStream: MediaStream | null = null
 
+type WebcamGuideStatus = 'loading' | 'no_face' | 'multiple_faces' | 'too_far' | 'off_center' | 'ready'
+const webcamGuideStatus = ref<WebcamGuideStatus>('loading')
+const webcamGuideMessage = ref('Đang khởi động AI kiểm tra khuôn mặt...')
+let webcamScanInterval: ReturnType<typeof setInterval> | null = null
+let isScanningWebcamFrame = false
+let lastDetectedFaceBox: { x: number; y: number; width: number; height: number } | null = null
+
 const formData = ref({
   username: '',
   fullName: '',
@@ -215,6 +243,16 @@ const roleName = computed(() => {
   return isTeacher.value ? 'Giáo viên' : 'Thí sinh'
 })
 
+const ensureFaceModelsLoaded = async () => {
+  if (isFaceModelsLoaded) return
+  await Promise.all([
+    faceapi.nets.tinyFaceDetector.loadFromUri('/models'),
+    faceapi.nets.faceLandmark68TinyNet.loadFromUri('/models'),
+    faceapi.nets.faceRecognitionNet.loadFromUri('/models')
+  ])
+  isFaceModelsLoaded = true
+}
+
 onMounted(async () => {
   try {
     const res = await api.get('/Auth/profile')
@@ -229,7 +267,7 @@ onMounted(async () => {
   }
 })
 
-// Tải ảnh từ file máy tính
+// Tải ảnh từ file máy tính (dành cho Giảng viên / Admin)
 const handleFileUpload = (e: Event) => {
   const target = e.target as HTMLInputElement
   const file = target.files?.[0]
@@ -247,9 +285,87 @@ const handleFileUpload = (e: Event) => {
   reader.readAsDataURL(file)
 }
 
+const stopWebcamGuideScan = () => {
+  if (webcamScanInterval) {
+    clearInterval(webcamScanInterval)
+    webcamScanInterval = null
+  }
+  isScanningWebcamFrame = false
+  lastDetectedFaceBox = null
+}
+
+const startWebcamGuideScan = async () => {
+  if (isTeacher.value) return
+  stopWebcamGuideScan()
+  webcamGuideStatus.value = 'loading'
+  webcamGuideMessage.value = 'Đang khởi động AI kiểm tra khuôn mặt...'
+
+  try {
+    await ensureFaceModelsLoaded()
+  } catch (err) {
+    console.error('Không nạp được mô hình AI hướng dẫn chụp ảnh:', err)
+    webcamGuideStatus.value = 'no_face'
+    webcamGuideMessage.value = 'Không thể tải mô hình AI. Vui lòng thử mở lại Camera.'
+    return
+  }
+
+  if (!showWebcamModal.value || !webcamStream) return
+
+  webcamScanInterval = setInterval(async () => {
+    if (isScanningWebcamFrame || !showWebcamModal.value) return
+    const video = webcamVideoRef.value
+    if (!video || video.paused || video.ended || video.videoWidth === 0) return
+
+    isScanningWebcamFrame = true
+    try {
+      const detections = await faceapi.detectAllFaces(
+        video,
+        new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.5 })
+      )
+
+      if (detections.length === 0) {
+        lastDetectedFaceBox = null
+        webcamGuideStatus.value = 'no_face'
+        webcamGuideMessage.value = 'Hãy đưa khuôn mặt vào giữa khung oval'
+      } else if (detections.length > 1) {
+        lastDetectedFaceBox = null
+        webcamGuideStatus.value = 'multiple_faces'
+        webcamGuideMessage.value = 'Phát hiện nhiều người — chỉ 1 người trong khung hình'
+      } else {
+        const box = detections[0].box
+        const widthRatio = video.videoWidth > 0 ? box.width / video.videoWidth : 0
+        const centerOffsetX = Math.abs((box.x + box.width / 2) / video.videoWidth - 0.5)
+        const centerOffsetY = Math.abs((box.y + box.height / 2) / video.videoHeight - 0.48)
+
+        if (box.width < 110 || widthRatio < 0.20) {
+          lastDetectedFaceBox = null
+          webcamGuideStatus.value = 'too_far'
+          webcamGuideMessage.value = 'Khuôn mặt hơi xa — hãy ngồi gần camera hơn'
+        } else if (centerOffsetX > 0.22 || centerOffsetY > 0.22) {
+          lastDetectedFaceBox = null
+          webcamGuideStatus.value = 'off_center'
+          webcamGuideMessage.value = 'Hãy căn chỉnh khuôn mặt vào giữa khung oval'
+        } else {
+          lastDetectedFaceBox = { x: box.x, y: box.y, width: box.width, height: box.height }
+          webcamGuideStatus.value = 'ready'
+          webcamGuideMessage.value = 'Khuôn mặt rõ nét, đạt chuẩn — Sẵn sàng chụp!'
+        }
+      }
+    } catch (err) {
+      console.warn('Lỗi quét khung hình webcam:', err)
+    } finally {
+      isScanningWebcamFrame = false
+    }
+  }, 400)
+}
+
 // Bật camera chụp ảnh thẻ
 const openWebcamModal = async () => {
+  webcamGuideStatus.value = 'loading'
+  webcamGuideMessage.value = 'Đang khởi động AI kiểm tra khuôn mặt...'
+  lastDetectedFaceBox = null
   showWebcamModal.value = true
+
   try {
     const stream = await navigator.mediaDevices.getUserMedia({
       video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' },
@@ -258,14 +374,20 @@ const openWebcamModal = async () => {
     webcamStream = stream
     if (webcamVideoRef.value) {
       webcamVideoRef.value.srcObject = stream
+      if (!isTeacher.value) {
+        webcamVideoRef.value.onplay = () => {
+          startWebcamGuideScan()
+        }
+      }
     }
   } catch (err: any) {
     toast.error('Không thể mở camera: ' + (err.message || 'Thiết bị không hỗ trợ'))
-    showWebcamModal.value = false
+    closeWebcamModal()
   }
 }
 
 const closeWebcamModal = () => {
+  stopWebcamGuideScan()
   if (webcamStream) {
     webcamStream.getTracks().forEach(t => t.stop())
     webcamStream = null
@@ -274,14 +396,39 @@ const closeWebcamModal = () => {
 }
 
 const captureWebcamPhoto = async () => {
-  if (!webcamVideoRef.value || webcamVideoRef.value.videoWidth === 0) return
+  const video = webcamVideoRef.value
+  if (!video || video.videoWidth === 0 || video.videoHeight === 0) return
+
+  const videoW = video.videoWidth
+  const videoH = video.videoHeight
   const canvas = document.createElement('canvas')
-  canvas.width = webcamVideoRef.value.videoWidth
-  canvas.height = webcamVideoRef.value.videoHeight
   const ctx = canvas.getContext('2d')
-  ctx?.drawImage(webcamVideoRef.value, 0, 0, canvas.width, canvas.height)
-  const base64 = canvas.toDataURL('image/jpeg', 0.88)
-  
+
+  let base64: string
+  if (lastDetectedFaceBox) {
+    const box = lastDetectedFaceBox
+    let cropWidth = Math.min(videoW, Math.max(box.width * 2.1, box.height * 1.65))
+    let cropHeight = cropWidth * (4 / 3)
+    if (cropHeight > videoH) {
+      cropHeight = videoH
+      cropWidth = cropHeight * (3 / 4)
+    }
+    const faceCenterX = box.x + box.width / 2
+    const faceAnchorY = box.y + box.height * 0.42
+    const sx = Math.max(0, Math.min(videoW - cropWidth, faceCenterX - cropWidth / 2))
+    const sy = Math.max(0, Math.min(videoH - cropHeight, faceAnchorY - cropHeight / 2))
+
+    canvas.width = 360
+    canvas.height = 480
+    ctx?.drawImage(video, sx, sy, cropWidth, cropHeight, 0, 0, 360, 480)
+    base64 = canvas.toDataURL('image/jpeg', 0.90)
+  } else {
+    canvas.width = videoW
+    canvas.height = videoH
+    ctx?.drawImage(video, 0, 0, videoW, videoH)
+    base64 = canvas.toDataURL('image/jpeg', 0.88)
+  }
+
   closeWebcamModal()
   await saveAvatar(base64)
 }
@@ -289,14 +436,7 @@ const captureWebcamPhoto = async () => {
 // Kiểm tra ảnh chân dung hợp lệ (đúng 1 khuôn mặt rõ nét) trước khi lưu hồ sơ sinh viên
 const validateStudentAvatarFace = async (base64Image: string): Promise<string | null> => {
   try {
-    if (!isFaceModelsLoaded) {
-      await Promise.all([
-        faceapi.nets.tinyFaceDetector.loadFromUri('/models'),
-        faceapi.nets.faceLandmark68TinyNet.loadFromUri('/models'),
-        faceapi.nets.faceRecognitionNet.loadFromUri('/models')
-      ])
-      isFaceModelsLoaded = true
-    }
+    await ensureFaceModelsLoaded()
 
     const img = new Image()
     img.src = base64Image
@@ -311,7 +451,7 @@ const validateStudentAvatarFace = async (base64Image: string): Promise<string | 
       .withFaceDescriptors()
 
     if (detections.length === 0) {
-      return 'Ảnh chưa nhận diện được khuôn mặt rõ nét. Vui lòng chọn ảnh chân dung chụp cận mặt, đủ sáng và không bị che.'
+      return 'Ảnh chưa nhận diện được khuôn mặt rõ nét. Vui lòng chụp trực tiếp cận mặt, đủ sáng và không bị che.'
     }
     if (detections.length > 1) {
       return 'Ảnh có nhiều hơn 1 khuôn mặt. Vui lòng dùng ảnh chân dung cá nhân chỉ có 1 người.'
@@ -321,13 +461,13 @@ const validateStudentAvatarFace = async (base64Image: string): Promise<string | 
     const box = det.detection.box
     const widthRatio = img.naturalWidth > 0 ? box.width / img.naturalWidth : 0
     if (!det.descriptor || box.width < 55 || box.height < 55 || widthRatio < 0.14) {
-      return 'Khuôn mặt trong ảnh quá nhỏ hoặc chụp quá xa. Vui lòng tải/chụp ảnh chân dung cận mặt hơn.'
+      return 'Khuôn mặt trong ảnh quá nhỏ hoặc chụp quá xa. Vui lòng ngồi gần camera hơn rồi chụp lại.'
     }
 
     return null
   } catch (err) {
     console.error('Lỗi kiểm tra khuôn mặt ảnh đại diện:', err)
-    return 'Không thể kiểm tra khuôn mặt từ ảnh đã chọn. Vui lòng thử ảnh chân dung khác rõ nét hơn.'
+    return 'Không thể kiểm tra khuôn mặt từ ảnh đã chụp. Vui lòng thử chụp lại rõ nét hơn.'
   }
 }
 
