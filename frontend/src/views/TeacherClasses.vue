@@ -511,7 +511,11 @@ const singleStudent = ref({
 })
 
 const extractError = (err: any) => {
-  return err.response?.data?.message || (typeof err.response?.data === 'string' ? err.response.data : err.message)
+  const data = err.response?.data
+  if (data?.message) return data.message
+  if (typeof data === 'string' && data.trim()) return data.trim()
+  if (err.response?.status) return `HTTP ${err.response.status} (${err.message || 'Lỗi máy chủ'})`
+  return err.message || 'Không rõ nguyên nhân'
 }
 
 const filteredClasses = computed(() => {
