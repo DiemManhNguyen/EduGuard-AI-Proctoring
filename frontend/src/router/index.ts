@@ -17,6 +17,7 @@ const routes = [
             { path: 'teacher/incident-report/:sessionId', name: 'TeacherIncidentReport', component: () => import('../views/TeacherIncidentReport.vue'), meta: { requiresAuth: true, role: 'Teacher' } },
             { path: 'student', name: 'StudentDashboard', component: () => import('../views/StudentDashboard.vue'), meta: { requiresAuth: true, role: 'Student' } },
             { path: 'exam-result/:id', name: 'ExamResult', component: () => import('../views/ExamResult.vue'), meta: { requiresAuth: true, role: 'Student' } },
+            { path: 'admin/users', name: 'AdminUsers', component: () => import('../views/AdminUsers.vue'), meta: { requiresAuth: true, role: 'Admin' } },
             { path: 'profile', name: 'Profile', component: () => import('../views/Profile.vue'), meta: { requiresAuth: true } }
         ]
     },

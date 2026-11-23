@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using ProctoringApp.API.Data;
+using ProctoringApp.API.Models;
 using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -63,5 +64,38 @@ app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+
+// Đảm bảo luôn có ít nhất 1 tài khoản Quản trị viên mặc định khi khởi tạo lần đầu
+using (var scope = app.Services.CreateScope())
+{
+    try
+    {
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        if (!await db.Users.AnyAsync(u => u.Role == "Admin"))
+        {
+            var adminUsername = builder.Configuration["DefaultAdmin:Username"]?.Trim();
+            if (string.IsNullOrEmpty(adminUsername)) adminUsername = "admin";
+            var adminPassword = builder.Configuration["DefaultAdmin:Password"]?.Trim();
+            if (string.IsNullOrEmpty(adminPassword)) adminPassword = "Admin@123";
+
+            if (!await db.Users.AnyAsync(u => u.Username == adminUsername))
+            {
+                db.Users.Add(new User
+                {
+                    Username = adminUsername,
+                    FullName = "Quản trị viên Hệ thống",
+                    Role = "Admin",
+                    IsActive = true,
+                    PasswordHash = BCrypt.Net.BCrypt.HashPassword(adminPassword)
+                });
+                await db.SaveChangesAsync();
+            }
+        }
+    }
+    catch (Exception ex)
+    {
+        app.Logger.LogWarning(ex, "Không thể kiểm tra hoặc khởi tạo tài khoản Admin mặc định.");
+    }
+}
 
 app.Run();

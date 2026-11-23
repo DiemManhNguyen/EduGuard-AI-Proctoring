@@ -236,6 +236,26 @@
           <div class="sidebar-section-rule absolute inset-x-2 h-px bg-[var(--color-graphite-border)]"></div>
         </div>
 
+        <!-- Quản trị tài khoản (Admin only) -->
+        <router-link
+          v-if="isAdmin"
+          to="/admin/users"
+          class="flex items-center h-10 w-full pl-[14px] pr-3 rounded-xl transition-colors duration-150 font-medium text-sm"
+          :class="route.path === '/admin/users'
+            ? 'bg-[var(--color-graphite-2)] text-white font-semibold border border-[var(--color-graphite-border)]'
+            : 'text-[var(--color-graphite-muted)] hover:bg-[var(--color-graphite-2)] hover:text-white active:bg-[var(--color-graphite-border)] border border-transparent'"
+          title="Quản trị tài khoản"
+        >
+          <!-- Users Icon -->
+          <svg aria-hidden="true" class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+          <span class="sidebar-label ml-3 truncate">Quản trị tài khoản</span>
+        </router-link>
+
         <!-- Cổng thông tin (Landing) -->
         <router-link 
           to="/" 
@@ -682,6 +702,7 @@ const toast = useToast()
 
 // Điều hướng thông minh về Bảng điều khiển chính theo Role
 const isStaff = computed(() => auth.role === 'Teacher' || auth.role === 'Admin')
+const isAdmin = computed(() => auth.role === 'Admin')
 
 const dashboardRoute = computed(() => {
   if (isStaff.value) return '/teacher'
