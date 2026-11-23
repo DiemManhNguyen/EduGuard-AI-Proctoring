@@ -151,8 +151,18 @@ const login = async () => {
 
     if (auth.role === 'Teacher' || auth.role === 'Admin') router.push('/teacher')
     else router.push('/student')
-  } catch (error) {
-    toast.error('Sai tài khoản hoặc mật khẩu!')
+  } catch (error: any) {
+    const status = error?.response?.status
+    const serverMsg = typeof error?.response?.data === 'string'
+      ? error.response.data.trim()
+      : error?.response?.data?.message
+    if (status === 401 || status === 400) {
+      toast.error(serverMsg || 'Sai tài khoản hoặc mật khẩu!')
+    } else if (status) {
+      toast.error(serverMsg || `Lỗi máy chủ (HTTP ${status}). Vui lòng thử lại sau.`)
+    } else {
+      toast.error('Không thể kết nối tới máy chủ. Vui lòng thử lại sau.')
+    }
   }
 }
 </script>

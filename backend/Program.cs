@@ -1,3 +1,4 @@
+using System.Data;
 using System.Text;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -94,6 +95,7 @@ using (var scope = app.Services.CreateScope())
         if (autoMigrate)
         {
             await db.Database.MigrateAsync();
+            await EnsureLegacySchemaColumnsAsync(db);
         }
 
         if (!await db.Users.AnyAsync(u => u.Role == "Admin"))
@@ -124,3 +126,78 @@ using (var scope = app.Services.CreateScope())
 }
 
 app.Run();
+
+static async Task EnsureLegacySchemaColumnsAsync(ApplicationDbContext db)
+{
+    var conn = db.Database.GetDbConnection();
+    var shouldClose = conn.State != ConnectionState.Open;
+    if (shouldClose)
+    {
+        await conn.OpenAsync();
+    }
+
+    try
+    {
+        var columnPatches = new (string Table, string Column, string AlterSql)[]
+        {
+            ("Users", "AvatarUrl", "ALTER TABLE `Users` ADD COLUMN `AvatarUrl` varchar(255) CHARACTER SET utf8mb4 NULL;"),
+            ("Exams", "ShuffleQuestions", "ALTER TABLE `Exams` ADD COLUMN `ShuffleQuestions` tinyint(1) NOT NULL DEFAULT 1;"),
+            ("Exams", "ShuffleOptions", "ALTER TABLE `Exams` ADD COLUMN `ShuffleOptions` tinyint(1) NOT NULL DEFAULT 1;"),
+            ("Exams", "LateToleranceMinutes", "ALTER TABLE `Exams` ADD COLUMN `LateToleranceMinutes` int NOT NULL DEFAULT 15;"),
+            ("Exams", "RequireWhitelist", "ALTER TABLE `Exams` ADD COLUMN `RequireWhitelist` tinyint(1) NOT NULL DEFAULT 0;"),
+            ("ExamSessions", "CheckinSnapshotUrl", "ALTER TABLE `ExamSessions` ADD COLUMN `CheckinSnapshotUrl` varchar(255) CHARACTER SET utf8mb4 NULL;")
+        };
+
+        foreach (var (table, column, alterSql) in columnPatches)
+        {
+            await using var checkCmd = conn.CreateCommand();
+            checkCmd.CommandText = @"
+                SELECT COUNT(*)
+                FROM INFORMATION_SCHEMA.COLUMNS
+                WHERE TABLE_SCHEMA = DATABASE()
+                  AND LOWER(TABLE_NAME) = LOWER(@tableName)
+                  AND LOWER(COLUMN_NAME) = LOWER(@columnName);";
+
+            var pTable = checkCmd.CreateParameter();
+            pTable.ParameterName = "@tableName";
+            pTable.Value = table;
+            checkCmd.Parameters.Add(pTable);
+
+            var pCol = checkCmd.CreateParameter();
+            pCol.ParameterName = "@columnName";
+            pCol.Value = column;
+            checkCmd.Parameters.Add(pCol);
+
+            var exists = Convert.ToInt64(await checkCmd.ExecuteScalarAsync()) > 0;
+            if (!exists)
+            {
+                await using var alterCmd = conn.CreateCommand();
+                alterCmd.CommandText = alterSql;
+                await alterCmd.ExecuteNonQueryAsync();
+            }
+        }
+
+        await using var createWhitelistCmd = conn.CreateCommand();
+        createWhitelistCmd.CommandText = @"
+            CREATE TABLE IF NOT EXISTS `ExamWhitelists` (
+                `Id` int NOT NULL AUTO_INCREMENT,
+                `ExamId` int NOT NULL,
+                `StudentCode` varchar(50) CHARACTER SET utf8mb4 NOT NULL,
+                `FullName` varchar(100) CHARACTER SET utf8mb4 NOT NULL,
+                `ClassRoom` varchar(50) CHARACTER SET utf8mb4 NULL,
+                `Notes` varchar(255) CHARACTER SET utf8mb4 NULL,
+                `CreatedAt` datetime(6) NOT NULL,
+                CONSTRAINT `PK_ExamWhitelists` PRIMARY KEY (`Id`),
+                KEY `IX_ExamWhitelists_ExamId` (`ExamId`),
+                CONSTRAINT `FK_ExamWhitelists_Exams_ExamId` FOREIGN KEY (`ExamId`) REFERENCES `Exams` (`Id`) ON DELETE CASCADE
+            ) CHARACTER SET=utf8mb4;";
+        await createWhitelistCmd.ExecuteNonQueryAsync();
+    }
+    finally
+    {
+        if (shouldClose)
+        {
+            await conn.CloseAsync();
+        }
+    }
+}
