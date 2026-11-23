@@ -404,7 +404,14 @@ const captureWebcamPhoto = async () => {
   const canvas = document.createElement('canvas')
   const ctx = canvas.getContext('2d')
 
-  let base64: string
+  let sx = 0
+  let sy = 0
+  let sw = videoW
+  let sh = videoH
+  let targetW = videoW
+  let targetH = videoH
+  let quality = 0.88
+
   if (lastDetectedFaceBox) {
     const box = lastDetectedFaceBox
     let cropWidth = Math.min(videoW, Math.max(box.width * 2.1, box.height * 1.65))
@@ -415,19 +422,24 @@ const captureWebcamPhoto = async () => {
     }
     const faceCenterX = box.x + box.width / 2
     const faceAnchorY = box.y + box.height * 0.42
-    const sx = Math.max(0, Math.min(videoW - cropWidth, faceCenterX - cropWidth / 2))
-    const sy = Math.max(0, Math.min(videoH - cropHeight, faceAnchorY - cropHeight / 2))
-
-    canvas.width = 360
-    canvas.height = 480
-    ctx?.drawImage(video, sx, sy, cropWidth, cropHeight, 0, 0, 360, 480)
-    base64 = canvas.toDataURL('image/jpeg', 0.90)
-  } else {
-    canvas.width = videoW
-    canvas.height = videoH
-    ctx?.drawImage(video, 0, 0, videoW, videoH)
-    base64 = canvas.toDataURL('image/jpeg', 0.88)
+    sx = Math.max(0, Math.min(videoW - cropWidth, faceCenterX - cropWidth / 2))
+    sy = Math.max(0, Math.min(videoH - cropHeight, faceAnchorY - cropHeight / 2))
+    sw = cropWidth
+    sh = cropHeight
+    targetW = 360
+    targetH = 480
+    quality = 0.90
   }
+
+  canvas.width = targetW
+  canvas.height = targetH
+  if (ctx) {
+    // Khung preview dùng CSS -scale-x-100 nên lật ngang canvas để ảnh lưu đúng chiều thí sinh nhìn thấy
+    ctx.translate(targetW, 0)
+    ctx.scale(-1, 1)
+    ctx.drawImage(video, sx, sy, sw, sh, 0, 0, targetW, targetH)
+  }
+  const base64 = canvas.toDataURL('image/jpeg', quality)
 
   closeWebcamModal()
   await saveAvatar(base64)
