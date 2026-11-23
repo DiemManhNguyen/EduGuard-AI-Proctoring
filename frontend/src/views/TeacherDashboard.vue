@@ -88,19 +88,12 @@
         </div>
       </div>
 
-      <!-- 3. Horizontal System Analytics & Security Strip (Compact 3-Column Band) -->
-      <section class="dossier-sheet rounded-xl overflow-hidden" aria-label="Phân tích hệ thống và an ninh AI">
+      <!-- 3. Horizontal Compliance & AI Violation Analytics Strip (Compact 2-Column Band) -->
+      <section class="dossier-sheet rounded-xl overflow-hidden" aria-label="Phân tích tuân thủ và vi phạm AI">
         <!-- Strip Header -->
         <div class="px-5 py-3.5 bg-[var(--color-paper)] border-b border-[var(--color-rule)] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div class="flex items-center gap-2.5 min-w-0">
-            <h2 class="text-base font-semibold text-[var(--color-ink)]">Phân tích hệ thống và an ninh AI</h2>
-            <span class="text-xs font-medium px-2 py-0.5 rounded-md bg-[var(--color-ok-soft)] text-[var(--color-ok)] border border-[var(--color-ok-border)] inline-flex items-center gap-1 shrink-0 whitespace-nowrap">
-              <svg aria-hidden="true" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                <path d="m9 12 2 2 4-4"/>
-              </svg>
-              <span>AI Shield 4/4 sẵn sàng</span>
-            </span>
+            <h2 class="text-base font-semibold text-[var(--color-ink)]">Phân tích tuân thủ và vi phạm AI</h2>
           </div>
 
           <router-link
@@ -115,11 +108,11 @@
           </router-link>
         </div>
 
-        <!-- 3 Balanced Horizontal Columns -->
+        <!-- 2 Balanced Horizontal Columns -->
         <div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[var(--color-rule)] bg-[var(--color-paper-card)]">
 
-          <!-- Column 1 (4 cols): Compact Compliance Doughnut + Summary -->
-          <div class="lg:col-span-4 p-5 flex items-center gap-5">
+          <!-- Column 1 (5 cols): Compact Compliance Doughnut + Summary -->
+          <div class="lg:col-span-5 p-5 flex items-center gap-5">
             <div class="w-28 h-28 shrink-0 relative">
               <Doughnut v-if="chartData.datasets[0].data.length" :data="chartData" :options="chartOptions" />
               <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
@@ -150,8 +143,8 @@
             </div>
           </div>
 
-          <!-- Column 2 (4 cols): 3 Violation Category Bars -->
-          <div class="lg:col-span-4 p-5 flex flex-col justify-center space-y-3 text-xs">
+          <!-- Column 2 (7 cols): 3 Violation Category Bars -->
+          <div class="lg:col-span-7 p-5 flex flex-col justify-center space-y-3 text-xs">
             <div class="flex items-center justify-between">
               <span class="font-semibold text-[var(--color-ink)]">Phân loại sự vụ AI ghi nhận</span>
               <span class="text-[var(--color-muted)]"><span class="num">{{ logs.length }}</span> sự vụ</span>
@@ -188,32 +181,6 @@
                 </div>
               </div>
             </div>
-          </div>
-
-          <!-- Column 3 (4 cols): Compact Security Modules Checklist -->
-          <div class="lg:col-span-4 p-5 flex flex-col justify-center space-y-2.5 text-xs">
-            <span class="font-semibold text-[var(--color-ink)]">Mô-đun bảo vệ phòng thi</span>
-            <div class="grid grid-cols-2 gap-x-4 gap-y-2">
-              <div class="flex items-center justify-between gap-2 py-1 border-b border-[var(--color-rule)]">
-                <span class="text-[var(--color-ink-2)] font-medium">Face AI</span>
-                <span class="text-[11px] font-medium text-[var(--color-ok)]">Sẵn sàng</span>
-              </div>
-              <div class="flex items-center justify-between gap-2 py-1 border-b border-[var(--color-rule)]">
-                <span class="text-[var(--color-ink-2)] font-medium">Tab Lock</span>
-                <span class="text-[11px] font-medium text-[var(--color-ok)]">Kích hoạt</span>
-              </div>
-              <div class="flex items-center justify-between gap-2 py-1">
-                <span class="text-[var(--color-ink-2)] font-medium">Web Audio</span>
-                <span class="text-[11px] font-medium text-[var(--color-ok)]">Hoạt động</span>
-              </div>
-              <div class="flex items-center justify-between gap-2 py-1">
-                <span class="text-[var(--color-ink-2)] font-medium">CRI Engine</span>
-                <span class="text-[11px] font-medium text-[var(--color-ok)]">Chuẩn hóa</span>
-              </div>
-            </div>
-            <p class="text-[11px] text-[var(--color-muted)] pt-0.5">
-              Tự động lưu ảnh màn hình, ảnh webcam và tệp ghi âm nhắc bài khi phát sinh bất thường.
-            </p>
           </div>
 
         </div>

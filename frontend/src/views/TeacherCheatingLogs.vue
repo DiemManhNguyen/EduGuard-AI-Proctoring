@@ -193,7 +193,7 @@
             </svg>
           </div>
 
-          <!-- View Mode Toggle: 3 Modes -->
+          <!-- View Mode Toggle: 2 Modes -->
           <div class="inline-flex p-1 bg-zinc-100 rounded-xl border border-zinc-200 shrink-0 self-start lg:self-auto">
             <button 
               @click="switchViewMode('grouped')"
@@ -209,23 +209,6 @@
               <span>Theo thí sinh</span>
             </button>
             <button 
-              @click="switchViewMode('timeline')"
-              class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 cursor-pointer"
-              :class="viewMode === 'timeline' ? 'bg-white text-zinc-900 shadow-xs font-bold' : 'text-zinc-600 hover:text-zinc-900'"
-              title="Xem danh sách chi tiết theo thời gian"
-            >
-              <!-- Lucide: List -->
-              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="8" x2="21" y1="6" y2="6"/>
-                <line x1="8" x2="21" y1="12" y2="12"/>
-                <line x1="8" x2="21" y1="18" y2="18"/>
-                <line x1="3" x2="3.01" y1="6" y2="6"/>
-                <line x1="3" x2="3.01" y1="12" y2="12"/>
-                <line x1="3" x2="3.01" y1="18" y2="18"/>
-              </svg>
-              <span>Dòng sự kiện</span>
-            </button>
-            <button 
               @click="switchViewMode('heatmap')"
               class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 cursor-pointer"
               :class="viewMode === 'heatmap' ? 'bg-white text-zinc-900 shadow-xs font-bold' : 'text-zinc-600 hover:text-zinc-900'"
@@ -235,7 +218,7 @@
               <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
               </svg>
-              <span>Bản đồ nhiệt</span>
+              <span>Bản đồ nhiệt &amp; Timeline</span>
             </button>
           </div>
 
@@ -450,6 +433,12 @@
                   <span class="w-1.5 h-1.5 rounded-full" :class="isFaceType(type as string) ? 'bg-rose-500' : 'bg-amber-500'"></span>
                   <strong>{{ count }}x</strong> {{ type }}
                 </span>
+                <span
+                  v-if="candidate.audioCount > 0"
+                  class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border bg-[var(--color-accent-soft)] text-[var(--color-accent)] border-[var(--color-accent-border)]"
+                >
+                  {{ candidate.audioCount }} tệp ghi âm
+                </span>
               </div>
 
               <!-- Evidence Photos Row -->
@@ -500,220 +489,7 @@
 
       </div>
 
-      <!-- 4B. VIEW MODE 2: DÒNG THỜI GIAN SỰ KIỆN (TIMELINE TABLE) -->
-      <div v-else-if="viewMode === 'timeline'" class="bg-white rounded-2xl border border-zinc-200 overflow-hidden shadow-xs w-full max-w-full min-w-0">
-        <div class="overflow-x-auto w-full max-w-full">
-          <table class="w-full text-left border-collapse min-w-[700px]">
-            <thead>
-              <tr class="bg-zinc-50 border-b border-zinc-200 text-zinc-600 font-bold uppercase tracking-wider text-xs">
-                <th class="py-4 px-6 w-36">Ảnh bằng chứng</th>
-                <th class="py-4 px-6">Thí sinh</th>
-                <th class="py-4 px-6">Bài thi</th>
-                <th class="py-4 px-6">Loại sự vụ</th>
-                <th class="py-4 px-6">Thời gian ghi nhận</th>
-                <th class="py-4 px-6 text-right">Thao tác</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-zinc-100 text-sm">
-              
-              <!-- Empty state -->
-              <tr v-if="filteredLogs.length === 0">
-                <td colspan="6" class="py-16 text-center text-zinc-400">
-                  <p class="font-bold text-base text-zinc-700">Không có dữ liệu vi phạm phù hợp</p>
-                  <p class="text-sm text-zinc-500 mt-1">Không tìm thấy sự vụ nào theo tiêu chí bộ lọc hiện tại.</p>
-                </td>
-              </tr>
-
-              <!-- Log Rows -->
-              <tr 
-                v-for="log in filteredLogs" 
-                :key="log.id" 
-                class="hover:bg-zinc-50/80 transition-colors"
-              >
-                <!-- Image column -->
-                <td class="py-3.5 px-6">
-                  <div 
-                    class="w-24 h-16 rounded-xl overflow-hidden border border-zinc-200 bg-zinc-100 relative group/thumb cursor-pointer flex items-center justify-center shrink-0 shadow-2xs"
-                    @click="openModal(log)"
-                  >
-                    <img 
-                      v-if="log.snapshotUrl && !imageErrors[log.id]"
-                      :src="resolveMediaUrl(log.snapshotUrl)"
-                      @error="handleImageError(log.id)"
-                      class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
-                      alt="Ảnh vi phạm"
-                    />
-                    
-                    <!-- Evidence Source Badge on thumbnail -->
-                    <div 
-                      v-if="log.evidenceSource"
-                      class="absolute top-1 left-1 px-1.5 py-0.5 rounded text-[9px] font-bold z-10 shadow-xs"
-                      :class="log.evidenceSource === 'screen' ? 'bg-[var(--color-accent)] text-white' : 'bg-zinc-800 text-zinc-100'"
-                    >
-                      {{ log.evidenceSource === 'screen' ? 'Màn hình' : 'Webcam' }}
-                    </div>
-
-                    <!-- Overlay on hover -->
-                    <div 
-                      v-if="log.snapshotUrl && !imageErrors[log.id]"
-                      class="absolute inset-0 bg-zinc-950/60 opacity-0 group-hover/thumb:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-bold gap-1"
-                    >
-                      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                      </svg>
-                      Phóng to
-                    </div>
-
-                    <!-- Clean Fallback when no photo -->
-                    <div v-else class="flex flex-col items-center justify-center text-zinc-400 p-1 text-center w-full h-full bg-zinc-50">
-                      <span class="text-xs font-semibold text-zinc-500">Sự kiện tab</span>
-                    </div>
-                  </div>
-                </td>
-
-                <!-- Student & MSSV column -->
-                <td class="py-3.5 px-6">
-                  <div class="flex items-center gap-3">
-                    <div class="w-9 h-9 rounded-full bg-zinc-100 border border-zinc-200 text-zinc-800 font-bold flex items-center justify-center shrink-0 text-sm shadow-2xs">
-                      {{ (log.studentName || 'T').charAt(0).toUpperCase() }}
-                    </div>
-                    <div>
-                      <p class="font-bold text-zinc-900 text-sm sm:text-base leading-snug">
-                        {{ log.studentName || 'Thí sinh ẩn danh' }}
-                      </p>
-                      <p v-if="log.studentUsername" class="text-zinc-600 text-xs font-mono font-semibold mt-0.5">
-                        MSSV: {{ log.studentUsername }}
-                      </p>
-                    </div>
-                  </div>
-                </td>
-
-                <!-- Exam column -->
-                <td class="py-3.5 px-6">
-                  <p class="text-zinc-900 font-semibold text-sm leading-snug">
-                    {{ log.examTitle || 'Chưa xác định' }}
-                  </p>
-                  <p class="text-zinc-500 text-xs font-mono mt-0.5">
-                    Ca thi: #{{ log.examSessionId }}
-                  </p>
-                </td>
-
-                <!-- Violation Type column -->
-                <td class="py-3.5 px-6">
-                  <div class="flex flex-col gap-1.5 items-start">
-                    <span 
-                      class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs sm:text-sm font-semibold border"
-                      :class="isFaceType(log.cheatingType) ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-amber-50 text-amber-800 border-amber-200'"
-                    >
-                      <span class="w-1.5 h-1.5 rounded-full" :class="isFaceType(log.cheatingType) ? 'bg-rose-500' : 'bg-amber-500'"></span>
-                      {{ log.cheatingType }}
-                    </span>
-
-                    <div class="flex items-center gap-1.5">
-                      <!-- Evidence source badge -->
-                      <span 
-                        v-if="log.evidenceSource"
-                        class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium border"
-                        :class="log.evidenceSource === 'screen' ? 'bg-[var(--color-accent-soft)] text-[var(--color-accent)] border-[var(--color-accent-border)]' : 'bg-zinc-100 text-zinc-700 border-zinc-200'"
-                      >
-                        <svg v-if="log.evidenceSource === 'screen'" class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                        </svg>
-                        <svg v-else class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                        </svg>
-                        {{ log.evidenceSource === 'screen' ? 'Màn hình' : 'Webcam' }}
-                      </span>
-
-                      <!-- Audio badge if available -->
-                      <span 
-                        v-if="log.audioUrl"
-                        class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold bg-[var(--color-accent-soft)] text-[var(--color-accent)] border border-[var(--color-accent-border)]"
-                        title="Có kèm file ghi âm tiếng nói / nghi vấn nhắc bài"
-                      >
-                        <svg class="w-3 h-3 text-[var(--color-accent)] animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
-                        </svg>
-                        Ghi âm 5s
-                      </span>
-                    </div>
-                  </div>
-                </td>
-
-                <!-- Time column -->
-                <td class="py-3.5 px-6 whitespace-nowrap">
-                  <p class="text-zinc-900 font-bold text-sm">
-                    {{ new Date(log.createdAt).toLocaleTimeString('vi-VN') }}
-                  </p>
-                  <p class="text-zinc-500 text-xs mt-0.5">
-                    {{ new Date(log.createdAt).toLocaleDateString('vi-VN') }}
-                  </p>
-                </td>
-
-                <!-- Actions column -->
-                <td class="py-3.5 px-6 text-right whitespace-nowrap">
-                  <div class="flex items-center justify-end gap-2">
-                    <!-- Biên bản -->
-                    <router-link 
-                      :to="'/teacher/incident-report/' + log.examSessionId"
-                      class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-zinc-100 text-zinc-800 border border-zinc-200 font-semibold text-xs rounded-xl transition-all shadow-2xs cursor-pointer"
-                      title="Lập và in biên bản sự vụ cho ca thi này"
-                    >
-                      <!-- Lucide: FileText -->
-                      <svg class="w-3.5 h-3.5 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
-                        <polyline points="14 2 14 8 20 8"/>
-                        <line x1="16" x2="8" y1="13" y2="13"/>
-                        <line x1="16" x2="8" y1="17" y2="17"/>
-                        <line x1="10" x2="8" y1="9" y2="9"/>
-                      </svg>
-                      Biên bản
-                    </router-link>
-
-                    <!-- Xem & Đối soát -->
-                    <button 
-                      @click="openModal(log)" 
-                      class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-zinc-900 hover:bg-zinc-800 text-white font-bold text-xs rounded-xl transition-all shadow-2xs cursor-pointer"
-                    >
-                      <!-- Lucide: Eye -->
-                      <svg class="w-3.5 h-3.5 text-zinc-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
-                        <circle cx="12" cy="12" r="3"/>
-                      </svg>
-                      Đối soát
-                    </button>
-
-                    <!-- Xóa / Bỏ qua do báo nhầm -->
-                    <button 
-                      @click="deleteLog(log.id)"
-                      class="p-2 text-zinc-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer"
-                      title="Bỏ qua / Hủy sự vụ này (Báo sai)"
-                    >
-                      <!-- Lucide: Trash2 -->
-                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M3 6h18"/>
-                        <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
-                        <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
-                        <line x1="10" x2="10" y1="11" y2="17"/>
-                        <line x1="14" x2="14" y1="11" y2="17"/>
-                      </svg>
-                    </button>
-                  </div>
-                </td>
-              </tr>
-
-            </tbody>
-          </table>
-        </div>
-
-        <!-- Table Footer -->
-        <div class="px-6 py-4 bg-zinc-50 border-t border-zinc-200 flex items-center justify-between text-sm text-zinc-600 font-semibold">
-          <span>Hiển thị <strong>{{ filteredLogs.length }}</strong> trên tổng số <strong>{{ logs.length }}</strong> sự vụ vi phạm</span>
-          <span class="text-zinc-500 text-xs">Cập nhật tự động từ AI Proctoring Service</span>
-        </div>
-      </div>
-
-      <!-- 4C. VIEW MODE 3: BẢN ĐỒ NHIỆT RỦI RO & DÒNG THỜI GIAN (RISK HEATMAP & TIMELINE PLAYER) -->
+      <!-- 4B. VIEW MODE 2: BẢN ĐỒ NHIỆT RỦI RO & DÒNG THỜI GIAN (RISK HEATMAP & TIMELINE PLAYER) -->
       <div v-else-if="viewMode === 'heatmap'" class="space-y-6">
         
         <!-- Risk Heatmap KPI Metrics -->
@@ -978,6 +754,7 @@
                     <img 
                       v-if="selectedLog.snapshotUrl && !imageErrors[selectedLog.id]"
                       :src="resolveMediaUrl(selectedLog.snapshotUrl)"
+                      @error="handleImageError(selectedLog.id)"
                       class="w-full h-full object-contain"
                       alt="Bằng chứng sự vụ"
                     />
@@ -1117,7 +894,7 @@
                 Hành vi liên quan đến khuôn mặt sinh trắc. Nếu khuôn mặt trong ảnh vi phạm khác biệt hoàn toàn với ảnh thẻ hoặc không thấy thí sinh, giám thị nên kích hoạt <strong>"Lập biên bản"</strong> và đình chỉ thi theo Quy chế Khảo thí.
               </p>
               <p v-else class="leading-relaxed">
-                Hành vi thoát toàn màn hình hoặc mở tab mới. Nếu xảy ra lần đầu, giám thị có thể gửi cảnh cáo. Nếu lặp lại $\ge 3$ lần, tiến hành lập biên bản trừ 25% - 50% điểm thi.
+                Hành vi thoát toàn màn hình hoặc mở tab mới. Nếu xảy ra lần đầu, giám thị có thể gửi cảnh cáo. Nếu lặp lại ≥ 3 lần, tiến hành lập biên bản trừ 25% - 50% điểm thi.
               </p>
             </div>
 
@@ -1207,7 +984,7 @@ const loading = ref(false)
 const searchQuery = ref('')
 const activeFilter = ref<'all' | 'face' | 'tab' | 'highRisk'>('all')
 const selectedExamId = ref<string | number>('all')
-const viewMode = ref<'grouped' | 'timeline' | 'heatmap'>('grouped')
+const viewMode = ref<'grouped' | 'heatmap'>('grouped')
 const selectedHeatmapSessionId = ref<number | null>(null)
 const selectedLog = ref<any | null>(null)
 const imageErrors = ref<Record<number, boolean>>({})
@@ -1215,7 +992,7 @@ const audioErrors = ref<Record<number, boolean>>({})
 const autoRefresh = ref(false)
 let refreshTimer: any = null
 
-const switchViewMode = (mode: 'grouped' | 'timeline' | 'heatmap') => {
+const switchViewMode = (mode: 'grouped' | 'heatmap') => {
   viewMode.value = mode
   if (mode === 'heatmap') {
     if (!selectedHeatmapSessionId.value && displayedGroupedCandidates.value.length > 0) {
@@ -1309,6 +1086,7 @@ const groupedCandidates = computed(() => {
         hasFaceViolation: false,
         faceCount: 0,
         tabCount: 0,
+        audioCount: 0,
         latestLogTime: log.createdAt
       })
     }
@@ -1317,6 +1095,9 @@ const groupedCandidates = computed(() => {
     c.logs.push(log)
     if (log.snapshotUrl) {
       c.logsWithPhoto.push(log)
+    }
+    if (log.audioUrl) {
+      c.audioCount++
     }
     c.typeCounts[log.cheatingType] = (c.typeCounts[log.cheatingType] || 0) + 1
     if (isFaceType(log.cheatingType)) {

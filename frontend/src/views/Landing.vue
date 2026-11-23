@@ -1,7 +1,7 @@
 <template>
   <div class="min-h-screen bg-[var(--color-paper)] font-sans text-[var(--color-ink)] flex flex-col overflow-x-clip">
 
-    <!-- 1. Official Prussian Indigo Masthead (Distilled: Brand + 3 Core Tabs + Auth) -->
+    <!-- 1. Official Prussian Indigo Masthead (Distilled: Brand + 2 Core Tabs + Auth) -->
     <header class="sticky top-0 z-40 bg-[var(--color-board)] text-[var(--color-board-type)] border-b border-[var(--color-graphite-border)]">
       <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
 
@@ -20,7 +20,7 @@
           <span class="font-editorial font-bold text-lg tracking-tight text-[var(--color-board-type)] whitespace-nowrap">EduGuard</span>
         </button>
 
-        <!-- 3 Focused Navigation Tabs -->
+        <!-- 2 Focused Navigation Tabs -->
         <nav class="hidden md:flex items-center h-full gap-2" aria-label="Điều hướng chính">
           <button
             @click="activeTab = 'hub'"
@@ -29,15 +29,6 @@
             :class="activeTab === 'hub' ? 'border-[var(--color-board-type)] text-[var(--color-board-type)] font-semibold' : 'border-transparent text-[var(--color-graphite-muted)] hover:text-[var(--color-board-type)]'"
           >
             Tổng quan
-          </button>
-
-          <button
-            @click="activeTab = 'exam'"
-            type="button"
-            class="h-full px-3 text-xs font-medium transition-colors duration-150 cursor-pointer whitespace-nowrap border-b-2"
-            :class="activeTab === 'exam' ? 'border-[var(--color-board-type)] text-[var(--color-board-type)] font-semibold' : 'border-transparent text-[var(--color-graphite-muted)] hover:text-[var(--color-board-type)]'"
-          >
-            Phòng thi thử
           </button>
 
           <button
@@ -96,7 +87,6 @@
       <!-- Mobile Menu -->
       <div v-if="isMobileMenuOpen" class="md:hidden bg-[var(--color-board)] border-t border-[var(--color-graphite-border)] px-4 py-3 space-y-1">
         <button @click="activeTab = 'hub'; isMobileMenuOpen = false" type="button" class="w-full text-left px-3 py-2 text-sm font-medium text-[var(--color-board-type)] hover:bg-[var(--color-graphite-2)] transition-colors duration-150">Tổng quan</button>
-        <button @click="activeTab = 'exam'; isMobileMenuOpen = false" type="button" class="w-full text-left px-3 py-2 text-sm font-medium text-[var(--color-board-type)] hover:bg-[var(--color-graphite-2)] transition-colors duration-150">Phòng thi thử</button>
         <button @click="activeTab = 'guide'; isMobileMenuOpen = false" type="button" class="w-full text-left px-3 py-2 text-sm font-medium text-[var(--color-board-type)] hover:bg-[var(--color-graphite-2)] transition-colors duration-150">Quy chế và CTT</button>
         <router-link v-if="!auth.token" to="/login" @click="isMobileMenuOpen = false" class="block px-3 py-2 text-sm font-medium text-[var(--color-graphite-muted)] hover:text-[var(--color-board-type)] border-t border-[var(--color-graphite-border)] mt-2 pt-3">Đăng nhập</router-link>
       </div>
@@ -132,11 +122,11 @@
               </router-link>
 
               <button
-                @click="activeTab = 'exam'"
+                @click="activeTab = 'guide'"
                 type="button"
                 class="dossier-btn-secondary px-5 py-2.5 rounded-sm text-sm font-medium cursor-pointer active:translate-y-px disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
               >
-                Thử phòng thi mô phỏng
+                Xem quy chế &amp; CTT
               </button>
             </div>
           </div>
@@ -341,195 +331,7 @@
       </div>
 
       <!-- ======================================================== -->
-      <!-- TAB 2: EXAM SIMULATION (Phòng thi thử) -->
-      <!-- ======================================================== -->
-      <div v-else-if="activeTab === 'exam'" class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <button
-            @click="activeTab = 'hub'"
-            type="button"
-            class="dossier-btn-secondary inline-flex items-center gap-2 px-3.5 py-2 rounded-sm text-xs font-medium cursor-pointer whitespace-nowrap self-start"
-          >
-            <svg class="w-3.5 h-3.5" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-            </svg>
-            <span>Về trang tổng quan</span>
-          </button>
-
-          <div class="inline-flex border border-[var(--color-rule-heavy)] rounded-sm overflow-hidden self-start sm:self-auto">
-            <button
-              @click="demoScenario = 'normal'"
-              type="button"
-              class="px-3 py-1.5 text-xs font-medium transition-colors duration-150 cursor-pointer whitespace-nowrap border-r border-[var(--color-rule-heavy)]"
-              :class="demoScenario === 'normal' ? 'bg-[var(--color-board)] text-[var(--color-board-type)] font-semibold' : 'bg-[var(--color-paper-card)] text-[var(--color-ink)] hover:bg-[var(--color-paper-2)]'"
-            >
-              1 người
-            </button>
-            <button
-              @click="demoScenario = 'two_faces'"
-              type="button"
-              class="px-3 py-1.5 text-xs font-medium transition-colors duration-150 cursor-pointer whitespace-nowrap border-r border-[var(--color-rule-heavy)]"
-              :class="demoScenario === 'two_faces' ? 'bg-[var(--color-bad)] text-[var(--color-accent-ink)] font-semibold' : 'bg-[var(--color-paper-card)] text-[var(--color-ink)] hover:bg-[var(--color-paper-2)]'"
-            >
-              2 người (vi phạm)
-            </button>
-            <button
-              @click="demoScenario = 'tab_escape'"
-              type="button"
-              class="px-3 py-1.5 text-xs font-medium transition-colors duration-150 cursor-pointer whitespace-nowrap"
-              :class="demoScenario === 'tab_escape' ? 'bg-[var(--color-warn)] text-[var(--color-accent-ink)] font-semibold' : 'bg-[var(--color-paper-card)] text-[var(--color-ink)] hover:bg-[var(--color-paper-2)]'"
-            >
-              Thoát tab
-            </button>
-          </div>
-        </div>
-
-        <div class="bg-[var(--color-paper-card)] border-2 border-[var(--color-rule-heavy)] rounded-sm overflow-hidden">
-          <div class="px-6 py-4 bg-[var(--color-paper-2)] border-b border-[var(--color-rule-heavy)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <h2 class="font-editorial text-xl font-bold text-[var(--color-ink)]">Kiến trúc máy tính và Mạng, Học kỳ 2</h2>
-              <p class="text-xs text-[var(--color-muted)] mt-0.5">
-                Thí sinh: <span class="font-semibold text-[var(--color-ink)]">Nguyễn Văn Mạnh (<span class="num">B21DCCN045</span>)</span>, Phòng #08
-              </p>
-            </div>
-
-            <div class="flex items-center gap-3">
-              <div class="text-right bg-[var(--color-paper-card)] px-3.5 py-1.5 rounded-sm border border-[var(--color-rule-2)]">
-                <span class="text-[11px] text-[var(--color-muted)] block">Thời gian còn lại</span>
-                <span class="text-lg font-semibold text-[var(--color-bad)] num block">{{ formattedTimeLeft }}</span>
-              </div>
-              <button
-                @click="alertSubmitExam"
-                type="button"
-                class="dossier-btn-primary px-4 py-2.5 rounded-sm text-xs font-medium cursor-pointer whitespace-nowrap"
-              >
-                Nộp bài thi
-              </button>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[var(--color-rule)]">
-            <div class="lg:col-span-8 p-6 space-y-5">
-              <div class="flex items-center justify-between pb-3 border-b border-[var(--color-rule)] text-xs">
-                <span class="font-semibold text-[var(--color-accent)] bg-[var(--color-accent-soft)] border border-[var(--color-accent-border)] px-2.5 py-1 rounded-sm">
-                  Câu <span class="num">0{{ activeQuestionIndex + 1 }}</span> / <span class="num">05</span>
-                </span>
-                <span class="text-[var(--color-muted)]">Trắc nghiệm một lựa chọn</span>
-              </div>
-
-              <div class="text-base font-semibold text-[var(--color-ink)] leading-relaxed min-h-[48px]">
-                {{ currentQuestion.question }}
-              </div>
-
-              <div class="space-y-2.5">
-                <label
-                  v-for="opt in currentQuestion.options"
-                  :key="opt.key"
-                  @click="userAnswers[activeQuestionIndex] = opt.key"
-                  class="flex items-center gap-3 p-3.5 rounded-sm cursor-pointer transition-colors duration-150 select-none text-sm border"
-                  :class="userAnswers[activeQuestionIndex] === opt.key
-                    ? 'bg-[var(--color-accent-soft)] border-[var(--color-accent)] text-[var(--color-ink)] font-medium'
-                    : 'bg-[var(--color-paper)] hover:bg-[var(--color-paper-2)] text-[var(--color-ink-2)] border-[var(--color-rule)]'"
-                >
-                  <div
-                    class="w-6 h-6 rounded-sm flex items-center justify-center shrink-0 text-xs font-semibold"
-                    :class="userAnswers[activeQuestionIndex] === opt.key
-                      ? 'bg-[var(--color-accent)] text-[var(--color-accent-ink)]'
-                      : 'bg-[var(--color-paper-card)] border border-[var(--color-rule-2)] text-[var(--color-ink)]'"
-                  >
-                    {{ opt.key }}
-                  </div>
-                  <span>{{ opt.text }}</span>
-                </label>
-              </div>
-
-              <div class="pt-4 border-t border-[var(--color-rule)] flex items-center justify-between flex-wrap gap-2">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <button
-                    v-for="(_, idx) in demoQuestions"
-                    :key="idx"
-                    @click="activeQuestionIndex = idx"
-                    type="button"
-                    class="w-8 h-8 rounded-sm text-xs font-semibold num flex items-center justify-center transition-colors duration-150 cursor-pointer border"
-                    :class="[
-                      activeQuestionIndex === idx ? 'border-[var(--color-accent)] ring-1 ring-[var(--color-accent)]' : 'border-[var(--color-rule-2)]',
-                      userAnswers[idx] ? 'bg-[var(--color-board)] text-[var(--color-board-type)]' : 'bg-[var(--color-paper-card)] text-[var(--color-ink)] hover:bg-[var(--color-paper-2)]'
-                    ]"
-                  >
-                    {{ idx + 1 }}
-                  </button>
-                </div>
-
-                <button
-                  @click="activeQuestionIndex = (activeQuestionIndex + 1) % demoQuestions.length"
-                  type="button"
-                  class="text-xs font-semibold text-[var(--color-accent)] hover:underline cursor-pointer whitespace-nowrap"
-                >
-                  Câu kế tiếp
-                </button>
-              </div>
-            </div>
-
-            <div class="lg:col-span-4 p-6 bg-[var(--color-paper)] space-y-4">
-              <span class="text-xs font-semibold text-[var(--color-ink)] block">Giám sát Webcam AI</span>
-
-              <div class="h-44 rounded-sm bg-[var(--color-board)] border border-[var(--color-rule-heavy)] flex items-center justify-center p-4">
-                <div v-if="demoScenario === 'normal'" class="flex flex-col items-center text-center">
-                  <div class="w-14 h-14 rounded-full border-2 border-dashed border-[var(--color-ok-border)] flex items-center justify-center text-[var(--color-ok-border)]">
-                    <svg class="w-7 h-7" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                    </svg>
-                  </div>
-                  <span class="text-xs text-[var(--color-board-type)] mt-2.5">68 điểm đặc trưng: Đạt</span>
-                </div>
-
-                <div v-else-if="demoScenario === 'two_faces'" class="flex flex-col items-center text-center">
-                  <div class="flex items-center gap-3">
-                    <div class="w-12 h-12 rounded-full border border-[var(--color-bad-border)] bg-[var(--color-graphite-2)] flex items-center justify-center text-[var(--color-bad-border)]">
-                      <svg class="w-6 h-6" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                      </svg>
-                    </div>
-                    <div class="w-12 h-12 rounded-full border-2 border-dashed border-[var(--color-bad-border)] bg-[var(--color-graphite-2)] flex items-center justify-center text-[var(--color-bad-border)]">
-                      <svg class="w-6 h-6" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
-                      </svg>
-                    </div>
-                  </div>
-                  <span class="text-xs text-[var(--color-bad-border)] mt-2.5">Cảnh báo: 2 khuôn mặt</span>
-                </div>
-
-                <div v-else class="flex flex-col items-center text-center">
-                  <div class="w-10 h-10 rounded-sm bg-[var(--color-graphite-2)] border border-[var(--color-warn-border)] text-[var(--color-warn-border)] flex items-center justify-center mb-2">
-                    <svg class="w-5 h-5" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                    </svg>
-                  </div>
-                  <span class="text-xs font-medium text-[var(--color-warn-border)]">Thí sinh vừa chuyển tab</span>
-                </div>
-              </div>
-
-              <dl class="divide-y divide-[var(--color-rule)] border-t border-b border-[var(--color-rule)] text-xs">
-                <div class="py-2.5 flex items-center justify-between">
-                  <dt class="text-[var(--color-muted)]">Toàn màn hình</dt>
-                  <dd class="font-semibold" :class="demoScenario === 'tab_escape' ? 'text-[var(--color-warn)]' : 'text-[var(--color-ok)]'">
-                    {{ demoScenario === 'tab_escape' ? 'Bị gián đoạn' : 'Đã khóa' }}
-                  </dd>
-                </div>
-                <div class="py-2.5 flex items-center justify-between">
-                  <dt class="text-[var(--color-muted)]">Vi phạm</dt>
-                  <dd class="font-semibold num" :class="demoScenario === 'normal' ? 'text-[var(--color-ink)]' : 'text-[var(--color-bad)]'">
-                    {{ demoScenario === 'normal' ? '0 / 3 lần' : '1 / 3 lần' }}
-                  </dd>
-                </div>
-              </dl>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ======================================================== -->
-      <!-- TAB 3: REGULATIONS & CTT (Consolidated Guide) -->
+      <!-- TAB 2: REGULATIONS & CTT (Consolidated Guide) -->
       <!-- ======================================================== -->
       <div v-else-if="activeTab === 'guide'" class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
         <button
@@ -612,7 +414,6 @@
         </div>
 
         <div class="flex items-center gap-5">
-          <button @click="activeTab = 'exam'" type="button" class="hover:text-[var(--color-ink)] cursor-pointer">Phòng thi thử</button>
           <button @click="activeTab = 'guide'" type="button" class="hover:text-[var(--color-ink)] cursor-pointer">Quy chế và CTT</button>
           <router-link to="/login" class="hover:text-[var(--color-ink)]">Đăng nhập</router-link>
         </div>
@@ -623,19 +424,19 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useAuthStore } from '../stores/auth'
 
 const auth = useAuthStore()
 
-// 3 focused tabs: hub, exam, guide
-const activeTab = ref<'hub' | 'exam' | 'guide'>('hub')
+// 2 focused tabs: hub, guide
+const activeTab = ref<'hub' | 'guide'>('hub')
 const isMobileMenuOpen = ref(false)
 
-// 1. Interactive Simulation Scenario
+// Interactive Simulation Scenario (Sealed Dossier on Hub)
 const demoScenario = ref<'normal' | 'two_faces' | 'tab_escape'>('normal')
 
-// 3. Countdown timer for simulated exam
+// Countdown timer for sealed dossier preview
 const timerSeconds = ref(38 * 60 + 24)
 let timerInterval: any = null
 
@@ -645,71 +446,7 @@ const formattedTimeLeft = computed(() => {
   return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`
 })
 
-// 4. Interactive Questions Strip
-const activeQuestionIndex = ref(0)
-const userAnswers = reactive<{ [key: number]: string }>({
-  0: 'A',
-  1: 'B',
-  2: 'B',
-  3: 'B',
-  4: 'B'
-})
-
-const demoQuestions = [
-  {
-    question: 'Kiến trúc máy tính Von Neumann bao gồm những thành phần cơ bản nào?',
-    options: [
-      { key: 'A', text: 'CPU (ALU & Control Unit), Bộ nhớ chính, Hệ thống Vào/Ra (I/O) và Bus kết nối' },
-      { key: 'B', text: 'GPU, Ổ cứng SSD, Màn hình hiển thị và Bàn phím' },
-      { key: 'C', text: 'Khối ALU, Thanh ghi tập lệnh, BIOS và ROM' },
-      { key: 'D', text: 'Bộ nhớ RAM, Bộ xử lý CPU, Bộ nhớ đệm Cache L1 và Mainboard' }
-    ]
-  },
-  {
-    question: 'Thanh ghi Program Counter (PC) trong CPU có chức năng chính nào?',
-    options: [
-      { key: 'A', text: 'Lưu trữ kết quả tạm thời của các phép toán số học và logic' },
-      { key: 'B', text: 'Chứa địa chỉ ô nhớ của lệnh kế tiếp sẽ được nạp vào để thực thi' },
-      { key: 'C', text: 'Đếm số chu kỳ xung nhịp (Clock Cycles) đã trôi qua của hệ thống' },
-      { key: 'D', text: 'Điều khiển và phân luồng dữ liệu truyền trên thanh ghi hệ thống' }
-    ]
-  },
-  {
-    question: 'Giao thức nào hoạt động ở tầng Giao vận (Transport Layer) đảm bảo truyền dữ liệu tin cậy (Reliable)?',
-    options: [
-      { key: 'A', text: 'UDP (User Datagram Protocol)' },
-      { key: 'B', text: 'TCP (Transmission Control Protocol) có cơ chế bắt tay 3 bước' },
-      { key: 'C', text: 'IP (Internet Protocol)' },
-      { key: 'D', text: 'ICMP (Internet Control Message Protocol)' }
-    ]
-  },
-  {
-    question: 'Bộ nhớ đệm (Cache Memory L1/L2/L3) trong máy tính được thiết kế nhằm mục đích chính gì?',
-    options: [
-      { key: 'A', text: 'Tăng dung lượng lưu trữ dữ liệu vĩnh viễn cho hệ điều hành' },
-      { key: 'B', text: 'Thu hẹp khoảng cách chênh lệch tốc độ giữa CPU siêu nhanh và RAM chính' },
-      { key: 'C', text: 'Thay thế hoàn toàn bộ nhớ RAM vật lý để tiết kiệm điện năng' },
-      { key: 'D', text: 'Bảo vệ máy tính chống lại mã độc tấn công qua bộ nhớ' }
-    ]
-  },
-  {
-    question: 'Trong mô hình OSI (Open Systems Interconnection), tầng nào chịu trách nhiệm định tuyến các gói tin (Packet Routing) giữa các mạng khác nhau?',
-    options: [
-      { key: 'A', text: 'Tầng Liên kết dữ liệu (Data Link Layer)' },
-      { key: 'B', text: 'Tầng Mạng (Network Layer) sử dụng địa chỉ logic IP' },
-      { key: 'C', text: 'Tầng Giao vận (Transport Layer)' },
-      { key: 'D', text: 'Tầng Ứng dụng (Application Layer)' }
-    ]
-  }
-]
-
-const currentQuestion = computed(() => demoQuestions[activeQuestionIndex.value])
-
-const alertSubmitExam = () => {
-  alert('Đây là giao diện mô phỏng phòng thi của EduGuard! Khi bạn đăng ký và tạo ca thi thật, hệ thống sẽ tự động chấm điểm và ghi nhận nhật ký vi phạm.')
-}
-
-// 5. FAQ Accordion
+// FAQ Accordion
 const openFaq = ref<number | null>(0)
 const toggleFaq = (idx: number) => {
   openFaq.value = openFaq.value === idx ? null : idx
