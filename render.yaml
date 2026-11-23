@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: eduguard-api
+    runtime: docker
+    rootDir: backend
+    plan: free
+    region: singapore
+    healthCheckPath: /health
+    envVars:
+      - key: ConnectionStrings__DefaultConnection
+        sync: false
+      - key: Jwt__Key
+        generateValue: true
+      - key: Jwt__Issuer
+        value: ProctoringApp
+      - key: Jwt__Audience
+        value: ProctoringAppUsers
+      - key: Registration__TeacherInviteCode
+        value: EDUGUARD-TEACHER-2027
+      - key: DefaultAdmin__Username
+        value: admin
+      - key: DefaultAdmin__Password
+        sync: false
+      - key: Database__AutoMigrate
+        value: "true"
