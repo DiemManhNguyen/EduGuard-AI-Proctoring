@@ -146,7 +146,13 @@
                     <td class="p-2.5 font-mono text-[11px] border-r border-zinc-200">{{ formatDateTime(v.createdAt) }}</td>
                     <td class="p-2.5 border-r border-zinc-200">
                       <div class="flex items-center gap-1.5 flex-wrap">
-                        <span class="font-bold text-rose-800">{{ v.cheatingType }}</span>
+                        <span
+                          class="text-[10px] px-1.5 py-0.5 rounded border font-bold"
+                          :class="v.severity === 'Soft' ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-rose-50 text-rose-700 border-rose-200'"
+                        >
+                          {{ v.severity === 'Soft' ? 'Cảnh báo mềm' : 'Vi phạm cứng' }}
+                        </span>
+                        <span class="font-bold" :class="v.severity === 'Soft' ? 'text-amber-800' : 'text-rose-800'">{{ v.cheatingType }}</span>
                         <span 
                           v-if="v.evidenceSource" 
                           class="text-[10px] px-1.5 py-0.5 rounded border font-semibold"

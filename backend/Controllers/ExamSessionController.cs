@@ -605,6 +605,7 @@ namespace ProctoringApp.API.Controllers
                     cl.SnapshotUrl,
                     cl.AudioUrl,
                     cl.EvidenceSource,
+                    cl.Severity,
                     cl.CreatedAt
                 }).ToList()
             };

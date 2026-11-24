@@ -264,6 +264,16 @@
             <span>Nguy cơ cao</span>
             <span class="opacity-75 font-mono text-[11px]">({{ highRiskCandidatesCount }})</span>
           </button>
+
+          <button 
+            @click="activeFilter = 'soft'"
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5"
+            :class="activeFilter === 'soft' ? 'bg-amber-700 text-white font-bold shadow-2xs' : 'text-zinc-600 bg-zinc-50 hover:bg-zinc-100 hover:text-zinc-900 border border-zinc-200'"
+          >
+            <span class="w-1.5 h-1.5 rounded-full" :class="activeFilter === 'soft' ? 'bg-white' : 'bg-amber-500'"></span>
+            <span>Cảnh báo mềm</span>
+            <span class="opacity-75 font-mono text-[11px]">({{ softLogsCount }})</span>
+          </button>
         </div>
 
       </div>
@@ -863,9 +873,12 @@
 
               <div>
                 <span class="text-zinc-500 block text-xs uppercase font-bold tracking-wider">Loại sự vụ:</span>
-                <span class="inline-flex items-center gap-1.5 font-bold text-base text-rose-600">
-                  <span class="w-2 h-2 rounded-full bg-rose-500"></span>
-                  {{ selectedLog.cheatingType }}
+                <span
+                  class="inline-flex items-center gap-1.5 font-bold text-base"
+                  :class="selectedLog.severity === 'Soft' ? 'text-amber-700' : 'text-rose-600'"
+                >
+                  <span class="w-2 h-2 rounded-full" :class="selectedLog.severity === 'Soft' ? 'bg-amber-500' : 'bg-rose-500'"></span>
+                  {{ selectedLog.severity === 'Soft' ? 'Cảnh báo mềm' : 'Vi phạm cứng' }} &bull; {{ selectedLog.cheatingType }}
                 </span>
               </div>
 
@@ -982,7 +995,7 @@ const toast = useToast()
 const logs = ref<any[]>([])
 const loading = ref(false)
 const searchQuery = ref('')
-const activeFilter = ref<'all' | 'face' | 'tab' | 'highRisk'>('all')
+const activeFilter = ref<'all' | 'face' | 'tab' | 'highRisk' | 'soft'>('all')
 const selectedExamId = ref<string | number>('all')
 const viewMode = ref<'grouped' | 'heatmap'>('grouped')
 const selectedHeatmapSessionId = ref<number | null>(null)
@@ -1059,6 +1072,7 @@ const uniqueExams = computed(() => {
 // Counts
 const faceLogsCount = computed(() => logs.value.filter(l => isFaceType(l.cheatingType)).length)
 const tabLogsCount = computed(() => logs.value.filter(l => isTabType(l.cheatingType)).length)
+const softLogsCount = computed(() => logs.value.filter(l => l.severity === 'Soft').length)
 
 // Group Logs by Candidate Session
 const groupedCandidates = computed(() => {
@@ -1086,6 +1100,7 @@ const groupedCandidates = computed(() => {
         hasFaceViolation: false,
         faceCount: 0,
         tabCount: 0,
+        softCount: 0,
         audioCount: 0,
         latestLogTime: log.createdAt
       })
@@ -1100,7 +1115,9 @@ const groupedCandidates = computed(() => {
       c.audioCount++
     }
     c.typeCounts[log.cheatingType] = (c.typeCounts[log.cheatingType] || 0) + 1
-    if (isFaceType(log.cheatingType)) {
+    if (log.severity === 'Soft') {
+      c.softCount++
+    } else if (isFaceType(log.cheatingType)) {
       c.hasFaceViolation = true
       c.faceCount++
     } else if (isTabType(log.cheatingType)) {
@@ -1129,8 +1146,9 @@ const groupedCandidates = computed(() => {
       riskDotClass = 'bg-amber-500'
     }
 
-    // Compute CRI (Cheating Risk Index)
-    let rawScore = (c.faceCount * 25) + (c.tabCount * 15) + (Math.max(0, c.logs.length - c.faceCount - c.tabCount) * 10)
+    // Compute CRI (Cheating Risk Index) - cảnh báo mềm có trọng số thấp (5đ)
+    const hardOtherCount = Math.max(0, c.logs.length - c.faceCount - c.tabCount - c.softCount)
+    let rawScore = (c.faceCount * 25) + (c.tabCount * 15) + (hardOtherCount * 10) + (c.softCount * 5)
     
     // Check clusters
     let hasClusteredViolations = false
@@ -1227,6 +1245,8 @@ const displayedGroupedCandidates = computed(() => {
     list = list.filter(c => Object.keys(c.typeCounts).some(isTabType))
   } else if (activeFilter.value === 'highRisk') {
     list = list.filter(c => c.isHighRisk)
+  } else if (activeFilter.value === 'soft') {
+    list = list.filter(c => c.softCount > 0)
   }
 
   if (searchQuery.value.trim()) {
@@ -1257,6 +1277,8 @@ const filteredLogs = computed(() => {
   } else if (activeFilter.value === 'highRisk') {
     const highRiskSessionIds = new Set(groupedCandidates.value.filter(c => c.isHighRisk).map(c => c.examSessionId))
     list = list.filter(l => highRiskSessionIds.has(l.examSessionId))
+  } else if (activeFilter.value === 'soft') {
+    list = list.filter(l => l.severity === 'Soft')
   }
 
   if (searchQuery.value.trim()) {

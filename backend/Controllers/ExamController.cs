@@ -729,6 +729,8 @@ namespace ProctoringApp.API.Controllers
                     AnsweredCount = session?.StudentAnswers.Count ?? 0,
                     TotalQuestions = exam.Questions.Count,
                     ViolationsCount = logs.Count,
+                    HardViolationsCount = logs.Count(l => !string.Equals(l.Severity, "Soft", StringComparison.OrdinalIgnoreCase)),
+                    SoftWarningsCount = logs.Count(l => string.Equals(l.Severity, "Soft", StringComparison.OrdinalIgnoreCase)),
                     CheckinSnapshotUrl = session?.CheckinSnapshotUrl,
                     LiveWebcamUrl = liveSnap?.WebcamDataUrl,
                     LiveScreenUrl = liveSnap?.ScreenDataUrl,
@@ -739,6 +741,7 @@ namespace ProctoringApp.API.Controllers
                         l.SnapshotUrl,
                         l.AudioUrl,
                         l.EvidenceSource,
+                        l.Severity,
                         l.CreatedAt
                     }).FirstOrDefault(),
                     RecentLogs = logs.Take(5).Select(l => new {
@@ -747,6 +750,7 @@ namespace ProctoringApp.API.Controllers
                         l.SnapshotUrl,
                         l.AudioUrl,
                         l.EvidenceSource,
+                        l.Severity,
                         l.CreatedAt
                     }).ToList()
                 };

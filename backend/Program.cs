@@ -145,7 +145,8 @@ static async Task EnsureLegacySchemaColumnsAsync(ApplicationDbContext db)
             ("Exams", "ShuffleOptions", "ALTER TABLE `Exams` ADD COLUMN `ShuffleOptions` tinyint(1) NOT NULL DEFAULT 1;"),
             ("Exams", "LateToleranceMinutes", "ALTER TABLE `Exams` ADD COLUMN `LateToleranceMinutes` int NOT NULL DEFAULT 15;"),
             ("Exams", "RequireWhitelist", "ALTER TABLE `Exams` ADD COLUMN `RequireWhitelist` tinyint(1) NOT NULL DEFAULT 0;"),
-            ("ExamSessions", "CheckinSnapshotUrl", "ALTER TABLE `ExamSessions` ADD COLUMN `CheckinSnapshotUrl` varchar(255) CHARACTER SET utf8mb4 NULL;")
+            ("ExamSessions", "CheckinSnapshotUrl", "ALTER TABLE `ExamSessions` ADD COLUMN `CheckinSnapshotUrl` varchar(255) CHARACTER SET utf8mb4 NULL;"),
+            ("CheatingLogs", "Severity", "ALTER TABLE `CheatingLogs` ADD COLUMN `Severity` varchar(10) CHARACTER SET utf8mb4 NOT NULL DEFAULT 'Hard';")
         };
 
         foreach (var (table, column, alterSql) in columnPatches)
