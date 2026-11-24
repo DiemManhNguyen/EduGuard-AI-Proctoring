@@ -2455,7 +2455,7 @@ const recordViolation = (
     }
     lastSoftWarningTimestamp = now
     softWarnings.value++
-    logCheating(type, source, base64Audio)
+    logCheating(type, source, base64Audio, 'soft')
     toast.info(`${message} (Đã ghi nhận cảnh báo mềm cho giám thị hậu kiểm)`, { timeout: 3500 })
     return
   }
@@ -2467,7 +2467,7 @@ const recordViolation = (
   lastViolationTimestamp = now
 
   cheatViolations.value++
-  logCheating(type, source, base64Audio)
+  logCheating(type, source, base64Audio, 'hard')
 
   const limit = maxViolations.value
   if (limit > 0 && cheatViolations.value >= limit) {
@@ -2482,7 +2482,12 @@ const recordViolation = (
 }
 
 // Ghi nhật ký gian lận gửi kèm ảnh chụp (Màn hình hoặc Camera) và Audio (nếu có)
-const logCheating = async (type: string, source: 'screen' | 'camera' = 'camera', base64Audio?: string) => {
+const logCheating = async (
+  type: string,
+  source: 'screen' | 'camera' = 'camera',
+  base64Audio?: string,
+  severity: 'hard' | 'soft' = 'hard'
+) => {
   if (isSubmitting.value || !hasStarted.value) return
   const now = Date.now()
   if (now - lastLogTime < 4000) return
@@ -2510,7 +2515,8 @@ const logCheating = async (type: string, source: 'screen' | 'camera' = 'camera',
       CheatingType: type,
       Base64Image: base64Image,
       Base64Audio: base64Audio || null,
-      EvidenceSource: source === 'screen' ? 'Screen' : 'Webcam'
+      EvidenceSource: source === 'screen' ? 'Screen' : 'Webcam',
+      Severity: severity === 'soft' ? 'Soft' : 'Hard'
     })
   } catch (e) {
     console.error("Lỗi khi ghi nhật ký vi phạm:", e)

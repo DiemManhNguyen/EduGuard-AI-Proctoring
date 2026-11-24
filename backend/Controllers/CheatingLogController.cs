@@ -28,6 +28,7 @@ namespace ProctoringApp.API.Controllers
             public string? Base64Image { get; set; }
             public string? Base64Audio { get; set; }
             public string? EvidenceSource { get; set; } // "Screen" or "Webcam"
+            public string? Severity { get; set; } // "Hard" or "Soft"
         }
 
         [HttpPost]
@@ -47,11 +48,16 @@ namespace ProctoringApp.API.Controllers
             if (session.Status != "InProgress")
                 return BadRequest(new { Message = "Phiên thi không còn ở trạng thái đang làm bài." });
 
+            var normalizedSeverity = string.Equals(dto.Severity, "Soft", StringComparison.OrdinalIgnoreCase)
+                ? "Soft"
+                : "Hard";
+
             var log = new CheatingLog
             {
                 ExamSessionId = dto.ExamSessionId,
                 CheatingType = dto.CheatingType,
                 EvidenceSource = dto.EvidenceSource ?? (dto.CheatingType.Contains("Tab") || dto.CheatingType.Contains("màn hình") ? "Screen" : "Webcam"),
+                Severity = normalizedSeverity,
                 CreatedAt = DateTime.UtcNow
             };
 
@@ -118,6 +124,7 @@ namespace ProctoringApp.API.Controllers
                 SnapshotUrl = log.SnapshotUrl,
                 AudioUrl = log.AudioUrl,
                 EvidenceSource = log.EvidenceSource,
+                Severity = log.Severity,
                 ViolationsCount = totalViolations,
                 MaxViolations = maxViolations,
                 ThresholdReached = maxViolations > 0 && totalViolations >= maxViolations
@@ -154,6 +161,7 @@ namespace ProctoringApp.API.Controllers
                     l.SnapshotUrl,
                     l.AudioUrl,
                     l.EvidenceSource,
+                    l.Severity,
                     l.CreatedAt,
                     StudentName = l.ExamSession != null && l.ExamSession.User != null ? l.ExamSession.User.FullName : "Thí sinh ẩn danh",
                     StudentUsername = l.ExamSession != null && l.ExamSession.User != null ? l.ExamSession.User.Username : "",
@@ -221,6 +229,18 @@ namespace ProctoringApp.API.Controllers
             foreach (var log in logs)
             {
                 var type = (log.CheatingType ?? "").ToLower();
+                var isSoft = string.Equals(log.Severity, "Soft", StringComparison.OrdinalIgnoreCase);
+
+                if (isSoft)
+                {
+                    rawScore += 5; // Cảnh báo mềm (hành vi nhẹ, không tự thu bài)
+                    if (type.Contains("âm thanh") || type.Contains("tiếng"))
+                    {
+                        audioCount++;
+                    }
+                    continue;
+                }
+
                 if (type.Contains("mặt") || type.Contains("face") || type.Contains("người"))
                 {
                     rawScore += 25; // Vi phạm khuôn mặt (nguy hiểm cao)
@@ -233,16 +253,17 @@ namespace ProctoringApp.API.Controllers
                 }
                 else
                 {
-                    rawScore += 10; // Vi phạm khác hoặc âm thanh
+                    rawScore += 10; // Vi phạm khác
                     audioCount++;
                 }
             }
 
-            // Bonus điểm nếu có nhiều vi phạm dồn dập (>= 3 vi phạm trong vòng 5 phút)
+            // Bonus điểm nếu có nhiều vi phạm cứng dồn dập (>= 3 vi phạm trong vòng 5 phút)
             bool hasClusteredViolations = false;
-            for (int i = 0; i < logs.Count - 2; i++)
+            var hardLogs = logs.Where(l => !string.Equals(l.Severity, "Soft", StringComparison.OrdinalIgnoreCase)).ToList();
+            for (int i = 0; i < hardLogs.Count - 2; i++)
             {
-                if ((logs[i + 2].CreatedAt - logs[i].CreatedAt).TotalMinutes <= 5.0)
+                if ((hardLogs[i + 2].CreatedAt - hardLogs[i].CreatedAt).TotalMinutes <= 5.0)
                 {
                     hasClusteredViolations = true;
                     rawScore += 15;
@@ -287,9 +308,11 @@ namespace ProctoringApp.API.Controllers
                 var progressPercent = Math.Clamp(Math.Round((relSeconds / totalSpanSeconds) * 100, 1), 0, 100);
                 
                 var type = (l.CheatingType ?? "").ToLower();
-                string severity = (type.Contains("mặt") || type.Contains("face") || type.Contains("người"))
-                    ? "critical"
-                    : ((type.Contains("tab") || type.Contains("màn hình")) ? "warning" : "info");
+                string severity = string.Equals(l.Severity, "Soft", StringComparison.OrdinalIgnoreCase)
+                    ? "info"
+                    : ((type.Contains("mặt") || type.Contains("face") || type.Contains("người"))
+                        ? "critical"
+                        : ((type.Contains("tab") || type.Contains("màn hình")) ? "warning" : "info"));
 
                 return new
                 {
@@ -298,6 +321,7 @@ namespace ProctoringApp.API.Controllers
                     l.SnapshotUrl,
                     l.AudioUrl,
                     l.EvidenceSource,
+                    LogSeverity = l.Severity,
                     l.CreatedAt,
                     RelativeSeconds = (int)relSeconds,
                     RelativeMinutes = relMinutes,

@@ -135,21 +135,136 @@
           </button>
         </div>
 
-        <div class="relative w-full md:w-64">
-          <svg class="w-4 h-4 absolute left-3 top-2.5 text-zinc-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-          </svg>
-          <input 
-            v-model="searchQuery" 
-            type="text" 
-            placeholder="Tìm theo tên hoặc MSSV..." 
-            class="w-full pl-9 pr-3 py-1.5 bg-white border border-zinc-200 rounded-xl text-xs font-medium focus:outline-none focus:border-zinc-900"
+        <div class="flex items-center gap-2.5 w-full md:w-auto">
+          <div class="inline-flex p-1 bg-white rounded-xl border border-zinc-200 shrink-0">
+            <button
+              type="button"
+              @click="viewMode = 'grid'"
+              class="px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer"
+              :class="viewMode === 'grid' ? 'bg-zinc-900 text-white' : 'text-zinc-600 hover:text-zinc-900'"
+            >
+              Chi tiết
+            </button>
+            <button
+              type="button"
+              @click="viewMode = 'wall'"
+              class="px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer"
+              :class="viewMode === 'wall' ? 'bg-zinc-900 text-white' : 'text-zinc-600 hover:text-zinc-900'"
+            >
+              Tường Camera ({{ stats.inProgressCount }})
+            </button>
+          </div>
+
+          <div class="relative flex-1 md:w-64">
+            <svg class="w-4 h-4 absolute left-3 top-2.5 text-zinc-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input 
+              v-model="searchQuery" 
+              type="text" 
+              placeholder="Tìm theo tên hoặc MSSV..." 
+              class="w-full pl-9 pr-3 py-1.5 bg-white border border-zinc-200 rounded-xl text-xs font-medium focus:outline-none focus:border-zinc-900"
+            >
+          </div>
+        </div>
+      </div>
+
+      <!-- Camera Wall Mode (High-density live Webcam + Screen grid for InProgress students) -->
+      <div v-if="viewMode === 'wall'" class="space-y-4">
+        <div v-if="cameraWallStudents.length === 0" class="py-14 bg-white border border-zinc-200 rounded-2xl text-center shadow-2xs px-4">
+          <p class="text-zinc-800 font-bold text-sm">Chưa có thí sinh nào đang làm bài</p>
+          <p class="text-zinc-500 text-xs mt-1">Tường Camera tự động hiển thị khung hình Webcam và Màn hình của các thí sinh ở trạng thái Đang thi.</p>
+        </div>
+
+        <div v-else class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          <div
+            v-for="s in cameraWallStudents"
+            :key="'wall-' + s.userId"
+            class="bg-white border rounded-2xl p-3.5 shadow-2xs flex flex-col gap-3"
+            :class="(s.hardViolationsCount ?? s.violationsCount) > 0 ? 'border-rose-400 ring-1 ring-rose-500/20' : 'border-zinc-200'"
           >
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <h3 class="font-bold text-zinc-900 text-sm truncate">{{ s.fullName }}</h3>
+                <p class="text-[11px] font-mono text-zinc-500 truncate">{{ s.username || 'MSSV' }} • {{ s.answeredCount }}/{{ s.totalQuestions }} câu</p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span
+                  v-if="(s.softWarningsCount ?? 0) > 0"
+                  class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200"
+                  title="Cảnh báo mềm (hành vi)"
+                >
+                  Lưu ý: {{ s.softWarningsCount }}
+                </span>
+                <span
+                  class="px-1.5 py-0.5 rounded text-[10px] font-bold border"
+                  :class="(s.hardViolationsCount ?? s.violationsCount) > 0 ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'"
+                >
+                  Vi phạm: {{ s.hardViolationsCount ?? s.violationsCount }}
+                </span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div
+                v-if="s.liveWebcamUrl"
+                @click="openLightbox(s.liveWebcamUrl)"
+                class="aspect-video rounded-lg overflow-hidden bg-zinc-900 border border-emerald-300 relative cursor-pointer"
+              >
+                <img :src="resolveMediaUrl(s.liveWebcamUrl)" class="w-full h-full object-cover" alt="Webcam" />
+                <span class="absolute bottom-0 inset-x-0 bg-black/70 text-white text-[9px] text-center font-semibold py-0.5">Webcam</span>
+              </div>
+              <div v-else class="aspect-video rounded-lg border border-dashed border-zinc-300 bg-zinc-50 flex items-center justify-center text-[10px] text-zinc-400">
+                Chờ Webcam…
+              </div>
+
+              <div
+                v-if="s.liveScreenUrl"
+                @click="openLightbox(s.liveScreenUrl)"
+                class="aspect-video rounded-lg overflow-hidden bg-zinc-900 border border-[var(--color-accent-border)] relative cursor-pointer"
+              >
+                <img :src="resolveMediaUrl(s.liveScreenUrl)" class="w-full h-full object-cover" alt="Màn hình" />
+                <span class="absolute bottom-0 inset-x-0 bg-[var(--color-board)]/85 text-white text-[9px] text-center font-semibold py-0.5">Màn hình</span>
+              </div>
+              <div v-else class="aspect-video rounded-lg border border-dashed border-zinc-300 bg-zinc-50 flex items-center justify-center text-[10px] text-zinc-400">
+                Chưa chia sẻ
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-1 border-t border-zinc-100">
+              <span class="text-[10px] font-mono text-zinc-400">
+                {{ s.lastLiveSnapshotAt ? `Cập nhật ${formatTime(s.lastLiveSnapshotAt)}` : 'Đang đồng bộ…' }}
+              </span>
+              <div class="flex items-center gap-1.5">
+                <button
+                  v-if="s.violationsCount > 0"
+                  @click="openDetailsModal(s)"
+                  class="px-2 py-1 bg-zinc-100 hover:bg-zinc-200 text-zinc-800 rounded-lg font-bold text-[10px] cursor-pointer"
+                >
+                  Log ({{ s.violationsCount }})
+                </button>
+                <button
+                  v-if="s.sessionId"
+                  @click="openWarnModal(s)"
+                  class="px-2 py-1 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-lg font-bold text-[10px] cursor-pointer"
+                >
+                  Nhắc nhở
+                </button>
+                <button
+                  v-if="s.sessionId"
+                  @click="disqualify(s)"
+                  class="px-2 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg font-bold text-[10px] cursor-pointer"
+                >
+                  Đình chỉ
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
       <!-- Students Classroom Grid -->
-      <div v-if="filteredStudents.length === 0" class="py-16 bg-white border border-zinc-200 rounded-2xl text-center shadow-2xs px-4">
+      <div v-else-if="filteredStudents.length === 0" class="py-16 bg-white border border-zinc-200 rounded-2xl text-center shadow-2xs px-4">
         <div class="w-12 h-12 bg-zinc-100 rounded-full flex items-center justify-center text-zinc-400 mx-auto mb-3">
           <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
@@ -332,7 +447,10 @@
                   <svg v-else class="w-4 h-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
-                  {{ s.violationsCount > 0 ? `${s.violationsCount} vi phạm ghi nhận` : 'Tình trạng bình thường' }}
+                  {{ s.violationsCount > 0 ? `${s.hardViolationsCount ?? s.violationsCount} vi phạm cứng` : 'Tình trạng bình thường' }}
+                  <span v-if="(s.softWarningsCount ?? 0) > 0" class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">
+                    +{{ s.softWarningsCount }} lưu ý
+                  </span>
                 </span>
                 
                 <button 
@@ -624,8 +742,11 @@
             <div class="flex-1 min-w-0">
               <div class="flex items-center justify-between gap-2 flex-wrap mb-1">
                 <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-100 text-rose-800">
-                    {{ log.cheatingType }}
+                  <span
+                    class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold"
+                    :class="log.severity === 'Soft' ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800'"
+                  >
+                    {{ log.severity === 'Soft' ? 'Cảnh báo mềm' : 'Vi phạm cứng' }} · {{ log.cheatingType }}
                   </span>
                   <span 
                     v-if="log.evidenceSource" 
@@ -735,6 +856,7 @@ const stats = ref<any>({
 const students = ref<any[]>([])
 
 const filterStatus = ref<'all' | 'in_progress' | 'violating' | 'submitted' | 'banned'>('all')
+const viewMode = ref<'grid' | 'wall'>('grid')
 const searchQuery = ref('')
 const resettingUserId = ref<number | null>(null)
 
@@ -948,6 +1070,19 @@ const filteredStudents = computed(() => {
       if (!matchName && !matchUsername) return false
     }
 
+    return true
+  })
+})
+
+const cameraWallStudents = computed(() => {
+  return students.value.filter(s => {
+    if (s.status !== 'InProgress') return false
+    if (searchQuery.value.trim()) {
+      const q = searchQuery.value.trim().toLowerCase()
+      const matchName = s.fullName?.toLowerCase().includes(q)
+      const matchUsername = s.username?.toLowerCase().includes(q)
+      if (!matchName && !matchUsername) return false
+    }
     return true
   })
 })
