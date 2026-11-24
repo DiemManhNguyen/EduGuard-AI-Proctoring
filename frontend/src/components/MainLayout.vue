@@ -321,7 +321,7 @@
               v-if="auth.avatarUrl"
               class="w-9 h-9 rounded-xl overflow-hidden border border-[var(--color-graphite-border)] group-hover:border-[var(--color-accent)] transition-colors duration-150"
             >
-              <img :src="auth.avatarUrl" :alt="auth.fullName" class="w-full h-full object-cover" />
+              <img :src="resolveMediaUrl(auth.avatarUrl)" :alt="auth.fullName" class="w-full h-full object-cover" />
             </div>
             <div 
               v-else 
@@ -710,7 +710,7 @@ import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { useToast } from 'vue-toastification'
-import api from '../api/axios'
+import api, { resolveMediaUrl } from '../api/axios'
 
 const auth = useAuthStore()
 const router = useRouter()

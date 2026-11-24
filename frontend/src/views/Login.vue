@@ -89,13 +89,25 @@
 
             <button
               type="submit"
-              class="dossier-btn-primary w-full font-medium text-sm py-2.5 rounded-lg mt-2 flex items-center justify-center gap-2 cursor-pointer active:translate-y-px disabled:opacity-50 disabled:cursor-not-allowed"
+              :disabled="isSubmitting"
+              class="dossier-btn-primary w-full font-medium text-sm py-2.5 rounded-lg mt-2 flex items-center justify-center gap-2 cursor-pointer active:translate-y-px disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              <span>Đăng nhập</span>
-              <svg aria-hidden="true" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg v-if="isSubmitting" aria-hidden="true" class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+                <path class="opacity-85" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"></path>
+              </svg>
+              <span>{{ isSubmitting ? (isSlowServer ? 'Đang khởi động máy chủ…' : 'Đang đăng nhập…') : 'Đăng nhập' }}</span>
+              <svg v-if="!isSubmitting" aria-hidden="true" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
               </svg>
             </button>
+
+            <div
+              v-if="isSubmitting && isSlowServer"
+              class="p-3 rounded-lg bg-[var(--color-accent-soft)] border border-[var(--color-accent-border)] text-xs text-[var(--color-ink)] leading-relaxed"
+            >
+              Máy chủ Cloud đang khởi động lại sau thời gian nghỉ (thường mất 20–50 giây ở lượt truy cập đầu tiên). Vui lòng giữ nguyên trang và chờ trong giây lát…
+            </div>
           </form>
 
           <p class="mt-6 text-center text-[var(--color-muted)] text-sm">
@@ -109,7 +121,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { useToast } from 'vue-toastification'
@@ -118,6 +130,9 @@ import WelcomeToast from '../components/WelcomeToast.vue'
 const username = ref('')
 const password = ref('')
 const showPassword = ref(false)
+const isSubmitting = ref(false)
+const isSlowServer = ref(false)
+let slowServerTimer: ReturnType<typeof setTimeout> | null = null
 const router = useRouter()
 const route = useRoute()
 const auth = useAuthStore()
@@ -129,7 +144,18 @@ onMounted(() => {
   }
 })
 
+onUnmounted(() => {
+  if (slowServerTimer) clearTimeout(slowServerTimer)
+})
+
 const login = async () => {
+  if (isSubmitting.value) return
+  isSubmitting.value = true
+  isSlowServer.value = false
+  slowServerTimer = setTimeout(() => {
+    isSlowServer.value = true
+  }, 3500)
+
   try {
     await auth.login(username.value, password.value)
 
@@ -163,6 +189,13 @@ const login = async () => {
     } else {
       toast.error('Không thể kết nối tới máy chủ. Vui lòng thử lại sau.')
     }
+  } finally {
+    if (slowServerTimer) {
+      clearTimeout(slowServerTimer)
+      slowServerTimer = null
+    }
+    isSubmitting.value = false
+    isSlowServer.value = false
   }
 }
 </script>

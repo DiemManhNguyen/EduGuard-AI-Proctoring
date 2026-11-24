@@ -307,7 +307,7 @@
                   />
                   <img 
                     v-else-if="candidate.studentAvatar" 
-                    :src="candidate.studentAvatar" 
+                    :src="resolveMediaUrl(candidate.studentAvatar)" 
                     class="w-full h-full object-cover"
                     alt="Avatar"
                   />
@@ -542,7 +542,7 @@
             >
               <div class="w-10 h-10 rounded-xl overflow-hidden bg-zinc-200 flex items-center justify-center font-bold shrink-0 text-zinc-900">
                 <img v-if="c.checkinSnapshotUrl" :src="resolveMediaUrl(c.checkinSnapshotUrl)" class="w-full h-full object-cover" />
-                <img v-else-if="c.studentAvatar" :src="c.studentAvatar" class="w-full h-full object-cover" />
+                <img v-else-if="c.studentAvatar" :src="resolveMediaUrl(c.studentAvatar)" class="w-full h-full object-cover" />
                 <span v-else>{{ c.studentName.charAt(0) }}</span>
               </div>
               <div>
@@ -618,7 +618,7 @@
                     <div class="flex items-center gap-3">
                       <div class="w-9 h-9 rounded-xl overflow-hidden bg-zinc-200 shrink-0 font-bold flex items-center justify-center text-zinc-800 text-xs">
                         <img v-if="candidate.checkinSnapshotUrl" :src="resolveMediaUrl(candidate.checkinSnapshotUrl)" class="w-full h-full object-cover" />
-                        <img v-else-if="candidate.studentAvatar" :src="candidate.studentAvatar" class="w-full h-full object-cover" />
+                        <img v-else-if="candidate.studentAvatar" :src="resolveMediaUrl(candidate.studentAvatar)" class="w-full h-full object-cover" />
                         <span v-else>{{ candidate.studentName.charAt(0) }}</span>
                       </div>
                       <div>
@@ -800,7 +800,7 @@
                   <div class="w-full h-44 rounded-xl overflow-hidden bg-zinc-100 flex items-center justify-center border border-zinc-200">
                     <img 
                       v-if="selectedLog.studentAvatar"
-                      :src="selectedLog.studentAvatar"
+                      :src="resolveMediaUrl(selectedLog.studentAvatar)"
                       class="w-full h-full object-contain"
                       alt="Avatar"
                     />

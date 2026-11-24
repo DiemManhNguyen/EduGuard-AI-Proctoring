@@ -781,7 +781,7 @@
                   <td class="px-4 py-3 text-center">
                     <img 
                       v-if="st.checkinSnapshotUrl" 
-                      :src="st.checkinSnapshotUrl" 
+                      :src="resolveMediaUrl(st.checkinSnapshotUrl)" 
                       class="w-7 h-7 rounded-full object-cover border border-emerald-400 mx-auto" 
                       alt="Checkin"
                       title="Ảnh quét mặt webcam đầu vào"
@@ -883,7 +883,7 @@ vanmanh, Nguyễn Văn Mạnh, D21CQCN02"
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
 import { useRoute } from 'vue-router'
-import api from '../api/axios'
+import api, { resolveMediaUrl } from '../api/axios'
 import { useToast } from 'vue-toastification'
 import { Bar } from 'vue-chartjs'
 import {

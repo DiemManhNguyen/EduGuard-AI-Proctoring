@@ -179,7 +179,7 @@
                     class="w-9 h-11 rounded-lg overflow-hidden border border-[var(--color-accent-border)] shrink-0 cursor-pointer relative group bg-zinc-100 shadow-2xs"
                     title="Ảnh thẻ sinh viên gốc (Dữ liệu trường) - Nhấn phóng to"
                   >
-                    <img :src="s.avatarUrl" class="w-full h-full object-cover" />
+                    <img :src="resolveMediaUrl(s.avatarUrl)" class="w-full h-full object-cover" />
                     <span class="absolute bottom-0 inset-x-0 bg-[var(--color-board)]/90 text-[8px] text-white text-center font-bold py-0.2">Hồ sơ</span>
                   </div>
                   <div 
@@ -200,7 +200,7 @@
                     class="w-9 h-11 rounded-lg overflow-hidden border border-emerald-400 shrink-0 cursor-pointer relative group bg-zinc-100 shadow-2xs"
                     title="Ảnh quét mặt điểm danh đầu vào (Webcam) - Nhấn phóng to"
                   >
-                    <img :src="s.checkinSnapshotUrl" class="w-full h-full object-cover" />
+                    <img :src="resolveMediaUrl(s.checkinSnapshotUrl)" class="w-full h-full object-cover" />
                     <span class="absolute bottom-0 inset-x-0 bg-emerald-800/80 text-[8px] text-white text-center font-bold py-0.2">Vào thi</span>
                   </div>
                   <div 
@@ -299,7 +299,7 @@
                   class="w-12 h-9 rounded-lg bg-zinc-200 overflow-hidden border border-rose-300 shrink-0 cursor-pointer relative group"
                   title="Nhấn để phóng to ảnh chụp vi phạm"
                 >
-                  <img :src="s.latestLog.snapshotUrl" class="w-full h-full object-cover" />
+                  <img :src="resolveMediaUrl(s.latestLog.snapshotUrl)" class="w-full h-full object-cover" />
                   <span v-if="s.latestLog.evidenceSource" class="absolute bottom-0 inset-x-0 bg-black/75 text-white text-[7px] text-center font-bold">
                     {{ s.latestLog.evidenceSource === 'screen' ? 'Màn hình' : 'Webcam' }}
                   </span>
@@ -471,7 +471,7 @@
                   class="w-12 h-14 rounded-lg bg-zinc-100 overflow-hidden border border-[var(--color-accent-border)] shrink-0 cursor-pointer shadow-xs relative group"
                   title="Ảnh thẻ hồ sơ gốc - Nhấn phóng to"
                 >
-                  <img :src="selectedStudentDetails.avatarUrl" class="w-full h-full object-cover" />
+                  <img :src="resolveMediaUrl(selectedStudentDetails.avatarUrl)" class="w-full h-full object-cover" />
                   <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-[8px] font-bold">
                     Phóng to
                   </div>
@@ -513,7 +513,7 @@
                 class="w-12 h-14 rounded-lg bg-zinc-100 overflow-hidden border border-emerald-400 shrink-0 cursor-pointer shadow-xs relative group"
                 title="Ảnh quét mặt điểm danh đầu vào - Nhấn phóng to"
               >
-                <img :src="selectedStudentDetails.checkinSnapshotUrl" class="w-full h-full object-cover" />
+                <img :src="resolveMediaUrl(selectedStudentDetails.checkinSnapshotUrl)" class="w-full h-full object-cover" />
                 <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-[8px] font-bold">
                   Phóng to
                 </div>
@@ -560,7 +560,7 @@
               @click="openLightbox(log.snapshotUrl)"
               class="w-20 h-14 bg-zinc-200 rounded-lg overflow-hidden border border-zinc-300 shrink-0 cursor-pointer relative group"
             >
-              <img :src="log.snapshotUrl" class="w-full h-full object-cover" />
+              <img :src="resolveMediaUrl(log.snapshotUrl)" class="w-full h-full object-cover" />
               <span v-if="log.evidenceSource" class="absolute bottom-0 inset-x-0 bg-black/70 text-white text-[8px] text-center font-bold py-0.5">
                 {{ log.evidenceSource === 'screen' ? 'Màn hình' : 'Webcam' }}
               </span>
@@ -832,7 +832,7 @@ const openDetailsModal = (student: any) => {
 }
 
 const openLightbox = (url: string) => {
-  lightboxUrl.value = url
+  lightboxUrl.value = resolveMediaUrl(url)
 }
 
 const formatTime = (dateStr: string) => {

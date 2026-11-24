@@ -96,7 +96,7 @@
                 <!-- 1. Ảnh thẻ sinh viên gốc -->
                 <div class="text-center border border-[var(--color-accent-border)] p-1.5 rounded-xl bg-white shadow-2xs">
                   <div class="w-24 h-28 sm:w-28 sm:h-32 rounded-lg overflow-hidden bg-zinc-100 border border-zinc-200">
-                    <img v-if="reportData.student.avatarUrl" :src="reportData.student.avatarUrl" class="w-full h-full object-cover" />
+                    <img v-if="reportData.student.avatarUrl" :src="resolveMediaUrl(reportData.student.avatarUrl)" class="w-full h-full object-cover" />
                     <div v-else class="w-full h-full flex flex-col items-center justify-center text-zinc-400 text-[10px] font-bold p-2 text-center bg-zinc-50">
                       Chưa có ảnh thẻ hồ sơ
                     </div>
@@ -108,7 +108,7 @@
                 <!-- 2. Ảnh camera quét mặt vào thi -->
                 <div class="text-center border border-emerald-300 p-1.5 rounded-xl bg-white shadow-2xs">
                   <div class="w-24 h-28 sm:w-28 sm:h-32 rounded-lg overflow-hidden bg-zinc-100 border border-zinc-200">
-                    <img v-if="reportData.session.checkinSnapshotUrl" :src="reportData.session.checkinSnapshotUrl" class="w-full h-full object-cover" />
+                    <img v-if="reportData.session.checkinSnapshotUrl" :src="resolveMediaUrl(reportData.session.checkinSnapshotUrl)" class="w-full h-full object-cover" />
                     <div v-else class="w-full h-full flex flex-col items-center justify-center text-zinc-400 text-[10px] font-bold p-2 text-center bg-zinc-50">
                       Chưa có ảnh quét mặt
                     </div>

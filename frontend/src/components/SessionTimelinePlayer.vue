@@ -35,7 +35,7 @@
             />
             <img 
               v-else-if="timelineData.student.avatarUrl" 
-              :src="timelineData.student.avatarUrl" 
+              :src="resolveMediaUrl(timelineData.student.avatarUrl)" 
               class="w-full h-full object-cover" 
               alt="Avatar" 
             />
