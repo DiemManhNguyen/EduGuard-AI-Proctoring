@@ -1108,6 +1108,8 @@ let autoSaveDebounceTimer: any = null
 const timeLeft = ref(60 * 60)
 let timer: any = null
 let heartbeatInterval: any = null
+let liveSnapshotInterval: any = null
+let liveSnapshotInitialTimeout: any = null
 
 // AI Proctoring Refs & Counters
 const videoRef = ref<HTMLVideoElement | null>(null)
@@ -1795,6 +1797,70 @@ const captureMirroredWebcamSnapshot = (videoEl: HTMLVideoElement, quality = 0.85
   return canvas.toDataURL('image/jpeg', quality)
 }
 
+const captureScaledThumbnail = (
+  videoEl: HTMLVideoElement,
+  mirror = false,
+  maxWidth = 360,
+  quality = 0.55
+): string => {
+  if (!videoEl.videoWidth || !videoEl.videoHeight) return ''
+  const targetWidth = Math.min(maxWidth, videoEl.videoWidth)
+  const targetHeight = Math.max(1, Math.round((videoEl.videoHeight / videoEl.videoWidth) * targetWidth))
+  const canvas = document.createElement('canvas')
+  canvas.width = targetWidth
+  canvas.height = targetHeight
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return ''
+  if (mirror) {
+    ctx.translate(targetWidth, 0)
+    ctx.scale(-1, 1)
+  }
+  ctx.drawImage(videoEl, 0, 0, targetWidth, targetHeight)
+  return canvas.toDataURL('image/jpeg', quality)
+}
+
+const sendLiveSnapshot = async () => {
+  if (!requireAiProctoring.value || !hasStarted.value || isSubmitting.value || currentSessionId <= 0) return
+
+  const webcamBase64 =
+    videoRef.value && videoRef.value.videoWidth > 0
+      ? captureScaledThumbnail(videoRef.value, true, 320, 0.55)
+      : ''
+
+  const screenBase64 =
+    screenVideoRef.value && screenVideoRef.value.videoWidth > 0 && isScreenShareActive.value
+      ? captureScaledThumbnail(screenVideoRef.value, false, 480, 0.55)
+      : ''
+
+  if (!webcamBase64 && !screenBase64) return
+
+  try {
+    await api.post(`/ExamSession/${currentSessionId}/live-snapshot`, {
+      webcamBase64: webcamBase64 || null,
+      screenBase64: screenBase64 || null
+    })
+  } catch {
+    // Bỏ qua lỗi mạng tạm thời ở chu kỳ ảnh thu nhỏ
+  }
+}
+
+const startLiveSnapshotLoop = () => {
+  if (liveSnapshotInitialTimeout) {
+    clearTimeout(liveSnapshotInitialTimeout)
+    liveSnapshotInitialTimeout = null
+  }
+  if (liveSnapshotInterval) {
+    clearInterval(liveSnapshotInterval)
+    liveSnapshotInterval = null
+  }
+  liveSnapshotInitialTimeout = setTimeout(() => {
+    void sendLiveSnapshot()
+  }, 3000)
+  liveSnapshotInterval = setInterval(() => {
+    void sendLiveSnapshot()
+  }, 15000)
+}
+
 const captureAndStartExam = async () => {
   if (!canEnterExamRoom.value) return
 
@@ -1913,6 +1979,7 @@ const startExamProcess = async (isResuming = false, checkinSnapshotBase64?: stri
     }
 
     await startAI()
+    startLiveSnapshotLoop()
 
     // 4. Grace Period 4 giây: Chỉ hẹn giờ kích hoạt Anti-Cheat nếu thực sự đang ở Toàn màn hình
     if (document.fullscreenElement) {
@@ -2610,6 +2677,14 @@ const stopAllExamRuntimes = () => {
   clearInterval(waitingTimer)
   clearInterval(heartbeatInterval)
   heartbeatInterval = null
+  if (liveSnapshotInitialTimeout) {
+    clearTimeout(liveSnapshotInitialTimeout)
+    liveSnapshotInitialTimeout = null
+  }
+  if (liveSnapshotInterval) {
+    clearInterval(liveSnapshotInterval)
+    liveSnapshotInterval = null
+  }
   clearInterval(faceDetectionInterval)
   disposeEyeGazeTracker()
   clearInterval(audioInterval)

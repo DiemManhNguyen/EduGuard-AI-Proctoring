@@ -16,8 +16,13 @@ namespace ProctoringApp.API.Controllers
         private readonly ApplicationDbContext _context;
         private readonly IWebHostEnvironment _env;
 
+        public sealed record LiveSnapshotState(string? WebcamDataUrl, string? ScreenDataUrl, DateTime UpdatedAtUtc);
+
         // Lưu thông điệp nhắc nhở trực tiếp từ Giám thị gửi tới từng phiên thi
         public static readonly ConcurrentDictionary<int, string> ProctorWarnings = new();
+
+        // Lưu ảnh thu nhỏ (Webcam + Màn hình) cập nhật định kỳ 15s của các thí sinh đang thi
+        public static readonly ConcurrentDictionary<int, LiveSnapshotState> LiveSnapshots = new();
 
         public ExamSessionController(ApplicationDbContext context, IWebHostEnvironment env)
         {
@@ -405,6 +410,8 @@ namespace ProctoringApp.API.Controllers
             session.TotalScore = score;
             session.SubmitTime = DateTime.UtcNow;
             session.Status = "Submitted";
+            ProctorWarnings.TryRemove(session.Id, out _);
+            LiveSnapshots.TryRemove(session.Id, out _);
             
             await _context.SaveChangesAsync();
 
@@ -545,6 +552,7 @@ namespace ProctoringApp.API.Controllers
             session.TotalScore = 0;
             session.SubmitTime = DateTime.UtcNow;
             ProctorWarnings.TryRemove(session.Id, out _);
+            LiveSnapshots.TryRemove(session.Id, out _);
             await _context.SaveChangesAsync();
 
             return Ok(new { Message = $"Đã đình chỉ bài thi của thí sinh {session.User?.FullName ?? "ẩn danh"}." });
@@ -602,6 +610,47 @@ namespace ProctoringApp.API.Controllers
             };
 
             return Ok(result);
+        }
+
+        public class LiveSnapshotDto
+        {
+            public string? WebcamBase64 { get; set; }
+            public string? ScreenBase64 { get; set; }
+        }
+
+        // Thí sinh gửi ảnh thu nhỏ Webcam + Màn hình định kỳ (15s/lần) để Giám thị theo dõi trực tiếp
+        [HttpPost("{sessionId}/live-snapshot")]
+        public async Task<IActionResult> UploadLiveSnapshot(int sessionId, [FromBody] LiveSnapshotDto dto)
+        {
+            var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!int.TryParse(userIdStr, out int userId)) return Unauthorized();
+
+            var session = await _context.ExamSessions
+                .AsNoTracking()
+                .FirstOrDefaultAsync(s => s.Id == sessionId && s.UserId == userId);
+
+            if (session == null) return NotFound("Phiên thi không tồn tại.");
+            if (session.Status != "InProgress") return BadRequest("Phiên thi không còn ở trạng thái đang làm bài.");
+
+            static string? SanitizeImageDataUrl(string? raw)
+            {
+                if (string.IsNullOrWhiteSpace(raw)) return null;
+                var trimmed = raw.Trim();
+                if (!trimmed.StartsWith("data:image/", StringComparison.OrdinalIgnoreCase)) return null;
+                if (trimmed.Length > 250_000) return null;
+                return trimmed;
+            }
+
+            var webcam = SanitizeImageDataUrl(dto.WebcamBase64);
+            var screen = SanitizeImageDataUrl(dto.ScreenBase64);
+
+            LiveSnapshots.AddOrUpdate(
+                sessionId,
+                _ => new LiveSnapshotState(webcam, screen, DateTime.UtcNow),
+                (_, prev) => new LiveSnapshotState(webcam ?? prev.WebcamDataUrl, screen ?? prev.ScreenDataUrl, DateTime.UtcNow)
+            );
+
+            return Ok(new { UpdatedAt = DateTime.UtcNow });
         }
     }
 }
