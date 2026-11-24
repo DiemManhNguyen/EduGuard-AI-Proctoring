@@ -709,6 +709,12 @@ namespace ProctoringApp.API.Controllers
             {
                 var session = sessions.FirstOrDefault(s => s.UserId == user!.Id);
                 var logs = session?.CheatingLogs.OrderByDescending(cl => cl.CreatedAt).ToList() ?? new List<CheatingLog>();
+                ExamSessionController.LiveSnapshotState? liveSnap = null;
+                if (session != null && session.Status == "InProgress")
+                {
+                    ExamSessionController.LiveSnapshots.TryGetValue(session.Id, out liveSnap);
+                }
+
                 return new
                 {
                     UserId = user!.Id,
@@ -724,6 +730,9 @@ namespace ProctoringApp.API.Controllers
                     TotalQuestions = exam.Questions.Count,
                     ViolationsCount = logs.Count,
                     CheckinSnapshotUrl = session?.CheckinSnapshotUrl,
+                    LiveWebcamUrl = liveSnap?.WebcamDataUrl,
+                    LiveScreenUrl = liveSnap?.ScreenDataUrl,
+                    LastLiveSnapshotAt = liveSnap?.UpdatedAtUtc,
                     LatestLog = logs.Select(l => new {
                         l.Id,
                         l.CheatingType,

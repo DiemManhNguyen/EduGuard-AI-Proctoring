@@ -269,6 +269,59 @@
               </div>
             </div>
 
+            <!-- Live Webcam & Screen Thumbnail Feed (15s) -->
+            <div v-if="s.status === 'InProgress'" class="mb-4 p-2.5 rounded-xl border border-emerald-200 bg-emerald-50/40">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-bold text-emerald-800 flex items-center gap-1.5">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                  Khung hình trực tiếp (15s)
+                </span>
+                <span v-if="s.lastLiveSnapshotAt" class="text-[10px] font-mono text-emerald-700">
+                  {{ formatTime(s.lastLiveSnapshotAt) }}
+                </span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <!-- Live Webcam -->
+                <div
+                  v-if="s.liveWebcamUrl"
+                  @click="openLightbox(s.liveWebcamUrl)"
+                  class="aspect-video rounded-lg overflow-hidden bg-zinc-900 border border-emerald-300 relative cursor-pointer group"
+                  title="Webcam thí sinh trực tiếp - Nhấn phóng to"
+                >
+                  <img :src="resolveMediaUrl(s.liveWebcamUrl)" class="w-full h-full object-cover" alt="Webcam trực tiếp" />
+                  <span class="absolute bottom-0 inset-x-0 bg-black/70 text-white text-[9px] text-center font-semibold py-0.5">
+                    Webcam
+                  </span>
+                </div>
+                <div
+                  v-else
+                  class="aspect-video rounded-lg border border-dashed border-zinc-300 bg-white flex items-center justify-center text-[10px] text-zinc-400 text-center px-1"
+                >
+                  Đang chờ Webcam…
+                </div>
+
+                <!-- Live Screen -->
+                <div
+                  v-if="s.liveScreenUrl"
+                  @click="openLightbox(s.liveScreenUrl)"
+                  class="aspect-video rounded-lg overflow-hidden bg-zinc-900 border border-[var(--color-accent-border)] relative cursor-pointer group"
+                  title="Màn hình bài làm đang chia sẻ - Nhấn phóng to"
+                >
+                  <img :src="resolveMediaUrl(s.liveScreenUrl)" class="w-full h-full object-cover" alt="Màn hình trực tiếp" />
+                  <span class="absolute bottom-0 inset-x-0 bg-[var(--color-board)]/85 text-white text-[9px] text-center font-semibold py-0.5">
+                    Màn hình
+                  </span>
+                </div>
+                <div
+                  v-else
+                  class="aspect-video rounded-lg border border-dashed border-zinc-300 bg-white flex items-center justify-center text-[10px] text-zinc-400 text-center px-1"
+                >
+                  Chưa chia sẻ màn hình
+                </div>
+              </div>
+            </div>
+
             <!-- AI Proctoring Alert Box -->
             <div class="mb-4 p-3 rounded-xl border text-xs" :class="s.violationsCount > 0 ? 'bg-rose-50/60 border-rose-200' : 'bg-zinc-50 border-zinc-200/80'">
               <div class="flex items-center justify-between mb-1.5">
@@ -569,17 +622,28 @@
               </div>
             </div>
             <div class="flex-1 min-w-0">
-              <div class="flex items-center gap-1.5 flex-wrap mb-1">
-                <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-100 text-rose-800">
-                  {{ log.cheatingType }}
-                </span>
-                <span 
-                  v-if="log.evidenceSource" 
-                  class="text-[10px] px-1.5 py-0.5 rounded border font-semibold"
-                  :class="log.evidenceSource === 'screen' ? 'bg-[var(--color-accent-soft)] text-[var(--color-accent)] border-[var(--color-accent-border)]' : 'bg-zinc-100 text-zinc-700 border-zinc-300'"
+              <div class="flex items-center justify-between gap-2 flex-wrap mb-1">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-100 text-rose-800">
+                    {{ log.cheatingType }}
+                  </span>
+                  <span 
+                    v-if="log.evidenceSource" 
+                    class="text-[10px] px-1.5 py-0.5 rounded border font-semibold"
+                    :class="log.evidenceSource === 'screen' ? 'bg-[var(--color-accent-soft)] text-[var(--color-accent)] border-[var(--color-accent-border)]' : 'bg-zinc-100 text-zinc-700 border-zinc-300'"
+                  >
+                    {{ log.evidenceSource === 'screen' ? 'Màn hình' : 'Webcam' }}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  @click="dismissLog(log.id)"
+                  :disabled="dismissingLogId === log.id"
+                  class="px-2 py-0.5 text-[10px] font-bold text-zinc-600 hover:text-rose-700 bg-white hover:bg-rose-50 border border-zinc-200 hover:border-rose-200 rounded-md transition-colors cursor-pointer disabled:opacity-50"
+                  title="Bỏ qua cảnh báo này nếu xác nhận không phải gian lận"
                 >
-                  {{ log.evidenceSource === 'screen' ? 'Màn hình' : 'Webcam' }}
-                </span>
+                  {{ dismissingLogId === log.id ? 'Đang xóa...' : 'Bỏ qua cảnh báo' }}
+                </button>
               </div>
               <p class="text-xs text-zinc-500 font-mono">{{ new Date(log.createdAt).toLocaleString('vi-VN') }}</p>
               
@@ -682,6 +746,7 @@ const isSubmittingWarn = ref(false)
 const selectedStudentDetails = ref<any>(null)
 const lightboxUrl = ref<string | null>(null)
 const audioErrors = ref<Record<number, boolean>>({})
+const dismissingLogId = ref<number | null>(null)
 
 const warningTemplates = [
   'Cảnh báo: Khuôn mặt trước camera không khớp với ảnh thẻ hồ sơ! Yêu cầu xác thực lại.',
@@ -829,6 +894,27 @@ const handleProctorUploadAvatar = async (e: Event) => {
 
 const openDetailsModal = (student: any) => {
   selectedStudentDetails.value = student
+}
+
+const dismissLog = async (logId: number) => {
+  if (!confirm('Xác nhận bỏ qua cảnh báo này? Bản ghi sẽ được xóa khỏi nhật ký và biên bản sự cố của thí sinh.')) {
+    return
+  }
+
+  dismissingLogId.value = logId
+  try {
+    await api.delete(`/CheatingLog/${logId}`)
+    toast.success('Đã bỏ qua cảnh báo oan.')
+    await fetchLiveStatus()
+    if (selectedStudentDetails.value) {
+      const updated = students.value.find(s => s.userId === selectedStudentDetails.value.userId)
+      selectedStudentDetails.value = updated || null
+    }
+  } catch (err: any) {
+    toast.error('Không thể bỏ qua cảnh báo: ' + (err.response?.data?.message || err.message))
+  } finally {
+    dismissingLogId.value = null
+  }
 }
 
 const openLightbox = (url: string) => {
