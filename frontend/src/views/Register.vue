@@ -127,10 +127,21 @@
             <button
               type="submit"
               :disabled="isSubmitting"
-              class="dossier-btn-primary w-full font-medium text-sm py-2.5 rounded-sm mt-2 flex items-center justify-center gap-2 cursor-pointer active:translate-y-px disabled:opacity-50 disabled:cursor-not-allowed"
+              class="dossier-btn-primary w-full font-medium text-sm py-2.5 rounded-sm mt-2 flex items-center justify-center gap-2 cursor-pointer active:translate-y-px disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              <span>{{ isSubmitting ? 'Đang đăng ký…' : 'Đăng ký tài khoản' }}</span>
+              <svg v-if="isSubmitting" aria-hidden="true" class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+                <path class="opacity-85" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"></path>
+              </svg>
+              <span>{{ isSubmitting ? (isSlowServer ? 'Đang khởi động máy chủ…' : 'Đang đăng ký…') : 'Đăng ký tài khoản' }}</span>
             </button>
+
+            <div
+              v-if="isSubmitting && isSlowServer"
+              class="p-3 rounded-sm bg-[var(--color-accent-soft)] border border-[var(--color-accent-border)] text-xs text-[var(--color-ink)] leading-relaxed"
+            >
+              Máy chủ Cloud đang khởi động lại sau thời gian nghỉ (thường mất 20–50 giây ở lượt truy cập đầu tiên). Vui lòng giữ nguyên trang và chờ trong giây lát…
+            </div>
           </form>
 
           <p class="mt-6 text-center text-[var(--color-muted)] text-sm">
@@ -144,7 +155,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import api from '../api/axios'
 import { useToast } from 'vue-toastification'
@@ -158,11 +169,23 @@ const form = ref({
 })
 const showPassword = ref(false)
 const isSubmitting = ref(false)
+const isSlowServer = ref(false)
+let slowServerTimer: ReturnType<typeof setTimeout> | null = null
 const router = useRouter()
 const toast = useToast()
 
+onUnmounted(() => {
+  if (slowServerTimer) clearTimeout(slowServerTimer)
+})
+
 const register = async () => {
+  if (isSubmitting.value) return
   isSubmitting.value = true
+  isSlowServer.value = false
+  slowServerTimer = setTimeout(() => {
+    isSlowServer.value = true
+  }, 3500)
+
   try {
     const payload = {
       username: form.value.username.trim(),
@@ -175,12 +198,22 @@ const register = async () => {
     toast.success('Đăng ký thành công! Vui lòng đăng nhập.')
     router.push('/login')
   } catch (error: any) {
-    const msg = typeof error.response?.data === 'string'
-      ? error.response.data
-      : error.response?.data?.message || 'Đăng ký thất bại. Vui lòng kiểm tra lại thông tin.'
-    toast.error(msg)
+    const status = error?.response?.status
+    const serverMsg = typeof error?.response?.data === 'string'
+      ? error.response.data.trim()
+      : error?.response?.data?.message
+    if (status) {
+      toast.error(serverMsg || `Đăng ký thất bại (HTTP ${status}). Vui lòng kiểm tra lại thông tin.`)
+    } else {
+      toast.error('Không thể kết nối tới máy chủ. Vui lòng thử lại sau.')
+    }
   } finally {
+    if (slowServerTimer) {
+      clearTimeout(slowServerTimer)
+      slowServerTimer = null
+    }
     isSubmitting.value = false
+    isSlowServer.value = false
   }
 }
 </script>

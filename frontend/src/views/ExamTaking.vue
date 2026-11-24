@@ -244,12 +244,12 @@
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
           </svg>
           <div>
-            <strong>Lưu ý:</strong> Hệ thống tự động ghi lại bằng chứng khi phát hiện vi phạm.
+            <strong>Lưu ý:</strong> Hệ thống tự động ghi lại bằng chứng khi phát hiện bất thường.
             <span v-if="maxViolations > 0">
-              Vi phạm <strong class="text-red-700 font-bold">từ {{ maxViolations }} lần</strong> sẽ tự động đình chỉ và nộp bài.
+              Vi phạm nghiêm trọng (rời tab, thoát toàn màn hình, nhiều người, đổi người, mất mặt lâu) <strong class="text-red-700 font-bold">từ {{ maxViolations }} lần</strong> sẽ tự động đình chỉ và nộp bài. Các cảnh báo hành vi (âm thanh môi trường, quay đầu, liếc mắt) chỉ lưu nhật ký để Giám thị hậu kiểm, không tự khóa bài.
             </span>
             <span v-else>
-              Hệ thống ghi nhận toàn bộ vi phạm vào nhật ký (không tự thu bài).
+              Hệ thống ghi nhận toàn bộ vi phạm và cảnh báo vào nhật ký để Giám thị hậu kiểm (không tự thu bài).
             </span>
           </div>
         </div>
@@ -788,14 +788,19 @@
                 <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                 Giám sát AI Camera
               </h3>
-              <span class="text-xs font-semibold" :class="cheatViolations > 0 ? 'text-rose-600 font-bold' : 'text-zinc-500'">
-                {{ maxViolations > 0 ? `Vi phạm: ${cheatViolations}/${maxViolations}` : `Vi phạm: ${cheatViolations}` }}
-              </span>
+              <div class="flex items-center gap-2">
+                <span v-if="softWarnings > 0" class="text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded" title="Cảnh báo hành vi đã lưu cho giám thị hậu kiểm (không tự khóa bài)">
+                  Lưu ý: {{ softWarnings }}
+                </span>
+                <span class="text-xs font-semibold" :class="cheatViolations > 0 ? 'text-rose-600 font-bold' : 'text-zinc-500'">
+                  {{ maxViolations > 0 ? `Vi phạm: ${cheatViolations}/${maxViolations}` : `Vi phạm: ${cheatViolations}` }}
+                </span>
+              </div>
             </div>
 
             <!-- Video Stream with Landmark Canvas -->
             <div class="relative rounded-xl overflow-hidden bg-black aspect-video border border-zinc-200 shadow-inner">
-              <video ref="videoRef" autoplay muted playsinline class="w-full h-full object-cover"></video>
+              <video ref="videoRef" autoplay muted playsinline class="w-full h-full object-cover transform -scale-x-100"></video>
               <canvas ref="canvasRef" class="absolute inset-0 w-full h-full object-cover"></canvas>
               <!-- Offscreen decoded video for Screen Share Stream (Used for forensic screen capture on tab leave; display:none stalls decoding) -->
               <video ref="screenVideoRef" autoplay muted playsinline class="fixed -left-[9999px] top-0 w-px h-px opacity-0 pointer-events-none"></video>
@@ -1109,6 +1114,7 @@ const videoRef = ref<HTMLVideoElement | null>(null)
 const canvasRef = ref<HTMLCanvasElement | null>(null)
 const isCheating = ref(false)
 const cheatViolations = ref(0)
+const softWarnings = ref(0)
 const statusMessage = ref('Đang khởi động camera AI...')
 let currentSessionId = 0
 let lastLogTime = 0
@@ -1119,7 +1125,9 @@ const hasEnteredFullscreenOnce = ref(false)
 const isAntiCheatActive = ref(false)
 let startupGraceTimer: any = null
 let lastViolationTimestamp = 0
-const VIOLATION_DEBOUNCE_MS = 3500 // 3.5s cooldown giữa 2 vi phạm để chống phạt chùm
+let lastSoftWarningTimestamp = 0
+const VIOLATION_DEBOUNCE_MS = 3500 // 3.5s cooldown giữa 2 vi phạm cứng để chống phạt chùm
+const SOFT_WARNING_DEBOUNCE_MS = 8000 // 8s cooldown giữa 2 cảnh báo mềm để tránh spam khi có tiếng ồn/mỏi cổ
 
 // Screen Share Stream (chụp toàn màn hình khi rời tab / chuyển app)
 const screenVideoRef = ref<HTMLVideoElement | null>(null)
@@ -1774,17 +1782,25 @@ const scheduleAntiCheatActivation = () => {
 }
 
 // Chụp ảnh điểm danh và vào thi (Click #2: requestFullscreen NGAY LẬP TỨC trên User Gesture sạch)
+const captureMirroredWebcamSnapshot = (videoEl: HTMLVideoElement, quality = 0.85): string => {
+  const canvas = document.createElement('canvas')
+  canvas.width = videoEl.videoWidth
+  canvas.height = videoEl.videoHeight
+  const ctx = canvas.getContext('2d')
+  if (ctx) {
+    ctx.translate(canvas.width, 0)
+    ctx.scale(-1, 1)
+    ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height)
+  }
+  return canvas.toDataURL('image/jpeg', quality)
+}
+
 const captureAndStartExam = async () => {
   if (!canEnterExamRoom.value) return
 
   let snapshotBase64 = ''
   if (checkinVideoRef.value && checkinVideoRef.value.videoWidth > 0) {
-    const canvas = document.createElement('canvas')
-    canvas.width = checkinVideoRef.value.videoWidth
-    canvas.height = checkinVideoRef.value.videoHeight
-    const ctx = canvas.getContext('2d')
-    ctx?.drawImage(checkinVideoRef.value, 0, 0, canvas.width, canvas.height)
-    snapshotBase64 = canvas.toDataURL('image/jpeg', 0.85)
+    snapshotBase64 = captureMirroredWebcamSnapshot(checkinVideoRef.value, 0.85)
   }
 
   // Gọi requestFullscreen NGAY LẬP TỨC trước bất kỳ await khác để không mất User Activation
@@ -2108,7 +2124,7 @@ const startAI = async () => {
               isCheating.value = true
               statusMessage.value = '⚠️ CẢNH BÁO: Phát hiện tiếng nói / âm thanh trong phòng!'
               const audioBase64 = await getAudioBufferBase64()
-              recordViolation('Âm thanh / Tiếng nói trong phòng thi', '⚠️ CẢNH BÁO: Phát hiện âm thanh / tiếng nói bất thường!', false, 'camera', audioBase64)
+              recordViolation('Âm thanh / Tiếng nói trong phòng thi', 'Lưu ý: Phát hiện âm thanh / tiếng nói trong phòng thi.', false, 'camera', audioBase64, 'soft')
               consecutiveLoudCount = 0
             }
           } else {
@@ -2156,7 +2172,18 @@ const detectFaces = () => {
 
     const resizedDetections = faceapi.resizeResults(detections, displaySize)
     canvasRef.value.getContext('2d')?.clearRect(0, 0, canvasRef.value.width, canvasRef.value.height)
-    faceapi.draw.drawDetections(canvasRef.value, resizedDetections)
+    for (const det of resizedDetections) {
+      const box = det.detection.box
+      const mirroredBox = new faceapi.Box({
+        x: displaySize.width - box.x - box.width,
+        y: box.y,
+        width: box.width,
+        height: box.height
+      })
+      new faceapi.draw.DrawBox(mirroredBox, {
+        label: det.detection.score.toFixed(2)
+      }).draw(canvasRef.value)
+    }
 
     // A. Không thấy khuôn mặt
     if (detections.length === 0) {
@@ -2219,15 +2246,17 @@ const detectFaces = () => {
               lastEyeGazeDirection = 'center'
               const dir = ratio < 0.35 ? 'phải' : 'trái'
               isCheating.value = true
-              statusMessage.value = `⚠️ Quay đầu sang ${dir} (${consecutiveTurnHeadCount}/3s)`
+              statusMessage.value = `⚠️ Quay đầu sang ${dir} (${consecutiveTurnHeadCount}/4s)`
 
-              if (consecutiveTurnHeadCount >= 3) {
+              if (consecutiveTurnHeadCount >= 4) {
                 if (isAntiCheatActive.value) {
                   recordViolation(
-                    `Quay đầu sang ${dir} (>3s nghi vấn có người nhắc bài)`,
-                    `CẢNH BÁO: Vui lòng nhìn thẳng vào màn hình, không quay đầu sang ${dir}!`,
+                    `Quay đầu sang ${dir} (>4s)`,
+                    `Lưu ý: Vui lòng nhìn thẳng vào màn hình, hạn chế quay đầu sang ${dir}.`,
                     false,
-                    'camera'
+                    'camera',
+                    undefined,
+                    'soft'
                   )
                 }
                 consecutiveTurnHeadCount = 0
@@ -2262,17 +2291,21 @@ const detectFaces = () => {
               if (gaze.direction === 'down') {
                 recordViolation(
                   'Liếc mắt nhìn xuống dưới (>4s nghi vấn xem tài liệu/điện thoại)',
-                  'CẢNH BÁO: Vui lòng không nhìn xuống bàn hoặc thiết bị khác trong khi làm bài!',
+                  'Lưu ý: Vui lòng hạn chế nhìn xuống bàn hoặc thiết bị khác trong khi làm bài.',
                   false,
-                  'camera'
+                  'camera',
+                  undefined,
+                  'soft'
                 )
               } else {
                 const dirText = gaze.direction === 'left' ? 'trái' : 'phải'
                 recordViolation(
                   `Liếc mắt sang ${dirText} (>4s nghi vấn nhìn tài liệu)`,
-                  `CẢNH BÁO: Vui lòng nhìn thẳng vào màn hình, không liếc mắt sang ${dirText}!`,
+                  `Lưu ý: Vui lòng tập trung nhìn vào màn hình, hạn chế liếc mắt sang ${dirText}.`,
                   false,
-                  'camera'
+                  'camera',
+                  undefined,
+                  'soft'
                 )
               }
             }
@@ -2334,13 +2367,32 @@ const detectFaces = () => {
   }, 1000)
 }
 
-// Ghi nhận vi phạm tập trung, chống phạt chùm
-const recordViolation = (type: string, message: string, force = false, source: 'screen' | 'camera' = 'camera', base64Audio?: string) => {
+// Ghi nhận vi phạm tập trung: phân tách Vi phạm cứng (cộng ngưỡng đình chỉ) và Cảnh báo mềm (chỉ lưu bằng chứng hậu kiểm)
+const recordViolation = (
+  type: string,
+  message: string,
+  force = false,
+  source: 'screen' | 'camera' = 'camera',
+  base64Audio?: string,
+  severity: 'hard' | 'soft' = 'hard'
+) => {
   if (!requireAiProctoring.value || !hasStarted.value || !isAntiCheatActive.value || isSubmitting.value) {
     return
   }
 
   const now = Date.now()
+
+  if (severity === 'soft') {
+    if (!force && now - lastSoftWarningTimestamp < SOFT_WARNING_DEBOUNCE_MS) {
+      return
+    }
+    lastSoftWarningTimestamp = now
+    softWarnings.value++
+    logCheating(type, source, base64Audio)
+    toast.info(`${message} (Đã ghi nhận cảnh báo mềm cho giám thị hậu kiểm)`, { timeout: 3500 })
+    return
+  }
+
   if (!force && now - lastViolationTimestamp < VIOLATION_DEBOUNCE_MS) {
     console.warn(`[AntiCheat] Bỏ qua vi phạm liên đới '${type}' trong chu kỳ hạ nhiệt (3.5s)`)
     return
@@ -2382,12 +2434,7 @@ const logCheating = async (type: string, source: 'screen' | 'camera' = 'camera',
   } 
   // 2. Chụp camera webcam cho vi phạm thể lý (mặt, người, quay đầu) hoặc fallback
   else if (videoRef.value && videoRef.value.videoWidth > 0) {
-    const tempCanvas = document.createElement('canvas')
-    tempCanvas.width = videoRef.value.videoWidth
-    tempCanvas.height = videoRef.value.videoHeight
-    const ctx = tempCanvas.getContext('2d')
-    ctx?.drawImage(videoRef.value, 0, 0, tempCanvas.width, tempCanvas.height)
-    base64Image = tempCanvas.toDataURL('image/jpeg', 0.8)
+    base64Image = captureMirroredWebcamSnapshot(videoRef.value, 0.8)
   }
 
   try {
