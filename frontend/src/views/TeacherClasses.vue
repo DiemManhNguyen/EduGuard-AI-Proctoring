@@ -359,14 +359,11 @@
 
           <div v-if="isAdmin">
             <label class="block text-xs font-semibold text-[var(--color-ink-2)] mb-1">Phân công Giảng viên phụ trách</label>
-            <select
+            <BaseSelect
               v-model="classForm.teacherId"
-              class="w-full px-3 py-2 rounded-lg text-sm bg-[var(--color-paper)] border border-[var(--color-rule-2)] text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-accent)] cursor-pointer"
-            >
-              <option v-for="t in assignableTeachers" :key="t.id" :value="t.id">
-                {{ t.fullName }} ({{ t.username }}) — {{ t.role }}
-              </option>
-            </select>
+              :options="assignableTeacherOptions"
+              size="md"
+            />
           </div>
 
           <div>
@@ -475,6 +472,7 @@ import { ref, computed, onMounted } from 'vue'
 import api from '../api/axios'
 import { useAuthStore } from '../stores/auth'
 import { useToast } from 'vue-toastification'
+import BaseSelect from '../components/BaseSelect.vue'
 
 const auth = useAuthStore()
 const toast = useToast()
@@ -489,6 +487,12 @@ const classDetail = ref<any>(null)
 const searchQuery = ref('')
 
 const assignableTeachers = ref<any[]>([])
+const assignableTeacherOptions = computed(() =>
+  assignableTeachers.value.map(t => ({
+    value: t.id,
+    label: `${t.fullName} (${t.username}) — ${t.role}`
+  }))
+)
 
 const showClassModal = ref(false)
 const savingClass = ref(false)

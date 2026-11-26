@@ -128,15 +128,11 @@
 
         <div>
           <label class="block text-xs font-semibold text-[var(--color-ink-2)] mb-1.5">Lớp học phần áp dụng (tùy chọn)</label>
-          <select
+          <BaseSelect
             v-model="exam.courseClassId"
-            class="w-full border border-[var(--color-rule-2)] p-2.5 rounded-lg text-xs focus:outline-none focus:border-[var(--color-accent)] transition-colors font-medium text-[var(--color-ink)] bg-[var(--color-paper)] focus:bg-[var(--color-paper-card)] cursor-pointer"
-          >
-            <option :value="null">Không gắn lớp cố định (Dùng mã PIN / Whitelist riêng)</option>
-            <option v-for="cls in courseClasses" :key="cls.id" :value="cls.id">
-              {{ cls.code }} &mdash; {{ cls.name }}{{ cls.semester ? ` (${cls.semester})` : '' }}
-            </option>
-          </select>
+            :options="courseClassOptions"
+            size="sm"
+          />
           <p class="text-[11px] text-[var(--color-muted)] mt-1">
             Nếu chọn lớp, mọi sinh viên thuộc lớp đó tự động thấy đề thi mà không cần nhập Whitelist lại.
           </p>
@@ -393,6 +389,7 @@ import { useRouter, useRoute } from 'vue-router'
 import api, { resolveMediaUrl } from '../api/axios'
 import { useToast } from 'vue-toastification'
 import * as XLSX from 'xlsx'
+import BaseSelect from '../components/BaseSelect.vue'
 
 const router = useRouter()
 const route = useRoute()
@@ -402,6 +399,14 @@ const isLoadingExam = ref(false)
 const sessionCount = ref(0)
 const uploadingQuestionIndex = ref<number | null>(null)
 const courseClasses = ref<any[]>([])
+
+const courseClassOptions = computed(() => [
+  { value: null, label: 'Không gắn lớp cố định (Dùng mã PIN / Whitelist riêng)' },
+  ...courseClasses.value.map(cls => ({
+    value: cls.id,
+    label: `${cls.code} — ${cls.name}${cls.semester ? ` (${cls.semester})` : ''}`
+  }))
+])
 
 const editId = computed(() => {
   const q = route.query.edit

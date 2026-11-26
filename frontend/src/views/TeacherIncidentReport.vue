@@ -207,9 +207,17 @@
               Căn cứ Quy chế thi trực tuyến hiện hành, các bằng chứng do hệ thống AI EduGuard trích xuất và sự giám sát thực tế của Cán bộ coi thi, Hội đồng khảo thí xác nhận thí sinh <span class="font-bold text-zinc-900">{{ reportData.student.fullName }}</span> đã vi phạm quy chế thi.
             </p>
             <div class="p-3 bg-zinc-100 rounded-lg border border-zinc-300 font-bold text-xs">
-              Hình thức đề xuất xử lý: 
-              <span class="text-rose-700 font-black">
-                {{ reportData.session.status === 'Banned' || reportData.violations.length >= 3 ? 'Đình chỉ thi & Hủy toàn bộ kết quả bài thi' : 'Trừ 50% tổng số điểm bài thi' }}
+              <span v-if="reportData.session.penaltyPercent > 0">
+                Hình thức xử lý đã áp dụng:
+                <span class="text-rose-700 font-black">
+                  Trừ {{ reportData.session.penaltyPercent }}% tổng số điểm bài thi (Điểm sau kỷ luật: {{ reportData.session.totalScore }} điểm)
+                </span>
+              </span>
+              <span v-else>
+                Hình thức đề xuất xử lý: 
+                <span class="text-rose-700 font-black">
+                  {{ reportData.session.status === 'Banned' || reportData.violations.length >= 3 ? 'Đình chỉ thi & Hủy toàn bộ kết quả bài thi' : 'Trừ 50% tổng số điểm bài thi' }}
+                </span>
               </span>
             </div>
           </div>

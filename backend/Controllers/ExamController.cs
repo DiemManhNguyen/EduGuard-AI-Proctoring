@@ -861,12 +861,24 @@ namespace ProctoringApp.API.Controllers
                 });
             }
 
-            // 1. Phân nhóm Kelley 27% (hoặc 50% nếu < 4 bài nộp)
+            // 1. Phân nhóm Kelley 27% theo điểm thực làm (RawScore từ StudentAnswers) để kỷ luật -25%/-50% không làm lệch chỉ số phân cách D
+            var questionPointsMap = questions.ToDictionary(q => q.Id, q => q.Points);
+            var questionCorrectMap = questions.ToDictionary(q => q.Id, q => q.CorrectAnswer.Trim());
+            var sessionsByRawScore = submittedSessions
+                .OrderByDescending(s => s.StudentAnswers.Sum(sa =>
+                {
+                    if (!questionPointsMap.TryGetValue(sa.QuestionId, out var pts)) return 0f;
+                    var isRight = sa.IsCorrect || (questionCorrectMap.TryGetValue(sa.QuestionId, out var corr) &&
+                        sa.SelectedOption.Trim().Equals(corr, StringComparison.OrdinalIgnoreCase));
+                    return isRight ? pts : 0f;
+                }))
+                .ToList();
+
             int groupSize = Math.Max(1, (int)Math.Round(totalSubmissions * 0.27));
             if (totalSubmissions < 4) groupSize = Math.Max(1, totalSubmissions / 2);
 
-            var highGroup = submittedSessions.Take(groupSize).ToList();
-            var lowGroup = submittedSessions.Skip(Math.Max(0, totalSubmissions - groupSize)).Take(groupSize).ToList();
+            var highGroup = sessionsByRawScore.Take(groupSize).ToList();
+            var lowGroup = sessionsByRawScore.Skip(Math.Max(0, totalSubmissions - groupSize)).Take(groupSize).ToList();
 
             // 2. Tính toán từng câu hỏi
             var analyzedQuestions = questions.Select((q, idx) =>

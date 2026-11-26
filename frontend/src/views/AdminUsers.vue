@@ -90,28 +90,23 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-          <select
+          <BaseSelect
             v-model="roleFilter"
+            :options="roleFilterOptions"
+            size="sm"
+            :block="false"
+            ariaLabel="Lọc theo vai trò"
             @change="fetchUsers"
-            aria-label="Lọc theo vai trò"
-            class="px-3 py-2 rounded-lg text-xs font-semibold bg-[var(--color-paper-card)] border border-[var(--color-rule-2)] text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-accent)] cursor-pointer"
-          >
-            <option value="all">Tất cả vai trò</option>
-            <option value="Admin">Quản trị viên (Admin)</option>
-            <option value="Teacher">Giảng viên (Teacher)</option>
-            <option value="Student">Sinh viên (Student)</option>
-          </select>
+          />
 
-          <select
+          <BaseSelect
             v-model="statusFilter"
+            :options="statusFilterOptions"
+            size="sm"
+            :block="false"
+            ariaLabel="Lọc theo trạng thái"
             @change="fetchUsers"
-            aria-label="Lọc theo trạng thái"
-            class="px-3 py-2 rounded-lg text-xs font-semibold bg-[var(--color-paper-card)] border border-[var(--color-rule-2)] text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-accent)] cursor-pointer"
-          >
-            <option value="all">Tất cả trạng thái</option>
-            <option value="active">Đang hoạt động</option>
-            <option value="locked">Đã khóa</option>
-          </select>
+          />
         </div>
       </div>
 
@@ -180,17 +175,15 @@
 
               <!-- Inline Role Selector -->
               <td class="py-3.5 px-4">
-                <select
-                  :value="u.role"
-                  @change="onRoleChange(u, $event)"
+                <BaseSelect
+                  :modelValue="u.role"
+                  :options="inlineRoleOptions"
+                  size="xs"
+                  :block="false"
                   :disabled="u.id === auth.userId || busyUserId === u.id"
-                  aria-label="Phân quyền vai trò"
-                  class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--color-rule-2)] bg-[var(--color-paper-card)] text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-accent)] cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
-                >
-                  <option value="Student">Sinh viên</option>
-                  <option value="Teacher">Giảng viên</option>
-                  <option value="Admin">Quản trị viên</option>
-                </select>
+                  ariaLabel="Phân quyền vai trò"
+                  @change="onRoleChange(u, $event)"
+                />
               </td>
 
               <!-- Activity -->
@@ -304,14 +297,11 @@
 
           <div>
             <label class="block text-xs font-semibold text-[var(--color-ink-2)] mb-1">Vai trò hệ thống</label>
-            <select
+            <BaseSelect
               v-model="createForm.role"
-              class="w-full px-3 py-2 rounded-lg text-sm bg-[var(--color-paper)] border border-[var(--color-rule-2)] text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-accent)] cursor-pointer"
-            >
-              <option value="Student">Sinh viên (Student)</option>
-              <option value="Teacher">Giảng viên (Teacher)</option>
-              <option value="Admin">Quản trị viên (Admin)</option>
-            </select>
+              :options="createRoleOptions"
+              size="md"
+            />
           </div>
 
           <div>
@@ -424,6 +414,32 @@ import { ref, onMounted } from 'vue'
 import api, { resolveMediaUrl } from '../api/axios'
 import { useAuthStore } from '../stores/auth'
 import { useToast } from 'vue-toastification'
+import BaseSelect from '../components/BaseSelect.vue'
+
+const roleFilterOptions = [
+  { value: 'all', label: 'Tất cả vai trò' },
+  { value: 'Admin', label: 'Quản trị viên (Admin)' },
+  { value: 'Teacher', label: 'Giảng viên (Teacher)' },
+  { value: 'Student', label: 'Sinh viên (Student)' }
+]
+
+const statusFilterOptions = [
+  { value: 'all', label: 'Tất cả trạng thái' },
+  { value: 'active', label: 'Đang hoạt động' },
+  { value: 'locked', label: 'Đã khóa' }
+]
+
+const inlineRoleOptions = [
+  { value: 'Student', label: 'Sinh viên' },
+  { value: 'Teacher', label: 'Giảng viên' },
+  { value: 'Admin', label: 'Quản trị viên' }
+]
+
+const createRoleOptions = [
+  { value: 'Student', label: 'Sinh viên (Student)' },
+  { value: 'Teacher', label: 'Giảng viên (Teacher)' },
+  { value: 'Admin', label: 'Quản trị viên (Admin)' }
+]
 
 interface AdminUserRow {
   id: number
@@ -538,13 +554,10 @@ const submitCreateUser = async () => {
   }
 }
 
-const onRoleChange = async (user: AdminUserRow, event: Event) => {
-  const selectEl = event.target as HTMLSelectElement
-  const nextRole = selectEl.value
-  if (nextRole === user.role) return
+const onRoleChange = async (user: AdminUserRow, nextRole: string) => {
+  if (!nextRole || nextRole === user.role) return
 
   if (!confirm(`Xác nhận chuyển quyền tài khoản "${user.username}" từ ${user.role} sang ${nextRole}?`)) {
-    selectEl.value = user.role
     return
   }
 
@@ -554,7 +567,6 @@ const onRoleChange = async (user: AdminUserRow, event: Event) => {
     toast.success(res.data?.message || 'Đã cập nhật vai trò tài khoản.')
     await fetchUsers()
   } catch (err: any) {
-    selectEl.value = user.role
     toast.error('Không thể đổi vai trò: ' + extractErrorMessage(err))
   } finally {
     busyUserId.value = null
