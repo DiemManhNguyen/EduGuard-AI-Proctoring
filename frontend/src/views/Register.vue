@@ -98,14 +98,11 @@
 
             <div>
               <label for="reg-role" class="block font-medium text-[var(--color-ink)] text-xs mb-1.5">Vai trò</label>
-              <select
-                id="reg-role"
+              <BaseSelect
                 v-model="form.role"
-                class="w-full border border-[var(--color-rule-2)] px-3.5 py-2.5 rounded-sm text-sm bg-[var(--color-paper)] hover:bg-[var(--color-paper-card)] focus:bg-[var(--color-paper-card)] text-[var(--color-ink)] font-medium focus:outline-none focus:border-[var(--color-focus)] transition-colors duration-150 cursor-pointer"
-              >
-                <option value="Student">Sinh viên / Thí sinh</option>
-                <option value="Teacher">Giảng viên / Giám thị</option>
-              </select>
+                :options="registerRoleOptions"
+                size="md"
+              />
             </div>
 
             <!-- Mã mời Giảng viên (bắt buộc khi đăng ký quyền Teacher) -->
@@ -159,6 +156,12 @@ import { ref, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import api from '../api/axios'
 import { useToast } from 'vue-toastification'
+import BaseSelect from '../components/BaseSelect.vue'
+
+const registerRoleOptions = [
+  { value: 'Student', label: 'Sinh viên / Thí sinh' },
+  { value: 'Teacher', label: 'Giảng viên / Giám thị' }
+]
 
 const form = ref({
   username: '',

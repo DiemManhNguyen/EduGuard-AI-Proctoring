@@ -131,6 +131,16 @@ namespace ProctoringApp.API.Controllers
             });
         }
 
+        private static bool IsSoftBehavior(string? severity, string? cheatingType)
+        {
+            if (string.Equals(severity, "Soft", StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+            var t = (cheatingType ?? string.Empty).ToLowerInvariant();
+            return t.Contains("âm thanh") || t.Contains("tiếng") || t.Contains("quay đầu") || t.Contains("liếc mắt");
+        }
+
         [HttpGet]
         [Authorize(Roles = "Teacher,Admin")]
         public async Task<IActionResult> GetAllLogs()
@@ -152,7 +162,7 @@ namespace ProctoringApp.API.Controllers
             }
 
             // Includes ExamSession -> User and Exam to give frontend rich context
-            var logs = await query
+            var rawLogs = await query
                 .OrderByDescending(l => l.CreatedAt)
                 .Select(l => new {
                     l.Id,
@@ -173,9 +183,37 @@ namespace ProctoringApp.API.Controllers
                     SessionStartTime = l.ExamSession != null ? (DateTime?)l.ExamSession.StartTime : null,
                     SessionSubmitTime = l.ExamSession != null ? l.ExamSession.SubmitTime : null,
                     SessionStatus = l.ExamSession != null ? l.ExamSession.Status : "InProgress",
-                    TotalScore = l.ExamSession != null ? l.ExamSession.TotalScore : 0
+                    TotalScore = l.ExamSession != null ? l.ExamSession.TotalScore : 0,
+                    SessionIsReviewed = l.ExamSession != null && l.ExamSession.IsReviewed,
+                    SessionPenaltyPercent = l.ExamSession != null ? l.ExamSession.PenaltyPercent : 0
                 })
                 .ToListAsync();
+
+            var logs = rawLogs.Select(l => new
+            {
+                l.Id,
+                l.ExamSessionId,
+                l.CheatingType,
+                l.SnapshotUrl,
+                l.AudioUrl,
+                l.EvidenceSource,
+                Severity = IsSoftBehavior(l.Severity, l.CheatingType) ? "Soft" : "Hard",
+                l.CreatedAt,
+                l.StudentName,
+                l.StudentUsername,
+                l.StudentAvatar,
+                l.CheckinSnapshotUrl,
+                l.ExamId,
+                l.ExamTitle,
+                l.ExamDurationMinutes,
+                l.SessionStartTime,
+                l.SessionSubmitTime,
+                l.SessionStatus,
+                l.TotalScore,
+                l.SessionIsReviewed,
+                l.SessionPenaltyPercent
+            }).ToList();
+
             return Ok(logs);
         }
 
@@ -225,19 +263,17 @@ namespace ProctoringApp.API.Controllers
             int faceCount = 0;
             int tabCount = 0;
             int audioCount = 0;
+            int otherHardCount = 0;
 
             foreach (var log in logs)
             {
                 var type = (log.CheatingType ?? "").ToLower();
-                var isSoft = string.Equals(log.Severity, "Soft", StringComparison.OrdinalIgnoreCase);
+                var isSoft = IsSoftBehavior(log.Severity, log.CheatingType);
 
                 if (isSoft)
                 {
-                    rawScore += 5; // Cảnh báo mềm (hành vi nhẹ, không tự thu bài)
-                    if (type.Contains("âm thanh") || type.Contains("tiếng"))
-                    {
-                        audioCount++;
-                    }
+                    rawScore += 5; // Cảnh báo mềm (âm thanh, quay đầu, liếc mắt)
+                    audioCount++;
                     continue;
                 }
 
@@ -253,14 +289,14 @@ namespace ProctoringApp.API.Controllers
                 }
                 else
                 {
-                    rawScore += 10; // Vi phạm khác
-                    audioCount++;
+                    rawScore += 10; // Vi phạm cứng khác (DevTools, Clipboard...)
+                    otherHardCount++;
                 }
             }
 
             // Bonus điểm nếu có nhiều vi phạm cứng dồn dập (>= 3 vi phạm trong vòng 5 phút)
             bool hasClusteredViolations = false;
-            var hardLogs = logs.Where(l => !string.Equals(l.Severity, "Soft", StringComparison.OrdinalIgnoreCase)).ToList();
+            var hardLogs = logs.Where(l => !IsSoftBehavior(l.Severity, l.CheatingType)).ToList();
             for (int i = 0; i < hardLogs.Count - 2; i++)
             {
                 if ((hardLogs[i + 2].CreatedAt - hardLogs[i].CreatedAt).TotalMinutes <= 5.0)
@@ -308,11 +344,12 @@ namespace ProctoringApp.API.Controllers
                 var progressPercent = Math.Clamp(Math.Round((relSeconds / totalSpanSeconds) * 100, 1), 0, 100);
                 
                 var type = (l.CheatingType ?? "").ToLower();
-                string severity = string.Equals(l.Severity, "Soft", StringComparison.OrdinalIgnoreCase)
+                var isSoft = IsSoftBehavior(l.Severity, l.CheatingType);
+                string severity = isSoft
                     ? "info"
                     : ((type.Contains("mặt") || type.Contains("face") || type.Contains("người"))
                         ? "critical"
-                        : ((type.Contains("tab") || type.Contains("màn hình")) ? "warning" : "info"));
+                        : ((type.Contains("tab") || type.Contains("màn hình") || type.Contains("cửa sổ")) ? "warning" : "critical"));
 
                 return new
                 {
@@ -321,7 +358,7 @@ namespace ProctoringApp.API.Controllers
                     l.SnapshotUrl,
                     l.AudioUrl,
                     l.EvidenceSource,
-                    LogSeverity = l.Severity,
+                    LogSeverity = isSoft ? "Soft" : "Hard",
                     l.CreatedAt,
                     RelativeSeconds = (int)relSeconds,
                     RelativeMinutes = relMinutes,
@@ -387,7 +424,9 @@ namespace ProctoringApp.API.Controllers
                     Total = logs.Count,
                     FaceViolations = faceCount,
                     TabViolations = tabCount,
-                    AudioViolations = audioCount
+                    OtherHardViolations = otherHardCount,
+                    AudioViolations = audioCount,
+                    SoftWarnings = audioCount
                 },
                 TimelineEvents = timelineEvents,
                 HeatmapBins = heatmapBins
@@ -414,6 +453,54 @@ namespace ProctoringApp.API.Controllers
             await _context.SaveChangesAsync();
 
             return Ok(new { Message = "Đã xóa sự vụ vi phạm thành công." });
+        }
+
+        public class BulkDismissDto
+        {
+            public List<int> SessionIds { get; set; } = new();
+            public bool OnlySoft { get; set; } = true;
+        }
+
+        // Xử lý đồng loạt: Bỏ qua toàn bộ cảnh báo mềm (hoặc toàn bộ log) của nhiều ca thi cùng lúc
+        [HttpPost("bulk-dismiss")]
+        [Authorize(Roles = "Teacher,Admin")]
+        public async Task<IActionResult> BulkDismissLogs([FromBody] BulkDismissDto dto)
+        {
+            if (dto.SessionIds == null || dto.SessionIds.Count == 0)
+                return BadRequest(new { Message = "Vui lòng chọn ít nhất một ca thi." });
+
+            var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!int.TryParse(userIdStr, out int callerId)) return Unauthorized();
+            var role = User.FindFirstValue(ClaimTypes.Role) ?? string.Empty;
+
+            var query = _context.CheatingLogs
+                .Include(l => l.ExamSession)
+                    .ThenInclude(es => es!.Exam)
+                .Where(l => dto.SessionIds.Contains(l.ExamSessionId));
+
+            if (role != "Admin")
+            {
+                query = query.Where(l => l.ExamSession != null && l.ExamSession.Exam != null && l.ExamSession.Exam.CreatedById == callerId);
+            }
+
+            var candidateLogs = await query.ToListAsync();
+            var toDelete = dto.OnlySoft
+                ? candidateLogs.Where(l => IsSoftBehavior(l.Severity, l.CheatingType)).ToList()
+                : candidateLogs;
+
+            if (toDelete.Count == 0)
+            {
+                return Ok(new { DeletedCount = 0, Message = "Không có bản ghi phù hợp để bỏ qua." });
+            }
+
+            _context.CheatingLogs.RemoveRange(toDelete);
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                DeletedCount = toDelete.Count,
+                Message = $"Đã bỏ qua {toDelete.Count} bản ghi cho {dto.SessionIds.Count} ca thi."
+            });
         }
     }
 }

@@ -596,7 +596,9 @@ namespace ProctoringApp.API.Controllers
                     Status = session.Status,
                     TotalScore = session.TotalScore,
                     TotalQuestions = session.Exam?.Questions.Count ?? 0,
-                    CheckinSnapshotUrl = session.CheckinSnapshotUrl
+                    CheckinSnapshotUrl = session.CheckinSnapshotUrl,
+                    IsReviewed = session.IsReviewed,
+                    PenaltyPercent = session.PenaltyPercent
                 },
                 Violations = session.CheatingLogs.OrderBy(cl => cl.CreatedAt).Select(cl => new
                 {
@@ -652,6 +654,171 @@ namespace ProctoringApp.API.Controllers
             );
 
             return Ok(new { UpdatedAt = DateTime.UtcNow });
+        }
+
+        public class BulkSessionActionDto
+        {
+            public List<int> SessionIds { get; set; } = new();
+            public string? Message { get; set; }
+        }
+
+        // Gửi nhắc nhở đồng loạt tới nhiều thí sinh đang thi
+        [HttpPost("bulk-warn")]
+        [Authorize(Roles = "Teacher,Admin")]
+        public async Task<IActionResult> BulkWarnStudents([FromBody] BulkSessionActionDto dto)
+        {
+            if (dto.SessionIds == null || dto.SessionIds.Count == 0)
+                return BadRequest(new { Message = "Vui lòng chọn ít nhất một ca thi." });
+
+            var callerIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!int.TryParse(callerIdStr, out int callerId)) return Unauthorized();
+            var role = User.FindFirstValue(ClaimTypes.Role) ?? string.Empty;
+
+            var query = _context.ExamSessions
+                .Include(s => s.Exam)
+                .Where(s => dto.SessionIds.Contains(s.Id) && s.Status == "InProgress");
+
+            if (role != "Admin")
+            {
+                query = query.Where(s => s.Exam != null && s.Exam.CreatedById == callerId);
+            }
+
+            var sessions = await query.ToListAsync();
+            var cleanMsg = string.IsNullOrWhiteSpace(dto.Message)
+                ? "Vui lòng tập trung nhìn thẳng camera và tuân thủ quy chế thi!"
+                : dto.Message.Trim();
+
+            foreach (var s in sessions)
+            {
+                ProctorWarnings[s.Id] = cleanMsg;
+            }
+
+            return Ok(new
+            {
+                AffectedCount = sessions.Count,
+                Message = $"Đã gửi nhắc nhở tới {sessions.Count} thí sinh đang thi."
+            });
+        }
+
+        // Đình chỉ thi đồng loạt nhiều thí sinh đang làm bài
+        [HttpPost("bulk-disqualify")]
+        [Authorize(Roles = "Teacher,Admin")]
+        public async Task<IActionResult> BulkDisqualifyStudents([FromBody] BulkSessionActionDto dto)
+        {
+            if (dto.SessionIds == null || dto.SessionIds.Count == 0)
+                return BadRequest(new { Message = "Vui lòng chọn ít nhất một ca thi." });
+
+            var callerIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!int.TryParse(callerIdStr, out int callerId)) return Unauthorized();
+            var role = User.FindFirstValue(ClaimTypes.Role) ?? string.Empty;
+
+            var query = _context.ExamSessions
+                .Include(s => s.Exam)
+                .Where(s => dto.SessionIds.Contains(s.Id) && s.Status == "InProgress");
+
+            if (role != "Admin")
+            {
+                query = query.Where(s => s.Exam != null && s.Exam.CreatedById == callerId);
+            }
+
+            var sessions = await query.ToListAsync();
+            foreach (var s in sessions)
+            {
+                s.Status = "Banned";
+                s.TotalScore = 0;
+                s.SubmitTime = DateTime.UtcNow;
+                ProctorWarnings.TryRemove(s.Id, out _);
+                LiveSnapshots.TryRemove(s.Id, out _);
+            }
+
+            if (sessions.Count > 0)
+            {
+                await _context.SaveChangesAsync();
+            }
+
+            return Ok(new
+            {
+                AffectedCount = sessions.Count,
+                Message = $"Đã đình chỉ {sessions.Count} thí sinh đang thi."
+            });
+        }
+
+        // Đánh dấu đã rà soát / bỏ đánh dấu cho một ca thi
+        [HttpPost("{sessionId}/toggle-review")]
+        [Authorize(Roles = "Teacher,Admin")]
+        public async Task<IActionResult> ToggleReviewStatus(int sessionId)
+        {
+            var callerIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!int.TryParse(callerIdStr, out int callerId)) return Unauthorized();
+            var role = User.FindFirstValue(ClaimTypes.Role) ?? string.Empty;
+
+            var session = await _context.ExamSessions
+                .Include(s => s.Exam)
+                .FirstOrDefaultAsync(s => s.Id == sessionId);
+            if (session == null) return NotFound("Phiên thi không tồn tại.");
+            if (role != "Admin" && session.Exam?.CreatedById != callerId) return Forbid();
+
+            session.IsReviewed = !session.IsReviewed;
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                SessionId = session.Id,
+                IsReviewed = session.IsReviewed,
+                Message = session.IsReviewed ? "Đã đánh dấu ca thi là đã rà soát." : "Đã bỏ đánh dấu rà soát."
+            });
+        }
+
+        public class ApplyPenaltyDto
+        {
+            public int PenaltyPercent { get; set; } // 0, 25, 50
+        }
+
+        // Áp dụng trừ % điểm theo quy chế (0%, 25%, 50%) dựa trên điểm gốc bài làm
+        [HttpPost("{sessionId}/apply-penalty")]
+        [Authorize(Roles = "Teacher,Admin")]
+        public async Task<IActionResult> ApplyPenalty(int sessionId, [FromBody] ApplyPenaltyDto dto)
+        {
+            if (dto.PenaltyPercent != 0 && dto.PenaltyPercent != 25 && dto.PenaltyPercent != 50)
+            {
+                return BadRequest(new { Message = "Mức trừ điểm hợp lệ là 0%, 25% hoặc 50%." });
+            }
+
+            var callerIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!int.TryParse(callerIdStr, out int callerId)) return Unauthorized();
+            var role = User.FindFirstValue(ClaimTypes.Role) ?? string.Empty;
+
+            var session = await _context.ExamSessions
+                .Include(s => s.Exam)
+                .Include(s => s.StudentAnswers)
+                    .ThenInclude(sa => sa.Question)
+                .FirstOrDefaultAsync(s => s.Id == sessionId);
+            if (session == null) return NotFound("Phiên thi không tồn tại.");
+            if (role != "Admin" && session.Exam?.CreatedById != callerId) return Forbid();
+            if (session.Status != "Submitted")
+            {
+                return BadRequest(new { Message = "Chỉ có thể áp dụng trừ % điểm sau khi thí sinh đã nộp bài." });
+            }
+
+            var rawScore = session.StudentAnswers
+                .Where(sa => sa.IsCorrect && sa.Question != null)
+                .Sum(sa => sa.Question!.Points);
+
+            session.PenaltyPercent = dto.PenaltyPercent;
+            session.TotalScore = (float)Math.Round(rawScore * (100 - dto.PenaltyPercent) / 100.0, 2);
+            session.IsReviewed = true;
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                SessionId = session.Id,
+                PenaltyPercent = session.PenaltyPercent,
+                RawScore = rawScore,
+                TotalScore = session.TotalScore,
+                Message = dto.PenaltyPercent > 0
+                    ? $"Đã trừ {dto.PenaltyPercent}% điểm (Điểm sau kỷ luật: {session.TotalScore}đ)."
+                    : $"Đã khôi phục điểm gốc ({session.TotalScore}đ)."
+            });
         }
     }
 }

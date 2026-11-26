@@ -24,6 +24,10 @@ namespace ProctoringApp.API.Models
         
         [MaxLength(255)]
         public string? CheckinSnapshotUrl { get; set; }
+
+        public bool IsReviewed { get; set; } = false;
+
+        public int PenaltyPercent { get; set; } = 0;
         
         public ICollection<CheatingLog> CheatingLogs { get; set; } = new List<CheatingLog>();
         
