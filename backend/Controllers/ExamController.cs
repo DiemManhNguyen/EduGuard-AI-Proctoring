@@ -723,6 +723,7 @@ namespace ProctoringApp.API.Controllers
                     AvatarUrl = user.AvatarUrl,
                     SessionId = session?.Id,
                     Status = session == null ? "NotStarted" : session.Status,
+                    ExtraMinutes = session?.ExtraMinutes ?? 0,
                     StartTime = session?.StartTime,
                     SubmitTime = session?.SubmitTime,
                     TotalScore = session?.TotalScore ?? 0,

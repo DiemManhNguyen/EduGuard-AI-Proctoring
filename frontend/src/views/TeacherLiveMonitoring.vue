@@ -251,6 +251,14 @@
                   Nhắc nhở
                 </button>
                 <button
+                  v-if="s.sessionId && s.status === 'InProgress'"
+                  @click="openExtendModal(s)"
+                  class="px-2 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-lg font-bold text-[10px] cursor-pointer"
+                  title="Gia hạn thêm thời gian làm bài"
+                >
+                  +Giờ<span v-if="s.extraMinutes > 0"> (+{{ s.extraMinutes }}p)</span>
+                </button>
+                <button
                   v-if="s.sessionId"
                   @click="disqualify(s)"
                   class="px-2 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg font-bold text-[10px] cursor-pointer"
@@ -504,6 +512,19 @@
               Nhắc nhở
             </button>
 
+            <!-- Gia hạn thêm giờ làm bài -->
+            <button
+              v-if="s.sessionId && s.status === 'InProgress'"
+              @click="openExtendModal(s)"
+              class="py-2 px-3 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-xl font-bold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+              title="Cộng thêm phút làm bài khi thí sinh gặp sự cố mạng hoặc thiết bị"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span>{{ s.extraMinutes > 0 ? `+${s.extraMinutes}p` : 'Cộng giờ' }}</span>
+            </button>
+
             <!-- Lập Biên bản Vi phạm -->
             <router-link 
               v-if="s.sessionId && s.violationsCount > 0"
@@ -602,6 +623,74 @@
             class="px-5 py-2 bg-zinc-900 hover:bg-zinc-800 disabled:opacity-50 text-white font-bold text-xs rounded-xl transition-colors cursor-pointer"
           >
             {{ isSubmittingWarn ? 'Đang gửi...' : 'Gửi cảnh báo ngay' }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal 1B: Gia hạn thêm thời gian làm bài cho thí sinh gặp sự cố -->
+    <div v-if="selectedStudentForExtend" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-zinc-200">
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center gap-2">
+            <span class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </span>
+            <h3 class="text-base font-bold text-zinc-900">Gia hạn thời gian làm bài</h3>
+          </div>
+          <button @click="selectedStudentForExtend = null" class="text-zinc-400 hover:text-zinc-600 text-lg font-bold">&times;</button>
+        </div>
+
+        <p class="text-xs text-zinc-600 mb-3">
+          Cộng thêm thời gian cho thí sinh
+          <span class="font-bold text-zinc-900">{{ selectedStudentForExtend.fullName }}</span>
+          <span v-if="selectedStudentForExtend.extraMinutes > 0" class="text-emerald-700 font-semibold">
+            (đã gia hạn +{{ selectedStudentForExtend.extraMinutes }} phút)
+          </span>:
+        </p>
+
+        <div class="mb-3 space-y-1.5">
+          <p class="text-[11px] font-bold text-zinc-500 uppercase tracking-wider">Chọn nhanh số phút cộng thêm:</p>
+          <div class="grid grid-cols-4 gap-2">
+            <button
+              v-for="mins in [5, 10, 15, 30]"
+              :key="mins"
+              type="button"
+              @click="extendMinutes = mins"
+              class="py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer"
+              :class="extendMinutes === mins ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-zinc-50 text-zinc-700 border-zinc-200 hover:bg-zinc-100'"
+            >
+              +{{ mins }} phút
+            </button>
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <label class="block text-[11px] font-bold text-zinc-500 uppercase tracking-wider mb-1">Hoặc nhập số phút (1–120):</label>
+          <input
+            v-model.number="extendMinutes"
+            type="number"
+            min="1"
+            max="120"
+            class="w-full border border-zinc-300 rounded-xl px-3 py-2 text-xs font-mono font-bold focus:outline-none focus:border-zinc-900"
+          />
+        </div>
+
+        <div class="flex items-center justify-end gap-2">
+          <button
+            @click="selectedStudentForExtend = null"
+            class="px-4 py-2 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-bold text-xs rounded-xl transition-colors cursor-pointer"
+          >
+            Hủy
+          </button>
+          <button
+            @click="submitExtendTime"
+            :disabled="isSubmittingExtend || !extendMinutes || extendMinutes < 1 || extendMinutes > 120"
+            class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold text-xs rounded-xl transition-colors cursor-pointer"
+          >
+            {{ isSubmittingExtend ? 'Đang xử lý...' : `Cộng +${extendMinutes || 0} phút` }}
           </button>
         </div>
       </div>
@@ -864,6 +953,9 @@ const resettingUserId = ref<number | null>(null)
 const selectedStudentForWarn = ref<any>(null)
 const customWarningMessage = ref('')
 const isSubmittingWarn = ref(false)
+const selectedStudentForExtend = ref<any>(null)
+const extendMinutes = ref(5)
+const isSubmittingExtend = ref(false)
 
 const selectedStudentDetails = ref<any>(null)
 const lightboxUrl = ref<string | null>(null)
@@ -932,6 +1024,28 @@ const submitWarn = async () => {
     toast.error('Lỗi gửi cảnh báo: ' + (err.response?.data?.message || err.message))
   } finally {
     isSubmittingWarn.value = false
+  }
+}
+
+const openExtendModal = (student: any) => {
+  selectedStudentForExtend.value = student
+  extendMinutes.value = 5
+}
+
+const submitExtendTime = async () => {
+  if (!selectedStudentForExtend.value?.sessionId) return
+  isSubmittingExtend.value = true
+  try {
+    const res = await api.post(`/ExamSession/${selectedStudentForExtend.value.sessionId}/extend-time`, {
+      additionalMinutes: Number(extendMinutes.value)
+    })
+    selectedStudentForExtend.value.extraMinutes = res.data.extraMinutes ?? ((selectedStudentForExtend.value.extraMinutes || 0) + Number(extendMinutes.value))
+    toast.success(res.data.message || `Đã gia hạn thêm ${extendMinutes.value} phút!`)
+    selectedStudentForExtend.value = null
+  } catch (err: any) {
+    toast.error('Lỗi gia hạn thời gian: ' + (err.response?.data?.message || err.message))
+  } finally {
+    isSubmittingExtend.value = false
   }
 }
 
