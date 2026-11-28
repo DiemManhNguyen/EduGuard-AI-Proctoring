@@ -23,3 +23,15 @@ services:
         sync: false
       - key: Database__AutoMigrate
         value: "true"
+      - key: STORAGE_ENDPOINT
+        value: https://ttfqwrszmtymwkitsiku.storage.supabase.co/storage/v1/s3
+      - key: STORAGE_BUCKET_NAME
+        value: eduguard-media
+      - key: STORAGE_PUBLIC_BASE_URL
+        value: https://ttfqwrszmtymwkitsiku.supabase.co/storage/v1/object/public/eduguard-media
+      - key: STORAGE_REGION
+        value: ap-northeast-1
+      - key: STORAGE_ACCESS_KEY
+        sync: false
+      - key: STORAGE_SECRET_KEY
+        sync: false

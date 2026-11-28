@@ -8,8 +8,11 @@ using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
 using ProctoringApp.API.Data;
 using ProctoringApp.API.Models;
+using ProctoringApp.API.Services;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddSingleton<IMediaStorageService, MediaStorageService>();
 
 // DB Context
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");

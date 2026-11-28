@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ProctoringApp.API.Data;
 using ProctoringApp.API.Models;
+using ProctoringApp.API.Services;
 
 namespace ProctoringApp.API.Controllers
 {
@@ -13,12 +14,12 @@ namespace ProctoringApp.API.Controllers
     public class CheatingLogController : ControllerBase
     {
         private readonly ApplicationDbContext _context;
-        private readonly IWebHostEnvironment _env;
+        private readonly IMediaStorageService _storage;
 
-        public CheatingLogController(ApplicationDbContext context, IWebHostEnvironment env)
+        public CheatingLogController(ApplicationDbContext context, IMediaStorageService storage)
         {
             _context = context;
-            _env = env;
+            _storage = storage;
         }
 
         public class CheatingDto
@@ -68,15 +69,8 @@ namespace ProctoringApp.API.Controllers
                 {
                     var base64Data = dto.Base64Image.Split(',').Last();
                     var bytes = Convert.FromBase64String(base64Data);
-                    
-                    var folderPath = Path.Combine(_env.ContentRootPath, "wwwroot", "snapshots");
-                    if (!Directory.Exists(folderPath)) Directory.CreateDirectory(folderPath);
-
-                    var fileName = $"cheat_{dto.ExamSessionId}_{DateTime.Now.Ticks}.jpg";
-                    var filePath = Path.Combine(folderPath, fileName);
-                    
-                    await System.IO.File.WriteAllBytesAsync(filePath, bytes);
-                    log.SnapshotUrl = $"/snapshots/{fileName}";
+                    var fileName = $"cheat_{dto.ExamSessionId}_{DateTime.UtcNow.Ticks}.jpg";
+                    log.SnapshotUrl = await _storage.SaveBytesAsync("snapshots", fileName, bytes, "image/jpeg");
                 }
                 catch (Exception ex)
                 {
@@ -95,15 +89,10 @@ namespace ProctoringApp.API.Controllers
 
                     if (audioBytes.Length >= 44)
                     {
-                        var audioFolderPath = Path.Combine(_env.ContentRootPath, "wwwroot", "audio_evidence");
-                        if (!Directory.Exists(audioFolderPath)) Directory.CreateDirectory(audioFolderPath);
-
                         var ext = isWav ? ".wav" : ".webm";
-                        var audioFileName = $"audio_{dto.ExamSessionId}_{DateTime.Now.Ticks}{ext}";
-                        var audioFilePath = Path.Combine(audioFolderPath, audioFileName);
-
-                        await System.IO.File.WriteAllBytesAsync(audioFilePath, audioBytes);
-                        log.AudioUrl = $"/audio_evidence/{audioFileName}";
+                        var audioFileName = $"audio_{dto.ExamSessionId}_{DateTime.UtcNow.Ticks}{ext}";
+                        var contentType = isWav ? "audio/wav" : "audio/webm";
+                        log.AudioUrl = await _storage.SaveBytesAsync("audio_evidence", audioFileName, audioBytes, contentType);
                     }
                 }
                 catch (Exception ex)

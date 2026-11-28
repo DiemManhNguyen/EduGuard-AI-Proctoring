@@ -7,6 +7,7 @@ using Microsoft.IdentityModel.Tokens;
 using ProctoringApp.API.Data;
 using ProctoringApp.API.DTOs.Auth;
 using ProctoringApp.API.Models;
+using ProctoringApp.API.Services;
 
 namespace ProctoringApp.API.Controllers
 {
@@ -16,13 +17,13 @@ namespace ProctoringApp.API.Controllers
     {
         private readonly ApplicationDbContext _context;
         private readonly IConfiguration _configuration;
-        private readonly IWebHostEnvironment _env;
+        private readonly IMediaStorageService _storage;
 
-        public AuthController(ApplicationDbContext context, IConfiguration configuration, IWebHostEnvironment env)
+        public AuthController(ApplicationDbContext context, IConfiguration configuration, IMediaStorageService storage)
         {
             _context = context;
             _configuration = configuration;
-            _env = env;
+            _storage = storage;
         }
 
         [HttpPost("register")]
@@ -158,14 +159,8 @@ namespace ProctoringApp.API.Controllers
             {
                 var base64Data = dto.Base64Image.Split(',').Last();
                 var bytes = Convert.FromBase64String(base64Data);
-                var folderPath = Path.Combine(_env.ContentRootPath, "wwwroot", "avatars");
-                if (!Directory.Exists(folderPath)) Directory.CreateDirectory(folderPath);
-
                 var fileName = $"avatar_{targetUserId}_{DateTime.UtcNow.Ticks}.jpg";
-                var fullPath = Path.Combine(folderPath, fileName);
-                await System.IO.File.WriteAllBytesAsync(fullPath, bytes);
-
-                user.AvatarUrl = $"/avatars/{fileName}";
+                user.AvatarUrl = await _storage.SaveBytesAsync("avatars", fileName, bytes, "image/jpeg");
                 await _context.SaveChangesAsync();
 
                 return Ok(new { Message = "Cập nhật ảnh hồ sơ sinh viên thành công!", AvatarUrl = user.AvatarUrl, UserId = user.Id });
