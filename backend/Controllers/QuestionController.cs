@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using ProctoringApp.API.Data;
 using ProctoringApp.API.DTOs.Question;
 using ProctoringApp.API.Models;
+using ProctoringApp.API.Services;
 using System.Security.Claims;
 
 namespace ProctoringApp.API.Controllers
@@ -14,12 +15,12 @@ namespace ProctoringApp.API.Controllers
     public class QuestionController : ControllerBase
     {
         private readonly ApplicationDbContext _context;
-        private readonly IWebHostEnvironment _env;
+        private readonly IMediaStorageService _storage;
 
-        public QuestionController(ApplicationDbContext context, IWebHostEnvironment env)
+        public QuestionController(ApplicationDbContext context, IMediaStorageService storage)
         {
             _context = context;
-            _env = env;
+            _storage = storage;
         }
 
         [HttpPost]
@@ -110,18 +111,13 @@ namespace ProctoringApp.API.Controllers
                 return BadRequest(new { Message = "Chỉ hỗ trợ định dạng ảnh .jpg, .jpeg, .png, .webp hoặc .gif." });
             }
 
-            var folderPath = Path.Combine(_env.ContentRootPath, "wwwroot", "uploads", "questions");
-            if (!Directory.Exists(folderPath)) Directory.CreateDirectory(folderPath);
-
             var fileName = $"q_{Guid.NewGuid():N}{ext}";
-            var filePath = Path.Combine(folderPath, fileName);
+            await using var ms = new MemoryStream();
+            await file.CopyToAsync(ms);
+            var contentType = string.IsNullOrWhiteSpace(file.ContentType) ? "image/jpeg" : file.ContentType;
+            var imageUrl = await _storage.SaveBytesAsync("uploads/questions", fileName, ms.ToArray(), contentType);
 
-            await using (var stream = new FileStream(filePath, FileMode.Create))
-            {
-                await file.CopyToAsync(stream);
-            }
-
-            return Ok(new { ImageUrl = $"/uploads/questions/{fileName}" });
+            return Ok(new { ImageUrl = imageUrl });
         }
     }
 }

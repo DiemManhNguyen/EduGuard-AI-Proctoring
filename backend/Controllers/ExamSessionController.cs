@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ProctoringApp.API.Data;
 using ProctoringApp.API.Models;
+using ProctoringApp.API.Services;
 using System.Security.Claims;
 
 namespace ProctoringApp.API.Controllers
@@ -14,7 +15,7 @@ namespace ProctoringApp.API.Controllers
     public class ExamSessionController : ControllerBase
     {
         private readonly ApplicationDbContext _context;
-        private readonly IWebHostEnvironment _env;
+        private readonly IMediaStorageService _storage;
 
         public sealed record LiveSnapshotState(string? WebcamDataUrl, string? ScreenDataUrl, DateTime UpdatedAtUtc);
 
@@ -24,10 +25,10 @@ namespace ProctoringApp.API.Controllers
         // Lưu ảnh thu nhỏ (Webcam + Màn hình) cập nhật định kỳ 15s của các thí sinh đang thi
         public static readonly ConcurrentDictionary<int, LiveSnapshotState> LiveSnapshots = new();
 
-        public ExamSessionController(ApplicationDbContext context, IWebHostEnvironment env)
+        public ExamSessionController(ApplicationDbContext context, IMediaStorageService storage)
         {
             _context = context;
-            _env = env;
+            _storage = storage;
         }
 
         // Lấy thông tin phiên thi hiện tại (để khôi phục trạng thái khi F5 hoặc rớt mạng)
@@ -274,13 +275,8 @@ namespace ProctoringApp.API.Controllers
             {
                 var base64Data = base64Image.Split(',').Last();
                 var bytes = Convert.FromBase64String(base64Data);
-                var folderPath = Path.Combine(_env.ContentRootPath, "wwwroot", "snapshots");
-                if (!Directory.Exists(folderPath)) Directory.CreateDirectory(folderPath);
-
-                var fileName = $"checkin_{sessionId}_{DateTime.Now.Ticks}.jpg";
-                var filePath = Path.Combine(folderPath, fileName);
-                await System.IO.File.WriteAllBytesAsync(filePath, bytes);
-                return $"/snapshots/{fileName}";
+                var fileName = $"checkin_{sessionId}_{DateTime.UtcNow.Ticks}.jpg";
+                return await _storage.SaveBytesAsync("snapshots", fileName, bytes, "image/jpeg");
             }
             catch
             {
