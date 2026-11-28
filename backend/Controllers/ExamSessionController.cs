@@ -45,17 +45,7 @@ namespace ProctoringApp.API.Controllers
 
             if (session == null) return Ok(new { HasSession = false });
 
-            int remainingSeconds = 0;
-            if (session.Exam != null && session.Status == "InProgress")
-            {
-                var elapsedSeconds = (int)(DateTime.UtcNow - session.StartTime).TotalSeconds;
-                var standardRemaining = Math.Max(0, (session.Exam.DurationMinutes * 60) - elapsedSeconds);
-                
-                // Giới hạn thời gian kết thúc theo giờ đóng ca thi của đề thi (chuẩn Đại học)
-                var endTimeUtc = DateTime.SpecifyKind(session.Exam.EndTime, DateTimeKind.Utc);
-                var secondsUntilExamEnd = Math.Max(0, (int)(endTimeUtc - DateTime.UtcNow).TotalSeconds);
-                remainingSeconds = Math.Min(standardRemaining, secondsUntilExamEnd);
-            }
+            int remainingSeconds = ComputeRemainingSeconds(session);
 
             var savedAnswers = session.StudentAnswers.ToDictionary(sa => sa.QuestionId, sa => sa.SelectedOption);
 
@@ -67,11 +57,26 @@ namespace ProctoringApp.API.Controllers
                 SessionId = session.Id,
                 Status = session.Status,
                 RemainingSeconds = remainingSeconds,
+                ExtraMinutes = session.ExtraMinutes,
                 SavedAnswers = savedAnswers,
                 ViolationsCount = session.CheatingLogs.Count,
                 ProctorWarning = warning,
                 CheckinSnapshotUrl = session.CheckinSnapshotUrl
             });
+        }
+
+        private static int ComputeRemainingSeconds(ExamSession session)
+        {
+            if (session.Exam == null || session.Status != "InProgress") return 0;
+
+            var elapsedSeconds = (int)(DateTime.UtcNow - session.StartTime).TotalSeconds;
+            var totalAllowedSeconds = (session.Exam.DurationMinutes + session.ExtraMinutes) * 60;
+            var standardRemaining = Math.Max(0, totalAllowedSeconds - elapsedSeconds);
+
+            // Giới hạn thời gian kết thúc theo giờ đóng ca thi của đề thi (+ thời gian được gia hạn)
+            var endTimeUtc = DateTime.SpecifyKind(session.Exam.EndTime, DateTimeKind.Utc).AddMinutes(session.ExtraMinutes);
+            var secondsUntilExamEnd = Math.Max(0, (int)(endTimeUtc - DateTime.UtcNow).TotalSeconds);
+            return Math.Min(standardRemaining, secondsUntilExamEnd);
         }
 
         // Nhịp tim định kỳ (6s) để nhận nhắc nhở/đình chỉ từ Giám thị tức thì và đồng bộ đồng hồ máy chủ
@@ -87,15 +92,7 @@ namespace ProctoringApp.API.Controllers
 
             if (session == null) return NotFound(new { Message = "Không tìm thấy phiên thi." });
 
-            int remainingSeconds = 0;
-            if (session.Exam != null && session.Status == "InProgress")
-            {
-                var elapsedSeconds = (int)(DateTime.UtcNow - session.StartTime).TotalSeconds;
-                var standardRemaining = Math.Max(0, (session.Exam.DurationMinutes * 60) - elapsedSeconds);
-                var endTimeUtc = DateTime.SpecifyKind(session.Exam.EndTime, DateTimeKind.Utc);
-                var secondsUntilExamEnd = Math.Max(0, (int)(endTimeUtc - DateTime.UtcNow).TotalSeconds);
-                remainingSeconds = Math.Min(standardRemaining, secondsUntilExamEnd);
-            }
+            int remainingSeconds = ComputeRemainingSeconds(session);
 
             ProctorWarnings.TryRemove(session.Id, out var proctorWarning);
 
@@ -105,6 +102,7 @@ namespace ProctoringApp.API.Controllers
                 IsBanned = session.Status == "Banned",
                 ProctorWarning = proctorWarning,
                 RemainingSeconds = remainingSeconds,
+                ExtraMinutes = session.ExtraMinutes,
                 ServerUtcNow = DateTime.UtcNow
             });
         }
@@ -315,12 +313,12 @@ namespace ProctoringApp.API.Controllers
             if (session.Status != "InProgress")
                 return BadRequest("Phiên thi đã kết thúc hoặc không thể lưu.");
 
-            // Kiểm tra hết giờ (cho phép độ trễ mạng 30s)
+            // Kiểm tra hết giờ (cho phép độ trễ mạng 30s + thời gian được gia hạn)
             if (session.Exam != null)
             {
                 var elapsedSeconds = (int)(DateTime.UtcNow - session.StartTime).TotalSeconds;
-                var maxStandard = (session.Exam.DurationMinutes * 60) + 30;
-                var secondsToExamEnd = (int)(session.Exam.EndTime.AddSeconds(30) - session.StartTime).TotalSeconds;
+                var maxStandard = ((session.Exam.DurationMinutes + session.ExtraMinutes) * 60) + 30;
+                var secondsToExamEnd = (int)(session.Exam.EndTime.AddMinutes(session.ExtraMinutes).AddSeconds(30) - session.StartTime).TotalSeconds;
                 var effectiveMaxSeconds = Math.Min(maxStandard, Math.Max(0, secondsToExamEnd));
                 if (elapsedSeconds > effectiveMaxSeconds)
                 {
@@ -530,6 +528,47 @@ namespace ProctoringApp.API.Controllers
             ProctorWarnings[sessionId] = cleanMsg;
 
             return Ok(new { Message = $"Đã gửi cảnh cáo tới thí sinh {session.User?.FullName ?? "ẩn danh"}.", Warning = cleanMsg });
+        }
+
+        public class ExtendTimeDto
+        {
+            public int AdditionalMinutes { get; set; }
+            public string? Reason { get; set; }
+        }
+
+        // Giám thị gia hạn thêm thời gian làm bài cho thí sinh gặp sự cố (rớt mạng, mất điện, lỗi thiết bị)
+        [HttpPost("{sessionId}/extend-time")]
+        [Authorize(Roles = "Teacher,Admin")]
+        public async Task<IActionResult> ExtendTime(int sessionId, [FromBody] ExtendTimeDto dto)
+        {
+            if (dto.AdditionalMinutes < 1 || dto.AdditionalMinutes > 120)
+                return BadRequest(new { Message = "Số phút gia hạn phải từ 1 đến 120 phút." });
+
+            var callerIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!int.TryParse(callerIdStr, out int callerId)) return Unauthorized();
+            var role = User.FindFirstValue(ClaimTypes.Role) ?? string.Empty;
+
+            var session = await _context.ExamSessions
+                .Include(s => s.User)
+                .Include(s => s.Exam)
+                .FirstOrDefaultAsync(s => s.Id == sessionId);
+            if (session == null) return NotFound(new { Message = "Phiên thi không tồn tại." });
+            if (role != "Admin" && session.Exam?.CreatedById != callerId) return Forbid();
+            if (session.Status != "InProgress")
+                return BadRequest(new { Message = "Chỉ có thể gia hạn thời gian cho thí sinh đang làm bài." });
+
+            session.ExtraMinutes += dto.AdditionalMinutes;
+            await _context.SaveChangesAsync();
+
+            var notice = $"Giám thị đã gia hạn thêm {dto.AdditionalMinutes} phút cho bài thi của bạn.";
+            ProctorWarnings[sessionId] = notice;
+
+            return Ok(new
+            {
+                Message = $"Đã gia hạn thêm {dto.AdditionalMinutes} phút cho {session.User?.FullName ?? "thí sinh"} (Tổng cộng: +{session.ExtraMinutes} phút).",
+                ExtraMinutes = session.ExtraMinutes,
+                RemainingSeconds = ComputeRemainingSeconds(session)
+            });
         }
 
         // Giám thị đình chỉ thi (Khai trừ khỏi phòng thi)

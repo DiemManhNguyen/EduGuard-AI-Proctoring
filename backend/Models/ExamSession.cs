@@ -28,6 +28,8 @@ namespace ProctoringApp.API.Models
         public bool IsReviewed { get; set; } = false;
 
         public int PenaltyPercent { get; set; } = 0;
+
+        public int ExtraMinutes { get; set; } = 0;
         
         public ICollection<CheatingLog> CheatingLogs { get; set; } = new List<CheatingLog>();
         

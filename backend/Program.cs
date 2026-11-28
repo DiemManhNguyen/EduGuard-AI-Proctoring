@@ -148,6 +148,7 @@ static async Task EnsureLegacySchemaColumnsAsync(ApplicationDbContext db)
             ("ExamSessions", "CheckinSnapshotUrl", "ALTER TABLE `ExamSessions` ADD COLUMN `CheckinSnapshotUrl` varchar(255) CHARACTER SET utf8mb4 NULL;"),
             ("ExamSessions", "IsReviewed", "ALTER TABLE `ExamSessions` ADD COLUMN `IsReviewed` tinyint(1) NOT NULL DEFAULT 0;"),
             ("ExamSessions", "PenaltyPercent", "ALTER TABLE `ExamSessions` ADD COLUMN `PenaltyPercent` int NOT NULL DEFAULT 0;"),
+            ("ExamSessions", "ExtraMinutes", "ALTER TABLE `ExamSessions` ADD COLUMN `ExtraMinutes` int NOT NULL DEFAULT 0;"),
             ("CheatingLogs", "Severity", "ALTER TABLE `CheatingLogs` ADD COLUMN `Severity` varchar(10) CHARACTER SET utf8mb4 NOT NULL DEFAULT 'Hard';")
         };
 
