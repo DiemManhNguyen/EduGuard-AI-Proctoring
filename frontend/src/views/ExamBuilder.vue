@@ -624,14 +624,17 @@ const handleExcelUpload = (event: Event) => {
       for (let i = 1; i < rows.length; i++) {
         const row = rows[i] as any[]
         if (!row || row.length < 6 || !row[0]) continue
-        
+
+        const rawAns = String(row[5] || 'A').trim().toUpperCase().replace(/[^A-D]/g, '')
+        const normalizedAns = ['A', 'B', 'C', 'D'].includes(rawAns.charAt(0)) ? rawAns.charAt(0) : 'A'
+
         newQuestions.push({
           content: String(row[0] || '').trim(),
           optA: String(row[1] || '').trim(),
           optB: String(row[2] || '').trim(),
           optC: String(row[3] || '').trim(),
           optD: String(row[4] || '').trim(),
-          correctAnswer: String(row[5] || 'A').trim().toUpperCase()
+          correctAnswer: normalizedAns
         })
         importedCount++
       }
@@ -691,7 +694,7 @@ D. 5038
   parseWordText()
 }
 
-// Bộ phân tích cú pháp đề thi đa định dạng
+// Bộ phân tích cú pháp đề thi đa định dạng (hỗ trợ cả nhiều đáp án trên 1 dòng & dấu * đánh dấu đáp án đúng)
 const parseWordText = () => {
   const text = wordRawText.value.trim()
   if (!text) {
@@ -699,41 +702,60 @@ const parseWordText = () => {
     return
   }
 
-  const lines = text.split('\n').map(l => l.trim()).filter(l => l.length > 0)
+  const rawLines = text.split('\n').map(l => l.trim()).filter(l => l.length > 0)
+  // Tách các đáp án nằm chung trên cùng 1 dòng (VD: "A. 1   B. 2   C. 3   D. 4")
+  const lines: string[] = []
+  for (const rawLine of rawLines) {
+    if (/^\*?[AА][\.\)]/i.test(rawLine) && /\s+\*?[BВ][\.\)]/i.test(rawLine)) {
+      const parts = rawLine.split(/\s+(?=\*?[B-DВ][\.\)])/i).map(p => p.trim()).filter(Boolean)
+      lines.push(...parts)
+    } else {
+      lines.push(rawLine)
+    }
+  }
+
   const result: QuestionForm[] = []
   let currentQ: Partial<QuestionForm> = {}
+
+  const pushCurrent = () => {
+    if (currentQ.content && currentQ.optA && currentQ.optB) {
+      result.push({
+        content: currentQ.content,
+        optA: currentQ.optA || '',
+        optB: currentQ.optB || '',
+        optC: currentQ.optC || '',
+        optD: currentQ.optD || '',
+        correctAnswer: currentQ.correctAnswer || 'A'
+      })
+    }
+  }
 
   for (const line of lines) {
     // 1. Nhận diện bắt đầu câu hỏi mới: "Câu 1:", "Câu 1.", "1.", "1:", "Question 1:"
     const questionMatch = line.match(/^(?:Câu\s*\d+[\.:\)]|\d+[\.:\)]|Question\s*\d+[\.:\)])\s*(.+)$/i)
     if (questionMatch) {
-      if (currentQ.content && currentQ.optA && currentQ.optB) {
-        result.push({
-          content: currentQ.content,
-          optA: currentQ.optA || '',
-          optB: currentQ.optB || '',
-          optC: currentQ.optC || '',
-          optD: currentQ.optD || '',
-          correctAnswer: currentQ.correctAnswer || 'A'
-        })
-      }
+      pushCurrent()
       currentQ = { content: questionMatch[1].trim(), correctAnswer: 'A' }
       continue
     }
 
-    // 2. Nhận diện đáp án A, B, C, D
-    const optAMatch = line.match(/^[AА][\.\)]\s*(.+)$/i)
-    const optBMatch = line.match(/^[BВ][\.\)]\s*(.+)$/i)
-    const optCMatch = line.match(/^[CС][\.\)]\s*(.+)$/i)
-    const optDMatch = line.match(/^[D][\.\)]\s*(.+)$/i)
+    // 2. Nhận diện đáp án A, B, C, D (hỗ trợ dấu * ở đầu để đánh dấu đáp án đúng)
+    const optMatch = line.match(/^(\*)?([A-DАВС])[\.\)]\s*(.+)$/i)
+    if (optMatch) {
+      const isMarkedCorrect = Boolean(optMatch[1])
+      const rawLetter = optMatch[2].toUpperCase()
+      const letter = rawLetter === 'А' ? 'A' : rawLetter === 'В' ? 'B' : rawLetter === 'С' ? 'C' : rawLetter
+      const optText = optMatch[3].trim()
+      if (letter === 'A') currentQ.optA = optText
+      if (letter === 'B') currentQ.optB = optText
+      if (letter === 'C') currentQ.optC = optText
+      if (letter === 'D') currentQ.optD = optText
+      if (isMarkedCorrect) currentQ.correctAnswer = letter
+      continue
+    }
 
-    if (optAMatch) { currentQ.optA = optAMatch[1].trim(); continue }
-    if (optBMatch) { currentQ.optB = optBMatch[1].trim(); continue }
-    if (optCMatch) { currentQ.optC = optCMatch[1].trim(); continue }
-    if (optDMatch) { currentQ.optD = optDMatch[1].trim(); continue }
-
-    // 3. Nhận diện đáp án đúng: "Đáp án: A", "ĐA: B", "Answer: C", "Key: D"
-    const ansMatch = line.match(/^(?:Đáp\s*án|ĐA|Answer|Key)[\s.:=]+([A-D])/i)
+    // 3. Nhận diện đáp án đúng: "Đáp án: A", "Đáp án đúng: B", "ĐA: B", "Answer: C", "Key: D"
+    const ansMatch = line.match(/^(?:Đáp\s*án(?:\s*đúng)?|ĐA|Answer|Key)[\s.:=]+([A-D])/i)
     if (ansMatch) {
       currentQ.correctAnswer = ansMatch[1].toUpperCase()
       continue
@@ -745,18 +767,7 @@ const parseWordText = () => {
     }
   }
 
-  // Đẩy câu hỏi cuối cùng
-  if (currentQ.content && currentQ.optA && currentQ.optB) {
-    result.push({
-      content: currentQ.content,
-      optA: currentQ.optA || '',
-      optB: currentQ.optB || '',
-      optC: currentQ.optC || '',
-      optD: currentQ.optD || '',
-      correctAnswer: currentQ.correctAnswer || 'A'
-    })
-  }
-
+  pushCurrent()
   parsedQuestionsPreview.value = result
 }
 
@@ -854,17 +865,21 @@ const saveExam = async () => {
     
     const newExamId = examRes.data.id
 
-    for (const q of questions.value) {
+    const bulkQuestionsPayload = questions.value.map(q => {
       const optionsArray = [`A. ${q.optA}`, `B. ${q.optB}`, `C. ${q.optC}`, `D. ${q.optD}`]
-      await api.post('/Question', {
-        examId: newExamId,
+      return {
         content: q.content,
         optionsJSON: JSON.stringify(optionsArray.filter(o => o.length > 3)),
         correctAnswer: q.correctAnswer,
         points: 1,
         imageUrl: q.imageUrl || null
-      })
-    }
+      }
+    })
+
+    await api.post('/Question/bulk', {
+      examId: newExamId,
+      questions: bulkQuestionsPayload
+    })
 
     toast.success('Đã xuất bản đề thi thành công!')
     router.push('/teacher')

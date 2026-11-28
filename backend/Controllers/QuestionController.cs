@@ -53,6 +53,42 @@ namespace ProctoringApp.API.Controllers
             return Ok(question);
         }
 
+        [HttpPost("bulk")]
+        public async Task<IActionResult> AddQuestionsBulk(BulkCreateQuestionsDto dto)
+        {
+            if (dto.Questions == null || dto.Questions.Count == 0)
+                return BadRequest(new { Message = "Danh sách câu hỏi không được trống." });
+            if (dto.Questions.Count > 500)
+                return BadRequest(new { Message = "Tối đa 500 câu hỏi mỗi lần lưu hàng loạt." });
+
+            var callerIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!int.TryParse(callerIdStr, out int callerId)) return Unauthorized();
+            var role = User.FindFirstValue(ClaimTypes.Role) ?? string.Empty;
+
+            var exam = await _context.Exams.FindAsync(dto.ExamId);
+            if (exam == null) return NotFound(new { Message = "Không tìm thấy kỳ thi." });
+            if (role != "Admin" && exam.CreatedById != callerId) return Forbid();
+
+            if (await _context.ExamSessions.AnyAsync(s => s.ExamId == dto.ExamId))
+            {
+                return BadRequest(new { Message = "Đề thi đã phát sinh lượt làm bài nên không thể thêm câu hỏi mới." });
+            }
+
+            var entities = dto.Questions.Select(item => new Question
+            {
+                ExamId = dto.ExamId,
+                Content = item.Content.Trim(),
+                OptionsJSON = item.OptionsJSON,
+                CorrectAnswer = item.CorrectAnswer.Trim().ToUpperInvariant(),
+                Points = item.Points > 0 ? item.Points : 1,
+                ImageUrl = string.IsNullOrWhiteSpace(item.ImageUrl) ? null : item.ImageUrl.Trim()
+            }).ToList();
+
+            _context.Questions.AddRange(entities);
+            await _context.SaveChangesAsync();
+            return Ok(new { Count = entities.Count });
+        }
+
         [HttpPost("upload-image")]
         public async Task<IActionResult> UploadQuestionImage(IFormFile? file)
         {
