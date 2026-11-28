@@ -23,7 +23,7 @@
 
           <div class="flex flex-wrap items-center gap-3">
             <h1 class="text-2xl font-extrabold tracking-tight text-zinc-900">
-              {{ examTitle || 'Kỳ thi Trực tuyến' }}
+              {{ examTitle || 'Báo cáo kết quả thi' }}
             </h1>
             <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[var(--color-accent-soft)] text-[var(--color-accent)] border border-[var(--color-accent-border)]">
               PIN: {{ accessCode || '------' }}
@@ -37,10 +37,6 @@
               Phòng mở tự do
             </span>
           </div>
-
-          <p class="text-xs text-zinc-500 font-medium mt-1">
-            Trung tâm Khảo thí & Đánh giá Chất lượng Đào tạo Học viện
-          </p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
@@ -68,23 +64,20 @@
         </div>
       </header>
 
-      <!-- Navigation Tabs (Nhóm 3 Chuyên Nghiệp) -->
-      <nav class="flex border-b border-zinc-200 space-x-1" aria-label="Tabs">
+      <!-- Navigation Tabs (Gọn gàng, dễ hiểu) -->
+      <nav class="flex border-b border-zinc-200 space-x-1 overflow-x-auto" aria-label="Tabs">
         <button
           @click="activeTab = 'grades'"
           :class="[
             activeTab === 'grades'
               ? 'border-[var(--color-accent)] text-[var(--color-accent)] font-extrabold'
               : 'border-transparent text-zinc-500 hover:text-zinc-700 hover:border-zinc-300 font-bold',
-            'whitespace-nowrap py-3 px-4 border-b-2 text-xs flex items-center gap-2 cursor-pointer transition-colors'
+            'whitespace-nowrap py-3 px-4 border-b-2 text-xs sm:text-sm flex items-center gap-2 cursor-pointer transition-colors'
           ]"
         >
-          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-          </svg>
-          1. Bảng Điểm & Phổ Điểm Chuẩn Đại Học
-          <span class="px-2 py-0.5 rounded-full text-[10px] bg-zinc-100 text-zinc-700 font-bold">
-            {{ leaderboard.length }} bài nộp
+          <span>Bảng điểm &amp; Phổ điểm</span>
+          <span class="px-2 py-0.5 rounded-full text-[11px] bg-zinc-100 text-zinc-700 font-bold">
+            {{ leaderboard.length }}
           </span>
         </button>
 
@@ -94,15 +87,12 @@
             activeTab === 'psychometrics'
               ? 'border-[var(--color-accent)] text-[var(--color-accent)] font-extrabold'
               : 'border-transparent text-zinc-500 hover:text-zinc-700 hover:border-zinc-300 font-bold',
-            'whitespace-nowrap py-3 px-4 border-b-2 text-xs flex items-center gap-2 cursor-pointer transition-colors'
+            'whitespace-nowrap py-3 px-4 border-b-2 text-xs sm:text-sm flex items-center gap-2 cursor-pointer transition-colors'
           ]"
         >
-          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
-          </svg>
-          2. Phân Tích Chỉ Số Sư Phạm (P-value & D-index)
-          <span class="px-2 py-0.5 rounded-full text-[10px] bg-amber-50 text-amber-800 font-bold border border-amber-200">
-            Psychometrics CTT
+          <span>Phân tích câu hỏi</span>
+          <span class="px-2 py-0.5 rounded-full text-[11px] bg-zinc-100 text-zinc-700 font-bold">
+            {{ itemAnalysisQuestions.length }} câu
           </span>
         </button>
 
@@ -112,89 +102,67 @@
             activeTab === 'whitelist'
               ? 'border-[var(--color-accent)] text-[var(--color-accent)] font-extrabold'
               : 'border-transparent text-zinc-500 hover:text-zinc-700 hover:border-zinc-300 font-bold',
-            'whitespace-nowrap py-3 px-4 border-b-2 text-xs flex items-center gap-2 cursor-pointer transition-colors'
+            'whitespace-nowrap py-3 px-4 border-b-2 text-xs sm:text-sm flex items-center gap-2 cursor-pointer transition-colors'
           ]"
         >
-          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-          </svg>
-          3. Quản Lý Lớp Tín Chỉ & Điểm Danh (MSSV)
-          <span class="px-2 py-0.5 rounded-full text-[10px] bg-[var(--color-warn-soft)] text-[var(--color-warn)] font-bold border border-[var(--color-warn-border)]">
+          <span>Danh sách thí sinh (MSSV)</span>
+          <span class="px-2 py-0.5 rounded-full text-[11px] bg-[var(--color-warn-soft)] text-[var(--color-warn)] font-bold border border-[var(--color-warn-border)]">
             {{ whitelistStudents.length }} SV
           </span>
         </button>
       </nav>
 
       <!-- ======================================================== -->
-      <!-- TAB 1: BẢNG ĐIỂM & PHỔ ĐIỂM ĐẠI HỌC                      -->
+      <!-- TAB 1: BẢNG ĐIỂM & PHỔ ĐIỂM                              -->
       <!-- ======================================================== -->
       <div v-show="activeTab === 'grades'" class="space-y-6">
-        <!-- Key Metrics Cards -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
+        <!-- 4 Key Metrics Cards (Gọn, đủ ý chính) -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <div class="bg-white border border-zinc-200 rounded-2xl p-4 shadow-2xs">
             <p class="text-[11px] font-bold text-zinc-500 uppercase tracking-wider">Bài nộp</p>
             <p class="text-2xl font-black text-zinc-900 mt-1 font-mono">{{ leaderboard.length }}</p>
-            <p class="text-[10px] text-zinc-400 mt-0.5">
+            <p class="text-xs text-zinc-500 mt-0.5">
               Đã hoàn thành<span v-if="classStats?.bannedCount > 0"> ({{ classStats.bannedCount }} đình chỉ)</span>
             </p>
           </div>
 
           <div class="bg-white border border-zinc-200 rounded-2xl p-4 shadow-2xs">
-            <p class="text-[11px] font-bold text-zinc-500 uppercase tracking-wider">Điểm TB (Hệ 10)</p>
+            <p class="text-[11px] font-bold text-zinc-500 uppercase tracking-wider">Điểm trung bình (Hệ 10)</p>
             <p class="text-2xl font-black text-[var(--color-accent)] mt-1 font-mono">
               {{ classStats?.averageScore10 ? classStats.averageScore10.toFixed(1) : '0.0' }}
             </p>
-            <p class="text-[10px] text-zinc-400 mt-0.5">Thang 10 Bộ GD&ĐT</p>
+            <p class="text-xs text-zinc-500 mt-0.5">
+              Cao nhất {{ classStats?.highestScore10 ?? 0 }} · Thấp nhất {{ classStats?.lowestScore10 ?? 0 }}
+            </p>
           </div>
 
           <div class="bg-white border border-zinc-200 rounded-2xl p-4 shadow-2xs">
-            <p class="text-[11px] font-bold text-zinc-500 uppercase tracking-wider">Tỷ lệ Qua môn</p>
+            <p class="text-[11px] font-bold text-zinc-500 uppercase tracking-wider">Tỷ lệ đạt (≥ 4.0đ)</p>
             <p class="text-2xl font-black text-emerald-600 mt-1 font-mono">
               {{ classStats?.passRatePercent ?? 0 }}%
             </p>
-            <p class="text-[10px] text-emerald-600 font-bold mt-0.5">≥ 4.0 điểm</p>
+            <p class="text-xs text-emerald-700 font-medium mt-0.5">Đạt chuẩn qua môn</p>
           </div>
 
           <div class="bg-white border border-zinc-200 rounded-2xl p-4 shadow-2xs">
-            <p class="text-[11px] font-bold text-zinc-500 uppercase tracking-wider">Học lại (< 4.0)</p>
+            <p class="text-[11px] font-bold text-zinc-500 uppercase tracking-wider">Không đạt (&lt; 4.0đ)</p>
             <p class="text-2xl font-black text-rose-600 mt-1 font-mono">
               {{ classStats?.failCount ?? 0 }}
             </p>
-            <p class="text-[10px] text-rose-500 font-bold mt-0.5">
-              {{ classStats?.bannedCount > 0 ? `Gồm ${classStats.bannedCount} đình chỉ (0đ)` : 'Thi lại học phần' }}
+            <p class="text-xs text-rose-600 font-medium mt-0.5">
+              {{ classStats?.bannedCount > 0 ? `Gồm ${classStats.bannedCount} đình chỉ` : 'Cần thi lại' }}
             </p>
-          </div>
-
-          <div class="bg-white border border-zinc-200 rounded-2xl p-4 shadow-2xs">
-            <p class="text-[11px] font-bold text-zinc-500 uppercase tracking-wider">Cao nhất / Thấp</p>
-            <p class="text-lg font-black text-zinc-800 mt-1.5 font-mono">
-              {{ classStats?.highestScore10 ?? 0 }} / {{ classStats?.lowestScore10 ?? 0 }}
-            </p>
-            <p class="text-[10px] text-zinc-400 mt-0.5">Biên độ dao động</p>
-          </div>
-
-          <div class="bg-white border border-zinc-200 rounded-2xl p-4 shadow-2xs">
-            <p class="text-[11px] font-bold text-zinc-500 uppercase tracking-wider">Độ lệch chuẩn (σ)</p>
-            <p class="text-2xl font-black text-zinc-700 mt-1 font-mono">
-              {{ itemAnalysisSummary?.standardDeviation ? itemAnalysisSummary.standardDeviation.toFixed(2) : '0.00' }}
-            </p>
-            <p class="text-[10px] text-zinc-400 mt-0.5">Độ phân tán phổ</p>
           </div>
         </div>
 
-        <!-- Phổ điểm phân phối chuẩn Gauss / Thang chữ -->
+        <!-- Phổ điểm & Cơ cấu học lực -->
         <div v-if="leaderboard.length > 0" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div class="lg:col-span-2 bg-white border border-zinc-200 rounded-2xl p-5 shadow-2xs">
-            <div class="flex items-center justify-between mb-4">
-              <div>
-                <h2 class="text-xs font-bold text-zinc-900 uppercase tracking-wider">
-                  Phổ điểm Chuẩn Theo Thang Điểm Chữ Đại Học (A - B - C - D - F)
-                </h2>
-                <p class="text-[11px] text-zinc-500 mt-0.5">Quy chuẩn học chế tín chỉ Bộ GD&ĐT</p>
-              </div>
-              <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-zinc-100 text-zinc-700">
-                Phân phối chuẩn Gauss
-              </span>
+            <div class="mb-4">
+              <h2 class="text-xs font-bold text-zinc-900 uppercase tracking-wider">
+                Phổ điểm theo thang chữ (A – F)
+              </h2>
+              <p class="text-xs text-zinc-500 mt-0.5">Phân bố điểm sinh viên theo quy chuẩn tín chỉ</p>
             </div>
             <div class="h-64">
               <Bar :data="chartData" :options="chartOptions" />
@@ -266,27 +234,21 @@
 
         <div v-else class="bg-white border border-zinc-200 rounded-2xl shadow-2xs overflow-hidden">
           <div class="p-4 border-b border-zinc-200 bg-zinc-50 flex items-center justify-between">
-            <h2 class="text-xs font-bold text-zinc-900 uppercase tracking-wider flex items-center gap-2">
-              <span>Bảng Tổng Hợp Điểm Học Phần</span>
-              <span class="text-[11px] font-normal text-zinc-500">(Theo thứ tự xếp hạng điểm cao xuống thấp)</span>
+            <h2 class="text-xs font-bold text-zinc-900 uppercase tracking-wider">
+              Bảng điểm thí sinh ({{ leaderboard.length }})
             </h2>
-            <span class="text-xs text-zinc-500 font-semibold">{{ leaderboard.length }} kết quả</span>
+            <span class="text-xs text-zinc-500">Xếp từ cao xuống thấp</span>
           </div>
 
           <div class="overflow-x-auto">
             <table class="w-full text-left text-sm whitespace-nowrap">
               <thead class="bg-zinc-100/70 border-b border-zinc-200 text-zinc-700 uppercase tracking-wider text-[11px] font-bold">
                 <tr>
-                  <th class="px-4 py-3 w-14 text-center">Hạng</th>
-                  <th class="px-4 py-3">Mã SV / MSSV</th>
-                  <th class="px-4 py-3">Họ và Tên Thí Sinh</th>
-                  <th class="px-4 py-3 text-center">Điểm gốc</th>
-                  <th class="px-4 py-3 text-center">Thang 10</th>
-                  <th class="px-4 py-3 text-center">Điểm Chữ</th>
-                  <th class="px-4 py-3 text-center">GPA Thang 4</th>
-                  <th class="px-4 py-3 text-center">Xếp loại</th>
+                  <th class="px-4 py-3">Thí sinh</th>
+                  <th class="px-4 py-3 text-center">Điểm (Hệ 10)</th>
+                  <th class="px-4 py-3 text-center">Xếp loại &amp; GPA</th>
                   <th class="px-4 py-3 text-center">Kết quả</th>
-                  <th class="px-4 py-3 text-center">Thời gian làm bài</th>
+                  <th class="px-4 py-3 text-center">Thời gian</th>
                   <th class="px-4 py-3 text-right">Thao tác</th>
                 </tr>
               </thead>
@@ -297,53 +259,51 @@
                   class="hover:bg-zinc-50/80 transition-colors"
                   :class="{ 'bg-rose-50/40': student.isBanned }"
                 >
-                  <td class="px-4 py-3 text-center">
-                    <span v-if="student.isBanned" class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-zinc-900 text-white font-bold text-xs" title="Bị đình chỉ thi">—</span>
-                    <span v-else-if="index === 0" class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-yellow-100 text-yellow-800 font-black text-xs border border-yellow-200">1</span>
-                    <span v-else-if="index === 1" class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-zinc-200 text-zinc-800 font-black text-xs border border-zinc-300">2</span>
-                    <span v-else-if="index === 2" class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-100 text-amber-900 font-black text-xs border border-amber-200">3</span>
-                    <span v-else class="inline-flex items-center justify-center w-6 h-6 rounded-full text-zinc-700 font-bold text-xs bg-zinc-100">{{ index + 1 }}</span>
+                  <td class="px-4 py-3">
+                    <div class="flex items-center gap-3">
+                      <span v-if="student.isBanned" class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-zinc-900 text-white font-bold text-xs shrink-0" title="Bị đình chỉ thi">—</span>
+                      <span v-else-if="index === 0" class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-yellow-100 text-yellow-800 font-black text-xs border border-yellow-200 shrink-0">1</span>
+                      <span v-else-if="index === 1" class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-zinc-200 text-zinc-800 font-black text-xs border border-zinc-300 shrink-0">2</span>
+                      <span v-else-if="index === 2" class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-100 text-amber-900 font-black text-xs border border-amber-200 shrink-0">3</span>
+                      <span v-else class="inline-flex items-center justify-center w-6 h-6 rounded-full text-zinc-700 font-bold text-xs bg-zinc-100 shrink-0">{{ index + 1 }}</span>
+                      <div>
+                        <div class="font-bold text-zinc-900">{{ student.studentName }}</div>
+                        <div class="font-mono text-[11px] text-zinc-500">{{ student.studentCode || student.studentUsername || 'SV' + student.sessionId }}</div>
+                      </div>
+                    </div>
                   </td>
-                  <td class="px-4 py-3 font-mono font-bold text-zinc-700 text-xs">
-                    {{ student.studentCode || student.studentUsername || 'SV' + student.sessionId }}
-                  </td>
-                  <td class="px-4 py-3 font-bold text-zinc-900 text-xs">
-                    {{ student.studentName }}
-                  </td>
-                  <td class="px-4 py-3 text-center font-mono font-bold text-zinc-700">
-                    {{ student.totalScore }}<span class="text-[10px] text-zinc-400 font-normal">/{{ maxScore }}</span>
-                  </td>
+
                   <td class="px-4 py-3 text-center">
                     <span class="font-mono font-black text-sm" :class="student.score10 >= 4.0 ? 'text-zinc-900' : 'text-rose-600'">
                       {{ student.score10 }}
                     </span>
+                    <span class="text-[11px] text-zinc-400 font-mono ml-1">({{ student.totalScore }}/{{ maxScore }})</span>
                   </td>
+
                   <td class="px-4 py-3 text-center">
-                    <span 
-                      class="inline-block px-2 py-0.5 rounded-md font-black text-xs"
-                      :class="{
-                        'bg-emerald-100 text-emerald-800': student.letterGrade === 'A',
-                        'bg-[var(--color-accent-soft)] text-[var(--color-accent)]': student.letterGrade === 'B',
-                        'bg-amber-100 text-amber-800': student.letterGrade === 'C',
-                        'bg-orange-100 text-orange-800': student.letterGrade === 'D',
-                        'bg-rose-100 text-rose-800': student.letterGrade === 'F'
-                      }"
-                    >
-                      {{ student.letterGrade }}
-                    </span>
+                    <div class="inline-flex items-center gap-1.5">
+                      <span 
+                        class="inline-block px-2 py-0.5 rounded-md font-black text-xs"
+                        :class="{
+                          'bg-emerald-100 text-emerald-800': student.letterGrade === 'A',
+                          'bg-[var(--color-accent-soft)] text-[var(--color-accent)]': student.letterGrade === 'B',
+                          'bg-amber-100 text-amber-800': student.letterGrade === 'C',
+                          'bg-orange-100 text-orange-800': student.letterGrade === 'D',
+                          'bg-rose-100 text-rose-800': student.letterGrade === 'F'
+                        }"
+                      >
+                        {{ student.letterGrade }}
+                      </span>
+                      <span class="text-zinc-600 font-medium">{{ student.classification }} · {{ student.gpa4.toFixed(1) }}</span>
+                    </div>
                   </td>
-                  <td class="px-4 py-3 text-center font-mono font-bold text-zinc-700">
-                    {{ student.gpa4.toFixed(1) }}
-                  </td>
-                  <td class="px-4 py-3 text-center text-zinc-600 font-medium">
-                    {{ student.classification }}
-                  </td>
+
                   <td class="px-4 py-3 text-center">
                     <span
                       v-if="student.isBanned"
                       class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-zinc-900 text-white"
                     >
-                      Đình chỉ thi (0đ)
+                      Đình chỉ (0đ)
                     </span>
                     <span 
                       v-else
@@ -354,9 +314,11 @@
                       {{ student.passStatus }}
                     </span>
                   </td>
+
                   <td class="px-4 py-3 text-center text-zinc-600 font-medium text-xs tabular-nums">
                     {{ formatDuration(student.startTime, student.submitTime) }}
                   </td>
+
                   <td class="px-4 py-3 text-right">
                     <div class="flex items-center justify-end gap-1.5">
                       <router-link 
@@ -364,9 +326,6 @@
                         class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white hover:bg-zinc-100 border border-zinc-200 text-zinc-800 rounded-lg text-xs font-bold transition-colors shadow-2xs"
                         title="Xem và in biên bản sự vụ quy chế thi"
                       >
-                        <svg class="w-3.5 h-3.5 text-zinc-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                        </svg>
                         Biên bản
                       </router-link>
                       <button
@@ -389,200 +348,265 @@
       </div>
 
       <!-- ======================================================== -->
-      <!-- TAB 2: PHÂN TÍCH CHỈ SỐ SƯ PHẠM (ITEM ANALYSIS CTT)      -->
+      <!-- TAB 2: PHÂN TÍCH CÂU HỎI (ĐỘ KHÓ & ĐỘ PHÂN CÁCH)         -->
       <!-- ======================================================== -->
-      <div v-show="activeTab === 'psychometrics'" class="space-y-6">
-        <!-- Theoretical Methodology Card -->
-        <div class="bg-[var(--color-board)] rounded-xl p-6 text-[var(--color-board-type)] flex flex-col md:flex-row md:items-center justify-between gap-6 border border-[var(--color-graphite-border)]">
-          <div class="space-y-1.5 max-w-2xl">
-            <span class="inline-block px-2.5 py-0.5 rounded-md text-xs font-medium bg-[var(--color-graphite-2)] text-[var(--color-graphite-muted)] border border-[var(--color-graphite-border)]">
-              Lý thuyết Khảo thí Cổ điển (Classical Test Theory - CTT)
-            </span>
-            <h2 class="text-lg font-semibold tracking-tight text-white">
-              Đo lường Độ khó (P-value), Độ phân cách (D-index) &amp; Phương án nhiễu
-            </h2>
-            <p class="text-xs text-[var(--color-graphite-muted)] leading-relaxed">
-              Hệ thống sử dụng phương pháp phân tích <strong class="text-white">Kelley 27%</strong> (so sánh 27% thí sinh điểm cao nhất với 27% thí sinh điểm thấp nhất) để đánh giá câu hỏi nào có giá trị phân loại học lực và phát hiện các câu hỏi bị lỗi/đáp án sai.
+      <div v-show="activeTab === 'psychometrics'" class="space-y-5">
+        <!-- 4 Summary KPIs -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div class="bg-white border border-zinc-200 rounded-2xl p-4 shadow-2xs">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">Tổng số câu hỏi</span>
+            <div class="text-2xl font-black text-zinc-900 mt-1 tabular-nums">{{ itemStats.total }}</div>
+            <p class="text-[11px] text-zinc-500 mt-0.5">
+              Kelley 27% · {{ itemAnalysisSummary?.kelleyGroupSize ?? 0 }} SV mỗi nhóm
             </p>
           </div>
 
-          <div class="flex items-center gap-4 bg-[var(--color-graphite-2)] px-5 py-3.5 rounded-lg border border-[var(--color-graphite-border)] shrink-0">
-            <div>
-              <p class="text-[11px] font-medium text-[var(--color-graphite-muted)]">Cỡ mẫu phân nhóm</p>
-              <p class="text-xl font-semibold num text-white mt-0.5">
-                {{ itemAnalysisSummary?.kelleyGroupSize ?? 0 }} SV
-              </p>
-              <p class="text-[10px] text-[var(--color-graphite-muted)]">Mỗi nhóm Cao &amp; Thấp</p>
-            </div>
-            <div class="w-px h-8 bg-white/20"></div>
-            <div>
-              <p class="text-[11px] font-medium text-[var(--color-graphite-muted)]">Tổng số câu hỏi</p>
-              <p class="text-xl font-black font-mono text-emerald-400 mt-0.5">
-                {{ itemAnalysisQuestions.length }}
-              </p>
-              <p class="text-[10px] text-[var(--color-graphite-muted)]">Đã kiểm định</p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Legend Bar -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="bg-white border border-zinc-200 rounded-xl p-3.5 text-xs">
-            <p class="font-bold text-zinc-900 mb-1.5 flex items-center gap-1.5">
-              <span class="w-2.5 h-2.5 rounded-full bg-[var(--color-accent)]"></span>
-              Thang chuẩn Độ khó (P-value):
-            </p>
-            <div class="flex flex-wrap gap-2 text-[11px] text-zinc-600">
-              <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold">P ≥ 0.85: Rất dễ</span>
-              <span class="px-2 py-0.5 rounded bg-[var(--color-accent-soft)] text-[var(--color-accent)] font-bold">0.40 ≤ P &lt; 0.85: Đạt chuẩn ĐH</span>
-              <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700 font-bold">0.20 ≤ P &lt; 0.40: Khó</span>
-              <span class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 font-bold">P &lt; 0.20: Rất khó/Lỗi</span>
-            </div>
+          <div class="bg-white border border-zinc-200 rounded-2xl p-4 shadow-2xs">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">Đạt chuẩn (P &amp; D)</span>
+            <div class="text-2xl font-black text-emerald-700 mt-1 tabular-nums">{{ itemStats.standard }}</div>
+            <p class="text-[11px] text-zinc-500 mt-0.5">P 0.40–0.84 · D ≥ 0.20</p>
           </div>
 
-          <div class="bg-white border border-zinc-200 rounded-xl p-3.5 text-xs">
-            <p class="font-bold text-zinc-900 mb-1.5 flex items-center gap-1.5">
-              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-              Thang chuẩn Độ phân cách (D-index):
-            </p>
-            <div class="flex flex-wrap gap-2 text-[11px] text-zinc-600">
-              <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold">D ≥ 0.40: Xuất sắc</span>
-              <span class="px-2 py-0.5 rounded bg-teal-50 text-teal-700 font-bold">0.30 ≤ D &lt; 0.40: Tốt</span>
-              <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700 font-bold">0.20 ≤ D &lt; 0.30: Tạm được</span>
-              <span class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 font-bold">D &lt; 0: Báo động đảo chiều</span>
-            </div>
+          <div class="bg-white border border-zinc-200 rounded-2xl p-4 shadow-2xs">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">Cần xem xét</span>
+            <div class="text-2xl font-black text-amber-600 mt-1 tabular-nums">{{ itemStats.attention }}</div>
+            <p class="text-[11px] text-zinc-500 mt-0.5">Quá dễ/khó hoặc ít phân hóa</p>
           </div>
-        </div>
 
-        <!-- Questions List with Psychometrics -->
-        <div v-if="itemAnalysisQuestions.length === 0" class="bg-white border border-zinc-200 rounded-2xl p-12 text-center shadow-sm">
-          <p class="text-zinc-600 font-bold text-sm">Chưa có dữ liệu câu hỏi.</p>
-        </div>
-
-        <div v-else class="space-y-4">
-          <div 
-            v-for="q in itemAnalysisQuestions" 
-            :key="q.id"
-            class="bg-white border rounded-2xl p-5 shadow-2xs transition-all hover:border-zinc-300 space-y-4"
-            :class="q.discriminationD < 0 ? 'border-rose-300 bg-rose-50/20' : 'border-zinc-200'"
+          <div
+            class="border rounded-2xl p-4 shadow-2xs"
+            :class="itemStats.inverted > 0 ? 'bg-rose-50/70 border-rose-200' : 'bg-white border-zinc-200'"
           >
-            <!-- Question Header -->
-            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-              <div class="space-y-1">
-                <div class="flex items-center gap-2">
-                  <span class="px-2.5 py-0.5 rounded-md bg-zinc-900 text-white font-black text-xs">
-                    Câu {{ q.questionIndex }}
-                  </span>
-                  <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                    Đáp án chuẩn: {{ q.correctAnswer }}
-                  </span>
-                  <span class="text-xs font-medium text-zinc-500">
-                    ({{ q.points }} điểm)
-                  </span>
-                  <span v-if="q.discriminationD < 0" class="px-2 py-0.5 rounded bg-rose-600 text-white font-extrabold text-[11px] animate-pulse">
-                    ⚠ CẢNH BÁO ĐẢO CHIỀU
-                  </span>
-                </div>
-                <p class="text-sm font-bold text-zinc-900 leading-snug pt-1">
-                  {{ q.content }}
-                </p>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">Đảo chiều (D &lt; 0)</span>
+            <div
+              class="text-2xl font-black mt-1 tabular-nums"
+              :class="itemStats.inverted > 0 ? 'text-rose-700' : 'text-zinc-900'"
+            >
+              {{ itemStats.inverted }}
+            </div>
+            <p class="text-[11px] text-zinc-500 mt-0.5">Nhóm cao làm sai nhiều hơn</p>
+          </div>
+        </div>
+
+        <!-- Filter & Collapsible Kelley Legend -->
+        <div class="bg-white border border-zinc-200 rounded-2xl p-3.5 sm:px-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button
+                @click="itemFilter = 'all'"
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors"
+                :class="itemFilter === 'all' ? 'bg-zinc-900 text-white' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'"
+              >
+                Tất cả ({{ itemStats.total }})
+              </button>
+              <button
+                @click="itemFilter = 'attention'"
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors"
+                :class="itemFilter === 'attention' ? 'bg-amber-600 text-white' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'"
+              >
+                Cần lưu ý ({{ itemStats.attention }})
+              </button>
+              <button
+                @click="itemFilter = 'good'"
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors"
+                :class="itemFilter === 'good' ? 'bg-emerald-700 text-white' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'"
+              >
+                Đạt chuẩn ({{ itemStats.standard }})
+              </button>
+              <button
+                v-if="itemStats.inverted > 0"
+                @click="itemFilter = 'inverted'"
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors"
+                :class="itemFilter === 'inverted' ? 'bg-rose-600 text-white' : 'bg-rose-50 text-rose-700 hover:bg-rose-100'"
+              >
+                Đảo chiều ({{ itemStats.inverted }})
+              </button>
+            </div>
+
+            <button
+              @click="showLegend = !showLegend"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 transition-colors"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span>{{ showLegend ? 'Ẩn thang đo' : 'Thang đo P & D' }}</span>
+            </button>
+          </div>
+
+          <div v-show="showLegend" class="pt-3 border-t border-zinc-100 grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
+            <div class="flex flex-wrap items-center gap-1.5 text-zinc-600">
+              <span class="font-bold text-zinc-800 mr-1">Độ khó (P):</span>
+              <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-semibold">≥ 0.85 Rất dễ</span>
+              <span class="px-2 py-0.5 rounded bg-[var(--color-accent-soft)] text-[var(--color-accent)] font-semibold">0.40–0.84 Chuẩn</span>
+              <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700 font-semibold">0.20–0.39 Khó</span>
+              <span class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 font-semibold">&lt; 0.20 Rất khó</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5 text-zinc-600">
+              <span class="font-bold text-zinc-800 mr-1">Phân cách (D):</span>
+              <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-semibold">≥ 0.40 Xuất sắc</span>
+              <span class="px-2 py-0.5 rounded bg-teal-50 text-teal-700 font-semibold">0.30–0.39 Tốt</span>
+              <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700 font-semibold">0.20–0.29 Tạm</span>
+              <span class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 font-semibold">&lt; 0 Đảo chiều</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Questions List -->
+        <div v-if="itemAnalysisQuestions.length === 0" class="bg-white border border-zinc-200 rounded-2xl p-12 text-center shadow-2xs">
+          <p class="text-zinc-600 font-semibold text-sm">Chưa có dữ liệu câu hỏi.</p>
+        </div>
+
+        <div v-else-if="filteredItemQuestions.length === 0" class="bg-white border border-zinc-200 rounded-2xl p-10 text-center shadow-2xs space-y-2">
+          <p class="text-zinc-700 font-semibold text-sm">Không có câu hỏi nào thuộc nhóm lọc này.</p>
+          <button
+            @click="itemFilter = 'all'"
+            class="text-xs font-semibold text-[var(--color-accent)] hover:underline"
+          >
+            Xem tất cả câu hỏi
+          </button>
+        </div>
+
+        <div v-else class="space-y-3">
+          <div
+            v-for="q in filteredItemQuestions"
+            :key="q.id"
+            class="bg-white border rounded-2xl p-4 sm:p-5 shadow-2xs transition-colors hover:border-zinc-300 space-y-3.5"
+            :class="q.discriminationD < 0 ? 'border-rose-300 bg-rose-50/15' : 'border-zinc-200'"
+          >
+            <!-- Header Row: Question Meta + Side-by-side P & D Pills -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-md bg-zinc-900 text-white font-bold text-xs">
+                  Câu {{ q.questionIndex }}
+                </span>
+                <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                  Đáp án {{ q.correctAnswer }}
+                </span>
+                <span class="text-xs text-zinc-500">{{ q.points }} điểm</span>
+                <span
+                  v-if="q.discriminationD < 0"
+                  class="px-2 py-0.5 rounded bg-rose-600 text-white font-bold text-[11px]"
+                >
+                  Đảo chiều
+                </span>
               </div>
 
-              <!-- Badges P and D -->
-              <div class="flex sm:flex-col items-end gap-2 shrink-0">
-                <div class="text-right">
-                  <span class="text-[10px] text-zinc-500 font-bold uppercase block">Độ khó (P)</span>
-                  <span 
-                    class="font-mono font-black text-sm px-2 py-0.5 rounded"
-                    :class="{
-                      'bg-emerald-100 text-emerald-800': q.difficultyP >= 0.85,
-                      'bg-[var(--color-accent-soft)] text-[var(--color-accent)]': q.difficultyP >= 0.40 && q.difficultyP < 0.85,
-                      'bg-amber-100 text-amber-800': q.difficultyP >= 0.20 && q.difficultyP < 0.40,
-                      'bg-rose-100 text-rose-800': q.difficultyP < 0.20
-                    }"
-                  >
-                    P = {{ q.difficultyP.toFixed(2) }}
-                  </span>
-                  <span class="text-[10px] text-zinc-500 font-medium block mt-0.5">{{ q.difficultyLabel }}</span>
-                </div>
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <span
+                  class="inline-flex items-center gap-1.5 font-mono text-xs font-bold px-2.5 py-1 rounded-lg border"
+                  :class="{
+                    'bg-emerald-50 text-emerald-800 border-emerald-200': q.difficultyP >= 0.85,
+                    'bg-[var(--color-accent-soft)] text-[var(--color-accent)] border-[var(--color-accent-border)]': q.difficultyP >= 0.40 && q.difficultyP < 0.85,
+                    'bg-amber-50 text-amber-800 border-amber-200': q.difficultyP >= 0.20 && q.difficultyP < 0.40,
+                    'bg-rose-50 text-rose-800 border-rose-200': q.difficultyP < 0.20
+                  }"
+                >
+                  <span>P = {{ q.difficultyP.toFixed(2) }}</span>
+                  <span class="font-sans font-semibold opacity-80">· {{ q.difficultyLabel }}</span>
+                </span>
 
-                <div class="text-right">
-                  <span class="text-[10px] text-zinc-500 font-bold uppercase block">Độ phân cách (D)</span>
-                  <span 
-                    class="font-mono font-black text-sm px-2 py-0.5 rounded"
-                    :class="{
-                      'bg-emerald-100 text-emerald-800': q.discriminationD >= 0.40,
-                      'bg-teal-100 text-teal-800': q.discriminationD >= 0.30 && q.discriminationD < 0.40,
-                      'bg-amber-100 text-amber-800': q.discriminationD >= 0.20 && q.discriminationD < 0.30,
-                      'bg-zinc-100 text-zinc-700': q.discriminationD >= 0 && q.discriminationD < 0.20,
-                      'bg-rose-600 text-white font-black': q.discriminationD < 0
-                    }"
-                  >
-                    D = {{ q.discriminationD.toFixed(2) }}
-                  </span>
-                  <span class="text-[10px] text-zinc-500 font-medium block mt-0.5">{{ q.discriminationLabel }}</span>
-                </div>
+                <span
+                  class="inline-flex items-center gap-1.5 font-mono text-xs font-bold px-2.5 py-1 rounded-lg border"
+                  :class="{
+                    'bg-emerald-50 text-emerald-800 border-emerald-200': q.discriminationD >= 0.40,
+                    'bg-teal-50 text-teal-800 border-teal-200': q.discriminationD >= 0.30 && q.discriminationD < 0.40,
+                    'bg-amber-50 text-amber-800 border-amber-200': q.discriminationD >= 0.20 && q.discriminationD < 0.30,
+                    'bg-zinc-100 text-zinc-700 border-zinc-200': q.discriminationD >= 0 && q.discriminationD < 0.20,
+                    'bg-rose-600 text-white border-rose-600': q.discriminationD < 0
+                  }"
+                >
+                  <span>D = {{ q.discriminationD.toFixed(2) }}</span>
+                  <span class="font-sans font-semibold opacity-90">· {{ q.discriminationLabel }}</span>
+                </span>
               </div>
             </div>
 
-            <!-- Distractor Analysis (Phân Tích Phương Án Nhiễu) -->
-            <div class="bg-zinc-50/80 rounded-xl p-3.5 border border-zinc-200">
-              <div class="flex items-center justify-between mb-2">
-                <span class="text-[11px] font-bold text-zinc-700 uppercase tracking-wider">
-                  Phân Tích Phương Án Lựa Chọn (Distractor Frequency)
-                </span>
-                <span class="text-[11px] text-zinc-500 font-medium">
+            <!-- Question Content -->
+            <p class="text-[15px] font-semibold text-zinc-900 leading-snug">
+              {{ q.content }}
+            </p>
+
+            <!-- Compact Distractor Frequency Bars -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between text-[11px] text-zinc-500">
+                <span class="font-semibold uppercase tracking-wider text-zinc-600">Tỷ lệ chọn phương án</span>
+                <span class="font-medium tabular-nums">
                   {{ q.correctCount }} / {{ q.totalAnswers }} thí sinh làm đúng
                 </span>
               </div>
 
-              <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-                <div 
-                  v-for="opt in ['A', 'B', 'C', 'D']" 
+              <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                <div
+                  v-for="opt in ['A', 'B', 'C', 'D']"
                   :key="opt"
-                  class="p-2.5 rounded-lg border text-center transition-colors"
-                  :class="[
+                  class="rounded-xl border px-3 py-2 transition-colors"
+                  :class="
                     opt === q.correctAnswer
-                      ? 'bg-emerald-50 border-emerald-300 text-emerald-900 ring-1 ring-emerald-400'
-                      : q.distractorCounts[opt] === 0
-                        ? 'bg-zinc-100/50 border-zinc-200 text-zinc-400'
-                        : 'bg-white border-zinc-200 text-zinc-800'
-                  ]"
+                      ? 'bg-emerald-50/70 border-emerald-300 text-emerald-950'
+                      : (q.distractorCounts?.[opt] || 0) > 0
+                        ? 'bg-white border-zinc-200 text-zinc-800'
+                        : 'bg-zinc-50/70 border-zinc-200/80 text-zinc-400'
+                  "
                 >
-                  <div class="flex items-center justify-center gap-1">
-                    <span class="font-bold text-xs">{{ opt }}</span>
-                    <span v-if="opt === q.correctAnswer" class="text-emerald-600 font-black text-xs">★</span>
+                  <div class="flex items-center justify-between text-xs font-bold">
+                    <span class="inline-flex items-center gap-1">
+                      <span>{{ opt }}</span>
+                      <span v-if="opt === q.correctAnswer" class="text-emerald-600">✓</span>
+                    </span>
+                    <span class="font-mono tabular-nums">
+                      {{ getOptionPercent(q, opt) }}%
+                      <span class="font-normal opacity-70">({{ q.distractorCounts?.[opt] || 0 }})</span>
+                    </span>
                   </div>
-                  <div class="font-mono font-black text-sm mt-0.5">
-                    {{ q.distractorCounts[opt] || 0 }}
-                  </div>
-                  <div class="text-[10px] text-zinc-500 font-medium">
-                    {{ q.totalAnswers > 0 ? Math.round(((q.distractorCounts[opt] || 0) / q.totalAnswers) * 100) : 0 }}% chọn
+                  <div class="h-1.5 w-full rounded-full bg-zinc-200/70 mt-1.5 overflow-hidden">
+                    <div
+                      class="h-full rounded-full transition-all duration-300"
+                      :class="opt === q.correctAnswer ? 'bg-emerald-500' : 'bg-zinc-400'"
+                      :style="{ width: `${getOptionPercent(q, opt)}%` }"
+                    ></div>
                   </div>
                 </div>
 
-                <div class="p-2.5 rounded-lg border bg-white border-zinc-200 text-zinc-500 text-center">
-                  <span class="font-bold text-xs">Bỏ trống</span>
-                  <div class="font-mono font-black text-sm mt-0.5">{{ q.distractorCounts['Trống'] || 0 }}</div>
-                  <div class="text-[10px] text-zinc-400 font-medium">Chưa chọn</div>
+                <div class="rounded-xl border border-zinc-200/80 bg-zinc-50/70 px-3 py-2 text-zinc-500">
+                  <div class="flex items-center justify-between text-xs font-semibold">
+                    <span>Bỏ trống</span>
+                    <span class="font-mono tabular-nums">
+                      {{ getOptionPercent(q, 'Trống') }}%
+                      <span class="font-normal opacity-70">({{ q.distractorCounts?.['Trống'] || 0 }})</span>
+                    </span>
+                  </div>
+                  <div class="h-1.5 w-full rounded-full bg-zinc-200/70 mt-1.5 overflow-hidden">
+                    <div
+                      class="h-full rounded-full bg-zinc-300 transition-all duration-300"
+                      :style="{ width: `${getOptionPercent(q, 'Trống')}%` }"
+                    ></div>
+                  </div>
                 </div>
               </div>
             </div>
 
-            <!-- Pedagogical Recommendation Box -->
-            <div 
-              class="p-3 rounded-xl text-xs flex items-start gap-2.5"
-              :class="q.discriminationD < 0 ? 'bg-rose-50 text-rose-900 border border-rose-200' : 'bg-[var(--color-accent-soft)] text-[var(--color-ink)] border border-[var(--color-accent-border)]'"
+            <!-- Subtle Recommendation Footer -->
+            <div
+              class="pt-2.5 border-t text-xs flex items-start gap-2"
+              :class="q.discriminationD < 0 ? 'border-rose-200 text-rose-800' : 'border-zinc-100 text-zinc-600'"
             >
-              <svg class="w-4 h-4 shrink-0 mt-0.5" :class="q.discriminationD < 0 ? 'text-rose-600' : 'text-[var(--color-accent)]'" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg
+                class="w-4 h-4 shrink-0 mt-0.5"
+                :class="q.discriminationD < 0 ? 'text-rose-600' : 'text-[var(--color-accent)]'"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
-              <div>
-                <span class="font-bold uppercase tracking-wider text-[10px] block" :class="q.discriminationD < 0 ? 'text-rose-700' : 'text-[var(--color-accent)]'">
-                  Khuyến nghị Khảo thí:
+              <p class="leading-relaxed">
+                <span class="font-semibold" :class="q.discriminationD < 0 ? 'text-rose-900' : 'text-zinc-800'">
+                  Khuyến nghị:
                 </span>
-                <p class="font-medium mt-0.5 leading-relaxed">{{ q.recommendation }}</p>
-              </div>
+                {{ q.recommendation }}
+              </p>
             </div>
           </div>
         </div>
@@ -918,6 +942,37 @@ const resettingStudentId = ref<number | null>(null)
 // Tab 2: Psychometrics & Item Analysis
 const itemAnalysisSummary = ref<any>(null)
 const itemAnalysisQuestions = ref<any[]>([])
+const itemFilter = ref<'all' | 'attention' | 'good' | 'inverted'>('all')
+const showLegend = ref(false)
+
+const isQuestionStandard = (q: any) =>
+  q.difficultyP >= 0.40 && q.difficultyP < 0.85 && q.discriminationD >= 0.20
+
+const isQuestionAttention = (q: any) =>
+  q.discriminationD < 0 || q.difficultyP >= 0.85 || q.difficultyP < 0.20 || q.discriminationD < 0.20
+
+const itemStats = computed(() => {
+  const list = itemAnalysisQuestions.value
+  return {
+    total: list.length,
+    standard: list.filter(isQuestionStandard).length,
+    attention: list.filter(isQuestionAttention).length,
+    inverted: list.filter((q) => q.discriminationD < 0).length
+  }
+})
+
+const filteredItemQuestions = computed(() => {
+  const list = itemAnalysisQuestions.value
+  if (itemFilter.value === 'inverted') return list.filter((q) => q.discriminationD < 0)
+  if (itemFilter.value === 'attention') return list.filter(isQuestionAttention)
+  if (itemFilter.value === 'good') return list.filter(isQuestionStandard)
+  return list
+})
+
+const getOptionPercent = (q: any, opt: string) => {
+  if (!q.totalAnswers || q.totalAnswers <= 0) return 0
+  return Math.round(((q.distractorCounts?.[opt] || 0) / q.totalAnswers) * 100)
+}
 
 // Tab 3: Whitelist & Attendance
 const whitelistStudents = ref<any[]>([])
