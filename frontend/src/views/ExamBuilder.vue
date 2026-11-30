@@ -388,7 +388,6 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import api, { resolveMediaUrl } from '../api/axios'
 import { useToast } from 'vue-toastification'
-import * as XLSX from 'xlsx'
 import BaseSelect from '../components/BaseSelect.vue'
 import { parseWordText as parseQuestionText, type QuestionForm } from '../utils/questionParser'
 
@@ -584,7 +583,8 @@ const triggerExcelUpload = () => {
   excelInputRef.value?.click()
 }
 
-const downloadTemplate = () => {
+const downloadTemplate = async () => {
+  const XLSX = await import('xlsx')
   const ws = XLSX.utils.aoa_to_sheet([
     ['Nội dung câu hỏi', 'Đáp án A', 'Đáp án B', 'Đáp án C', 'Đáp án D', 'Đáp án đúng (A/B/C/D)'],
     ['1 + 1 bằng mấy?', '1', '2', '3', '4', 'B'],
@@ -601,8 +601,9 @@ const handleExcelUpload = (event: Event) => {
   if (!file) return
 
   const reader = new FileReader()
-  reader.onload = (e) => {
+  reader.onload = async (e) => {
     try {
+      const XLSX = await import('xlsx')
       const data = new Uint8Array(e.target?.result as ArrayBuffer)
       const workbook = XLSX.read(data, { type: 'array' })
       const firstSheet = workbook.Sheets[workbook.SheetNames[0]]
