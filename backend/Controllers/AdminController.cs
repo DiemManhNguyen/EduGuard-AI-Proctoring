@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ProctoringApp.API.Data;
 using ProctoringApp.API.Models;
+using ProctoringApp.API.Services;
 
 namespace ProctoringApp.API.Controllers
 {
@@ -13,10 +14,17 @@ namespace ProctoringApp.API.Controllers
     public class AdminController : ControllerBase
     {
         private readonly ApplicationDbContext _context;
+        private readonly IMediaStorageService _storage;
 
-        public AdminController(ApplicationDbContext context)
+        public AdminController(ApplicationDbContext context, IMediaStorageService storage)
         {
             _context = context;
+            _storage = storage;
+        }
+
+        public class CleanupMediaDto
+        {
+            public int OlderThanDays { get; set; } = 90;
         }
 
         public class CreateUserByAdminDto
@@ -272,6 +280,97 @@ namespace ProctoringApp.API.Controllers
             await _context.SaveChangesAsync();
 
             return Ok(new { Message = $"Đã đặt lại mật khẩu cho tài khoản {user.Username}." });
+        }
+
+        [HttpGet("storage-summary")]
+        public async Task<IActionResult> GetStorageSummary([FromQuery] int olderThanDays = 30)
+        {
+            if (olderThanDays < 1 || olderThanDays > 3650)
+            {
+                return BadRequest(new { Message = "Số ngày lưu trữ phải nằm trong khoảng 1 đến 3650 ngày." });
+            }
+
+            var cutoff = DateTime.UtcNow.AddDays(-olderThanDays);
+
+            var oldExamIds = await _context.Exams
+                .AsNoTracking()
+                .Where(e => e.EndTime < cutoff)
+                .Select(e => e.Id)
+                .ToListAsync();
+
+            int checkinSnapshotsCount = 0;
+            int violationSnapshotsCount = 0;
+            int violationAudioCount = 0;
+
+            if (oldExamIds.Count > 0)
+            {
+                var oldSessionIds = await _context.ExamSessions
+                    .AsNoTracking()
+                    .Where(s => oldExamIds.Contains(s.ExamId))
+                    .Select(s => s.Id)
+                    .ToListAsync();
+
+                checkinSnapshotsCount = await _context.ExamSessions
+                    .AsNoTracking()
+                    .CountAsync(s => oldExamIds.Contains(s.ExamId) &&
+                                     s.CheckinSnapshotUrl != null &&
+                                     s.CheckinSnapshotUrl != "");
+
+                if (oldSessionIds.Count > 0)
+                {
+                    violationSnapshotsCount = await _context.CheatingLogs
+                        .AsNoTracking()
+                        .CountAsync(l => oldSessionIds.Contains(l.ExamSessionId) &&
+                                         l.SnapshotUrl != null &&
+                                         l.SnapshotUrl != "");
+
+                    violationAudioCount = await _context.CheatingLogs
+                        .AsNoTracking()
+                        .CountAsync(l => oldSessionIds.Contains(l.ExamSessionId) &&
+                                         l.AudioUrl != null &&
+                                         l.AudioUrl != "");
+                }
+            }
+
+            var totalMediaFiles = checkinSnapshotsCount + violationSnapshotsCount + violationAudioCount;
+
+            return Ok(new
+            {
+                olderThanDays,
+                endedExamsCount = oldExamIds.Count,
+                checkinSnapshotsCount,
+                violationSnapshotsCount,
+                violationAudioCount,
+                totalMediaFiles,
+                cloudStorageEnabled = _storage.IsCloudEnabled
+            });
+        }
+
+        [HttpPost("cleanup-media")]
+        public async Task<IActionResult> CleanupMedia([FromBody] CleanupMediaDto? dto, CancellationToken ct)
+        {
+            if (dto == null || dto.OlderThanDays < 1 || dto.OlderThanDays > 3650)
+            {
+                return BadRequest(new { Message = "Số ngày lưu trữ phải nằm trong khoảng 1 đến 3650 ngày." });
+            }
+
+            var result = await MediaRetentionBackgroundService.CleanupExpiredMediaAsync(
+                _context,
+                _storage,
+                dto.OlderThanDays,
+                ct);
+
+            var message = result.ClearedSessionsCount == 0 && result.ClearedLogsCount == 0
+                ? $"Không có tệp media cũ nào cần dọn dẹp (quá {dto.OlderThanDays} ngày)."
+                : $"Đã dọn {result.DeletedFilesCount} tệp media cũ (quá {dto.OlderThanDays} ngày), làm sạch {result.ClearedSessionsCount} phiên thi và {result.ClearedLogsCount} nhật ký vi phạm.";
+
+            return Ok(new
+            {
+                message,
+                deletedFilesCount = result.DeletedFilesCount,
+                clearedSessionsCount = result.ClearedSessionsCount,
+                clearedLogsCount = result.ClearedLogsCount
+            });
         }
     }
 }

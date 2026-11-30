@@ -13,6 +13,7 @@ using ProctoringApp.API.Services;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddSingleton<IMediaStorageService, MediaStorageService>();
+builder.Services.AddHostedService<MediaRetentionBackgroundService>();
 
 // DB Context
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
