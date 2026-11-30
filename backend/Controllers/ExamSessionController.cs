@@ -360,12 +360,26 @@ namespace ProctoringApp.API.Controllers
         [HttpPost("submit")]
         public async Task<IActionResult> SubmitExam([FromBody] SubmitDto dto)
         {
-            var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!int.TryParse(userIdStr, out int userId)) return Unauthorized();
+
             var session = await _context.ExamSessions
+                .Include(s => s.Exam)
                 .Include(s => s.StudentAnswers)
                 .FirstOrDefaultAsync(s => s.ExamId == dto.ExamId && s.UserId == userId && s.Status == "InProgress");
             
             if (session == null) return BadRequest("Phiên thi không hợp lệ hoặc đã nộp trước đó.");
+
+            if (session.Exam != null)
+            {
+                var elapsedSeconds = (int)(DateTime.UtcNow - session.StartTime).TotalSeconds;
+                var maxStandard = ((session.Exam.DurationMinutes + session.ExtraMinutes) * 60) + 60;
+                var endTimeUtc = DateTime.SpecifyKind(session.Exam.EndTime, DateTimeKind.Utc).AddMinutes(session.ExtraMinutes).AddSeconds(60);
+                if (elapsedSeconds > maxStandard || DateTime.UtcNow > endTimeUtc)
+                {
+                    return BadRequest("Thời gian làm bài đã kết thúc.");
+                }
+            }
 
             var questions = await _context.Questions.Where(q => q.ExamId == dto.ExamId).ToListAsync();
             float score = 0;
@@ -375,10 +389,10 @@ namespace ProctoringApp.API.Controllers
                 bool isCorrect = false;
                 string selectedOption = "";
 
-                if (dto.Answers.TryGetValue(q.Id, out var studentAnswer))
+                if (dto.Answers.TryGetValue(q.Id, out var studentAnswer) && !string.IsNullOrWhiteSpace(studentAnswer))
                 {
-                    selectedOption = studentAnswer;
-                    if (studentAnswer == q.CorrectAnswer)
+                    selectedOption = studentAnswer.Trim();
+                    if (string.Equals(selectedOption, q.CorrectAnswer?.Trim(), StringComparison.OrdinalIgnoreCase))
                     {
                         score += q.Points;
                         isCorrect = true;
@@ -432,7 +446,7 @@ namespace ProctoringApp.API.Controllers
             if (session.Status != "Submitted") return BadRequest("Bài thi chưa hoàn thành.");
 
             var isStaff = role == "Teacher" || role == "Admin";
-            var canViewAnswers = isStaff || (session.Exam != null && DateTime.UtcNow >= session.Exam.EndTime);
+            var canViewAnswers = isStaff || (session.Exam != null && DateTime.UtcNow >= DateTime.SpecifyKind(session.Exam.EndTime, DateTimeKind.Utc));
 
             var result = new
             {
@@ -600,6 +614,10 @@ namespace ProctoringApp.API.Controllers
         [Authorize(Roles = "Teacher,Admin")]
         public async Task<IActionResult> GetIncidentReport(int sessionId)
         {
+            var callerIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!int.TryParse(callerIdStr, out int callerId)) return Unauthorized();
+            var role = User.FindFirstValue(ClaimTypes.Role) ?? string.Empty;
+
             var session = await _context.ExamSessions
                 .Include(s => s.Exam)
                     .ThenInclude(e => e!.CreatedBy)
@@ -610,6 +628,7 @@ namespace ProctoringApp.API.Controllers
                 .FirstOrDefaultAsync(s => s.Id == sessionId);
 
             if (session == null) return NotFound("Phiên thi không tồn tại.");
+            if (role != "Admin" && session.Exam?.CreatedById != callerId) return Forbid();
 
             var result = new
             {
