@@ -7,7 +7,9 @@ namespace ProctoringApp.API.Services
 {
     public interface IMediaStorageService
     {
+        bool IsCloudEnabled { get; }
         Task<string> SaveBytesAsync(string folder, string fileName, byte[] bytes, string contentType, CancellationToken ct = default);
+        Task<bool> DeleteByUrlAsync(string? mediaUrl, CancellationToken ct = default);
     }
 
     /// <summary>
@@ -63,6 +65,8 @@ namespace ProctoringApp.API.Services
             }
         }
 
+        public bool IsCloudEnabled => _s3Client != null && !string.IsNullOrWhiteSpace(_bucketName);
+
         public async Task<string> SaveBytesAsync(string folder, string fileName, byte[] bytes, string contentType, CancellationToken ct = default)
         {
             var cleanFolder = folder.Trim('/').Replace('\\', '/');
@@ -111,6 +115,97 @@ namespace ProctoringApp.API.Services
             await File.WriteAllBytesAsync(localPath, bytes, ct);
 
             return $"/{cleanFolder}/{fileName}";
+        }
+
+        public async Task<bool> DeleteByUrlAsync(string? mediaUrl, CancellationToken ct = default)
+        {
+            if (string.IsNullOrWhiteSpace(mediaUrl))
+                return false;
+
+            var trimmed = mediaUrl.Trim();
+
+            if (IsCloudEnabled && _s3Client != null && !string.IsNullOrWhiteSpace(_bucketName))
+            {
+                var objectKey = ExtractS3ObjectKey(trimmed);
+                if (!string.IsNullOrWhiteSpace(objectKey))
+                {
+                    try
+                    {
+                        await _s3Client.DeleteObjectAsync(new DeleteObjectRequest
+                        {
+                            BucketName = _bucketName,
+                            Key = objectKey
+                        }, ct);
+                        return true;
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogWarning(ex, "Xóa Cloud Storage thất bại cho key {ObjectKey}.", objectKey);
+                        return false;
+                    }
+                }
+            }
+
+            if (trimmed.StartsWith('/'))
+            {
+                var relativePath = trimmed.Split('?', '#')[0].TrimStart('/');
+                if (string.IsNullOrWhiteSpace(relativePath))
+                    return false;
+
+                var wwwrootPath = Path.GetFullPath(Path.Combine(_env.ContentRootPath, "wwwroot"));
+                var parts = relativePath.Split('/', StringSplitOptions.RemoveEmptyEntries);
+                var localPath = Path.GetFullPath(Path.Combine(new[] { wwwrootPath }.Concat(parts).ToArray()));
+
+                if (!localPath.StartsWith(wwwrootPath + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+                    return false;
+
+                if (File.Exists(localPath))
+                {
+                    File.Delete(localPath);
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private string? ExtractS3ObjectKey(string url)
+        {
+            string? key = null;
+
+            if (!string.IsNullOrWhiteSpace(_publicBaseUrl))
+            {
+                var publicPrefix = _publicBaseUrl.TrimEnd('/') + "/";
+                if (url.StartsWith(publicPrefix, StringComparison.OrdinalIgnoreCase))
+                {
+                    key = url.Substring(publicPrefix.Length);
+                }
+            }
+
+            if (key == null && !string.IsNullOrWhiteSpace(_endpoint))
+            {
+                var endpointBucketPrefix = $"{_endpoint.TrimEnd('/')}/{_bucketName}/";
+                var endpointPrefix = $"{_endpoint.TrimEnd('/')}/";
+                if (url.StartsWith(endpointBucketPrefix, StringComparison.OrdinalIgnoreCase))
+                {
+                    key = url.Substring(endpointBucketPrefix.Length);
+                }
+                else if (url.StartsWith(endpointPrefix, StringComparison.OrdinalIgnoreCase))
+                {
+                    key = url.Substring(endpointPrefix.Length);
+                }
+            }
+
+            if (key == null && !string.IsNullOrWhiteSpace(_bucketName))
+            {
+                var s3Prefix = $"https://{_bucketName}.s3.amazonaws.com/";
+                if (url.StartsWith(s3Prefix, StringComparison.OrdinalIgnoreCase))
+                {
+                    key = url.Substring(s3Prefix.Length);
+                }
+            }
+
+            return key?.Split('?', '#')[0].TrimStart('/');
         }
 
         private static string? FirstNonEmpty(params string?[] values)

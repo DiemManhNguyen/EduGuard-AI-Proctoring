@@ -49,6 +49,18 @@ internal static class TestHelpers
 
 internal sealed class StubMediaStorageService : IMediaStorageService
 {
+    public bool IsCloudEnabled { get; set; }
+    public List<string> DeletedUrls { get; } = new();
+
     public Task<string> SaveBytesAsync(string folder, string fileName, byte[] bytes, string contentType, CancellationToken ct = default)
         => Task.FromResult($"/uploads/{folder}/{fileName}");
+
+    public Task<bool> DeleteByUrlAsync(string? mediaUrl, CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(mediaUrl))
+            return Task.FromResult(false);
+
+        DeletedUrls.Add(mediaUrl);
+        return Task.FromResult(true);
+    }
 }
