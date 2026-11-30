@@ -249,6 +249,112 @@
       </div>
     </section>
 
+    <!-- 4. Quản trị Lưu trữ & Dọn dữ liệu Media -->
+    <section class="dossier-sheet rounded-xl overflow-hidden flex flex-col" aria-label="Quản trị Lưu trữ và Dọn dữ liệu Media">
+      <div class="p-4 sm:p-5 border-b border-[var(--color-rule)] bg-[var(--color-paper)] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="space-y-1 min-w-0">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h2 class="text-base font-semibold text-[var(--color-ink)] tracking-tight">
+              Quản trị Lưu trữ &amp; Dọn dữ liệu Media
+            </h2>
+            <span
+              class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium border"
+              :class="storageSummary.cloudStorageEnabled
+                ? 'bg-[var(--color-accent-soft)] text-[var(--color-accent)] border-[var(--color-accent-border)]'
+                : 'bg-[var(--color-paper-2)] text-[var(--color-ink-2)] border-[var(--color-rule-2)]'"
+            >
+              <svg aria-hidden="true" class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path v-if="storageSummary.cloudStorageEnabled" d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+                <rect v-else x="3" y="4" width="18" height="16" rx="2"/>
+                <line v-if="!storageSummary.cloudStorageEnabled" x1="3" x2="21" y1="10" y2="10"/>
+              </svg>
+              <span>{{ storageSummary.cloudStorageEnabled ? 'Cloud Storage (S3/Supabase)' : 'Lưu trữ cục bộ' }}</span>
+            </span>
+          </div>
+          <p class="text-xs text-[var(--color-muted)]">
+            Giải phóng ảnh check-in, ảnh và âm thanh vi phạm của các kỳ thi đã kết thúc quá hạn. Điểm số và nhật ký vi phạm dạng văn bản luôn được bảo toàn.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <BaseSelect
+            v-model="retentionDays"
+            :options="retentionOptions"
+            size="sm"
+            :block="false"
+            :disabled="loadingStorage || cleaningMedia"
+            ariaLabel="Chọn ngưỡng thời gian lưu trữ"
+            @change="fetchStorageSummary"
+          />
+
+          <button
+            @click="fetchStorageSummary"
+            type="button"
+            :disabled="loadingStorage || cleaningMedia"
+            class="dossier-btn-secondary inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium cursor-pointer whitespace-nowrap disabled:opacity-50"
+          >
+            <svg aria-hidden="true" class="w-3.5 h-3.5 text-[var(--color-muted)]" :class="{ 'animate-spin': loadingStorage }" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
+              <path d="M21 3v5h-5"/>
+            </svg>
+            <span>Kiểm tra</span>
+          </button>
+
+          <button
+            @click="cleanupOldMedia"
+            type="button"
+            :disabled="loadingStorage || cleaningMedia || storageSummary.totalMediaFiles === 0"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap transition-colors bg-[var(--color-bad)] text-white hover:opacity-90 disabled:opacity-45 disabled:cursor-not-allowed"
+          >
+            <svg aria-hidden="true" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 6h18"/>
+              <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+              <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+            </svg>
+            <span>{{ cleaningMedia ? 'Đang dọn...' : 'Dọn media cũ' }}</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-5">
+        <div v-if="loadingStorage" class="py-6 text-center text-xs text-[var(--color-muted)]">
+          Đang thống kê dung lượng media quá {{ retentionDays }} ngày...
+        </div>
+
+        <div v-else class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+          <div class="p-3.5 rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper)] flex flex-col justify-between gap-1.5">
+            <span class="text-xs font-medium text-[var(--color-muted)]">Kỳ thi đã kết thúc</span>
+            <p class="text-xl font-semibold text-[var(--color-ink)] num">{{ storageSummary.endedExamsCount }}</p>
+          </div>
+
+          <div class="p-3.5 rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper)] flex flex-col justify-between gap-1.5">
+            <span class="text-xs font-medium text-[var(--color-muted)]">Ảnh check-in</span>
+            <p class="text-xl font-semibold text-[var(--color-ink)] num">{{ storageSummary.checkinSnapshotsCount }}</p>
+          </div>
+
+          <div class="p-3.5 rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper)] flex flex-col justify-between gap-1.5">
+            <span class="text-xs font-medium text-[var(--color-muted)]">Ảnh vi phạm</span>
+            <p class="text-xl font-semibold text-[var(--color-ink)] num">{{ storageSummary.violationSnapshotsCount }}</p>
+          </div>
+
+          <div class="p-3.5 rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper)] flex flex-col justify-between gap-1.5">
+            <span class="text-xs font-medium text-[var(--color-muted)]">Âm thanh vi phạm</span>
+            <p class="text-xl font-semibold text-[var(--color-ink)] num">{{ storageSummary.violationAudioCount }}</p>
+          </div>
+
+          <div class="p-3.5 rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper)] flex flex-col justify-between gap-1.5 col-span-2 sm:col-span-1">
+            <span class="text-xs font-medium text-[var(--color-muted)]">Tổng tệp media cũ</span>
+            <p
+              class="text-xl font-semibold num"
+              :class="storageSummary.totalMediaFiles > 0 ? 'text-[var(--color-bad)]' : 'text-[var(--color-ok)]'"
+            >
+              {{ storageSummary.totalMediaFiles }}
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- MODAL 1: TẠO TÀI KHOẢN MỚI -->
     <div
       v-if="showCreateModal"
@@ -441,6 +547,23 @@ const createRoleOptions = [
   { value: 'Admin', label: 'Quản trị viên (Admin)' }
 ]
 
+const retentionOptions = [
+  { value: 30, label: 'Trên 30 ngày' },
+  { value: 60, label: 'Trên 60 ngày' },
+  { value: 90, label: 'Trên 90 ngày' },
+  { value: 180, label: 'Trên 180 ngày' }
+]
+
+interface StorageSummary {
+  olderThanDays: number
+  endedExamsCount: number
+  checkinSnapshotsCount: number
+  violationSnapshotsCount: number
+  violationAudioCount: number
+  totalMediaFiles: number
+  cloudStorageEnabled: boolean
+}
+
 interface AdminUserRow {
   id: number
   username: string
@@ -487,6 +610,19 @@ const resettingPassword = ref(false)
 const resetPasswordForm = ref({
   newPassword: '',
   confirmPassword: ''
+})
+
+const retentionDays = ref(30)
+const loadingStorage = ref(false)
+const cleaningMedia = ref(false)
+const storageSummary = ref<StorageSummary>({
+  olderThanDays: 30,
+  endedExamsCount: 0,
+  checkinSnapshotsCount: 0,
+  violationSnapshotsCount: 0,
+  violationAudioCount: 0,
+  totalMediaFiles: 0,
+  cloudStorageEnabled: false
 })
 
 const extractErrorMessage = (err: any) => {
@@ -625,7 +761,51 @@ const submitResetPassword = async () => {
   }
 }
 
+const fetchStorageSummary = async () => {
+  loadingStorage.value = true
+  try {
+    const res = await api.get('/Admin/storage-summary', {
+      params: { olderThanDays: retentionDays.value }
+    })
+    storageSummary.value = {
+      olderThanDays: res.data?.olderThanDays ?? retentionDays.value,
+      endedExamsCount: res.data?.endedExamsCount ?? 0,
+      checkinSnapshotsCount: res.data?.checkinSnapshotsCount ?? 0,
+      violationSnapshotsCount: res.data?.violationSnapshotsCount ?? 0,
+      violationAudioCount: res.data?.violationAudioCount ?? 0,
+      totalMediaFiles: res.data?.totalMediaFiles ?? 0,
+      cloudStorageEnabled: Boolean(res.data?.cloudStorageEnabled)
+    }
+  } catch (err: any) {
+    toast.error('Không thể tải thống kê lưu trữ: ' + extractErrorMessage(err))
+  } finally {
+    loadingStorage.value = false
+  }
+}
+
+const cleanupOldMedia = async () => {
+  if (storageSummary.value.totalMediaFiles === 0) return
+  const confirmed = confirm(
+    `Xác nhận xóa ${storageSummary.value.totalMediaFiles} tệp media (ảnh check-in, ảnh và âm thanh vi phạm) của các kỳ thi đã kết thúc quá ${retentionDays.value} ngày?\n\nLưu ý: Điểm số bài thi và nhật ký vi phạm dạng văn bản sẽ được GIỮ NGUYÊN.`
+  )
+  if (!confirmed) return
+
+  cleaningMedia.value = true
+  try {
+    const res = await api.post('/Admin/cleanup-media', {
+      olderThanDays: retentionDays.value
+    })
+    toast.success(res.data?.message || 'Đã dọn dẹp dữ liệu media cũ thành công.')
+    await fetchStorageSummary()
+  } catch (err: any) {
+    toast.error('Không thể dọn dữ liệu media: ' + extractErrorMessage(err))
+  } finally {
+    cleaningMedia.value = false
+  }
+}
+
 onMounted(() => {
   fetchUsers()
+  fetchStorageSummary()
 })
 </script>
