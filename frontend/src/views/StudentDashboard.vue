@@ -1,12 +1,12 @@
 <template>
-    <header class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b border-[var(--color-rule)]">
+    <header class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-[var(--color-rule)]">
       <div class="min-w-0">
         <h1 class="text-2xl font-semibold tracking-tight text-[var(--color-ink)]">Kỳ thi của bạn</h1>
         <p class="text-sm text-[var(--color-muted)] mt-1">
           Xin chào <span class="font-medium text-[var(--color-ink)]">{{ auth.fullName || 'Thí sinh' }}</span>, hãy kiểm tra sẵn sàng camera, micro và đường truyền trước khi vào thi.
         </p>
       </div>
-      <div class="flex items-center gap-2.5 shrink-0">
+      <div class="flex flex-wrap items-center gap-2.5 sm:shrink-0">
         <button
           @click="fetchExams"
           type="button"
@@ -23,10 +23,10 @@
 
     <div class="space-y-6 mt-6">
       <!-- Tham gia phòng thi bằng mã PIN (Warm Espresso Board) -->
-      <section class="bg-[var(--color-board)] text-[var(--color-board-type)] p-6 rounded-xl border border-[var(--color-graphite-border)]">
+      <section class="bg-[var(--color-board)] text-[var(--color-board-type)] p-4 sm:p-6 rounded-xl border border-[var(--color-graphite-border)]">
         <div class="max-w-2xl">
           <div class="flex items-center gap-2 text-[var(--color-accent-border)] text-xs font-medium mb-1.5">
-            <svg aria-hidden="true" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg aria-hidden="true" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
             </svg>
             <span>Vào phòng thi nhanh theo mã PIN</span>
@@ -43,7 +43,7 @@
               maxlength="10"
               aria-label="Mã phòng thi"
               placeholder="Ví dụ: 955128"
-              class="flex-1 bg-[var(--color-graphite-2)] text-[var(--color-board-type)] placeholder:text-[var(--color-graphite-muted)] border border-[var(--color-graphite-border)] px-4 py-2.5 rounded-lg focus:outline-none focus:border-[var(--color-accent)] num text-base font-semibold"
+              class="flex-1 min-w-0 bg-[var(--color-graphite-2)] text-[var(--color-board-type)] placeholder:text-[var(--color-graphite-muted)] border border-[var(--color-graphite-border)] px-4 py-2.5 rounded-lg focus:outline-none focus:border-[var(--color-accent)] num text-base font-semibold"
             >
             <button
               type="submit"
@@ -61,9 +61,9 @@
       </section>
 
       <!-- Lớp học phần của tôi & Tham gia bằng mã lớp -->
-      <section class="dossier-sheet rounded-xl p-5 space-y-4">
+      <section class="dossier-sheet rounded-xl p-4 sm:p-5 space-y-4">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div>
+          <div class="min-w-0">
             <h2 class="text-base font-semibold text-[var(--color-ink)]">
               Lớp học phần của tôi (<span class="num">{{ myClasses.length }}</span>)
             </h2>
@@ -72,14 +72,14 @@
             </p>
           </div>
 
-          <form @submit.prevent="joinClassByCode" class="flex items-center gap-2 shrink-0">
+          <form @submit.prevent="joinClassByCode" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full md:w-auto md:shrink-0">
             <input
               v-model="joinClassCode"
               type="text"
               maxlength="20"
               aria-label="Mã lớp học phần"
               placeholder="Nhập mã lớp (VD: A9B2K7)"
-              class="w-48 px-3 py-1.5 rounded-lg text-xs font-mono bg-[var(--color-paper)] border border-[var(--color-rule-2)] text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-accent)] uppercase"
+              class="w-full sm:w-48 min-w-0 px-3 py-1.5 rounded-lg text-xs font-mono bg-[var(--color-paper)] border border-[var(--color-rule-2)] text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-accent)] uppercase"
             >
             <button
               type="submit"
@@ -95,19 +95,26 @@
           <div
             v-for="cls in myClasses"
             :key="cls.id"
-            class="p-3.5 rounded-lg bg-[var(--color-paper)] border border-[var(--color-rule)] space-y-1"
+            class="p-3.5 rounded-lg bg-[var(--color-paper)] border border-[var(--color-rule)] space-y-1 min-w-0"
           >
             <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-[var(--color-accent-soft)] text-[var(--color-accent)] border border-[var(--color-accent-border)]">
+              <span class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-[var(--color-accent-soft)] text-[var(--color-accent)] border border-[var(--color-accent-border)] truncate">
                 {{ cls.code }}
               </span>
-              <span class="text-[11px] text-[var(--color-muted)] num">{{ cls.examsCount }} đề thi</span>
+              <span class="text-[11px] text-[var(--color-muted)] num shrink-0">{{ cls.examsCount }} đề thi</span>
             </div>
             <p class="text-xs font-semibold text-[var(--color-ink)] line-clamp-1 pt-0.5">{{ cls.name }}</p>
             <p class="text-[11px] text-[var(--color-muted)] truncate">
               GV: {{ cls.teacherName || 'Giảng viên phụ trách' }}
             </p>
           </div>
+        </div>
+
+        <div v-else class="rounded-lg border border-dashed border-[var(--color-rule-2)] bg-[var(--color-paper)] px-4 py-5 text-center">
+          <p class="text-xs font-medium text-[var(--color-ink-2)]">Bạn chưa tham gia lớp học phần nào</p>
+          <p class="text-[11px] text-[var(--color-muted)] mt-1">
+            Nhập mã lớp do giảng viên cung cấp ở trên để tự động nhận các đề thi của lớp.
+          </p>
         </div>
       </section>
 
@@ -119,7 +126,7 @@
             type="button"
             role="tab"
             :aria-selected="activeFilter === 'all'"
-            class="px-3 py-1.5 rounded-md text-xs font-medium transition-colors duration-150 whitespace-nowrap cursor-pointer"
+            class="px-3 py-1.5 rounded-md text-xs font-medium transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer"
             :class="activeFilter === 'all' ? 'bg-[var(--color-paper-card)] text-[var(--color-ink)] font-semibold border border-[var(--color-rule)]' : 'text-[var(--color-muted)] hover:text-[var(--color-ink)]'"
           >
             Tất cả (<span class="num">{{ exams.length }}</span>)
@@ -129,7 +136,7 @@
             type="button"
             role="tab"
             :aria-selected="activeFilter === 'pending'"
-            class="px-3 py-1.5 rounded-md text-xs font-medium transition-colors duration-150 whitespace-nowrap cursor-pointer"
+            class="px-3 py-1.5 rounded-md text-xs font-medium transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer"
             :class="activeFilter === 'pending' ? 'bg-[var(--color-paper-card)] text-[var(--color-ink)] font-semibold border border-[var(--color-rule)]' : 'text-[var(--color-muted)] hover:text-[var(--color-ink)]'"
           >
             Chưa hoàn thành (<span class="num">{{ pendingCount }}</span>)
@@ -139,7 +146,7 @@
             type="button"
             role="tab"
             :aria-selected="activeFilter === 'submitted'"
-            class="px-3 py-1.5 rounded-md text-xs font-medium transition-colors duration-150 whitespace-nowrap cursor-pointer"
+            class="px-3 py-1.5 rounded-md text-xs font-medium transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer"
             :class="activeFilter === 'submitted' ? 'bg-[var(--color-paper-card)] text-[var(--color-ink)] font-semibold border border-[var(--color-rule)]' : 'text-[var(--color-muted)] hover:text-[var(--color-ink)]'"
           >
             Đã nộp bài (<span class="num">{{ submittedCount }}</span>)
@@ -161,13 +168,15 @@
       </div>
 
       <!-- Empty State -->
-      <div v-if="filteredExams.length === 0" class="flex flex-col items-center justify-center py-16 dossier-sheet rounded-xl text-center px-4">
+      <div v-if="filteredExams.length === 0" class="flex flex-col items-center justify-center py-14 sm:py-16 dossier-sheet rounded-xl text-center px-4">
         <div class="w-12 h-12 bg-[var(--color-paper-2)] border border-[var(--color-rule)] rounded-xl flex items-center justify-center text-[var(--color-muted)] mb-3">
           <svg aria-hidden="true" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
           </svg>
         </div>
-        <p class="text-[var(--color-ink)] font-semibold text-sm">Không tìm thấy bài thi phù hợp</p>
+        <p class="text-[var(--color-ink)] font-semibold text-sm">
+          {{ exams.length === 0 ? 'Chưa có kỳ thi nào' : 'Không tìm thấy bài thi phù hợp' }}
+        </p>
         <p class="text-[var(--color-muted)] text-xs mt-1 max-w-sm">
           {{ exams.length === 0 ? 'Bạn chưa tham gia phòng thi nào. Hãy nhập mã phòng do Giám thị cung cấp vào ô phía trên.' : 'Không có bài thi nào khớp với bộ lọc hoặc từ khóa tìm kiếm.' }}
         </p>
@@ -178,12 +187,12 @@
         <article
           v-for="exam in filteredExams"
           :key="exam.id"
-          class="dossier-sheet rounded-xl p-5 transition-colors duration-150 flex flex-col justify-between hover:border-[var(--color-rule-2)]"
+          class="dossier-sheet rounded-xl p-4 sm:p-5 transition-colors duration-150 flex flex-col justify-between hover:border-[var(--color-rule-2)] min-w-0"
         >
           <div>
             <!-- Header Card: PIN, Class Badge & Status Badge -->
-            <div class="flex items-start justify-between gap-2.5 mb-3">
-              <div class="flex flex-wrap items-center gap-1.5">
+            <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+              <div class="flex flex-wrap items-center gap-1.5 min-w-0">
                 <span class="inline-flex items-center gap-1.5 text-xs bg-[var(--color-paper-2)] border border-[var(--color-rule)] text-[var(--color-ink-2)] px-2.5 py-1 rounded-md">
                   <span>Mã phòng</span>
                   <span class="num font-semibold text-[var(--color-ink)]">{{ exam.accessCode }}</span>
@@ -198,7 +207,7 @@
               </div>
 
               <span
-                class="border text-xs px-2.5 py-0.5 rounded-md font-medium"
+                class="border text-xs px-2.5 py-0.5 rounded-md font-medium shrink-0 max-w-full"
                 :class="getExamScheduleStatus(exam).pillClass"
               >
                 {{ getExamScheduleStatus(exam).label }}
@@ -214,23 +223,23 @@
             <!-- Schedule Window Strip -->
             <div class="mb-3.5 p-3 rounded-lg bg-[var(--color-paper)] border border-[var(--color-rule)] space-y-1.5 text-xs text-[var(--color-ink-2)]">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-[var(--color-muted)]">Mở ca thi</span>
-                <span class="num font-medium text-[var(--color-ink)]">{{ formatDateTime(exam.startTime) }}</span>
+                <span class="text-[var(--color-muted)] shrink-0">Mở ca thi</span>
+                <span class="num font-medium text-[var(--color-ink)] text-right">{{ formatDateTime(exam.startTime) }}</span>
               </div>
               <div class="flex items-center justify-between gap-2">
-                <span class="text-[var(--color-muted)]">Đóng ca thi</span>
-                <span class="num font-medium text-[var(--color-ink)]">{{ formatDateTime(exam.endTime) }}</span>
+                <span class="text-[var(--color-muted)] shrink-0">Đóng ca thi</span>
+                <span class="num font-medium text-[var(--color-ink)] text-right">{{ formatDateTime(exam.endTime) }}</span>
               </div>
               <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-[var(--color-rule)]">
-                <span class="text-[var(--color-warn)] font-medium">Vào trễ tối đa</span>
-                <span class="font-medium text-[var(--color-ink)]">
+                <span class="text-[var(--color-warn)] font-medium shrink-0">Vào trễ tối đa</span>
+                <span class="font-medium text-[var(--color-ink)] text-right">
                   {{ exam.lateToleranceMinutes > 0 ? `${exam.lateToleranceMinutes} phút` : 'Không giới hạn' }}
                 </span>
               </div>
             </div>
 
             <!-- Metrics -->
-            <div class="flex items-center gap-3 text-xs text-[var(--color-muted)] mb-4 pb-3 border-b border-[var(--color-rule)]">
+            <div class="flex flex-wrap items-center gap-3 text-xs text-[var(--color-muted)] mb-4 pb-3 border-b border-[var(--color-rule)]">
               <span class="inline-flex items-center gap-1.5">
                 <svg aria-hidden="true" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -253,7 +262,7 @@
             <div v-if="exam.session?.status === 'Submitted'" class="flex items-center gap-2">
               <router-link
                 :to="'/exam-result/' + exam.session.id"
-                class="dossier-btn-primary flex-1 text-center font-medium text-xs py-2 rounded-lg cursor-pointer inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
+                class="dossier-btn-primary flex-1 text-center font-medium text-xs py-2 px-3 rounded-lg cursor-pointer inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
               >
                 <svg aria-hidden="true" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -266,7 +275,7 @@
             <router-link
               v-else-if="exam.session?.status === 'InProgress'"
               :to="'/exam/' + exam.id"
-              class="block w-full text-center bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] text-[var(--color-accent-ink)] font-medium text-xs py-2.5 rounded-lg transition-colors duration-150 cursor-pointer whitespace-nowrap"
+              class="block w-full text-center bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] text-[var(--color-accent-ink)] font-medium text-xs py-2.5 px-3 rounded-lg transition-colors duration-150 cursor-pointer whitespace-nowrap"
             >
               Tiếp tục làm bài
             </router-link>
@@ -274,9 +283,9 @@
             <!-- 3. CHƯA ĐẾN GIỜ MỞ CA THI -->
             <div
               v-else-if="getExamScheduleStatus(exam).code === 'upcoming'"
-              class="w-full text-center bg-[var(--color-accent-soft)] border border-[var(--color-accent-border)] text-[var(--color-accent)] font-medium text-xs py-2.5 rounded-lg cursor-not-allowed flex items-center justify-center gap-1.5"
+              class="w-full text-center bg-[var(--color-accent-soft)] border border-[var(--color-accent-border)] text-[var(--color-accent)] font-medium text-xs py-2.5 px-3 rounded-lg cursor-not-allowed flex items-center justify-center gap-1.5"
             >
-              <svg aria-hidden="true" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg aria-hidden="true" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
               <span>Chưa đến giờ mở ca thi</span>
@@ -285,10 +294,10 @@
             <!-- 4. QUÁ HẠN VÀO MUỘN -->
             <div
               v-else-if="getExamScheduleStatus(exam).code === 'too_late'"
-              class="w-full text-center bg-[var(--color-bad-soft)] border border-[var(--color-bad-border)] text-[var(--color-bad)] font-medium text-xs py-2.5 rounded-lg cursor-not-allowed flex items-center justify-center gap-1.5"
+              class="w-full text-center bg-[var(--color-bad-soft)] border border-[var(--color-bad-border)] text-[var(--color-bad)] font-medium text-xs py-2.5 px-3 rounded-lg cursor-not-allowed flex items-center justify-center gap-1.5"
               title="Đã quá thời gian cho phép vào thi"
             >
-              <svg aria-hidden="true" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg aria-hidden="true" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
               </svg>
               <span>Khóa phòng (quá giờ quy định)</span>
@@ -297,7 +306,7 @@
             <!-- 5. CA THI ĐÃ KẾT THÚC -->
             <div
               v-else-if="getExamScheduleStatus(exam).code === 'ended'"
-              class="w-full text-center bg-[var(--color-paper-2)] border border-[var(--color-rule)] text-[var(--color-muted)] font-medium text-xs py-2.5 rounded-lg cursor-not-allowed"
+              class="w-full text-center bg-[var(--color-paper-2)] border border-[var(--color-rule)] text-[var(--color-muted)] font-medium text-xs py-2.5 px-3 rounded-lg cursor-not-allowed"
             >
               Ca thi đã kết thúc
             </div>
@@ -306,7 +315,7 @@
             <router-link
               v-else
               :to="'/exam/' + exam.id"
-              class="dossier-btn-primary block w-full text-center font-medium text-xs py-2.5 rounded-lg cursor-pointer whitespace-nowrap"
+              class="dossier-btn-primary block w-full text-center font-medium text-xs py-2.5 px-3 rounded-lg cursor-pointer whitespace-nowrap"
             >
               Bắt đầu làm bài
             </router-link>

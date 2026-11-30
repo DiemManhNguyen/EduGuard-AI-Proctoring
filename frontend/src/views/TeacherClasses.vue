@@ -11,7 +11,7 @@
         </p>
       </div>
 
-      <div class="flex items-center gap-2.5 shrink-0 flex-wrap">
+      <div class="flex items-center gap-2.5 flex-wrap md:shrink-0">
         <button
           @click="loadClasses"
           type="button"
@@ -42,7 +42,7 @@
     <!-- 2. Main Split Layout -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
       <!-- Left Column: Classes List -->
-      <aside class="lg:col-span-4 dossier-sheet rounded-xl overflow-hidden flex flex-col">
+      <aside class="lg:col-span-4 min-w-0 dossier-sheet rounded-xl overflow-hidden flex flex-col">
         <div class="p-4 border-b border-[var(--color-rule)] bg-[var(--color-paper)] space-y-2.5">
           <div class="flex items-center justify-between">
             <h2 class="text-sm font-semibold text-[var(--color-ink)]">Danh sách lớp ({{ filteredClasses.length }})</h2>
@@ -67,11 +67,15 @@
         </div>
 
         <div v-else-if="filteredClasses.length === 0" class="p-8 text-center space-y-2">
-          <p class="text-sm font-semibold text-[var(--color-ink)]">Chưa có lớp học phần</p>
-          <p class="text-xs text-[var(--color-muted)]">Bấm "Tạo lớp mới" để khởi tạo lớp học phần và thêm danh sách sinh viên.</p>
+          <p class="text-sm font-semibold text-[var(--color-ink)]">
+            {{ classes.length === 0 ? 'Chưa có lớp học phần' : 'Không tìm thấy lớp học phần' }}
+          </p>
+          <p class="text-xs text-[var(--color-muted)]">
+            {{ classes.length === 0 ? 'Bấm "Tạo lớp mới" để khởi tạo lớp học phần và thêm danh sách sinh viên.' : 'Không có lớp nào khớp với từ khóa tìm kiếm.' }}
+          </p>
         </div>
 
-        <div v-else class="divide-y divide-[var(--color-rule)] max-h-[640px] overflow-y-auto">
+        <div v-else class="divide-y divide-[var(--color-rule)] max-h-[360px] lg:max-h-[640px] overflow-y-auto">
           <button
             v-for="cls in filteredClasses"
             :key="cls.id"
@@ -113,19 +117,19 @@
       </aside>
 
       <!-- Right Column: Selected Class Detail -->
-      <main class="lg:col-span-8 space-y-5">
-        <div v-if="!selectedClassId" class="dossier-sheet rounded-xl p-12 text-center space-y-2">
+      <main class="lg:col-span-8 min-w-0 space-y-5">
+        <div v-if="!selectedClassId" class="dossier-sheet rounded-xl p-8 sm:p-12 text-center space-y-2">
           <p class="text-sm font-semibold text-[var(--color-ink)]">Chọn một lớp học phần để quản lý</p>
           <p class="text-xs text-[var(--color-muted)]">Danh sách sinh viên, mã tham gia lớp và các đề thi gắn với lớp sẽ hiển thị tại đây.</p>
         </div>
 
-        <div v-else-if="loadingDetail && !classDetail" class="dossier-sheet rounded-xl p-12 text-center text-xs text-[var(--color-muted)]">
+        <div v-else-if="loadingDetail && !classDetail" class="dossier-sheet rounded-xl p-8 sm:p-12 text-center text-xs text-[var(--color-muted)]">
           Đang tải chi tiết lớp học phần...
         </div>
 
         <template v-else-if="classDetail">
           <!-- Class Summary Card -->
-          <section class="dossier-sheet rounded-xl p-5 space-y-4">
+          <section class="dossier-sheet rounded-xl p-4 sm:p-5 space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
               <div class="space-y-1 min-w-0">
                 <div class="flex items-center gap-2 flex-wrap">
@@ -142,11 +146,11 @@
                     Đã lưu trữ
                   </span>
                 </div>
-                <h2 class="text-lg font-semibold text-[var(--color-ink)]">{{ classDetail.name }}</h2>
-                <p v-if="classDetail.description" class="text-xs text-[var(--color-muted)]">{{ classDetail.description }}</p>
+                <h2 class="text-lg font-semibold text-[var(--color-ink)] break-words">{{ classDetail.name }}</h2>
+                <p v-if="classDetail.description" class="text-xs text-[var(--color-muted)] break-words">{{ classDetail.description }}</p>
               </div>
 
-              <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <div class="flex flex-wrap items-center gap-2 sm:shrink-0">
                 <router-link
                   :to="`/teacher/create-exam?classId=${classDetail.id}`"
                   class="dossier-btn-primary px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer whitespace-nowrap"
@@ -156,14 +160,14 @@
                 <button
                   @click="openEditModal(classDetail)"
                   type="button"
-                  class="dossier-btn-secondary px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer"
+                  class="dossier-btn-secondary px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer whitespace-nowrap"
                 >
                   Sửa lớp
                 </button>
                 <button
                   @click="deleteSelectedClass"
                   type="button"
-                  class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--color-bad-soft)] text-[var(--color-bad)] border border-[var(--color-bad-border)] hover:opacity-90 cursor-pointer"
+                  class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--color-bad-soft)] text-[var(--color-bad)] border border-[var(--color-bad-border)] hover:opacity-90 cursor-pointer whitespace-nowrap"
                 >
                   Xóa lớp
                 </button>
@@ -171,7 +175,7 @@
             </div>
 
             <div class="pt-3 border-t border-[var(--color-rule)] flex flex-wrap items-center justify-between gap-3 text-xs">
-              <div class="flex flex-wrap items-center gap-4">
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 min-w-0">
                 <span class="text-[var(--color-muted)]">
                   Giảng viên phụ trách: <strong class="text-[var(--color-ink)]">{{ classDetail.teacherName }}</strong>
                 </span>
@@ -183,7 +187,7 @@
               <button
                 @click="copyJoinCode(classDetail.joinCode)"
                 type="button"
-                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[var(--color-paper)] border border-[var(--color-rule-2)] hover:bg-[var(--color-paper-2)] text-[var(--color-ink)] font-mono font-semibold cursor-pointer"
+                class="inline-flex items-center flex-wrap gap-1.5 px-2.5 py-1 rounded-md bg-[var(--color-paper)] border border-[var(--color-rule-2)] hover:bg-[var(--color-paper-2)] text-[var(--color-ink)] font-mono font-semibold cursor-pointer max-w-full"
                 title="Sao chép mã để sinh viên tự tham gia lớp"
               >
                 <span class="text-[var(--color-muted)] font-sans font-normal">Mã tham gia lớp:</span>
@@ -288,16 +292,16 @@
                   </p>
                 </div>
 
-                <div class="flex items-center gap-2 shrink-0">
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
                   <router-link
                     :to="`/teacher/exam/${ex.id}/live`"
-                    class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--color-accent-soft)] text-[var(--color-accent)] border border-[var(--color-accent-border)] cursor-pointer"
+                    class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--color-accent-soft)] text-[var(--color-accent)] border border-[var(--color-accent-border)] cursor-pointer whitespace-nowrap"
                   >
                     Giám sát
                   </router-link>
                   <router-link
                     :to="`/teacher/exam/${ex.id}/leaderboard`"
-                    class="dossier-btn-secondary px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer"
+                    class="dossier-btn-secondary px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer whitespace-nowrap"
                   >
                     Bảng điểm
                   </router-link>
@@ -315,12 +319,12 @@
       class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
       @click="showClassModal = false"
     >
-      <div class="dossier-sheet rounded-xl max-w-lg w-full p-6 space-y-4" @click.stop>
-        <div class="flex items-center justify-between pb-3 border-b border-[var(--color-rule)]">
+      <div class="dossier-sheet rounded-xl max-w-lg w-full p-4 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto" @click.stop>
+        <div class="flex items-center justify-between gap-3 pb-3 border-b border-[var(--color-rule)]">
           <h2 class="text-base font-semibold text-[var(--color-ink)]">
             {{ editingClassId ? 'Chỉnh sửa lớp học phần' : 'Tạo lớp học phần mới' }}
           </h2>
-          <button @click="showClassModal = false" type="button" class="text-[var(--color-muted)] hover:text-[var(--color-ink)] text-xl font-semibold cursor-pointer">&times;</button>
+          <button @click="showClassModal = false" type="button" class="text-[var(--color-muted)] hover:text-[var(--color-ink)] text-xl font-semibold cursor-pointer shrink-0">&times;</button>
         </div>
 
         <form @submit.prevent="submitClassForm" class="space-y-3.5">
@@ -397,13 +401,13 @@
       class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
       @click="showImportModal = false"
     >
-      <div class="dossier-sheet rounded-xl max-w-2xl w-full p-6 space-y-4 max-h-[90vh] flex flex-col" @click.stop>
-        <div class="flex items-center justify-between pb-3 border-b border-[var(--color-rule)] shrink-0">
-          <div>
+      <div class="dossier-sheet rounded-xl max-w-2xl w-full p-4 sm:p-6 space-y-4 max-h-[90vh] flex flex-col" @click.stop>
+        <div class="flex items-center justify-between gap-3 pb-3 border-b border-[var(--color-rule)] shrink-0">
+          <div class="min-w-0">
             <h2 class="text-base font-semibold text-[var(--color-ink)]">Thêm / Nhập danh sách sinh viên</h2>
             <p class="text-xs text-[var(--color-muted)] mt-0.5">Thêm từng sinh viên hoặc dán danh sách từ Excel (cột MSSV và Họ tên).</p>
           </div>
-          <button @click="showImportModal = false" type="button" class="text-[var(--color-muted)] hover:text-[var(--color-ink)] text-xl font-semibold cursor-pointer">&times;</button>
+          <button @click="showImportModal = false" type="button" class="text-[var(--color-muted)] hover:text-[var(--color-ink)] text-xl font-semibold cursor-pointer shrink-0">&times;</button>
         </div>
 
         <div class="space-y-4 overflow-y-auto flex-1 pr-1">
