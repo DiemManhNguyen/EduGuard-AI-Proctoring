@@ -111,6 +111,7 @@ namespace ProctoringApp.API.Controllers
         public class StartExamDto
         {
             public string? CheckinSnapshotBase64 { get; set; }
+            public bool ConsentAccepted { get; set; } = false;
         }
 
         // Bắt đầu làm bài & Lưu ảnh chân dung điểm danh đầu vào
@@ -248,7 +249,8 @@ namespace ProctoringApp.API.Controllers
                 ExamId = examId,
                 UserId = userId,
                 StartTime = DateTime.UtcNow,
-                Status = "InProgress"
+                Status = "InProgress",
+                PrivacyConsentAtUtc = dto?.ConsentAccepted == true ? DateTime.UtcNow : null
             };
 
             _context.ExamSessions.Add(session);
