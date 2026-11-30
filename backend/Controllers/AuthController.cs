@@ -90,6 +90,9 @@ namespace ProctoringApp.API.Controllers
         {
             var username = dto.Username?.Trim();
             var password = dto.Password?.Trim();
+            if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(password))
+                return Unauthorized("Sai tài khoản hoặc mật khẩu.");
+
             var user = await _context.Users.FirstOrDefaultAsync(u => u.Username == username);
             
             if (user == null || !BCrypt.Net.BCrypt.Verify(password, user.PasswordHash))
@@ -144,7 +147,7 @@ namespace ProctoringApp.API.Controllers
             var callerRole = User.FindFirstValue(ClaimTypes.Role);
             var targetUserId = userId;
 
-            if (dto.TargetUserId.HasValue && (callerRole == "Teacher" || callerRole == "Admin"))
+            if (dto.TargetUserId.HasValue && callerRole == "Admin")
             {
                 targetUserId = dto.TargetUserId.Value;
             }
@@ -206,7 +209,9 @@ namespace ProctoringApp.API.Controllers
 
         private string GenerateJwtToken(User user)
         {
-            var jwtKey = _configuration["Jwt:Key"] ?? "EduGuard_Super_Secret_Jwt_Security_Key_2027_DATN_Default!";
+            var jwtKey = _configuration["Jwt:Key"];
+            if (string.IsNullOrWhiteSpace(jwtKey))
+                throw new InvalidOperationException("Jwt:Key is missing from configuration.");
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey));
             var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 

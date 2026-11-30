@@ -128,7 +128,7 @@ namespace ProctoringApp.API.Controllers
                         CourseClassName = e.CourseClass != null ? e.CourseClass.Name : null,
                         AssignedViaClass = e.CourseClassId.HasValue && studentClassIds.Contains(e.CourseClassId.Value),
                         ServerTimeUtc = DateTime.UtcNow,
-                        e.Questions,
+                        Questions = e.Questions.Select(q => new { q.Id }),
                         Session = s == null ? null : new
                         {
                             s.Id,
@@ -170,6 +170,14 @@ namespace ProctoringApp.API.Controllers
                         m.CourseClassId == exam.CourseClassId.Value &&
                         (m.UserId == uid || (uCodeLower != "" && m.StudentCode.ToLower() == uCodeLower)));
                     if (!inClass)
+                    {
+                        return Forbid();
+                    }
+                }
+                else
+                {
+                    var isEnrolled = await _context.ExamEnrollments.AnyAsync(e => e.ExamId == exam.Id && e.UserId == uid);
+                    if (!isEnrolled)
                     {
                         return Forbid();
                     }
@@ -799,10 +807,11 @@ namespace ProctoringApp.API.Controllers
         {
             var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (!int.TryParse(userIdStr, out int userId)) return Unauthorized();
+            var role = User.FindFirstValue(ClaimTypes.Role) ?? string.Empty;
 
             var exam = await _context.Exams
                 .Include(e => e.Questions)
-                .FirstOrDefaultAsync(e => e.Id == id && e.CreatedById == userId);
+                .FirstOrDefaultAsync(e => e.Id == id && (role == "Admin" || e.CreatedById == userId));
             if (exam == null) return NotFound(new { Message = "Kỳ thi không tồn tại hoặc bạn không có quyền xem." });
 
             var submittedSessions = await _context.ExamSessions
