@@ -1014,10 +1014,21 @@
 import { ref, onMounted, onUnmounted, nextTick, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useToast } from 'vue-toastification'
-import * as faceapi from 'face-api.js'
 import api, { resolveMediaUrl } from '../api/axios'
 import { useAuthStore } from '../stores/auth'
 import { initEyeGazeTracker, analyzeEyeGaze, disposeEyeGazeTracker } from '../services/eyeGazeTracker'
+
+type FaceApiModule = typeof import('face-api.js')
+let faceapiPromise: Promise<FaceApiModule> | null = null
+const getFaceApi = (): Promise<FaceApiModule> => {
+  if (!faceapiPromise) {
+    faceapiPromise = import('face-api.js').catch((err) => {
+      faceapiPromise = null
+      throw err
+    })
+  }
+  return faceapiPromise
+}
 
 const router = useRouter()
 const route = useRoute()
@@ -1510,6 +1521,8 @@ const extractAvatarDescriptor = async () => {
   try {
     avatarExtractionStatus.value = 'extracting'
 
+    const faceapi = await getFaceApi()
+
     // Nạp đầy đủ 3 mô hình Face-API (Detection, Landmarks, Recognition)
     if (!isModelLoaded.value) {
       await Promise.all([
@@ -1652,6 +1665,7 @@ const startCheckinCamera = async () => {
   recentMatchDistances = []
   
   try {
+    const faceapi = await getFaceApi()
     if (!isModelLoaded.value) {
       await Promise.all([
         faceapi.nets.tinyFaceDetector.loadFromUri('/models'),
@@ -1685,7 +1699,7 @@ const startCheckinCamera = async () => {
     if (checkinVideoRef.value) {
       checkinVideoRef.value.srcObject = stream
       checkinVideoRef.value.onplay = () => {
-        runCheckinDetection()
+        runCheckinDetection(faceapi)
       }
     }
   } catch (err: any) {
@@ -1695,7 +1709,7 @@ const startCheckinCamera = async () => {
 }
 
 // Quét nhận diện & đối soát sinh trắc học khuôn mặt điểm danh
-const runCheckinDetection = () => {
+const runCheckinDetection = (faceapi: FaceApiModule) => {
   if (checkinDetectionInterval) clearInterval(checkinDetectionInterval)
   checkinDetectionInterval = setInterval(async () => {
     if (isDetectingCheckinFrame) return
@@ -2169,6 +2183,7 @@ const getAudioBufferBase64 = (): Promise<string> => {
 // 4. Khởi động AI với Bộ lọc chống phạt oan (Smart Debouncing Filter)
 const startAI = async () => {
   try {
+    const faceapi = await getFaceApi()
     await Promise.all([
       faceapi.nets.tinyFaceDetector.loadFromUri('/models'),
       faceapi.nets.faceLandmark68TinyNet.loadFromUri('/models')
@@ -2238,7 +2253,7 @@ const startAI = async () => {
       videoRef.value.srcObject = stream
       videoRef.value.onplay = () => {
         statusMessage.value = 'Hệ thống AI giám sát bình thường'
-        detectFaces()
+        detectFaces(faceapi)
       }
     }
   } catch (err) {
@@ -2247,7 +2262,7 @@ const startAI = async () => {
 }
 
 // Phát hiện khuôn mặt thông minh & Head Pose Yaw Tracking (Quay đầu sang trái / phải)
-const detectFaces = () => {
+const detectFaces = (faceapi: FaceApiModule) => {
   if (!videoRef.value || !canvasRef.value) return
   const displaySize = { width: videoRef.value.clientWidth, height: videoRef.value.clientHeight }
   faceapi.matchDimensions(canvasRef.value, displaySize)

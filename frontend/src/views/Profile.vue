@@ -1,22 +1,22 @@
 <template>
-    <div class="max-w-2xl mx-auto w-full pt-4">
-      <header class="mb-6 pb-4 border-b border-[var(--color-rule)] flex justify-between items-start gap-4">
-        <div>
-          <h1 class="text-2xl font-semibold tracking-tight text-[var(--color-ink)] mb-1">Hồ sơ cá nhân</h1>
-          <p class="text-sm text-[var(--color-muted)]">{{ isTeacher ? 'Quản lý thông tin cá nhân, ảnh đại diện và mật khẩu tài khoản.' : 'Quản lý thông tin, ảnh thẻ sinh viên định danh và mật khẩu.' }}</p>
+    <div class="max-w-2xl mx-auto w-full pt-2 sm:pt-4">
+      <header class="mb-5 sm:mb-6 pb-4 border-b border-[var(--color-rule)] flex justify-between items-start gap-3 sm:gap-4">
+        <div class="min-w-0">
+          <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--color-ink)] mb-1">Hồ sơ cá nhân</h1>
+          <p class="text-xs sm:text-sm text-[var(--color-muted)]">{{ isTeacher ? 'Quản lý thông tin cá nhân, ảnh đại diện và mật khẩu tài khoản.' : 'Quản lý thông tin, ảnh thẻ sinh viên định danh và mật khẩu.' }}</p>
         </div>
-        <button @click="$router.back()" type="button" class="dossier-btn-secondary text-xs font-medium px-3.5 py-2 rounded-lg cursor-pointer shrink-0">
+        <button @click="$router.back()" type="button" class="dossier-btn-secondary text-xs font-medium px-3 sm:px-3.5 py-2 rounded-lg cursor-pointer shrink-0">
           &larr; Quay lại
         </button>
       </header>
 
       <div class="dossier-sheet rounded-xl overflow-hidden mb-6">
-        <div class="p-6 md:p-7 space-y-6">
+        <div class="p-4 sm:p-6 md:p-7 space-y-5 sm:space-y-6">
           
           <!-- Single Unified Profile Header & Avatar Management -->
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-5 pb-6 border-b border-[var(--color-rule)]">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-5 pb-5 sm:pb-6 border-b border-[var(--color-rule)]">
             <!-- Left: Avatar + Name + Role -->
-            <div class="flex items-center gap-4">
+            <div class="flex items-center gap-3.5 sm:gap-4 min-w-0">
               <!-- Single Avatar Display -->
               <div class="relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden bg-[var(--color-paper-2)] border border-[var(--color-rule-2)] shrink-0 flex items-center justify-center">
                 <img v-if="formData.avatarUrl" :src="resolveMediaUrl(formData.avatarUrl)" class="w-full h-full object-cover" />
@@ -24,7 +24,7 @@
               </div>
 
               <!-- Info -->
-              <div class="space-y-1">
+              <div class="space-y-1 min-w-0 flex-1">
                 <div class="flex items-center gap-2 flex-wrap">
                   <span class="text-xs font-medium px-2 py-0.5 rounded-md border"
                         :class="isTeacher ? 'bg-[var(--color-warn-soft)] text-[var(--color-warn)] border-[var(--color-warn-border)]' : 'bg-[var(--color-accent-soft)] text-[var(--color-accent)] border-[var(--color-accent-border)]'">
@@ -34,13 +34,13 @@
                     Đã định danh
                   </span>
                 </div>
-                <h2 class="text-lg sm:text-xl font-semibold text-[var(--color-ink)] leading-tight">{{ formData.fullName || formData.username }}</h2>
-                <p class="text-xs text-[var(--color-muted)] num">@{{ formData.username }}</p>
+                <h2 class="text-lg sm:text-xl font-semibold text-[var(--color-ink)] leading-tight truncate">{{ formData.fullName || formData.username }}</h2>
+                <p class="text-xs text-[var(--color-muted)] num truncate">@{{ formData.username }}</p>
               </div>
             </div>
 
             <!-- Right: Action Buttons (Tải ảnh chỉ dành cho GV/Admin; Sinh viên bắt buộc chụp trực tiếp qua Camera) -->
-            <div class="flex flex-wrap items-center gap-2 sm:self-center">
+            <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto sm:self-center sm:shrink-0">
               <input v-if="isTeacher" type="file" ref="fileInputRef" accept="image/*" @change="handleFileUpload" class="hidden" />
               
               <button 
@@ -48,9 +48,9 @@
                 type="button" 
                 @click="fileInputRef?.click()" 
                 :disabled="isUploadingAvatar"
-                class="dossier-btn-secondary px-3.5 py-2 text-xs font-medium rounded-lg flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                class="dossier-btn-secondary flex-1 sm:flex-initial justify-center px-3.5 py-2 text-xs font-medium rounded-lg flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
-                <svg class="w-3.5 h-3.5 text-[var(--color-muted)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg class="w-3.5 h-3.5 text-[var(--color-muted)] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
                 </svg>
                 <span>{{ isUploadingAvatar ? 'Đang tải...' : 'Tải ảnh mới' }}</span>
@@ -60,9 +60,9 @@
                 type="button" 
                 @click="openWebcamModal" 
                 :disabled="isUploadingAvatar || isValidatingAvatar"
-                class="px-3.5 py-2 bg-[var(--color-board)] hover:opacity-90 text-[var(--color-board-type)] text-xs font-medium rounded-lg transition-opacity flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                class="flex-1 sm:flex-initial justify-center px-3.5 py-2 bg-[var(--color-board)] hover:opacity-90 text-[var(--color-board-type)] text-xs font-medium rounded-lg transition-opacity flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
-                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
                 </svg>
                 <span>{{ isTeacher ? 'Chụp từ Camera' : 'Chụp ảnh định danh bằng Camera' }}</span>
@@ -71,8 +71,8 @@
           </div>
 
           <!-- Note for Students only -->
-          <div v-if="!isTeacher" class="p-3.5 bg-[var(--color-accent-soft)] border border-[var(--color-accent-border)] rounded-lg text-xs text-[var(--color-ink)] flex items-center gap-2.5">
-            <svg class="w-4 h-4 text-[var(--color-accent)] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <div v-if="!isTeacher" class="p-3.5 bg-[var(--color-accent-soft)] border border-[var(--color-accent-border)] rounded-lg text-xs text-[var(--color-ink)] flex items-start gap-2.5 leading-relaxed">
+            <svg class="w-4 h-4 text-[var(--color-accent)] shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
             <span>Để đảm bảo AI đối soát sinh trắc học chính xác và chống thi hộ, thí sinh bắt buộc chụp ảnh chân dung trực tiếp qua Camera (hệ thống tự căn chỉnh và cắt ảnh thẻ 3:4).</span>
@@ -134,7 +134,7 @@
               <button 
                 type="submit" 
                 :disabled="isSaving"
-                class="dossier-btn-primary font-semibold py-2.5 px-6 rounded-lg text-sm cursor-pointer disabled:opacity-60"
+                class="dossier-btn-primary w-full sm:w-auto font-semibold py-2.5 px-6 rounded-lg text-sm cursor-pointer disabled:opacity-60"
               >
                 {{ isSaving ? 'Đang lưu...' : 'Lưu thông tin hồ sơ' }}
               </button>
@@ -146,8 +146,8 @@
     </div>
 
     <!-- Modal Chụp Ảnh Thẻ / Ảnh Đại Diện Bằng Webcam -->
-    <div v-if="showWebcamModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div class="dossier-sheet rounded-xl max-w-md w-full p-6 text-center">
+    <div v-if="showWebcamModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+      <div class="dossier-sheet rounded-xl max-w-md w-full p-4 sm:p-6 text-center max-h-[92vh] overflow-y-auto">
         <h3 class="text-base font-semibold text-[var(--color-ink)] mb-1">{{ isTeacher ? 'Chụp ảnh đại diện bằng Webcam' : 'Chụp ảnh thẻ sinh viên định danh' }}</h3>
         <p class="text-xs text-[var(--color-muted)] mb-4">{{ isTeacher ? 'Căn chỉnh khuôn mặt vào giữa khung hình để lưu ảnh đại diện.' : 'Vui lòng ngồi thẳng, cởi kính/khẩu trang và đưa khuôn mặt vào giữa khung oval.' }}</p>
 
@@ -155,7 +155,7 @@
           <video ref="webcamVideoRef" autoplay muted playsinline class="w-full h-full object-cover transform -scale-x-100"></video>
           <div class="absolute inset-0 border-2 border-dashed border-white/40 pointer-events-none flex items-center justify-center">
             <div
-              class="w-36 h-48 rounded-[50%] border-2 transition-colors duration-150"
+              class="w-32 h-44 sm:w-36 sm:h-48 rounded-[50%] border-2 transition-colors duration-150"
               :class="isTeacher
                 ? 'border-[var(--color-ok-border)]'
                 : (webcamGuideStatus === 'ready'
@@ -201,10 +201,21 @@
 
 <script setup lang="ts">
 import { ref, onMounted, computed, onUnmounted } from 'vue'
-import * as faceapi from 'face-api.js'
 import api, { resolveMediaUrl } from '../api/axios'
 import { useToast } from 'vue-toastification'
 import { useAuthStore } from '../stores/auth'
+
+type FaceApiModule = typeof import('face-api.js')
+let faceapiPromise: Promise<FaceApiModule> | null = null
+const getFaceApi = (): Promise<FaceApiModule> => {
+  if (!faceapiPromise) {
+    faceapiPromise = import('face-api.js').catch((err) => {
+      faceapiPromise = null
+      throw err
+    })
+  }
+  return faceapiPromise
+}
 
 const toast = useToast()
 const authStore = useAuthStore()
@@ -244,13 +255,15 @@ const roleName = computed(() => {
 })
 
 const ensureFaceModelsLoaded = async () => {
-  if (isFaceModelsLoaded) return
+  const faceapi = await getFaceApi()
+  if (isFaceModelsLoaded) return faceapi
   await Promise.all([
     faceapi.nets.tinyFaceDetector.loadFromUri('/models'),
     faceapi.nets.faceLandmark68TinyNet.loadFromUri('/models'),
     faceapi.nets.faceRecognitionNet.loadFromUri('/models')
   ])
   isFaceModelsLoaded = true
+  return faceapi
 }
 
 onMounted(async () => {
@@ -300,8 +313,9 @@ const startWebcamGuideScan = async () => {
   webcamGuideStatus.value = 'loading'
   webcamGuideMessage.value = 'Đang khởi động AI kiểm tra khuôn mặt...'
 
+  let faceapi: FaceApiModule
   try {
-    await ensureFaceModelsLoaded()
+    faceapi = await ensureFaceModelsLoaded()
   } catch (err) {
     console.error('Không nạp được mô hình AI hướng dẫn chụp ảnh:', err)
     webcamGuideStatus.value = 'no_face'
@@ -448,7 +462,7 @@ const captureWebcamPhoto = async () => {
 // Kiểm tra ảnh chân dung hợp lệ (đúng 1 khuôn mặt rõ nét) trước khi lưu hồ sơ sinh viên
 const validateStudentAvatarFace = async (base64Image: string): Promise<string | null> => {
   try {
-    await ensureFaceModelsLoaded()
+    const faceapi = await ensureFaceModelsLoaded()
 
     const img = new Image()
     img.src = base64Image
