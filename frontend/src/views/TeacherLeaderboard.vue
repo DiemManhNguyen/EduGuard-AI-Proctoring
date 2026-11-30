@@ -910,6 +910,7 @@ import { useRoute } from 'vue-router'
 import api, { resolveMediaUrl } from '../api/axios'
 import { useToast } from 'vue-toastification'
 import { Bar } from 'vue-chartjs'
+import { isQuestionStandard, isQuestionAttention, getOptionPercent } from '../utils/examMetrics'
 import {
   Chart as ChartJS,
   Title,
@@ -945,12 +946,6 @@ const itemAnalysisQuestions = ref<any[]>([])
 const itemFilter = ref<'all' | 'attention' | 'good' | 'inverted'>('all')
 const showLegend = ref(false)
 
-const isQuestionStandard = (q: any) =>
-  q.difficultyP >= 0.40 && q.difficultyP < 0.85 && q.discriminationD >= 0.20
-
-const isQuestionAttention = (q: any) =>
-  q.discriminationD < 0 || q.difficultyP >= 0.85 || q.difficultyP < 0.20 || q.discriminationD < 0.20
-
 const itemStats = computed(() => {
   const list = itemAnalysisQuestions.value
   return {
@@ -968,11 +963,6 @@ const filteredItemQuestions = computed(() => {
   if (itemFilter.value === 'good') return list.filter(isQuestionStandard)
   return list
 })
-
-const getOptionPercent = (q: any, opt: string) => {
-  if (!q.totalAnswers || q.totalAnswers <= 0) return 0
-  return Math.round(((q.distractorCounts?.[opt] || 0) / q.totalAnswers) * 100)
-}
 
 // Tab 3: Whitelist & Attendance
 const whitelistStudents = ref<any[]>([])
