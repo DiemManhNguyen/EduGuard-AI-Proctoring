@@ -30,6 +30,8 @@ namespace ProctoringApp.API.Models
         public int PenaltyPercent { get; set; } = 0;
 
         public int ExtraMinutes { get; set; } = 0;
+
+        public DateTime? PrivacyConsentAtUtc { get; set; }
         
         public ICollection<CheatingLog> CheatingLogs { get; set; } = new List<CheatingLog>();
         

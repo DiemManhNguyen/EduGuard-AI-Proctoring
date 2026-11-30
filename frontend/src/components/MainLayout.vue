@@ -445,10 +445,10 @@
               </div>
               <div>
                 <h3 class="text-base font-bold text-[var(--color-ink)]">
-                  {{ pickerTarget === 'live' ? 'Chọn phòng thi giám sát trực tiếp' : 'Chọn đề thi xem phổ điểm & CTT' }}
+                  {{ pickerTarget === 'live' ? 'Chọn phòng thi giám sát trực tiếp' : 'Chọn đề thi xem báo cáo & phổ điểm' }}
                 </h3>
                 <p class="text-xs text-[var(--color-muted)] mt-0.5">
-                  {{ pickerTarget === 'live' ? 'Quan sát lưới webcam thí sinh theo thời gian thực với AI' : 'Xem thống kê độ khó p-value, độ phân biệt D-index và bảng điểm' }}
+                  {{ pickerTarget === 'live' ? 'Theo dõi camera, màn hình và cảnh báo AI theo thời gian thực' : 'Xem bảng điểm, phổ điểm chuẩn và phân tích câu hỏi CTT' }}
                 </p>
               </div>
             </div>
@@ -464,23 +464,61 @@
             </button>
           </div>
 
-          <!-- Search Bar in Modal -->
-          <div class="px-5 pt-4 pb-2">
+          <!-- Search & Quick Filter Bar in Modal -->
+          <div class="px-5 pt-3.5 pb-3 border-b border-zinc-100 bg-white space-y-2.5">
             <div class="relative">
-              <svg aria-hidden="true" class="w-4 h-4 text-[var(--color-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg aria-hidden="true" class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
               </svg>
               <input 
                 v-model="examSearchQuery" 
                 type="text" 
-                placeholder="Tìm theo tên đề thi hoặc mã PIN…" 
-                class="w-full bg-[var(--color-paper-2)] border border-[var(--color-rule)] text-sm text-[var(--color-ink)] placeholder-[var(--color-muted)] rounded-xl pl-10 pr-4 py-2.5 focus:outline-none focus:border-[var(--color-focus)] transition-colors duration-150"
+                placeholder="Tìm theo tên đề thi, mã lớp hoặc mã PIN…" 
+                class="w-full bg-zinc-50 border border-zinc-200 text-sm text-[var(--color-ink)] placeholder-zinc-400 rounded-xl pl-10 pr-9 py-2.5 focus:outline-none focus:bg-white focus:border-[var(--color-focus)] focus:ring-2 focus:ring-[var(--color-accent-soft)] transition-all duration-150"
               />
+              <button
+                v-if="examSearchQuery"
+                @click="examSearchQuery = ''"
+                type="button"
+                aria-label="Xóa từ khóa"
+                class="absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100 flex items-center justify-center text-xs cursor-pointer"
+              >
+                ×
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                @click="pickerStatusFilter = 'all'"
+                class="px-3 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
+                :class="pickerStatusFilter === 'all' ? 'bg-zinc-900 text-white' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'"
+              >
+                Tất cả ({{ examsList.length }})
+              </button>
+              <button
+                type="button"
+                @click="pickerStatusFilter = 'open'"
+                class="px-3 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
+                :class="pickerStatusFilter === 'open' ? 'bg-emerald-600 text-white' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'"
+              >
+                Đang mở ({{ openPickerExamsCount }})
+              </button>
+              <button
+                v-if="livePickerExamsCount > 0"
+                type="button"
+                @click="pickerStatusFilter = 'active'"
+                class="px-3 py-1 rounded-lg text-xs font-semibold transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+                :class="pickerStatusFilter === 'active' ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'"
+              >
+                <span class="w-1.5 h-1.5 rounded-full" :class="pickerStatusFilter === 'active' ? 'bg-white' : 'bg-emerald-500 animate-pulse'"></span>
+                Có SV đang thi ({{ livePickerExamsCount }})
+              </button>
             </div>
           </div>
 
           <!-- Exam List Body -->
-          <div class="flex-1 overflow-y-auto px-5 py-3 space-y-2.5 custom-scrollbar min-h-[220px]">
+          <div class="flex-1 overflow-y-auto px-5 py-4 bg-zinc-50/70 custom-scrollbar min-h-[260px]">
             <div v-if="isLoadingExams" class="flex flex-col items-center justify-center py-12 text-[var(--color-muted)] space-y-3">
               <svg aria-hidden="true" class="w-7 h-7 animate-spin text-[var(--color-accent)]" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -489,14 +527,14 @@
               <span class="text-sm">Đang tải danh sách đề thi của bạn…</span>
             </div>
 
-            <div v-else-if="filteredPickerExams.length === 0" class="text-center py-12">
+            <div v-else-if="filteredPickerExams.length === 0" class="text-center py-12 bg-white border border-zinc-200 rounded-2xl">
               <div class="w-12 h-12 rounded-2xl bg-[var(--color-paper-2)] flex items-center justify-center text-[var(--color-muted)] mx-auto mb-3">
                 <svg aria-hidden="true" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                 </svg>
               </div>
               <p class="text-[var(--color-ink)] font-semibold text-sm">Không tìm thấy ca thi phù hợp</p>
-              <p class="text-[var(--color-muted)] text-xs mt-1">Hãy tạo một đề thi mới để bắt đầu theo dõi.</p>
+              <p class="text-[var(--color-muted)] text-xs mt-1">Thử đổi bộ lọc hoặc tạo một đề thi mới.</p>
               <router-link 
                 to="/teacher/create-exam" 
                 @click="showExamPickerModal = false"
@@ -506,66 +544,121 @@
               </router-link>
             </div>
 
-            <!-- Exam Item Cards -->
-            <div 
-              v-else 
-              v-for="exam in filteredPickerExams" 
-              :key="exam.id"
-              @click="navigateFromPicker(exam.id)"
-              class="group p-4 bg-[var(--color-paper-2)] hover:bg-[var(--color-paper-3)] border border-[var(--color-rule)] rounded-xl cursor-pointer transition-colors duration-150 flex items-center justify-between gap-4"
-            >
-              <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-2 flex-wrap mb-1">
-                  <!-- Live Indicator badge if active sessions exist -->
-                  <span 
-                    v-if="(exam.activeSessionsCount || 0) > 0"
-                    class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--color-ok-soft)] text-[var(--color-ok)] border border-[var(--color-ok-border)]"
+            <!-- Elevated White Exam Cards -->
+            <div v-else class="space-y-2.5">
+              <div
+                v-for="exam in filteredPickerExams"
+                :key="exam.id"
+                @click="navigateFromPicker(exam.id)"
+                class="group bg-white border border-zinc-200/90 hover:border-[var(--color-accent)] hover:shadow-md rounded-2xl p-3.5 cursor-pointer transition-all duration-150 flex items-center justify-between gap-3.5"
+              >
+                <div class="flex items-center gap-3.5 min-w-0 flex-1">
+                  <!-- Left Visual Anchor Tile -->
+                  <div
+                    class="w-11 h-11 rounded-xl shrink-0 flex flex-col items-center justify-center border transition-colors"
+                    :class="
+                      (exam.activeSessionsCount || 0) > 0
+                        ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                        : pickerTarget === 'live'
+                          ? 'bg-zinc-100 border-zinc-200 text-zinc-600 group-hover:bg-emerald-50 group-hover:border-emerald-200 group-hover:text-emerald-700'
+                          : 'bg-[var(--color-accent-soft)] border-[var(--color-accent-border)] text-[var(--color-accent)]'
+                    "
                   >
-                    <span class="w-1.5 h-1.5 rounded-full bg-[var(--color-ok)]"></span>
-                    Đang thi: <span class="num">{{ exam.activeSessionsCount }}</span> thí sinh
-                  </span>
+                    <template v-if="(exam.activeSessionsCount || 0) > 0">
+                      <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                      <span class="text-[9px] font-black uppercase tracking-wider mt-0.5">LIVE</span>
+                    </template>
+                    <svg v-else-if="pickerTarget === 'live'" aria-hidden="true" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="m22 8-6 4 6 4V8Z"/>
+                      <rect width="14" height="12" x="2" y="6" rx="2" ry="2"/>
+                    </svg>
+                    <svg v-else aria-hidden="true" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M3 3v18h18"/>
+                      <path d="M18 17V9"/>
+                      <path d="M13 17V5"/>
+                      <path d="M8 17v-3"/>
+                    </svg>
+                  </div>
 
-                  <!-- PIN Code -->
-                  <span class="text-xs font-semibold text-[var(--color-ink)] bg-[var(--color-paper-card)] px-2 py-0.5 rounded border border-[var(--color-rule)]">
-                    PIN: <span class="font-mono">{{ exam.accessCode }}</span>
-                  </span>
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <h4 class="text-[15px] font-bold text-zinc-900 group-hover:text-[var(--color-accent)] transition-colors truncate">
+                        {{ exam.title }}
+                      </h4>
+                      <span
+                        class="px-2 py-0.5 rounded-full text-[11px] font-semibold border shrink-0"
+                        :class="getExamTimeStatus(exam).badgeClass"
+                      >
+                        {{ getExamTimeStatus(exam).label }}
+                      </span>
+                      <span
+                        v-if="exam.courseClassCode"
+                        class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-zinc-100 text-zinc-700 shrink-0"
+                      >
+                        {{ exam.courseClassCode }}
+                      </span>
+                    </div>
 
-                  <!-- Duration -->
-                  <span class="text-xs text-[var(--color-muted)] num">
-                    {{ exam.durationMinutes }} phút
-                  </span>
+                    <div class="flex items-center gap-2 flex-wrap mt-1.5 text-xs text-zinc-500">
+                      <span class="font-mono text-[11px] font-bold text-zinc-800 bg-zinc-100 px-2 py-0.5 rounded-md">
+                        PIN: {{ exam.accessCode }}
+                      </span>
+                      <span class="text-zinc-300">•</span>
+                      <span class="num font-medium">{{ exam.durationMinutes }} phút</span>
+                      <span class="text-zinc-300">•</span>
+                      <span class="num font-medium">{{ exam.questions?.length ?? 0 }} câu hỏi</span>
+                      <span class="text-zinc-300">•</span>
+                      <span
+                        v-if="(exam.activeSessionsCount || 0) > 0"
+                        class="font-semibold text-emerald-700 num"
+                      >
+                        {{ exam.activeSessionsCount }} SV đang thi
+                      </span>
+                      <span v-else class="num">
+                        {{ exam.sessionsCount ?? 0 }} lượt thi
+                      </span>
+                    </div>
+                  </div>
                 </div>
 
-                <h4 class="text-sm font-semibold text-[var(--color-ink)] group-hover:text-[var(--color-accent)] transition-colors duration-150 truncate">
-                  {{ exam.title }}
-                </h4>
-                <p class="text-xs text-[var(--color-muted)] line-clamp-1 mt-0.5">
-                  {{ exam.description || 'Không có mô tả bổ sung' }}
-                </p>
+                <!-- Prominent Action Button -->
+                <span
+                  class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition-all duration-150 whitespace-nowrap shadow-2xs"
+                  :class="
+                    pickerTarget === 'live'
+                      ? 'bg-emerald-600 text-white group-hover:bg-emerald-700'
+                      : 'bg-zinc-900 text-white group-hover:bg-[var(--color-accent)]'
+                  "
+                >
+                  <span>{{ pickerTarget === 'live' ? 'Giám sát' : 'Mở báo cáo' }}</span>
+                  <svg aria-hidden="true" class="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform duration-150" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                  </svg>
+                </span>
               </div>
-
-              <!-- Action button -->
-              <button 
-                class="shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors duration-150 cursor-pointer whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
-                :class="pickerTarget === 'live' ? 'bg-[var(--color-ok-soft)] text-[var(--color-ok)] border border-[var(--color-ok-border)] group-hover:bg-[var(--color-ok)] group-hover:text-[var(--color-accent-ink)]' : 'bg-[var(--color-board)] text-[var(--color-board-type)] border border-[var(--color-board)] group-hover:bg-[var(--color-board-hover)]'"
-              >
-                <span class="whitespace-nowrap">{{ pickerTarget === 'live' ? 'Giám sát' : 'Phổ điểm' }}</span>
-                <svg aria-hidden="true" class="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform duration-150" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                </svg>
-              </button>
             </div>
           </div>
 
           <!-- Modal Footer -->
-          <div class="p-4 bg-[var(--color-paper-2)] border-t border-[var(--color-rule)] flex items-center justify-between text-xs text-[var(--color-muted)]">
-            <span>Tổng cộng <span class="num">{{ examsList.length }}</span> đề thi</span>
-            <button 
-              @click="showExamPickerModal = false" 
-              class="px-4 py-1.5 rounded-lg text-[var(--color-ink)] hover:bg-[var(--color-paper-3)] active:scale-95 transition-colors duration-150 cursor-pointer"
-            >
-              Đóng
-            </button>
+          <div class="px-5 py-3.5 bg-zinc-50/80 border-t border-zinc-100 flex items-center justify-between text-xs text-zinc-500">
+            <span>
+              Hiển thị <strong class="text-zinc-800 num">{{ filteredPickerExams.length }}</strong> / <span class="num">{{ examsList.length }}</span> đề thi
+            </span>
+            <div class="flex items-center gap-2">
+              <router-link
+                to="/teacher/create-exam"
+                @click="showExamPickerModal = false"
+                class="px-3 py-1.5 rounded-lg text-zinc-600 hover:text-zinc-900 hover:bg-zinc-200/60 font-medium transition-colors"
+              >
+                + Tạo đề mới
+              </router-link>
+              <button 
+                @click="showExamPickerModal = false" 
+                class="px-3.5 py-1.5 rounded-lg bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-100 font-semibold transition-colors cursor-pointer"
+              >
+                Đóng
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -787,10 +880,33 @@ const pickerTarget = ref<'live' | 'leaderboard'>('live')
 const examsList = ref<any[]>([])
 const isLoadingExams = ref(false)
 const examSearchQuery = ref('')
+const pickerStatusFilter = ref<'all' | 'open' | 'active'>('all')
+
+const getExamTimeStatus = (exam: any) => {
+  const now = Date.now()
+  const start = exam.startTime ? new Date(exam.startTime).getTime() : 0
+  const end = exam.endTime ? new Date(exam.endTime).getTime() : 0
+  if (start && now < start) {
+    return { key: 'upcoming', label: 'Sắp mở', badgeClass: 'bg-amber-50 text-amber-700 border-amber-200' }
+  }
+  if (end && now > end) {
+    return { key: 'closed', label: 'Đã đóng', badgeClass: 'bg-zinc-100 text-zinc-600 border-zinc-200' }
+  }
+  return { key: 'open', label: 'Đang mở', badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200' }
+}
+
+const openPickerExamsCount = computed(() =>
+  examsList.value.filter(e => getExamTimeStatus(e).key === 'open').length
+)
+
+const livePickerExamsCount = computed(() =>
+  examsList.value.filter(e => (e.activeSessionsCount || 0) > 0).length
+)
 
 const openExamPicker = async (target: 'live' | 'leaderboard') => {
   pickerTarget.value = target
   examSearchQuery.value = ''
+  pickerStatusFilter.value = 'all'
   showExamPickerModal.value = true
   isLoadingExams.value = true
 
@@ -816,11 +932,18 @@ const openExamPicker = async (target: 'live' | 'leaderboard') => {
 }
 
 const filteredPickerExams = computed(() => {
-  if (!examSearchQuery.value.trim()) return examsList.value
+  let list = examsList.value
+  if (pickerStatusFilter.value === 'open') {
+    list = list.filter(e => getExamTimeStatus(e).key === 'open')
+  } else if (pickerStatusFilter.value === 'active') {
+    list = list.filter(e => (e.activeSessionsCount || 0) > 0)
+  }
+  if (!examSearchQuery.value.trim()) return list
   const q = examSearchQuery.value.toLowerCase().trim()
-  return examsList.value.filter(e => 
+  return list.filter(e => 
     (e.title && e.title.toLowerCase().includes(q)) || 
-    (e.accessCode && e.accessCode.toLowerCase().includes(q))
+    (e.accessCode && String(e.accessCode).toLowerCase().includes(q)) ||
+    (e.courseClassCode && e.courseClassCode.toLowerCase().includes(q))
   )
 })
 

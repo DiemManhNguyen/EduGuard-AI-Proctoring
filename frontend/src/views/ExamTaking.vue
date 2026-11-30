@@ -264,16 +264,43 @@
             <strong>Chế độ thi tiêu chuẩn:</strong> Kỳ thi này không yêu cầu bật Camera, Micro hoặc Chia sẻ màn hình giám sát AI. Bạn có thể bắt đầu làm bài ngay sau khi xác nhận nội quy.
           </div>
         </div>
+
+        <!-- Privacy & Personal Data Consent Notice -->
+        <div
+          v-if="requireAiProctoring"
+          class="p-4 rounded-xl bg-zinc-50 border border-zinc-200 space-y-2 text-xs text-zinc-700"
+        >
+          <div class="flex items-center gap-2 font-bold text-zinc-900">
+            <svg class="w-4 h-4 text-[var(--color-accent)] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            <span>Thông báo Quyền riêng tư &amp; Bảo vệ Dữ liệu Cá nhân</span>
+          </div>
+          <ul class="space-y-1 pl-6 list-disc text-zinc-600 leading-relaxed">
+            <li><strong class="text-zinc-800">Dữ liệu ghi nhận:</strong> Ảnh khuôn mặt điểm danh, khung hình webcam, ảnh chụp màn hình và đoạn âm thanh ngắn <em>chỉ khi phát hiện bất thường</em>.</li>
+            <li><strong class="text-zinc-800">Mục đích &amp; Phạm vi:</strong> Chỉ phục vụ xác minh danh tính và đảm bảo công bằng kỳ thi; chỉ Giảng viên phụ trách và Hội đồng thi được quyền xem.</li>
+            <li><strong class="text-zinc-800">Bảo mật lưu trữ:</strong> Dữ liệu được truyền tải mã hóa và lưu trữ bảo mật trên Cloud Storage; không chia sẻ cho bên thứ ba ngoài mục đích khảo thí.</li>
+          </ul>
+        </div>
       </div>
 
-      <!-- Card Footer: Integrity Pledge + Next Button -->
-      <div class="px-6 py-4 bg-zinc-50/80 border-t border-zinc-100 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <label class="flex items-center gap-2.5 cursor-pointer select-none">
-          <input type="checkbox" v-model="hasAgreedRules" class="w-4 h-4 rounded border-zinc-300 text-[var(--color-accent)] focus:ring-[var(--color-accent)] cursor-pointer">
-          <span class="text-sm font-semibold text-zinc-800">
-            Tôi đã đọc, hiểu rõ nội quy và cam kết làm bài trung thực.
-          </span>
-        </label>
+      <!-- Card Footer: Integrity Pledge + Privacy Consent + Next Button -->
+      <div class="px-6 py-4 bg-zinc-50/80 border-t border-zinc-100 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div class="space-y-2.5">
+          <label class="flex items-start gap-2.5 cursor-pointer select-none">
+            <input type="checkbox" v-model="hasAgreedRules" class="w-4 h-4 mt-0.5 rounded border-zinc-300 text-[var(--color-accent)] focus:ring-[var(--color-accent)] cursor-pointer shrink-0">
+            <span class="text-sm font-semibold text-zinc-800 leading-snug">
+              Tôi đã đọc, hiểu rõ nội quy và cam kết làm bài trung thực.
+            </span>
+          </label>
+
+          <label v-if="requireAiProctoring" class="flex items-start gap-2.5 cursor-pointer select-none">
+            <input type="checkbox" v-model="hasAgreedPrivacy" class="w-4 h-4 mt-0.5 rounded border-zinc-300 text-[var(--color-accent)] focus:ring-[var(--color-accent)] cursor-pointer shrink-0">
+            <span class="text-sm font-semibold text-zinc-800 leading-snug">
+              Tôi đồng ý cho phép hệ thống ghi nhận dữ liệu camera, màn hình và âm thanh phục vụ giám sát thi theo thông báo trên.
+            </span>
+          </label>
+        </div>
 
         <div class="flex items-center gap-3 w-full sm:w-auto shrink-0 justify-end">
           <button 
@@ -294,9 +321,9 @@
           <button 
             v-else-if="requireAiProctoring"
             @click="goToStep2Checkin" 
-            :disabled="!hasAgreedRules"
+            :disabled="!canProceedStep1"
             class="px-6 py-2 rounded-xl font-bold text-sm text-white transition-all shadow-sm flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-            :class="hasAgreedRules ? 'bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] shadow-none' : 'bg-zinc-400'"
+            :class="canProceedStep1 ? 'bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] shadow-none' : 'bg-zinc-400'"
           >
             <span>ĐIỂM DANH KHUÔN MẶT →</span>
           </button>
@@ -304,9 +331,9 @@
           <button
             v-else
             @click="startExamWithoutProctoring"
-            :disabled="!hasAgreedRules"
+            :disabled="!canProceedStep1"
             class="px-6 py-2 rounded-xl font-bold text-sm text-white transition-all shadow-sm flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-            :class="hasAgreedRules ? 'bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] shadow-none' : 'bg-zinc-400'"
+            :class="canProceedStep1 ? 'bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] shadow-none' : 'bg-zinc-400'"
           >
             <span>BẮT ĐẦU LÀM BÀI →</span>
           </button>
@@ -1003,6 +1030,8 @@ const hasStarted = ref(false)
 const isSubmitting = ref(false)
 const isLoadingExam = ref(true)
 const hasAgreedRules = ref(false)
+const hasAgreedPrivacy = ref(false)
+const canProceedStep1 = computed(() => hasAgreedRules.value && (!requireAiProctoring.value || hasAgreedPrivacy.value))
 const showConfirmModal = ref(false)
 const activeProctorWarning = ref('')
 
@@ -1405,6 +1434,7 @@ const checkAndResumeSession = async (): Promise<boolean> => {
 
         // Tự động khôi phục vào thẳng phòng thi
         hasAgreedRules.value = true
+        hasAgreedPrivacy.value = true
         await startExamProcess(true)
         return true
       }
@@ -1535,7 +1565,7 @@ const goToStep2Checkin = async () => {
 
 // Bắt đầu ngay khi đề thi không yêu cầu AI Proctoring
 const startExamWithoutProctoring = async () => {
-  if (!hasAgreedRules.value) return
+  if (!canProceedStep1.value) return
   await startExamProcess(false)
 }
 
@@ -1917,7 +1947,8 @@ const startExamProcess = async (isResuming = false, checkinSnapshotBase64?: stri
   if (!isResuming) {
     try {
       const res = await api.post(`/ExamSession/start/${examId}`, {
-        checkinSnapshotBase64: checkinSnapshotBase64 || null
+        checkinSnapshotBase64: checkinSnapshotBase64 || null,
+        consentAccepted: hasAgreedPrivacy.value || !requireAiProctoring.value
       })
       currentSessionId = res.data.id || res.data.Id
     } catch (err: any) {
