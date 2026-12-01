@@ -629,15 +629,15 @@ const selectedDifficulty = ref<string>('')
 
 const difficultyFilterOptions: SelectOption[] = [
   { value: '', label: 'Tất cả' },
-  { value: 'Easy', label: 'Dễ (Easy)' },
-  { value: 'Medium', label: 'Trung bình (Medium)' },
-  { value: 'Hard', label: 'Khó (Hard)' }
+  { value: 'Easy', label: 'Dễ' },
+  { value: 'Medium', label: 'Trung bình' },
+  { value: 'Hard', label: 'Khó' }
 ]
 
 const difficultyFormOptions: SelectOption[] = [
-  { value: 'Easy', label: 'Dễ (Easy)' },
-  { value: 'Medium', label: 'Trung bình (Medium)' },
-  { value: 'Hard', label: 'Khó (Hard)' }
+  { value: 'Easy', label: 'Dễ' },
+  { value: 'Medium', label: 'Trung bình' },
+  { value: 'Hard', label: 'Khó' }
 ]
 
 const subjectFilterOptions = computed<SelectOption[]>(() => [
