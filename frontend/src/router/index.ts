@@ -12,6 +12,7 @@ const routes = [
             { path: 'teacher', name: 'TeacherDashboard', component: () => import('../views/TeacherDashboard.vue'), meta: { requiresAuth: true, role: 'Teacher' } },
             { path: 'teacher/logs', name: 'TeacherCheatingLogs', component: () => import('../views/TeacherCheatingLogs.vue'), meta: { requiresAuth: true, role: 'Teacher' } },
             { path: 'teacher/classes', name: 'TeacherClasses', component: () => import('../views/TeacherClasses.vue'), meta: { requiresAuth: true, role: 'Teacher' } },
+            { path: 'teacher/question-bank', name: 'TeacherQuestionBank', component: () => import('../views/TeacherQuestionBank.vue'), meta: { requiresAuth: true, role: 'Teacher' } },
             { path: 'teacher/create-exam', name: 'ExamBuilder', component: () => import('../views/ExamBuilder.vue'), meta: { requiresAuth: true, role: 'Teacher' } },
             { path: 'teacher/exam/:id/live', name: 'TeacherLiveMonitoring', component: () => import('../views/TeacherLiveMonitoring.vue'), meta: { requiresAuth: true, role: 'Teacher' } },
             { path: 'teacher/exam/:id/leaderboard', name: 'TeacherLeaderboard', component: () => import('../views/TeacherLeaderboard.vue'), meta: { requiresAuth: true, role: 'Teacher' } },
