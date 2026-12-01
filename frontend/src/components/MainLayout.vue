@@ -6,7 +6,7 @@
       class="sidebar-shell print:hidden bg-[var(--color-graphite)] text-[var(--color-graphite-muted)] fixed inset-y-0 left-0 z-40 border-r border-[var(--color-graphite-border)] select-none w-72"
       :class="[
         isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0',
-        isCollapsed ? 'sidebar-collapsed md:w-[72px]' : 'md:w-64'
+        isCollapsed ? 'sidebar-collapsed md:w-[72px]' : 'md:w-[272px]'
       ]"
     >
       <!-- Clipped Inner Column so text never overflows during smooth width glide -->
@@ -67,7 +67,7 @@
       </div>
 
       <!-- Navigation Links (Fixed-rail icon column: zero horizontal jitter) -->
-      <nav class="flex-1 overflow-y-auto overflow-x-clip py-4 px-3 space-y-1 custom-scrollbar">
+      <nav class="flex-1 overflow-y-auto overflow-x-clip py-2.5 px-3 space-y-0.5 sidebar-nav-scroll">
         
         <!-- TEACHER / ADMIN MENU -->
         <template v-if="isStaff">
@@ -396,7 +396,7 @@
     <!-- Main Content Area (Lockstep margin-left transition matching sidebar width) -->
     <main 
       class="sidebar-main print:ml-0 flex-1 flex flex-col min-h-screen min-w-0 max-w-full w-full overflow-x-clip"
-      :class="isCollapsed ? 'md:ml-[72px]' : 'md:ml-64'"
+      :class="isCollapsed ? 'md:ml-[72px]' : 'md:ml-[272px]'"
     >
       <!-- Mobile Header -->
       <header class="print:hidden md:hidden h-16 bg-[var(--color-paper-card)] border-b border-[var(--color-rule)] flex items-center justify-between px-4 sticky top-0 z-20">
@@ -1140,6 +1140,20 @@ const logout = () => {
   }
 }
 
+.sidebar-nav-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.sidebar-nav-scroll::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-graphite-border) transparent;
+}
 .custom-scrollbar::-webkit-scrollbar { width: 5px; height: 0px; }
 .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
 .custom-scrollbar::-webkit-scrollbar-thumb { background-color: var(--color-graphite-border); border-radius: 10px; }
