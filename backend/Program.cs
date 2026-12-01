@@ -201,6 +201,27 @@ static async Task EnsureLegacySchemaColumnsAsync(ApplicationDbContext db)
                 CONSTRAINT `FK_ExamWhitelists_Exams_ExamId` FOREIGN KEY (`ExamId`) REFERENCES `Exams` (`Id`) ON DELETE CASCADE
             ) CHARACTER SET=utf8mb4;";
         await createWhitelistCmd.ExecuteNonQueryAsync();
+
+        await using var createQuestionBankCmd = conn.CreateCommand();
+        createQuestionBankCmd.CommandText = @"
+            CREATE TABLE IF NOT EXISTS `QuestionBankItems` (
+                `Id` int NOT NULL AUTO_INCREMENT,
+                `CreatedById` int NOT NULL,
+                `Subject` varchar(120) CHARACTER SET utf8mb4 NOT NULL,
+                `Topic` varchar(150) CHARACTER SET utf8mb4 NULL,
+                `Difficulty` varchar(20) CHARACTER SET utf8mb4 NOT NULL DEFAULT 'Medium',
+                `Content` longtext CHARACTER SET utf8mb4 NOT NULL,
+                `OptionsJSON` longtext CHARACTER SET utf8mb4 NOT NULL,
+                `CorrectAnswer` varchar(10) CHARACTER SET utf8mb4 NOT NULL,
+                `Points` int NOT NULL DEFAULT 1,
+                `ImageUrl` varchar(500) CHARACTER SET utf8mb4 NULL,
+                `CreatedAt` datetime(6) NOT NULL,
+                CONSTRAINT `PK_QuestionBankItems` PRIMARY KEY (`Id`),
+                KEY `IX_QuestionBankItems_CreatedById` (`CreatedById`),
+                KEY `IX_QuestionBankItems_Subject_Difficulty` (`Subject`, `Difficulty`),
+                CONSTRAINT `FK_QuestionBankItems_Users_CreatedById` FOREIGN KEY (`CreatedById`) REFERENCES `Users` (`Id`) ON DELETE RESTRICT
+            ) CHARACTER SET=utf8mb4;";
+        await createQuestionBankCmd.ExecuteNonQueryAsync();
     }
     finally
     {

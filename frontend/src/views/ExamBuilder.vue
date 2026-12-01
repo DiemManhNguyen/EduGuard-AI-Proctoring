@@ -210,6 +210,14 @@
             Nhập từ Word / Dán Text
           </button>
 
+          <!-- Nút Sinh đề theo Ma trận (Ngân hàng) -->
+          <button @click="openMatrixModal" type="button" class="text-xs font-medium text-[var(--color-ink)] bg-[var(--color-paper-2)] px-3.5 py-2 rounded-lg hover:border-[var(--color-accent)] transition-colors flex items-center gap-1.5 border border-[var(--color-rule-2)] cursor-pointer">
+            <svg class="w-4 h-4 text-[var(--color-accent)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+            </svg>
+            Sinh đề theo Ma trận (Ngân hàng)
+          </button>
+
           <button @click="addEmptyQuestion" type="button" class="dossier-btn-secondary text-xs font-medium px-3.5 py-2 rounded-lg flex items-center gap-1.5 cursor-pointer">
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
             Thêm 1 câu
@@ -381,6 +389,139 @@
       </div>
     </div>
 
+    <!-- MODAL: Sinh đề theo Ma trận từ Ngân hàng câu hỏi -->
+    <div v-if="showMatrixModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="dossier-sheet rounded-xl max-w-xl w-full p-6 max-h-[90vh] flex flex-col">
+        <div class="flex items-center justify-between pb-4 border-b border-[var(--color-rule)] mb-4 shrink-0">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-lg bg-[var(--color-accent-soft)] text-[var(--color-accent)] border border-[var(--color-accent-border)] flex items-center justify-center font-semibold">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+              </svg>
+            </span>
+            <div>
+              <h3 class="text-base font-semibold text-[var(--color-ink)]">Sinh đề theo Ma trận (Ngân hàng)</h3>
+              <p class="text-xs text-[var(--color-muted)]">Chọn môn học, chủ đề và số lượng câu hỏi ngẫu nhiên theo mức độ khó</p>
+            </div>
+          </div>
+          <button @click="showMatrixModal = false" type="button" class="text-[var(--color-muted)] hover:text-[var(--color-ink)] text-2xl font-semibold cursor-pointer">&times;</button>
+        </div>
+
+        <div v-if="isLoadingBank" class="py-10 text-center space-y-2.5">
+          <svg class="w-6 h-6 animate-spin text-[var(--color-accent)] mx-auto" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+          </svg>
+          <p class="text-xs text-[var(--color-muted)]">Đang tải dữ liệu ngân hàng câu hỏi...</p>
+        </div>
+
+        <div v-else class="space-y-4 overflow-y-auto flex-1 pr-1">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-[var(--color-ink-2)] mb-1.5">Môn học / Học phần (tùy chọn)</label>
+              <BaseSelect
+                v-model="matrixForm.subject"
+                :options="matrixSubjectOptions"
+                size="sm"
+                block
+                searchable
+              />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-[var(--color-ink-2)] mb-1.5">Chủ đề / Chương (tùy chọn)</label>
+              <input
+                v-model="matrixForm.topic"
+                type="text"
+                placeholder="VD: Chương 1, OSI... (trống = tất cả)"
+                class="w-full border border-[var(--color-rule-2)] bg-[var(--color-paper)] focus:bg-[var(--color-paper-card)] text-[var(--color-ink)] rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-[var(--color-accent)]"
+              >
+            </div>
+          </div>
+
+          <!-- Available counts banner -->
+          <div class="p-3.5 rounded-lg bg-[var(--color-paper)] border border-[var(--color-rule)] flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-[var(--color-ink-2)]">
+              Kho câu hỏi phù hợp (<span class="num">{{ availableMatrixStats.total }}</span> câu):
+            </span>
+            <div class="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+              <span class="px-2 py-0.5 rounded bg-[var(--color-ok-soft)] text-[var(--color-ok)] border border-[var(--color-ok-border)] num">
+                Dễ: {{ availableMatrixStats.easy }}
+              </span>
+              <span class="px-2 py-0.5 rounded bg-[var(--color-warn-soft)] text-[var(--color-warn)] border border-[var(--color-warn-border)] num">
+                Trung bình: {{ availableMatrixStats.medium }}
+              </span>
+              <span class="px-2 py-0.5 rounded bg-[var(--color-bad-soft)] text-[var(--color-bad)] border border-[var(--color-bad-border)] num">
+                Khó: {{ availableMatrixStats.hard }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Matrix counts -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div class="p-3 rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper)]">
+              <label class="block text-xs font-semibold text-[var(--color-ok)] mb-1.5">Số câu Dễ</label>
+              <input
+                v-model.number="matrixForm.easyCount"
+                type="number"
+                min="0"
+                :max="availableMatrixStats.easy"
+                class="w-full border border-[var(--color-rule-2)] bg-[var(--color-paper-card)] text-[var(--color-ink)] rounded-lg px-3 py-2 text-sm num font-semibold focus:outline-none focus:border-[var(--color-accent)]"
+              >
+              <p class="text-[11px] text-[var(--color-muted)] mt-1 num">Tối đa {{ availableMatrixStats.easy }} câu</p>
+            </div>
+
+            <div class="p-3 rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper)]">
+              <label class="block text-xs font-semibold text-[var(--color-warn)] mb-1.5">Số câu Trung bình</label>
+              <input
+                v-model.number="matrixForm.mediumCount"
+                type="number"
+                min="0"
+                :max="availableMatrixStats.medium"
+                class="w-full border border-[var(--color-rule-2)] bg-[var(--color-paper-card)] text-[var(--color-ink)] rounded-lg px-3 py-2 text-sm num font-semibold focus:outline-none focus:border-[var(--color-accent)]"
+              >
+              <p class="text-[11px] text-[var(--color-muted)] mt-1 num">Tối đa {{ availableMatrixStats.medium }} câu</p>
+            </div>
+
+            <div class="p-3 rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper)]">
+              <label class="block text-xs font-semibold text-[var(--color-bad)] mb-1.5">Số câu Khó</label>
+              <input
+                v-model.number="matrixForm.hardCount"
+                type="number"
+                min="0"
+                :max="availableMatrixStats.hard"
+                class="w-full border border-[var(--color-rule-2)] bg-[var(--color-paper-card)] text-[var(--color-ink)] rounded-lg px-3 py-2 text-sm num font-semibold focus:outline-none focus:border-[var(--color-accent)]"
+              >
+              <p class="text-[11px] text-[var(--color-muted)] mt-1 num">Tối đa {{ availableMatrixStats.hard }} câu</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-[var(--color-rule)] mt-4 flex items-center justify-between gap-2.5 shrink-0">
+          <span class="text-xs text-[var(--color-muted)]">
+            Tổng số câu sẽ thêm: <strong class="text-[var(--color-ink)] num">{{ totalMatrixRequested }}</strong>
+          </span>
+          <div class="flex items-center gap-2.5">
+            <button @click="showMatrixModal = false" type="button" class="dossier-btn-secondary px-4 py-2 font-medium text-xs rounded-lg cursor-pointer">
+              Hủy
+            </button>
+            <button
+              @click="generateFromMatrix"
+              type="button"
+              :disabled="isGeneratingMatrix || isLoadingBank || totalMatrixRequested <= 0"
+              class="dossier-btn-primary px-5 py-2 disabled:opacity-40 font-semibold text-xs rounded-lg cursor-pointer flex items-center gap-1.5"
+            >
+              <svg v-if="isGeneratingMatrix" class="animate-spin h-3.5 w-3.5" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+              </svg>
+              {{ isGeneratingMatrix ? 'Đang sinh đề...' : `Sinh ${totalMatrixRequested} câu vào đề` }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
 </template>
 
 <script setup lang="ts">
@@ -475,6 +616,57 @@ const removeQuestion = (idx: number) => {
   questions.value.splice(idx, 1)
 }
 
+// Chuyển đổi 1 câu hỏi từ API (Exam hoặc QuestionBank) sang QuestionForm
+const parseBackendQuestion = (q: any, includeId = false): QuestionForm => {
+  let opts: string[] = []
+  if (Array.isArray(q.optionsJSON)) {
+    opts = q.optionsJSON
+  } else if (typeof q.optionsJSON === 'string') {
+    try {
+      opts = JSON.parse(q.optionsJSON)
+    } catch {
+      opts = []
+    }
+  }
+
+  const cleanOpt = (optStr?: string) => {
+    if (!optStr) return ''
+    const match = String(optStr).match(/^[A-D]\s*[\.:\)]\s*(.*)$/i)
+    return match ? match[1].trim() : String(optStr).trim()
+  }
+
+  const optA = cleanOpt(opts[0])
+  const optB = cleanOpt(opts[1])
+  const optC = cleanOpt(opts[2])
+  const optD = cleanOpt(opts[3])
+
+  let ans = (q.correctAnswer || 'A').trim().toUpperCase()
+  if (ans.length > 1) {
+    const m = ans.match(/^([A-D])\s*[\.:\)]/i)
+    if (m) ans = m[1].toUpperCase()
+    else {
+      if (ans === optA.toUpperCase() || ans === String(opts[0] || '').trim().toUpperCase()) ans = 'A'
+      else if (ans === optB.toUpperCase() || ans === String(opts[1] || '').trim().toUpperCase()) ans = 'B'
+      else if (ans === optC.toUpperCase() || ans === String(opts[2] || '').trim().toUpperCase()) ans = 'C'
+      else if (ans === optD.toUpperCase() || ans === String(opts[3] || '').trim().toUpperCase()) ans = 'D'
+    }
+  }
+
+  const mapped: QuestionForm = {
+    content: q.content || '',
+    optA,
+    optB,
+    optC,
+    optD,
+    correctAnswer: ans,
+    imageUrl: q.imageUrl || ''
+  }
+  if (includeId && q.id !== undefined) {
+    ;(mapped as any).id = q.id
+  }
+  return mapped
+}
+
 // Nạp dữ liệu ca thi & câu hỏi khi ở chế độ chỉnh sửa
 const loadExistingExam = async () => {
   if (!editId.value) return
@@ -498,52 +690,7 @@ const loadExistingExam = async () => {
     exam.value.courseClassId = data.courseClassId ?? null
 
     if (data.questions && data.questions.length > 0) {
-      questions.value = data.questions.map((q: any) => {
-        let opts: string[] = []
-        if (Array.isArray(q.optionsJSON)) {
-          opts = q.optionsJSON
-        } else if (typeof q.optionsJSON === 'string') {
-          try {
-            opts = JSON.parse(q.optionsJSON)
-          } catch {
-            opts = []
-          }
-        }
-
-        const cleanOpt = (optStr?: string) => {
-          if (!optStr) return ''
-          const match = String(optStr).match(/^[A-D]\s*[\.:\)]\s*(.*)$/i)
-          return match ? match[1].trim() : String(optStr).trim()
-        }
-
-        const optA = cleanOpt(opts[0])
-        const optB = cleanOpt(opts[1])
-        const optC = cleanOpt(opts[2])
-        const optD = cleanOpt(opts[3])
-
-        let ans = (q.correctAnswer || 'A').trim().toUpperCase()
-        if (ans.length > 1) {
-          const m = ans.match(/^([A-D])\s*[\.:\)]/i)
-          if (m) ans = m[1].toUpperCase()
-          else {
-            if (ans === optA || ans === opts[0]) ans = 'A'
-            else if (ans === optB || ans === opts[1]) ans = 'B'
-            else if (ans === optC || ans === opts[2]) ans = 'C'
-            else if (ans === optD || ans === opts[3]) ans = 'D'
-          }
-        }
-
-        return {
-          id: q.id,
-          content: q.content || '',
-          optA,
-          optB,
-          optC,
-          optD,
-          correctAnswer: ans,
-          imageUrl: q.imageUrl || ''
-        }
-      })
+      questions.value = data.questions.map((q: any) => parseBackendQuestion(q, true))
     }
     toast.info(`Đã nạp thành công đề thi "${data.title}"`)
   } catch (err: any) {
@@ -703,6 +850,109 @@ const applyParsedQuestions = () => {
   showWordModal.value = false
   wordRawText.value = ''
   parsedQuestionsPreview.value = []
+}
+
+// 3. Sinh đề theo Ma trận từ Ngân hàng câu hỏi
+const showMatrixModal = ref(false)
+const isLoadingBank = ref(false)
+const isGeneratingMatrix = ref(false)
+const bankSubjects = ref<string[]>([])
+const bankItems = ref<any[]>([])
+const matrixForm = ref({
+  subject: '',
+  topic: '',
+  easyCount: 0,
+  mediumCount: 0,
+  hardCount: 0
+})
+
+const matrixSubjectOptions = computed(() => [
+  { value: '', label: 'Tất cả môn học' },
+  ...bankSubjects.value.map(s => ({ value: s, label: s }))
+])
+
+const availableMatrixStats = computed(() => {
+  const subjFilter = matrixForm.value.subject.trim().toLowerCase()
+  const topicFilter = matrixForm.value.topic.trim().toLowerCase()
+  let easy = 0
+  let medium = 0
+  let hard = 0
+
+  for (const item of bankItems.value) {
+    if (subjFilter && String(item.subject || '').trim().toLowerCase() !== subjFilter) continue
+    if (topicFilter && !String(item.topic || '').toLowerCase().includes(topicFilter)) continue
+
+    const diff = String(item.difficulty || '').trim().toLowerCase()
+    if (diff === 'easy') easy++
+    else if (diff === 'medium') medium++
+    else if (diff === 'hard') hard++
+  }
+
+  return { easy, medium, hard, total: easy + medium + hard }
+})
+
+const totalMatrixRequested = computed(() => {
+  const e = Math.max(0, Number(matrixForm.value.easyCount) || 0)
+  const m = Math.max(0, Number(matrixForm.value.mediumCount) || 0)
+  const h = Math.max(0, Number(matrixForm.value.hardCount) || 0)
+  return e + m + h
+})
+
+const openMatrixModal = async () => {
+  showMatrixModal.value = true
+  isLoadingBank.value = true
+  try {
+    const res = await api.get('/QuestionBank')
+    const data = res.data || {}
+    bankItems.value = Array.isArray(data.items) ? data.items : []
+    bankSubjects.value = Array.isArray(data.subjects) ? data.subjects : []
+  } catch (err: any) {
+    const msg = err.response?.data?.message || (typeof err.response?.data === 'string' ? err.response.data : err.message)
+    toast.error('Không thể tải ngân hàng câu hỏi: ' + msg)
+  } finally {
+    isLoadingBank.value = false
+  }
+}
+
+const generateFromMatrix = async () => {
+  const easyCount = Math.max(0, Math.floor(Number(matrixForm.value.easyCount) || 0))
+  const mediumCount = Math.max(0, Math.floor(Number(matrixForm.value.mediumCount) || 0))
+  const hardCount = Math.max(0, Math.floor(Number(matrixForm.value.hardCount) || 0))
+
+  if (easyCount + mediumCount + hardCount <= 0) {
+    return toast.warning('Vui lòng nhập ít nhất 1 câu hỏi cần sinh!')
+  }
+
+  isGeneratingMatrix.value = true
+  try {
+    const res = await api.post('/QuestionBank/generate-matrix', {
+      subject: matrixForm.value.subject.trim() || null,
+      topic: matrixForm.value.topic.trim() || null,
+      easyCount,
+      mediumCount,
+      hardCount
+    })
+    const returnedQuestions = Array.isArray(res.data?.questions) ? res.data.questions : []
+    if (returnedQuestions.length === 0) {
+      toast.warning('Không có câu hỏi nào được sinh từ ma trận.')
+      return
+    }
+
+    const mapped = returnedQuestions.map((q: any) => parseBackendQuestion(q, false))
+    if (questions.value.length === 1 && !questions.value[0].content) {
+      questions.value = mapped
+    } else {
+      questions.value.push(...mapped)
+    }
+
+    toast.success(`Đã sinh và chèn thành công ${mapped.length} câu hỏi theo ma trận!`)
+    showMatrixModal.value = false
+  } catch (err: any) {
+    const msg = err.response?.data?.message || (typeof err.response?.data === 'string' ? err.response.data : err.message)
+    toast.error('Lỗi sinh đề theo ma trận: ' + msg)
+  } finally {
+    isGeneratingMatrix.value = false
+  }
 }
 
 // Lưu & Xuất bản đề thi

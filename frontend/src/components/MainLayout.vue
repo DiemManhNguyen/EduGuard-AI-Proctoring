@@ -185,6 +185,24 @@
             <span class="sidebar-label ml-3 truncate">Lớp học phần</span>
           </router-link>
 
+          <!-- 3.6 Ngân hàng câu hỏi -->
+          <router-link 
+            to="/teacher/question-bank" 
+            class="flex items-center h-10 w-full pl-[14px] pr-3 rounded-xl transition-colors duration-150 font-medium text-sm"
+            :class="route.path === '/teacher/question-bank' 
+              ? 'bg-[var(--color-graphite-2)] text-white font-semibold border border-[var(--color-graphite-border)]' 
+              : 'text-[var(--color-graphite-muted)] hover:bg-[var(--color-graphite-2)] hover:text-white active:bg-[var(--color-graphite-border)] border border-transparent'"
+            title="Ngân hàng câu hỏi"
+          >
+            <!-- Database / Library Icon -->
+            <svg aria-hidden="true" class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <ellipse cx="12" cy="5" rx="9" ry="3"/>
+              <path d="M3 5v14a9 3 0 0 0 18 0V5"/>
+              <path d="M3 12a9 3 0 0 0 18 0"/>
+            </svg>
+            <span class="sidebar-label ml-3 truncate">Ngân hàng câu hỏi</span>
+          </router-link>
+
           <!-- 4. Tạo đề thi mới -->
           <router-link 
             to="/teacher/create-exam" 

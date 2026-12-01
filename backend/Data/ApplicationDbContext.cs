@@ -17,6 +17,7 @@ namespace ProctoringApp.API.Data
         public DbSet<ExamWhitelist> ExamWhitelists { get; set; }
         public DbSet<CourseClass> CourseClasses { get; set; }
         public DbSet<CourseClassMember> CourseClassMembers { get; set; }
+        public DbSet<QuestionBankItem> QuestionBankItems { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -93,6 +94,12 @@ namespace ProctoringApp.API.Data
                 .WithMany(cc => cc.Exams)
                 .HasForeignKey(e => e.CourseClassId)
                 .OnDelete(DeleteBehavior.SetNull);
+
+            modelBuilder.Entity<QuestionBankItem>()
+                .HasOne(q => q.CreatedBy)
+                .WithMany()
+                .HasForeignKey(q => q.CreatedById)
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }
