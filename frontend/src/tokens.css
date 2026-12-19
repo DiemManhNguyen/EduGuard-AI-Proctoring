@@ -119,11 +119,11 @@
   --cast-stock-lift: 0 4px 10px -2px oklch(24% 0.04 256 / 0.16);
   --press-groove: inset 0 1px 2px oklch(24% 0.04 256 / 0.08);
 
-  /* 8. Typography & Sharp Document Geometry */
-  --font-display: 'Noto Serif', 'Times New Roman', serif;
+  /* 8. Typography & Sharp Document Geometry (Unified Be Vietnam Pro) */
+  --font-display: 'Be Vietnam Pro', ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-body: 'Be Vietnam Pro', ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-outlier: 'JetBrains Mono', ui-monospace, 'SF Mono', monospace;
-  --font-mono: var(--font-outlier);
+  --font-outlier: 'Be Vietnam Pro', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-body);
 
   --radius-card: 4px;
   --radius-stock: 4px;

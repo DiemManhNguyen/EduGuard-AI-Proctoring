@@ -13,8 +13,8 @@
         class="absolute inset-0 bg-gradient-to-t from-[#06152B]/85 via-[#071A33]/45 to-[#071A33]/60 pointer-events-none"
       ></div>
 
-      <router-link to="/" class="relative z-10 flex items-center gap-3 font-editorial font-bold text-xl tracking-tight text-[var(--color-board-type)] cursor-pointer w-fit">
-        <div class="w-9 h-9 rounded-sm border-2 border-[var(--color-board-type)] flex items-center justify-center text-[var(--color-board-type)]">
+      <router-link to="/" class="relative z-10 flex items-center gap-3 font-semibold text-xl tracking-tight text-[var(--color-board-type)] cursor-pointer w-fit">
+        <div class="w-9 h-9 rounded-lg bg-[var(--color-accent)] flex items-center justify-center text-[var(--color-accent-ink)]">
           <svg aria-hidden="true" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>
             <path d="m9 12 2 2 4-4"/>
@@ -24,8 +24,12 @@
       </router-link>
 
       <div class="relative z-10 max-w-md space-y-5">
-        <h2 class="font-editorial text-3xl xl:text-4xl font-bold leading-tight text-[var(--color-board-type)] drop-shadow-sm">
-          Tạo tài khoản khảo thí trực tuyến chuẩn đại học.
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[var(--color-graphite-2)]/85 backdrop-blur-sm border border-[var(--color-graphite-border)] text-xs font-medium text-[var(--color-graphite-muted)]">
+          <span class="w-1.5 h-1.5 rounded-full bg-[var(--color-ok)]"></span>
+          <span>Giám sát khảo thí AI</span>
+        </div>
+        <h2 class="text-3xl xl:text-4xl font-semibold leading-tight tracking-tight text-[var(--color-board-type)] drop-shadow-sm">
+          Tạo tài khoản khảo thí trực tuyến chuẩn đại học
         </h2>
         <p class="text-slate-200/95 text-base leading-relaxed drop-shadow-sm">
           Sinh viên đăng ký miễn phí để vào phòng thi bằng mã PIN 6 chữ số. Tài khoản Giảng viên yêu cầu mã mời từ Phòng Khảo thí để bảo vệ an toàn đề thi.
@@ -47,9 +51,9 @@
           <span>Trở về trang chủ</span>
         </router-link>
 
-        <div class="dossier-sheet rounded-sm p-6 sm:p-7">
+        <div class="dossier-sheet rounded-xl p-6 sm:p-7">
           <div class="mb-6">
-            <h1 class="font-editorial text-2xl font-bold text-[var(--color-ink)]">Đăng ký tài khoản</h1>
+            <h1 class="text-2xl font-semibold tracking-tight text-[var(--color-ink)]">Đăng ký tài khoản</h1>
             <p class="text-[var(--color-muted)] text-sm mt-1">Điền thông tin để tham gia hệ thống EduGuard</p>
           </div>
 
