@@ -36,17 +36,31 @@
       </div>
     </div>
 
-    <!-- Right: Warm Paper + Cotton Card Login Form -->
-    <div class="w-full lg:w-1/2 flex flex-col justify-center bg-[var(--color-paper)] px-6 py-12">
-      <div class="w-full max-w-sm mx-auto">
-        <router-link to="/" class="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--color-muted)] hover:text-[var(--color-ink)] transition-colors duration-150 mb-8 group">
+    <!-- Right: Warm Paper + Elevated Cotton Card Login Form -->
+    <div class="w-full lg:w-1/2 flex flex-col justify-center bg-[var(--color-paper)] px-6 py-10 sm:py-12">
+      <div class="w-full max-w-[420px] mx-auto">
+        <!-- Mobile Brand Header (shown only when left campus panel is hidden) -->
+        <div class="flex lg:hidden items-center justify-between mb-8">
+          <router-link to="/" class="flex items-center gap-2.5 font-semibold text-lg tracking-tight text-[var(--color-ink)]">
+            <BrandMark :size="32" class="shrink-0" />
+            <span>EduGuard</span>
+          </router-link>
+          <router-link to="/" class="inline-flex items-center gap-1 text-xs font-medium text-[var(--color-muted)] hover:text-[var(--color-ink)] transition-colors duration-150">
+            <svg aria-hidden="true" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+            </svg>
+            <span>Trang chủ</span>
+          </router-link>
+        </div>
+
+        <router-link to="/" class="hidden lg:inline-flex items-center gap-1.5 text-sm font-medium text-[var(--color-muted)] hover:text-[var(--color-ink)] transition-colors duration-150 mb-7 group">
           <svg aria-hidden="true" class="w-4 h-4 group-hover:-translate-x-0.5 transition-transform motion-reduce:transition-none duration-150" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
           </svg>
           <span>Trở về trang chủ</span>
         </router-link>
 
-        <div class="dossier-sheet rounded-xl p-6 sm:p-7">
+        <div class="dossier-sheet rounded-2xl p-6 sm:p-8 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_14px_34px_-10px_rgba(15,23,42,0.08)]">
           <div class="mb-6">
             <h1 class="text-2xl font-semibold tracking-tight text-[var(--color-ink)]">Đăng nhập</h1>
             <p class="text-[var(--color-muted)] text-sm mt-1">Truy cập vào bảng điều khiển khảo thí của bạn</p>
@@ -60,7 +74,7 @@
                 v-model="username"
                 type="text"
                 required
-                class="w-full border border-[var(--color-rule-2)] px-3.5 py-2.5 rounded-lg text-sm bg-[var(--color-paper)] hover:bg-[var(--color-paper-card)] focus:bg-[var(--color-paper-card)] text-[var(--color-ink)] placeholder:text-[var(--color-muted)] focus:outline-none focus:border-[var(--color-focus)] transition-colors duration-150"
+                class="w-full border border-[var(--color-rule-2)] px-3.5 py-2.5 rounded-xl text-sm bg-[var(--color-paper)] hover:bg-[var(--color-paper-card)] focus:bg-[var(--color-paper-card)] text-[var(--color-ink)] placeholder:text-[var(--color-muted)] focus:outline-none focus:border-[var(--color-focus)] focus:ring-2 focus:ring-[var(--color-accent)]/12 transition-all duration-150"
                 placeholder="Nhập tên đăng nhập…"
               >
             </div>
@@ -73,7 +87,7 @@
                   v-model="password"
                   :type="showPassword ? 'text' : 'password'"
                   required
-                  class="w-full border border-[var(--color-rule-2)] px-3.5 py-2.5 pr-10 rounded-lg text-sm bg-[var(--color-paper)] hover:bg-[var(--color-paper-card)] focus:bg-[var(--color-paper-card)] text-[var(--color-ink)] placeholder:text-[var(--color-muted)] focus:outline-none focus:border-[var(--color-focus)] transition-colors duration-150"
+                  class="w-full border border-[var(--color-rule-2)] px-3.5 py-2.5 pr-10 rounded-xl text-sm bg-[var(--color-paper)] hover:bg-[var(--color-paper-card)] focus:bg-[var(--color-paper-card)] text-[var(--color-ink)] placeholder:text-[var(--color-muted)] focus:outline-none focus:border-[var(--color-focus)] focus:ring-2 focus:ring-[var(--color-accent)]/12 transition-all duration-150"
                   placeholder="••••••••"
                 >
                 <button
@@ -96,7 +110,7 @@
             <button
               type="submit"
               :disabled="isSubmitting"
-              class="dossier-btn-primary w-full font-medium text-sm py-2.5 rounded-lg mt-2 flex items-center justify-center gap-2 cursor-pointer active:translate-y-px disabled:opacity-60 disabled:cursor-not-allowed"
+              class="dossier-btn-primary w-full font-medium text-sm py-2.5 rounded-xl mt-2 flex items-center justify-center gap-2 cursor-pointer active:translate-y-px disabled:opacity-60 disabled:cursor-not-allowed"
             >
               <svg v-if="isSubmitting" aria-hidden="true" class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
@@ -110,7 +124,7 @@
 
             <div
               v-if="isSubmitting && isSlowServer"
-              class="p-3 rounded-lg bg-[var(--color-accent-soft)] border border-[var(--color-accent-border)] text-xs text-[var(--color-ink)] leading-relaxed"
+              class="p-3 rounded-xl bg-[var(--color-accent-soft)] border border-[var(--color-accent-border)] text-xs text-[var(--color-ink)] leading-relaxed"
             >
               Máy chủ Cloud đang khởi động lại sau thời gian nghỉ (thường mất 20–50 giây ở lượt truy cập đầu tiên). Vui lòng giữ nguyên trang và chờ trong giây lát…
             </div>
@@ -121,6 +135,14 @@
             <router-link to="/register" class="text-[var(--color-accent)] font-medium hover:underline">Đăng ký ngay</router-link>
           </p>
         </div>
+
+        <p class="mt-6 flex items-center justify-center gap-1.5 text-xs text-[var(--color-muted)]">
+          <svg aria-hidden="true" class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </svg>
+          <span>Xác thực phân quyền hai lớp JWT · Dữ liệu thi được bảo mật</span>
+        </p>
       </div>
     </div>
   </div>
