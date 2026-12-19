@@ -1,58 +1,54 @@
 <template>
-  <div
-    class="min-h-screen bg-[var(--color-paper)] font-sans text-[var(--color-ink)] flex flex-col overflow-x-clip"
-    :class="{ 'is-tab-hidden': isTabHidden }"
-  >
+  <div class="min-h-screen bg-[#FAF9F6] font-sans text-slate-900 flex flex-col overflow-x-clip">
 
-    <!-- 1. Sticky Navy Masthead + Scroll Progress Bar -->
+    <!-- 1. Quiet Translucent Navigation + Hairline Scroll Progress -->
     <header
-      class="sticky top-0 z-40 bg-[var(--color-board)]/95 backdrop-blur-md text-[var(--color-board-type)] border-b border-[var(--color-graphite-border)] transition-shadow duration-200"
-      :class="isScrolled ? 'shadow-lg shadow-[#041022]/25' : ''"
+      class="sticky top-0 z-40 bg-[#0B172A]/92 backdrop-blur-md text-white border-b border-white/10 transition-shadow duration-200"
+      :class="isScrolled ? 'shadow-md shadow-black/20' : ''"
     >
-      <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
 
-        <!-- Brand Seal -->
+        <!-- Flat Brand Wordmark -->
         <button
           @click="switchMainTab('hub')"
           type="button"
-          class="flex items-center gap-2.5 shrink-0 cursor-pointer text-left focus-visible:outline-white active:scale-[0.97] transition-transform duration-150"
+          class="flex items-center gap-2.5 shrink-0 cursor-pointer text-left focus-visible:outline-white active:scale-[0.98] transition-transform duration-150"
         >
-          <div class="w-8 h-8 rounded-lg bg-[var(--color-accent)] flex items-center justify-center text-[var(--color-accent-ink)]">
-            <svg class="w-4 h-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <div class="w-8 h-8 rounded-lg bg-[#1E40AF] flex items-center justify-center text-white">
+            <svg class="w-4 h-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>
               <path d="m9 12 2 2 4-4"/>
             </svg>
           </div>
-          <span class="font-bold text-lg tracking-tight text-[var(--color-board-type)] whitespace-nowrap">EduGuard</span>
+          <span class="font-semibold text-[17px] tracking-tight text-white whitespace-nowrap">EduGuard</span>
         </button>
 
-        <!-- 2 Focused Navigation Tabs -->
-        <nav class="hidden md:flex items-center h-full gap-2" aria-label="Điều hướng chính">
+        <!-- Quiet Navigation Links -->
+        <nav class="hidden md:flex items-center h-full gap-6" aria-label="Điều hướng chính">
           <button
             @click="switchMainTab('hub')"
             type="button"
-            class="h-full px-3 text-xs font-medium transition-colors duration-150 cursor-pointer whitespace-nowrap border-b-2"
-            :class="activeTab === 'hub' ? 'border-[var(--color-board-type)] text-[var(--color-board-type)] font-semibold' : 'border-transparent text-[var(--color-graphite-muted)] hover:text-[var(--color-board-type)]'"
+            class="h-full text-sm font-medium transition-colors duration-150 cursor-pointer whitespace-nowrap border-b-2"
+            :class="activeTab === 'hub' ? 'border-white text-white' : 'border-transparent text-slate-300 hover:text-white'"
           >
             Tổng quan
           </button>
-
           <button
             @click="switchMainTab('guide')"
             type="button"
-            class="h-full px-3 text-xs font-medium transition-colors duration-150 cursor-pointer whitespace-nowrap border-b-2"
-            :class="activeTab === 'guide' ? 'border-[var(--color-board-type)] text-[var(--color-board-type)] font-semibold' : 'border-transparent text-[var(--color-graphite-muted)] hover:text-[var(--color-board-type)]'"
+            class="h-full text-sm font-medium transition-colors duration-150 cursor-pointer whitespace-nowrap border-b-2"
+            :class="activeTab === 'guide' ? 'border-white text-white' : 'border-transparent text-slate-300 hover:text-white'"
           >
             Quy chế và CTT
           </button>
         </nav>
 
-        <!-- Auth Actions -->
-        <div class="flex items-center gap-2 shrink-0">
+        <!-- Quiet Auth Actions -->
+        <div class="flex items-center gap-3 shrink-0">
           <template v-if="auth.token">
             <router-link
               :to="dashboardRoute"
-              class="inline-flex items-center justify-center px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-[var(--color-paper-card)] text-[var(--color-board)] hover:bg-[var(--color-paper-2)] active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer whitespace-nowrap"
+              class="inline-flex items-center justify-center px-4 py-2 text-sm font-medium rounded-lg bg-white text-[#0B172A] hover:bg-slate-100 active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer whitespace-nowrap"
             >
               {{ auth.role === 'Teacher' || auth.role === 'Admin' ? 'Bảng điều khiển' : 'Phòng thi của tôi' }}
             </router-link>
@@ -61,14 +57,14 @@
           <template v-else>
             <router-link
               to="/login"
-              class="hidden sm:inline-flex text-xs sm:text-sm font-medium text-[var(--color-graphite-muted)] hover:text-[var(--color-board-type)] px-3 py-2 rounded-lg transition-colors duration-150 cursor-pointer whitespace-nowrap"
+              class="hidden sm:inline-flex text-sm font-medium text-slate-300 hover:text-white px-2.5 py-2 transition-colors duration-150 cursor-pointer whitespace-nowrap"
             >
               Đăng nhập
             </router-link>
 
             <router-link
               to="/register"
-              class="inline-flex items-center justify-center px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-[var(--color-paper-card)] text-[var(--color-board)] hover:bg-[var(--color-paper-2)] active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer whitespace-nowrap"
+              class="inline-flex items-center justify-center px-4 py-2 text-sm font-medium rounded-lg bg-white text-[#0B172A] hover:bg-slate-100 active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer whitespace-nowrap"
             >
               Tạo tài khoản
             </router-link>
@@ -78,32 +74,32 @@
             @click="isMobileMenuOpen = !isMobileMenuOpen"
             type="button"
             aria-label="Mở menu điều hướng"
-            class="md:hidden p-2 rounded-lg bg-[var(--color-graphite-2)] text-[var(--color-board-type)] border border-[var(--color-graphite-border)] transition-colors duration-150 cursor-pointer"
+            class="md:hidden p-2 rounded-lg text-slate-200 hover:bg-white/10 transition-colors duration-150 cursor-pointer"
           >
-            <svg v-if="!isMobileMenuOpen" class="w-5 h-5" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+            <svg v-if="!isMobileMenuOpen" class="w-5 h-5" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
             </svg>
-            <svg v-else class="w-5 h-5" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            <svg v-else class="w-5 h-5" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
           </button>
         </div>
       </div>
 
-      <!-- Scroll-linked Progress Bar (updated via rAF transform, zero Vue re-render) -->
-      <div class="h-[2px] w-full bg-white/10 overflow-hidden" aria-hidden="true">
+      <!-- Single-accent hairline scroll progress bar -->
+      <div class="h-[2px] w-full bg-white/5 overflow-hidden" aria-hidden="true">
         <div
           ref="scrollProgressRef"
-          class="h-full w-full origin-left bg-gradient-to-r from-sky-400 via-blue-500 to-emerald-400 will-change-transform"
+          class="h-full w-full origin-left bg-[#3B82F6] will-change-transform"
           style="transform: scaleX(0);"
         ></div>
       </div>
 
       <!-- Mobile Menu -->
-      <div v-if="isMobileMenuOpen" class="md:hidden bg-[var(--color-board)] border-t border-[var(--color-graphite-border)] px-4 py-3 space-y-1">
-        <button @click="switchMainTab('hub'); isMobileMenuOpen = false" type="button" class="w-full text-left px-3 py-2 text-sm font-medium text-[var(--color-board-type)] hover:bg-[var(--color-graphite-2)] rounded-md transition-colors duration-150 cursor-pointer">Tổng quan</button>
-        <button @click="switchMainTab('guide'); isMobileMenuOpen = false" type="button" class="w-full text-left px-3 py-2 text-sm font-medium text-[var(--color-board-type)] hover:bg-[var(--color-graphite-2)] rounded-md transition-colors duration-150 cursor-pointer">Quy chế và CTT</button>
-        <router-link v-if="!auth.token" to="/login" @click="isMobileMenuOpen = false" class="block px-3 py-2 text-sm font-medium text-[var(--color-graphite-muted)] hover:text-[var(--color-board-type)] border-t border-[var(--color-graphite-border)] mt-2 pt-3">Đăng nhập</router-link>
+      <div v-if="isMobileMenuOpen" class="md:hidden bg-[#0B172A] border-t border-white/10 px-4 py-3 space-y-1">
+        <button @click="switchMainTab('hub'); isMobileMenuOpen = false" type="button" class="w-full text-left px-3 py-2 text-sm font-medium text-white hover:bg-white/10 rounded-lg cursor-pointer">Tổng quan</button>
+        <button @click="switchMainTab('guide'); isMobileMenuOpen = false" type="button" class="w-full text-left px-3 py-2 text-sm font-medium text-white hover:bg-white/10 rounded-lg cursor-pointer">Quy chế và CTT</button>
+        <router-link v-if="!auth.token" to="/login" @click="isMobileMenuOpen = false" class="block px-3 py-2 text-sm font-medium text-slate-300 hover:text-white border-t border-white/10 mt-2 pt-3">Đăng nhập</router-link>
       </div>
     </header>
 
@@ -115,60 +111,45 @@
       <!-- ======================================================== -->
       <div v-if="activeTab === 'hub'">
 
-        <!-- SECTION 1: FULL-BLEED NAVY HERO WITH PARALLAX CAMPUS BACKDROP & LIVE AI STATION -->
-        <section
-          ref="heroSectionRef"
-          v-reveal="{ immediate: true }"
-          class="relative overflow-hidden bg-[var(--color-board)] text-[var(--color-board-type)] border-b border-[var(--color-graphite-border)]"
-        >
-          <!-- Subtle Parallax University Campus Backdrop -->
-          <img
-            ref="heroBgRef"
-            :src="campusBg"
-            alt=""
-            aria-hidden="true"
-            class="absolute inset-0 w-full h-[115%] -top-[7%] object-cover object-center opacity-25 select-none pointer-events-none will-change-transform"
-          />
-          <div
-            aria-hidden="true"
-            class="absolute inset-0 bg-gradient-to-br from-[#071A33]/94 via-[#071A33]/82 to-[#041022]/94 pointer-events-none"
-          ></div>
-          <div
-            aria-hidden="true"
-            class="hero-dot-grid absolute inset-0 pointer-events-none opacity-40"
-          ></div>
+        <!-- SECTION 1: EDITORIAL FULL-BLEED PHOTO SCENE HERO + REAL PRODUCT WINDOW -->
+        <section class="relative bg-[#0B172A]">
 
-          <div class="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          <!-- Full-Bleed University Library Editorial Photograph -->
+          <div class="relative overflow-hidden">
+            <img
+              :src="heroExamHall"
+              alt="Sinh viên đại học làm bài thi trực tuyến tập trung trên laptop tại thư viện đại học hiện đại"
+              fetchpriority="high"
+              class="absolute inset-0 w-full h-full object-cover object-[72%_center] select-none pointer-events-none"
+            />
+            <!-- Calm left scrim for crisp headline legibility while keeping the sunlit student & library bright on the right -->
+            <div
+              aria-hidden="true"
+              class="absolute inset-0 bg-gradient-to-r from-[#0B172A] via-[#0B172A]/76 via-44% to-transparent pointer-events-none"
+            ></div>
+            <div
+              aria-hidden="true"
+              class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#0B172A] via-[#0B172A]/50 to-transparent pointer-events-none"
+            ></div>
 
-              <!-- Left: Headline (instant first-paint), Staggered Subcopy, CTAs & Capability Metrics -->
-              <div class="lg:col-span-5 space-y-6">
-                <div class="space-y-4">
-                  <div class="hero-stagger-1 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-sm border border-white/15 text-xs font-medium text-sky-200">
-                    <span class="relative flex h-2 w-2">
-                      <span class="status-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                      <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
-                    </span>
-                    <span>Giám sát khảo thí AI đa kênh trên trình duyệt</span>
-                  </div>
+            <div class="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-28 sm:pt-20 sm:pb-36 lg:pt-24 lg:pb-44">
+              <div class="max-w-[560px] space-y-6">
+                <h1 class="landing-display text-3xl sm:text-5xl font-semibold text-white leading-[1.12] tracking-[-0.025em]">
+                  Thi trực tuyến chuẩn khảo thí đại học
+                </h1>
 
-                  <h1 class="landing-display text-3xl sm:text-4xl lg:text-[42px] font-bold text-[var(--color-board-type)] leading-[1.12] tracking-tight">
-                    Thi trực tuyến chuẩn khảo thí đại học.
-                  </h1>
+                <p class="hero-in-1 text-base sm:text-[17px] text-slate-200/90 leading-relaxed max-w-[48ch]">
+                  Tổ chức phòng thi theo lớp học phần, sinh đề từ ngân hàng câu hỏi theo ma trận, giám sát đa kênh ngay trên trình duyệt và phân tích chất lượng đề thi chuẩn Kelley 27%.
+                </p>
 
-                  <p class="hero-stagger-2 text-sm sm:text-base text-slate-200/90 leading-relaxed max-w-[46ch]">
-                    Tổ chức phòng thi theo lớp học phần, sinh đề từ ngân hàng câu hỏi theo ma trận, giám sát AI 3 lớp trực tiếp trên trình duyệt và phân tích đề thi chuẩn CTT.
-                  </p>
-                </div>
-
-                <div class="hero-stagger-3 flex flex-wrap items-center gap-3">
+                <div class="hero-in-2 flex flex-wrap items-center gap-3 pt-1">
                   <router-link
                     :to="auth.token ? dashboardRoute : '/register'"
                     data-primary-action
-                    class="group inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold bg-[var(--color-paper-card)] text-[var(--color-board)] hover:bg-[var(--color-paper-2)] active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer whitespace-nowrap shadow-sm"
+                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-medium bg-white text-[#0B172A] hover:bg-slate-100 active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer whitespace-nowrap"
                   >
                     <span>{{ auth.token ? 'Vào bảng điều khiển' : 'Tạo tài khoản miễn phí' }}</span>
-                    <svg class="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transform-none" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <svg class="w-4 h-4" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
                     </svg>
                   </router-link>
@@ -176,230 +157,441 @@
                   <button
                     @click="switchMainTab('guide')"
                     type="button"
-                    class="px-5 py-2.5 rounded-lg text-sm font-medium bg-white/10 text-[var(--color-board-type)] border border-white/20 hover:bg-white/15 active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer whitespace-nowrap"
+                    class="px-5 py-2.5 rounded-lg text-sm font-medium bg-white/10 text-white border border-white/20 hover:bg-white/15 active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer whitespace-nowrap"
                   >
-                    Xem quy chế &amp; CTT
+                    Xem quy chế và CTT
                   </button>
                 </div>
 
-                <!-- Concise Capability Metrics -->
-                <div class="hero-stagger-4 border-t border-white/15 pt-5 grid grid-cols-3 gap-4">
+                <!-- Quiet 3-column metrics strip -->
+                <div class="hero-in-3 pt-6 border-t border-white/15 grid grid-cols-3 gap-6 max-w-[440px]">
                   <div>
-                    <span class="num text-lg sm:text-xl font-bold text-[var(--color-board-type)] block">3 vai trò</span>
-                    <span class="text-xs text-slate-300/80 mt-0.5 block">Admin · GV · SV</span>
+                    <span class="num text-lg font-semibold text-white block">3 vai trò</span>
+                    <span class="text-xs text-slate-300 mt-0.5 block">Quản trị · GV · SV</span>
                   </div>
                   <div>
-                    <span class="num text-lg sm:text-xl font-bold text-[var(--color-board-type)] block">3 lớp AI</span>
-                    <span class="text-xs text-slate-300/80 mt-0.5 block">Mặt · Màn hình · Mic</span>
+                    <span class="num text-lg font-semibold text-white block">3 kênh</span>
+                    <span class="text-xs text-slate-300 mt-0.5 block">Khuôn mặt · Tab · Mic</span>
                   </div>
                   <div>
-                    <span class="num text-lg sm:text-xl font-bold text-[var(--color-board-type)] block">0 cài đặt</span>
-                    <span class="text-xs text-slate-300/80 mt-0.5 block">Chạy WebGL trực tiếp</span>
+                    <span class="num text-lg font-semibold text-white block">0 cài đặt</span>
+                    <span class="text-xs text-slate-300 mt-0.5 block">Chạy trình duyệt</span>
                   </div>
                 </div>
               </div>
+            </div>
+          </div>
 
-              <!-- Right: Live Animated Interactive AI Proctoring Station -->
-              <div class="lg:col-span-7 hero-stagger-card">
-                <div
-                  data-thesis
-                  @mouseenter="isDemoPaused = true"
-                  @mouseleave="isDemoPaused = false"
-                  class="bg-[var(--color-paper-card)] text-[var(--color-ink)] border border-white/20 rounded-xl overflow-hidden shadow-2xl shadow-[#030B17]/50"
-                >
-
-                  <!-- Station Header & 3-Scenario Interactive Tabs -->
-                  <div class="px-4 sm:px-5 py-3 bg-[var(--color-paper-2)] border-b border-[var(--color-rule-2)] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                    <div class="flex items-center gap-2">
-                      <span class="w-2 h-2 rounded-full bg-emerald-500 animate-dot"></span>
-                      <span class="font-semibold text-xs sm:text-sm text-[var(--color-ink)]">
-                        Hồ sơ giám sát #08 · Kiến trúc máy tính
-                      </span>
+          <!-- Real Interactive EduGuard Product Window Rising from the Scene -->
+          <div class="relative z-20 bg-gradient-to-b from-[#0B172A] via-[#0B172A] via-42% to-[#FAF9F6] to-42% pb-16">
+            <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 -mt-20 sm:-mt-28">
+              <div
+                v-reveal="{ immediate: true }"
+                data-thesis
+                class="reveal-item bg-white rounded-2xl border border-slate-200/90 shadow-2xl shadow-slate-900/15 overflow-hidden"
+              >
+                <!-- Authentic Product Header Bar -->
+                <div class="px-4 sm:px-6 py-3 bg-[#F8FAFC] border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-6 h-6 rounded-md bg-[#0B172A] flex items-center justify-center text-white shrink-0" aria-hidden="true">
+                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>
+                        <path d="m9 12 2 2 4-4"/>
+                      </svg>
                     </div>
-
-                    <div class="inline-flex border border-[var(--color-rule-2)] rounded-lg overflow-hidden bg-[var(--color-paper-card)] self-start sm:self-auto" role="tablist" aria-label="Chọn kịch bản giám sát AI">
-                      <button
-                        v-for="(tab, tIdx) in demoTabs"
-                        :key="tab.key"
-                        @click="selectDemoScenario(tab.key)"
-                        type="button"
-                        role="tab"
-                        :aria-selected="demoScenario === tab.key"
-                        class="relative px-2.5 sm:px-3 py-1.5 text-xs font-medium transition-colors duration-150 cursor-pointer whitespace-nowrap"
-                        :class="[
-                          tIdx < demoTabs.length - 1 ? 'border-r border-[var(--color-rule-2)]' : '',
-                          demoScenario === tab.key ? tab.activeClass : 'bg-[var(--color-paper-card)] text-[var(--color-ink)] hover:bg-[var(--color-paper-2)]'
-                        ]"
-                      >
-                        {{ tab.label }}
-                        <!-- Auto-cycle progress underline -->
-                        <span
-                          v-if="demoScenario === tab.key && !isDemoPaused && !isTabHidden"
-                          :key="demoCycleKey"
-                          class="demo-progress-bar absolute bottom-0 left-0 right-0 h-[2px] bg-white/80 origin-left"
-                        ></span>
-                      </button>
-                    </div>
+                    <span class="text-xs font-semibold text-slate-800">Không gian khảo thí EduGuard</span>
+                    <span class="hidden sm:inline text-xs text-slate-400">·</span>
+                    <span class="hidden sm:inline text-xs text-slate-500">Bấm chuyển tab để xem từng màn hình</span>
                   </div>
 
-                  <!-- Station Split Spread -->
-                  <div class="grid grid-cols-1 sm:grid-cols-12 divide-y sm:divide-y-0 sm:divide-x divide-[var(--color-rule)]">
+                  <!-- Interactive Product View Switcher -->
+                  <div class="inline-flex p-1 rounded-lg bg-slate-200/70 self-start sm:self-auto" role="tablist" aria-label="Chọn màn hình sản phẩm">
+                    <button
+                      v-for="tab in previewTabs"
+                      :key="tab.key"
+                      @click="activePreview = tab.key"
+                      type="button"
+                      role="tab"
+                      :aria-selected="activePreview === tab.key"
+                      class="px-3 py-1.5 text-xs font-medium rounded-md transition-[background-color,color,box-shadow] duration-150 cursor-pointer whitespace-nowrap"
+                      :class="activePreview === tab.key ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'"
+                    >
+                      {{ tab.label }}
+                    </button>
+                  </div>
+                </div>
 
-                    <!-- Left: Animated Live Sensor Viewport -->
-                    <div class="sm:col-span-6 p-4 bg-[var(--color-paper)]">
-                      <div class="relative h-64 rounded-lg bg-[#061529] border border-slate-700/80 p-3.5 flex flex-col justify-between text-[var(--color-board-type)] overflow-hidden">
+                <!-- Interactive Preview Body -->
+                <Transition name="view-fade" mode="out-in">
 
-                        <!-- Subtle Camera Grid Background -->
-                        <div class="cam-grid absolute inset-0 opacity-20 pointer-events-none" aria-hidden="true"></div>
+                  <!-- VIEW 1: REAL EXAM TAKING ROOM WITH REAL PHOTO WEBCAM -->
+                  <div v-if="activePreview === 'exam'" key="exam" class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
 
-                        <!-- Telemetry Header -->
-                        <div class="relative z-10 flex items-center justify-between text-[11px]">
-                          <span class="inline-flex items-center gap-1.5 font-medium">
-                            <span
-                              class="w-2 h-2 rounded-full animate-dot"
-                              :class="demoScenario === 'normal' ? 'bg-emerald-400' : (demoScenario === 'two_faces' ? 'bg-rose-400' : 'bg-amber-400')"
-                            ></span>
-                            <span>{{ demoScenario === 'normal' ? 'CAM-01 · 68 điểm mốc' : (demoScenario === 'two_faces' ? 'CAM-01 · 2 khuôn mặt' : 'SCREEN · Chuyển tab') }}</span>
+                    <!-- Left: Clickable Real Exam Question -->
+                    <div class="lg:col-span-8 p-6 sm:p-8 space-y-6 bg-white">
+                      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+                        <div>
+                          <span class="text-xs font-medium text-slate-500">Giữa kỳ Kiến trúc máy tính · Lớp CNTT 17-07</span>
+                          <h2 class="text-base font-semibold text-slate-900 mt-0.5">Câu 14 trên 40</h2>
+                        </div>
+                        <div class="flex items-center gap-3">
+                          <span class="text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2.5 py-1 rounded-md">
+                            {{ selectedAnswer ? 'Đã tự động lưu đáp án ' + selectedAnswer : 'Tự động lưu đang bật' }}
                           </span>
-                          <span class="num text-slate-300 bg-white/10 px-1.5 py-0.5 rounded">{{ formattedTimeLeft }}</span>
+                          <span class="num text-sm font-semibold text-slate-900 bg-slate-100 px-3 py-1 rounded-md">
+                            {{ formattedTimeLeft }}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div class="space-y-4">
+                        <p class="text-[15px] font-medium text-slate-900 leading-relaxed">
+                          Trong bộ nhớ đệm của bộ xử lý, kỹ thuật ánh xạ nào cho phép một khối từ bộ nhớ chính có thể nạp vào bất kỳ dòng nào trong một tập hợp dòng xác định?
+                        </p>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <button
+                            v-for="opt in sampleQuestionOptions"
+                            :key="opt.key"
+                            @click="selectedAnswer = opt.key"
+                            type="button"
+                            class="text-left p-3.5 rounded-xl border transition-[border-color,background-color] duration-150 cursor-pointer flex items-start gap-3 active:scale-[0.99]"
+                            :class="selectedAnswer === opt.key
+                              ? 'border-[#1E40AF] bg-[#EFF6FF]/70'
+                              : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'"
+                          >
+                            <span
+                              class="w-6 h-6 rounded-md text-xs font-semibold flex items-center justify-center shrink-0 transition-colors duration-150"
+                              :class="selectedAnswer === opt.key ? 'bg-[#1E40AF] text-white' : 'bg-slate-100 text-slate-700'"
+                            >
+                              {{ opt.key }}
+                            </span>
+                            <span class="text-sm text-slate-800 leading-snug">{{ opt.text }}</span>
+                          </button>
+                        </div>
+                      </div>
+
+                      <div class="pt-2 flex items-center justify-between text-xs text-slate-500">
+                        <span>Thử bấm chọn phương án A, B, C hoặc D ở trên</span>
+                        <span class="num font-medium text-slate-700">Đã trả lời: 14 / 40 câu</span>
+                      </div>
+                    </div>
+
+                    <!-- Right: Real Photographic Webcam Monitoring Sidebar -->
+                    <div class="lg:col-span-4 p-6 bg-[#FAF9F6] flex flex-col justify-between gap-5">
+                      <div class="space-y-3">
+                        <div class="flex items-center justify-between text-xs">
+                          <span class="font-semibold text-slate-800">Camera giám sát trực tiếp</span>
+                          <span class="inline-flex items-center gap-1.5 font-medium text-emerald-700">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                            Đang xác thực
+                          </span>
                         </div>
 
-                        <!-- Center Animated Visual Stage -->
-                        <Transition name="panel-swap" mode="out-in">
-                          <!-- Scenario 1: Biometric Laser Scan Sweep -->
-                          <div v-if="demoScenario === 'normal'" key="normal" class="relative z-10 flex-1 flex flex-col items-center justify-center py-2">
-                            <div class="relative w-32 h-28 flex items-center justify-center">
-                              <!-- Animated vertical scan beam -->
-                              <div class="scan-laser absolute inset-x-3 h-[2px] bg-gradient-to-r from-transparent via-emerald-400 to-transparent shadow-[0_0_12px_#34d399]" aria-hidden="true"></div>
-                              <svg class="w-28 h-24 text-emerald-400" aria-hidden="true" viewBox="0 0 120 100" fill="none">
-                                <path d="M14 24V12h12M106 24V12H94M14 76v12h12M106 76v12H94" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
-                                <ellipse cx="60" cy="48" rx="22" ry="26" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3" class="mesh-orbit"/>
-                                <circle cx="51" cy="43" r="2" fill="currentColor" class="landmark-pulse"/>
-                                <circle cx="69" cy="43" r="2" fill="currentColor" class="landmark-pulse"/>
-                                <path d="M60 44v9M53 60c2.5 2 11.5 2 14 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-                                <circle cx="60" cy="24" r="1.5" fill="currentColor" class="landmark-pulse"/>
-                                <circle cx="43" cy="54" r="1.5" fill="currentColor" class="landmark-pulse"/>
-                                <circle cx="77" cy="54" r="1.5" fill="currentColor" class="landmark-pulse"/>
-                              </svg>
+                        <!-- Real Student Webcam Photograph -->
+                        <div class="relative rounded-xl overflow-hidden border border-slate-200 bg-slate-900 aspect-[4/3]">
+                          <img
+                            :src="studentWebcam"
+                            alt="Hình ảnh webcam trực tiếp của thí sinh ngồi ngay ngắn làm bài thi"
+                            class="w-full h-full object-cover object-center"
+                          />
+                          <!-- Subtle crisp face verification corner brackets (no neon glow) -->
+                          <div class="absolute inset-0 flex items-center justify-center -translate-y-3 pointer-events-none" aria-hidden="true">
+                            <div class="w-28 h-32 relative">
+                              <span class="absolute top-0 left-0 w-3.5 h-3.5 border-t-2 border-l-2 border-white/90 rounded-tl-sm"></span>
+                              <span class="absolute top-0 right-0 w-3.5 h-3.5 border-t-2 border-r-2 border-white/90 rounded-tr-sm"></span>
+                              <span class="absolute bottom-0 left-0 w-3.5 h-3.5 border-b-2 border-l-2 border-white/90 rounded-bl-sm"></span>
+                              <span class="absolute bottom-0 right-0 w-3.5 h-3.5 border-b-2 border-r-2 border-white/90 rounded-br-sm"></span>
                             </div>
-                            <span class="text-xs font-medium text-emerald-300">Khớp ảnh thẻ · Euclid d = 0,24 &lt; 0,50</span>
                           </div>
+                          <div class="absolute bottom-2 inset-x-2 px-2.5 py-1.5 rounded-lg bg-slate-950/70 backdrop-blur-sm text-[11px] text-white flex items-center justify-between">
+                            <span>Khớp ảnh hồ sơ gốc</span>
+                            <span class="num font-medium text-emerald-300">d = 0,24</span>
+                          </div>
+                        </div>
+                      </div>
 
-                          <!-- Scenario 2: Dual Face Lock-on + Live Audio Waveform -->
-                          <div v-else-if="demoScenario === 'two_faces'" key="two_faces" class="relative z-10 flex-1 flex flex-col items-center justify-center py-2 gap-1.5">
-                            <svg class="w-36 h-24 text-rose-400" aria-hidden="true" viewBox="0 0 150 100" fill="none">
-                              <rect x="10" y="14" width="54" height="68" rx="4" stroke="currentColor" stroke-width="1.8"/>
-                              <circle cx="37" cy="39" r="10" stroke="currentColor" stroke-width="1.6"/>
-                              <path d="M22 69c2.5-8 27.5-8 30 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-                              <g class="alert-box-pulse">
-                                <rect x="82" y="14" width="54" height="68" rx="4" stroke="currentColor" stroke-width="2" stroke-dasharray="5 3"/>
-                                <circle cx="109" cy="39" r="10" stroke="currentColor" stroke-width="1.6"/>
-                                <path d="M94 69c2.5-8 27.5-8 30 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-                              </g>
-                            </svg>
-                            <!-- Mini live voice spike bars -->
-                            <div class="flex items-end gap-1 h-4" aria-hidden="true">
-                              <span v-for="b in 9" :key="b" class="eq-bar w-1 rounded-full bg-rose-400" :style="{ '--bar-delay': `${b * 90}ms` }"></span>
-                            </div>
-                            <span class="text-xs font-medium text-rose-300">Phát hiện 2 khuôn mặt &amp; âm thanh nhắc bài</span>
-                          </div>
-
-                          <!-- Scenario 3: Tab Escape + Shutter Capture Flash -->
-                          <div v-else key="tab_escape" class="relative z-10 flex-1 flex flex-col items-center justify-center py-2 gap-1.5">
-                            <div class="relative w-36 h-24 flex items-center justify-center">
-                              <div class="shutter-flash absolute inset-2 rounded bg-amber-300/20 pointer-events-none" aria-hidden="true"></div>
-                              <svg class="w-36 h-24 text-amber-400" aria-hidden="true" viewBox="0 0 150 100" fill="none">
-                                <rect x="14" y="14" width="122" height="72" rx="4" stroke="currentColor" stroke-width="1.8"/>
-                                <path d="M14 31h122" stroke="currentColor" stroke-width="1.4"/>
-                                <circle cx="24" cy="22.5" r="2.2" fill="currentColor"/>
-                                <circle cx="33" cy="22.5" r="2.2" fill="currentColor"/>
-                                <rect x="44" y="18" width="38" height="9" rx="2" fill="currentColor" fill-opacity="0.25"/>
-                                <rect x="86" y="18" width="38" height="9" rx="2" stroke="currentColor" stroke-width="1.3" class="tab-escape-slide"/>
-                                <path d="M52 46l16 16m0-16L52 62" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
-                                <rect x="80" y="44" width="42" height="26" rx="2" stroke="currentColor" stroke-width="1.4" stroke-dasharray="3 2" class="alert-box-pulse"/>
-                              </svg>
-                            </div>
-                            <span class="text-xs font-medium text-amber-300">Tự động chụp toàn màn hình lưu S3</span>
-                          </div>
-                        </Transition>
-
-                        <!-- Bottom Sensor Strip -->
-                        <div class="relative z-10 grid grid-cols-3 gap-2 pt-2.5 border-t border-white/15 text-[11px] text-center">
-                          <div>
-                            <span class="text-slate-400 block">Webcam</span>
-                            <span class="font-semibold transition-colors duration-200" :class="demoScenario === 'two_faces' ? 'text-rose-400' : 'text-emerald-400'">
-                              {{ demoScenario === 'two_faces' ? '2 khuôn mặt' : 'Ổn định' }}
-                            </span>
-                          </div>
-                          <div>
-                            <span class="text-slate-400 block">Toàn màn</span>
-                            <span class="font-semibold transition-colors duration-200" :class="demoScenario === 'tab_escape' ? 'text-amber-400' : 'text-emerald-400'">
-                              {{ demoScenario === 'tab_escape' ? 'Rời tab' : 'Đang khóa' }}
-                            </span>
-                          </div>
-                          <div>
-                            <span class="text-slate-400 block">Âm thanh</span>
-                            <span class="font-semibold transition-colors duration-200" :class="demoScenario === 'two_faces' ? 'text-rose-400' : 'text-emerald-400'">
-                              {{ demoScenario === 'two_faces' ? 'Đang ghi âm' : 'Yên tĩnh' }}
-                            </span>
-                          </div>
+                      <!-- Clean Telemetry Rows -->
+                      <div class="divide-y divide-slate-200/80 border-t border-slate-200/80 text-xs">
+                        <div class="py-2.5 flex items-center justify-between">
+                          <span class="text-slate-500">Nhận diện khuôn mặt</span>
+                          <span class="font-medium text-slate-900">1 khuôn mặt hợp lệ</span>
+                        </div>
+                        <div class="py-2.5 flex items-center justify-between">
+                          <span class="text-slate-500">Chia sẻ toàn màn hình</span>
+                          <span class="font-medium text-emerald-700">Đang kích hoạt</span>
+                        </div>
+                        <div class="py-2.5 flex items-center justify-between">
+                          <span class="text-slate-500">Âm thanh môi trường</span>
+                          <span class="font-medium text-slate-900">Ổn định</span>
                         </div>
                       </div>
                     </div>
 
-                    <!-- Right: Verdict, Stamp & Live Event Ledger -->
-                    <div class="sm:col-span-6 p-4 sm:p-5 flex flex-col justify-between gap-4">
-                      <Transition name="panel-swap" mode="out-in">
-                        <div :key="demoScenario" class="flex-1 flex flex-col justify-between gap-4">
-                          <div class="space-y-2.5">
-                            <div class="flex items-start justify-between gap-3">
-                              <h2 class="text-lg font-bold text-[var(--color-ink)] leading-snug">
-                                {{ currentScenario.title }}
-                              </h2>
-                              <span
-                                class="registry-stamp shrink-0 whitespace-nowrap"
-                                :class="demoScenario === 'normal'
-                                  ? 'text-[var(--color-ok)] border-[var(--color-ok)] bg-[var(--color-ok-soft)]'
-                                  : 'text-[var(--color-bad)] border-[var(--color-bad)] bg-[var(--color-bad-soft)]'"
-                              >
-                                {{ demoScenario === 'normal' ? 'ĐẠT QUY CHẾ' : 'LẬP BIÊN BẢN' }}
-                              </span>
-                            </div>
-                            <p class="text-xs sm:text-sm text-[var(--color-ink-2)] leading-relaxed">
-                              {{ currentScenario.description }}
-                            </p>
-                          </div>
+                  </div>
 
-                          <!-- Timestamped Event Ledger -->
-                          <div class="border-t border-[var(--color-rule)] pt-3 space-y-2 text-xs">
-                            <div v-for="(ev, idx) in currentScenario.events" :key="idx" class="flex items-center justify-between gap-2">
-                              <span class="inline-flex items-center gap-1.5 text-[var(--color-ink)] font-medium truncate">
-                                <span
-                                  class="w-1.5 h-1.5 rounded-full shrink-0"
-                                  :class="demoScenario === 'normal' ? 'bg-emerald-500' : (demoScenario === 'two_faces' ? 'bg-rose-500' : 'bg-amber-500')"
-                                ></span>
-                                <span class="truncate">{{ ev.label }}</span>
-                              </span>
-                              <span class="num text-[var(--color-muted)] shrink-0">{{ ev.time }}</span>
-                            </div>
-                          </div>
-
-                          <!-- Summary Strip -->
-                          <div class="border-t border-[var(--color-rule)] pt-3 flex items-center justify-between text-xs">
-                            <div>
-                              <span class="text-[var(--color-muted)]">Chỉ số rủi ro CRI: </span>
-                              <span class="num font-semibold" :class="demoScenario === 'normal' ? 'text-[var(--color-ok)]' : 'text-[var(--color-bad)]'">
-                                {{ demoScenario === 'normal' ? '0% · Thấp' : (demoScenario === 'two_faces' ? '45% · Trung bình' : '25% · Lưu ý') }}
-                              </span>
-                            </div>
-                            <span class="font-semibold text-[var(--color-accent)]">
-                              {{ demoScenario === 'normal' ? 'Khớp ảnh thẻ' : 'Lưu bằng chứng S3' }}
-                            </span>
-                          </div>
-                        </div>
-                      </Transition>
+                  <!-- VIEW 2: REAL PROCTOR LIVE WALL + INTERACTIVE TIME EXTENSION -->
+                  <div v-else-if="activePreview === 'proctor'" key="proctor" class="p-6 sm:p-8 bg-white space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+                      <div>
+                        <span class="text-xs font-medium text-slate-500">Tường Camera trực tiếp · Cập nhật ảnh thu nhỏ mỗi 15 giây</span>
+                        <h2 class="text-base font-semibold text-slate-900 mt-0.5">Ca thi Giữa kỳ Kiến trúc máy tính (36 thí sinh)</h2>
+                      </div>
+                      <div class="flex items-center gap-2 text-xs">
+                        <span class="px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 font-medium num">Đang thi: 34</span>
+                        <span class="px-2.5 py-1 rounded-md bg-amber-50 text-amber-800 border border-amber-200 font-medium num">Cần lưu ý: 1</span>
+                      </div>
                     </div>
 
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <!-- Card 1: Real webcam thumbnail + Interactive +10p extend button -->
+                      <div class="rounded-xl border border-slate-200 bg-[#FAF9F6] p-4 space-y-3">
+                        <div class="flex items-center justify-between">
+                          <div>
+                            <div class="text-sm font-semibold text-slate-900">Nguyễn Mạnh Điềm</div>
+                            <div class="text-xs text-slate-500 num">1771020152</div>
+                          </div>
+                          <span class="text-[11px] font-medium px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">Ổn định</span>
+                        </div>
+                        <div class="aspect-[16/10] rounded-lg overflow-hidden border border-slate-200 bg-slate-900">
+                          <img :src="studentWebcam" alt="Ảnh giám sát trực tiếp của thí sinh" class="w-full h-full object-cover" />
+                        </div>
+                        <div class="flex items-center justify-between text-xs pt-1">
+                          <span class="text-slate-600 num">Tiến độ: 32/40 câu · Còn {{ 24 + demoExtraMinutes }}p</span>
+                          <button
+                            @click="demoExtraMinutes += 10"
+                            type="button"
+                            class="px-2.5 py-1 rounded-md bg-[#1E40AF] text-white font-medium hover:bg-[#1D4ED8] active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer"
+                          >
+                            +10 phút
+                          </button>
+                        </div>
+                      </div>
+
+                      <!-- Card 2: Flagged warning student -->
+                      <div class="rounded-xl border border-amber-300/90 bg-amber-50/30 p-4 flex flex-col justify-between space-y-3">
+                        <div class="flex items-center justify-between">
+                          <div>
+                            <div class="text-sm font-semibold text-slate-900">Trần Quốc Bảo</div>
+                            <div class="text-xs text-slate-500 num">1771020118</div>
+                          </div>
+                          <span class="text-[11px] font-medium px-2 py-0.5 rounded bg-amber-100 text-amber-800">1 cảnh báo</span>
+                        </div>
+                        <div class="rounded-lg border border-amber-200/80 bg-white p-3 space-y-2 text-xs">
+                          <div class="flex items-center justify-between">
+                            <span class="font-medium text-slate-800">Rời cửa sổ làm bài</span>
+                            <span class="num text-slate-500">08:18:10</span>
+                          </div>
+                          <p class="text-slate-600 leading-relaxed">
+                            Đã chụp ảnh màn hình lưu lên kho S3. Chờ giảng viên hậu kiểm hoặc gửi nhắc nhở.
+                          </p>
+                        </div>
+                        <div class="flex items-center justify-between text-xs pt-1">
+                          <span class="text-slate-600 num">Tiến độ: 26/40 câu · CRI 15%</span>
+                          <span class="font-medium text-[#1E40AF]">Đã gửi nhắc nhở</span>
+                        </div>
+                      </div>
+
+                      <!-- Card 3: Extended time student with real female student webcam -->
+                      <div class="rounded-xl border border-slate-200 bg-[#FAF9F6] p-4 space-y-3">
+                        <div class="flex items-center justify-between">
+                          <div>
+                            <div class="text-sm font-semibold text-slate-900">Lê Thị Thu Hà</div>
+                            <div class="text-xs text-slate-500 num">1771020145</div>
+                          </div>
+                          <span class="text-[11px] font-medium px-2 py-0.5 rounded bg-blue-50 text-[#1E40AF] border border-blue-200">+15p gia hạn</span>
+                        </div>
+                        <div class="aspect-[16/10] rounded-lg overflow-hidden border border-slate-200 bg-slate-900">
+                          <img :src="studentWebcamFemale" alt="Ảnh giám sát trực tiếp của thí sinh Lê Thị Thu Hà" class="w-full h-full object-cover object-top" />
+                        </div>
+                        <div class="flex items-center justify-between text-xs pt-1">
+                          <span class="text-slate-600 num">Tiến độ: 29/40 câu · Khôi phục bài</span>
+                          <span class="font-medium text-emerald-700">Đang làm bài</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- VIEW 3: REAL CTT ITEM ANALYSIS PANEL (SINGLE-ACCENT CHART) -->
+                  <div v-else key="ctt" class="p-6 sm:p-8 bg-white space-y-6">
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pb-5 border-b border-slate-100">
+                      <div>
+                        <span class="text-xs text-slate-500 block">Điểm trung bình</span>
+                        <span class="num text-2xl font-semibold text-slate-900 mt-0.5 block">7,42</span>
+                      </div>
+                      <div>
+                        <span class="text-xs text-slate-500 block">Trung vị</span>
+                        <span class="num text-2xl font-semibold text-slate-900 mt-0.5 block">7,50</span>
+                      </div>
+                      <div>
+                        <span class="text-xs text-slate-500 block">Độ lệch chuẩn</span>
+                        <span class="num text-2xl font-semibold text-slate-900 mt-0.5 block">1,18</span>
+                      </div>
+                      <div>
+                        <span class="text-xs text-slate-500 block">Tỷ lệ đạt (≥ 4,0)</span>
+                        <span class="num text-2xl font-semibold text-[#1E40AF] mt-0.5 block">88,9%</span>
+                      </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
+                      <!-- Monochrome Single-Accent Score Distribution Chart -->
+                      <div class="lg:col-span-5 space-y-3">
+                        <div class="flex items-center justify-between text-xs">
+                          <span class="font-semibold text-slate-800">Phổ điểm chữ lớp học phần</span>
+                          <span class="text-slate-500">36 bài nộp</span>
+                        </div>
+                        <div class="h-36 pt-4 px-3 pb-2 rounded-xl border border-slate-200 bg-[#FAF9F6] flex items-end justify-between gap-3">
+                          <div v-for="bar in scoreDistBars" :key="bar.grade" class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
+                            <span class="num text-[11px] font-medium text-slate-600">{{ bar.count }}</span>
+                            <div class="w-full rounded-t-md transition-[background-color] duration-150" :class="bar.highlight ? 'bg-[#1E40AF]' : 'bg-slate-300'" :style="{ height: bar.height }"></div>
+                            <span class="text-xs font-semibold text-slate-700">{{ bar.grade }}</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Item Analysis Table (Kelley 27%) -->
+                      <div class="lg:col-span-7 border border-slate-200 rounded-xl overflow-hidden">
+                        <table class="w-full text-left border-collapse text-xs">
+                          <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 font-medium">
+                              <th class="py-2.5 px-3.5">Câu hỏi</th>
+                              <th class="py-2.5 px-3.5 text-right">Độ khó (P)</th>
+                              <th class="py-2.5 px-3.5 text-right">Phân cách (D)</th>
+                              <th class="py-2.5 px-3.5 text-right">Khuyến nghị</th>
+                            </tr>
+                          </thead>
+                          <tbody class="divide-y divide-slate-100">
+                            <tr>
+                              <td class="py-2.5 px-3.5 font-medium text-slate-900">Câu 08 · Ánh xạ bộ nhớ đệm</td>
+                              <td class="py-2.5 px-3.5 text-right num text-slate-700">0,64</td>
+                              <td class="py-2.5 px-3.5 text-right num font-semibold text-emerald-700">0,48</td>
+                              <td class="py-2.5 px-3.5 text-right font-medium text-emerald-700">Xuất sắc · Lưu ngân hàng</td>
+                            </tr>
+                            <tr>
+                              <td class="py-2.5 px-3.5 font-medium text-slate-900">Câu 14 · Đường ống lệnh CPU</td>
+                              <td class="py-2.5 px-3.5 text-right num text-slate-700">0,52</td>
+                              <td class="py-2.5 px-3.5 text-right num font-semibold text-slate-900">0,35</td>
+                              <td class="py-2.5 px-3.5 text-right font-medium text-slate-700">Đạt chuẩn đại học</td>
+                            </tr>
+                            <tr class="bg-rose-50/40">
+                              <td class="py-2.5 px-3.5 font-medium text-slate-900">Câu 29 · Bù hai nhị phân</td>
+                              <td class="py-2.5 px-3.5 text-right num text-slate-700">0,22</td>
+                              <td class="py-2.5 px-3.5 text-right num font-semibold text-rose-700">-0,12</td>
+                              <td class="py-2.5 px-3.5 text-right font-medium text-rose-700">Đảo chiều · Kiểm tra đáp án</td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+
+                </Transition>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 2: EDITORIAL FEATURE SPLIT #1 — GIÁM SÁT ĐA KÊNH & HẬU KIỂM MINH BẠCH -->
+        <section class="bg-[#FAF9F6] border-t border-slate-200/80">
+          <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+
+              <!-- Copy -->
+              <div v-reveal class="reveal-item lg:col-span-5 space-y-5">
+                <span class="text-sm font-medium text-[#1E40AF] block">Giám sát đa kênh và hậu kiểm</span>
+                <h2 class="landing-section text-2xl sm:text-3xl font-semibold text-slate-900 tracking-[-0.02em] leading-snug">
+                  Cảnh báo rõ bằng chứng, giảng viên toàn quyền kết luận
+                </h2>
+                <p class="text-[15px] text-slate-600 leading-relaxed">
+                  Thay vì tự động hủy bài gây phạt nhầm khi ánh sáng thay đổi, EduGuard phân tách vi phạm thành hai cấp độ, lưu ảnh và đoạn ghi âm ngắn lên kho đối tượng chuẩn S3 để giảng viên rà soát trên dòng thời gian.
+                </p>
+
+                <ul class="space-y-3 pt-2 border-t border-slate-200">
+                  <li class="flex items-start gap-3 text-sm text-slate-700">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#1E40AF] mt-2 shrink-0"></span>
+                    <span><strong>Nhận diện khuôn mặt 128D trên trình duyệt:</strong> Đối chiếu ảnh hồ sơ gốc theo ngưỡng Euclid nhỏ hơn 0,50, phát hiện mất mặt hoặc có người thứ hai.</span>
+                  </li>
+                  <li class="flex items-start gap-3 text-sm text-slate-700">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#1E40AF] mt-2 shrink-0"></span>
+                    <span><strong>Chụp màn hình rời tab và bộ đệm âm thanh vòng:</strong> Chỉ ghi nhận khi phát sinh bất thường, minh bạch quyền riêng tư trước khi vào phòng thi.</span>
+                  </li>
+                  <li class="flex items-start gap-3 text-sm text-slate-700">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#1E40AF] mt-2 shrink-0"></span>
+                    <span><strong>Hậu kiểm linh hoạt:</strong> Miễn trừ cảnh báo nhầm, áp dụng trừ 0%, 25% hoặc 50% trên điểm thô gốc và xuất biên bản sự vụ mẫu A4.</span>
+                  </li>
+                </ul>
+              </div>
+
+              <!-- Real Photo + Authentic CRI Timeline Card -->
+              <div v-reveal="{ delay: 90 }" class="reveal-item lg:col-span-7">
+                <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+                  <div class="grid grid-cols-1 sm:grid-cols-12">
+                    <!-- Real Webcam Photo Column -->
+                    <div class="sm:col-span-5 relative overflow-hidden bg-slate-100 min-h-[240px]">
+                      <img
+                        :src="studentWebcamFemale"
+                        alt="Ảnh điểm danh khuôn mặt thực tế của thí sinh trong hồ sơ hậu kiểm"
+                        class="photo-settle w-full h-full object-cover object-top"
+                      />
+                      <div class="absolute bottom-3 left-3 right-3 px-3 py-2 rounded-lg bg-slate-950/75 backdrop-blur-sm text-white text-xs">
+                        <div class="font-medium">Ảnh điểm danh đầu giờ</div>
+                        <div class="text-[11px] text-slate-300 num mt-0.5">08:00:12 · Lưu trữ chuẩn S3</div>
+                      </div>
+                    </div>
+
+                    <!-- CRI Timeline & Review Ledger -->
+                    <div class="sm:col-span-7 p-5 sm:p-6 flex flex-col justify-between gap-5">
+                      <div class="flex items-start justify-between gap-3">
+                        <div class="min-w-0">
+                          <div class="text-xs text-slate-500">Hồ sơ hậu kiểm phiên thi</div>
+                          <div class="text-base font-semibold text-slate-900 mt-0.5 truncate">Trần Thị Minh Thư</div>
+                          <div class="text-xs text-slate-500 num">MSSV: 1771020134</div>
+                        </div>
+                        <div class="text-right shrink-0">
+                          <div class="text-[11px] text-slate-500">Chỉ số CRI</div>
+                          <div class="num text-sm font-semibold text-amber-700 whitespace-nowrap mt-0.5">25% · Trung bình</div>
+                        </div>
+                      </div>
+
+                      <!-- 12-Segment Quiet Heatmap Bar -->
+                      <div class="space-y-1.5">
+                        <div class="flex items-center justify-between text-[11px] text-slate-500">
+                          <span>Mật độ sự kiện theo 12 phân đoạn thời gian</span>
+                          <span class="num">45 phút</span>
+                        </div>
+                        <div class="grid grid-cols-12 gap-1 h-2.5" aria-hidden="true">
+                          <span
+                            v-for="(lvl, i) in heatmapSegments"
+                            :key="i"
+                            class="rounded-sm"
+                            :class="lvl === 2 ? 'bg-amber-500' : (lvl === 1 ? 'bg-amber-200' : 'bg-slate-200')"
+                          ></span>
+                        </div>
+                      </div>
+
+                      <!-- Evidence Events -->
+                      <div class="divide-y divide-slate-100 border-t border-slate-100 text-xs">
+                        <div class="py-2.5 flex items-center justify-between gap-2">
+                          <div>
+                            <div class="font-medium text-slate-900">Chuyển thẻ trình duyệt</div>
+                            <div class="text-slate-500">Ảnh màn hình S3 · Mức nghiêm trọng</div>
+                          </div>
+                          <span class="num text-slate-500 shrink-0">08:14:22</span>
+                        </div>
+                        <div class="py-2.5 flex items-center justify-between gap-2">
+                          <div>
+                            <div class="font-medium text-slate-900">Cảnh báo quay đầu ngắn</div>
+                            <div class="text-slate-500">Lưu ý nhẹ · Đã miễn trừ lỗi nhầm</div>
+                          </div>
+                          <span class="num text-emerald-700 font-medium shrink-0">Miễn trừ</span>
+                        </div>
+                      </div>
+
+                      <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-3 text-xs">
+                        <span class="text-slate-500 truncate">Kết luận: <strong class="text-slate-800 font-medium">Giữ nguyên điểm gốc</strong></span>
+                        <span class="font-medium text-[#1E40AF] whitespace-nowrap shrink-0">Xuất biên bản A4</span>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -408,26 +600,89 @@
           </div>
         </section>
 
-        <!-- SECTION 2: 3-ROLE INSTITUTIONAL WORKSPACE (ADMIN · TEACHER · STUDENT) -->
-        <section class="bg-[var(--color-paper)] border-b border-[var(--color-rule)]">
-          <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-16 space-y-6">
+        <!-- SECTION 3: EDITORIAL FEATURE SPLIT #2 — NGÂN HÀNG CÂU HỎI & PHÂN TÍCH CTT (REVERSED) -->
+        <section class="bg-white border-t border-slate-200/80">
+          <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+
+              <!-- Real Lecturer Office Photo + Clean Matrix Strip -->
+              <div v-reveal class="reveal-item lg:col-span-7 order-2 lg:order-1 space-y-4">
+                <div class="rounded-2xl overflow-hidden border border-slate-200/90 shadow-sm aspect-[16/10] bg-slate-100">
+                  <img
+                    :src="teacherAnalytics"
+                    alt="Giảng viên đại học phân tích kết quả bài thi và chỉ số độ khó câu hỏi trong văn phòng"
+                    class="photo-settle w-full h-full object-cover object-center"
+                  />
+                </div>
+
+                <!-- Real Matrix Quota Bar Card (Single-hue neutral + 1 accent) -->
+                <div class="bg-[#FAF9F6] rounded-xl border border-slate-200/90 p-5 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div v-for="(tier, idx) in matrixTiers" :key="tier.label" class="space-y-2">
+                    <div class="flex items-center justify-between text-xs">
+                      <span class="font-medium text-slate-700">{{ tier.label }}</span>
+                      <span class="num font-semibold text-slate-900">{{ tier.count }}</span>
+                    </div>
+                    <div class="h-1.5 w-full rounded-full bg-slate-200 overflow-hidden">
+                      <div
+                        class="matrix-bar h-full rounded-full origin-left"
+                        :class="idx === 1 ? 'bg-[#1E40AF]' : 'bg-slate-600'"
+                        :style="{ width: tier.pct, '--bar-delay': `${idx * 100}ms` }"
+                      ></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Copy -->
+              <div v-reveal="{ delay: 90 }" class="reveal-item lg:col-span-5 order-1 lg:order-2 space-y-5">
+                <span class="text-sm font-medium text-[#1E40AF] block">Ngân hàng câu hỏi và khảo thí cổ điển</span>
+                <h2 class="landing-section text-2xl sm:text-3xl font-semibold text-slate-900 tracking-[-0.02em] leading-snug">
+                  Sinh đề theo ma trận và đo lường chất lượng từng câu hỏi
+                </h2>
+                <p class="text-[15px] text-slate-600 leading-relaxed">
+                  Nhập hàng loạt câu hỏi từ tệp Word hoặc Excel vào ngân hàng dùng chung theo môn học, rút ngẫu nhiên bộ đề không trùng lặp theo ma trận ba mức độ và tự động đánh giá câu hỏi ngay sau khi thí sinh nộp bài.
+                </p>
+
+                <ul class="space-y-3 pt-2 border-t border-slate-200">
+                  <li class="flex items-start gap-3 text-sm text-slate-700">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#1E40AF] mt-2 shrink-0"></span>
+                    <span><strong>Ma trận độ khó Dễ – Trung bình – Khó:</strong> Tự kiểm tra quỹ câu hỏi hiện có và cảnh báo chi tiết nếu thiếu số lượng từng mức.</span>
+                  </li>
+                  <li class="flex items-start gap-3 text-sm text-slate-700">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#1E40AF] mt-2 shrink-0"></span>
+                    <span><strong>Phương pháp Kelley 27% trên điểm thô gốc:</strong> Tự động tính độ khó P (chuẩn 0,40 ≤ P &lt; 0,85), độ phân cách D (tốt ≥ 0,30) và phát hiện câu đảo chiều (D &lt; 0).</span>
+                  </li>
+                  <li class="flex items-start gap-3 text-sm text-slate-700">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#1E40AF] mt-2 shrink-0"></span>
+                    <span><strong>Phân tích phương án nhiễu:</strong> Thống kê tỷ lệ chọn từng phương án A, B, C, D để phát hiện đáp án nhiễu vô hiệu (0% người chọn).</span>
+                  </li>
+                </ul>
+              </div>
+
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 4: 3-ROLE INSTITUTIONAL WORKSPACE -->
+        <section class="bg-[#FAF9F6] border-t border-slate-200/80">
+          <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20 space-y-8">
 
             <div v-reveal class="reveal-item flex flex-col md:flex-row md:items-end justify-between gap-4">
               <div class="space-y-1.5">
-                <span class="text-xs font-semibold uppercase tracking-wider text-[var(--color-accent)] block">Phân quyền hai lớp JWT</span>
-                <h2 class="landing-section text-2xl sm:text-3xl font-bold text-[var(--color-ink)] tracking-tight">
-                  Phân quyền rạch ròi theo mô hình đào tạo đại học.
+                <span class="text-sm font-medium text-[#1E40AF] block">Phân quyền hai lớp JWT</span>
+                <h2 class="landing-section text-2xl sm:text-3xl font-semibold text-slate-900 tracking-[-0.02em]">
+                  Phân tách rõ vai trò trong quy trình đào tạo
                 </h2>
-                <p class="text-sm text-[var(--color-ink-2)] max-w-[60ch]">
-                  Cô lập dữ liệu theo giảng viên và lớp học phần, đảm bảo đúng người đúng lớp từ lúc tạo đề đến khi hậu kiểm và xuất bảng điểm.
+                <p class="text-sm text-slate-600 max-w-[58ch]">
+                  Cô lập dữ liệu theo giảng viên và lớp học phần, kiểm tra chữ ký JWT và quyền sở hữu tại máy chủ trên mọi yêu cầu.
                 </p>
               </div>
 
-              <!-- Role Switcher Tabs with Animated Gliding Indicator -->
-              <div class="relative inline-grid grid-cols-3 p-1 border border-[var(--color-rule-2)] rounded-lg bg-[var(--color-paper-2)] self-start" role="tablist" aria-label="Chọn vai trò hệ thống">
+              <!-- Clean Segmented Control with Gliding Pill -->
+              <div class="relative inline-grid grid-cols-3 p-1 rounded-lg bg-slate-200/75 self-start" role="tablist" aria-label="Chọn vai trò hệ thống">
                 <span
                   aria-hidden="true"
-                  class="absolute top-1 bottom-1 left-1 w-[calc((100%-8px)/3)] rounded-md bg-[var(--color-board)] shadow-sm transition-transform duration-250 ease-out motion-reduce:transition-none"
+                  class="absolute top-1 bottom-1 left-1 w-[calc((100%-8px)/3)] rounded-md bg-white shadow-sm transition-transform duration-200 ease-out motion-reduce:transition-none"
                   :style="{ transform: `translateX(${activeRoleIndex * 100}%)` }"
                 ></span>
                 <button
@@ -437,63 +692,54 @@
                   type="button"
                   role="tab"
                   :aria-selected="activeRole === roleItem.key"
-                  class="relative z-10 px-3.5 py-2 text-xs font-semibold transition-colors duration-200 cursor-pointer whitespace-nowrap text-center rounded-md"
-                  :class="activeRole === roleItem.key ? 'text-[var(--color-board-type)]' : 'text-[var(--color-ink-2)] hover:text-[var(--color-ink)]'"
+                  class="relative z-10 px-4 py-1.5 text-xs font-medium transition-colors duration-150 cursor-pointer whitespace-nowrap text-center rounded-md"
+                  :class="activeRole === roleItem.key ? 'text-slate-900' : 'text-slate-600 hover:text-slate-900'"
                 >
                   {{ roleItem.label }}
                 </button>
               </div>
             </div>
 
-            <!-- Ruled Role Detail Sheet -->
-            <div v-reveal="{ delay: 90 }" class="reveal-item bg-[var(--color-paper-card)] border border-[var(--color-rule-2)] rounded-xl shadow-sm overflow-hidden">
-              <Transition name="panel-swap" mode="out-in">
-                <div :key="activeRole" class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[var(--color-rule)]">
+            <div v-reveal="{ delay: 80 }" class="reveal-item bg-white border border-slate-200/90 rounded-2xl shadow-sm overflow-hidden">
+              <Transition name="view-fade" mode="out-in">
+                <div :key="activeRole" class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
 
-                  <!-- Left: Capabilities List -->
-                  <div class="lg:col-span-5 p-6 space-y-5">
+                  <div class="lg:col-span-5 p-6 sm:p-7 space-y-5">
                     <div class="space-y-1.5">
-                      <h3 class="text-xl font-bold text-[var(--color-ink)]">
-                        {{ currentRoleData.heading }}
-                      </h3>
-                      <p class="text-sm text-[var(--color-ink-2)] leading-relaxed">
-                        {{ currentRoleData.summary }}
-                      </p>
+                      <h3 class="text-lg font-semibold text-slate-900">{{ currentRoleData.heading }}</h3>
+                      <p class="text-sm text-slate-600 leading-relaxed">{{ currentRoleData.summary }}</p>
                     </div>
 
-                    <ul class="divide-y divide-[var(--color-rule)] border-t border-[var(--color-rule)]">
-                      <li v-for="(feat, fIdx) in currentRoleData.points" :key="fIdx" class="py-3 flex items-start gap-3 text-sm text-[var(--color-ink-2)]">
-                        <span class="w-5 h-5 rounded-full bg-[var(--color-accent-soft)] text-[var(--color-accent)] flex items-center justify-center shrink-0 mt-0.5">
-                          <svg class="w-3.5 h-3.5" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
-                          </svg>
-                        </span>
+                    <ul class="divide-y divide-slate-100 border-t border-slate-100">
+                      <li v-for="(feat, fIdx) in currentRoleData.points" :key="fIdx" class="py-3 flex items-start gap-2.5 text-sm text-slate-700">
+                        <svg class="w-4 h-4 text-[#1E40AF] shrink-0 mt-0.5" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                        </svg>
                         <span>{{ feat }}</span>
                       </li>
                     </ul>
                   </div>
 
-                  <!-- Right: Clean Registry Table Preview -->
-                  <div class="lg:col-span-7 p-6 bg-[var(--color-paper)] flex flex-col justify-between gap-4">
+                  <div class="lg:col-span-7 p-6 sm:p-7 bg-[#FAF9F6] flex flex-col justify-between gap-4">
                     <div class="flex items-center justify-between">
-                      <span class="text-xs font-semibold text-[var(--color-ink)]">{{ currentRoleData.tableTitle }}</span>
-                      <span class="num text-xs font-medium text-[var(--color-accent)] bg-[var(--color-accent-soft)] px-2.5 py-1 rounded-md">{{ currentRoleData.tableTag }}</span>
+                      <span class="text-xs font-semibold text-slate-800">{{ currentRoleData.tableTitle }}</span>
+                      <span class="num text-xs text-slate-500">{{ currentRoleData.tableTag }}</span>
                     </div>
 
-                    <div class="border border-[var(--color-rule-2)] bg-[var(--color-paper-card)] rounded-lg overflow-x-auto">
+                    <div class="border border-slate-200 bg-white rounded-xl overflow-x-auto">
                       <table class="w-full text-left border-collapse text-xs">
                         <thead>
-                          <tr class="bg-[var(--color-paper-2)] border-b border-[var(--color-rule)] text-[var(--color-muted)] font-semibold">
-                            <th class="py-2.5 px-3.5">{{ currentRoleData.columns[0] }}</th>
-                            <th class="py-2.5 px-3.5">{{ currentRoleData.columns[1] }}</th>
-                            <th class="py-2.5 px-3.5 text-right">{{ currentRoleData.columns[2] }}</th>
+                          <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 font-medium">
+                            <th class="py-2.5 px-4">{{ currentRoleData.columns[0] }}</th>
+                            <th class="py-2.5 px-4">{{ currentRoleData.columns[1] }}</th>
+                            <th class="py-2.5 px-4 text-right">{{ currentRoleData.columns[2] }}</th>
                           </tr>
                         </thead>
-                        <tbody class="divide-y divide-[var(--color-rule)]">
-                          <tr v-for="(row, rowIdx) in currentRoleData.rows" :key="rowIdx" class="hover:bg-[var(--color-paper)]/70 transition-colors duration-150">
-                            <td class="py-2.5 px-3.5 font-medium text-[var(--color-ink)]">{{ row.col1 }}</td>
-                            <td class="py-2.5 px-3.5 text-[var(--color-ink-2)] num">{{ row.col2 }}</td>
-                            <td class="py-2.5 px-3.5 text-right font-semibold" :class="row.ok ? 'text-[var(--color-ok)]' : 'text-[var(--color-accent)]'">
+                        <tbody class="divide-y divide-slate-100">
+                          <tr v-for="(row, rowIdx) in currentRoleData.rows" :key="rowIdx" class="hover:bg-slate-50/80 transition-colors duration-150">
+                            <td class="py-3 px-4 font-medium text-slate-900">{{ row.col1 }}</td>
+                            <td class="py-3 px-4 text-slate-600 num">{{ row.col2 }}</td>
+                            <td class="py-3 px-4 text-right font-medium" :class="row.ok ? 'text-emerald-700' : 'text-[#1E40AF]'">
                               {{ row.col3 }}
                             </td>
                           </tr>
@@ -501,13 +747,10 @@
                       </table>
                     </div>
 
-                    <div class="flex items-center justify-between text-xs text-[var(--color-muted)]">
+                    <div class="flex items-center justify-between text-xs text-slate-500">
                       <span>{{ currentRoleData.footerNote }}</span>
-                      <router-link :to="auth.token ? dashboardRoute : '/register'" class="inline-flex items-center gap-1 font-semibold text-[var(--color-accent)] hover:underline">
-                        <span>Trải nghiệm ngay</span>
-                        <svg class="w-3.5 h-3.5" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
-                        </svg>
+                      <router-link :to="auth.token ? dashboardRoute : '/register'" class="font-medium text-[#1E40AF] hover:underline">
+                        Trải nghiệm ngay
                       </router-link>
                     </div>
                   </div>
@@ -518,330 +761,56 @@
           </div>
         </section>
 
-        <!-- SECTION 3: 3-CHANNEL ANIMATED VISUAL FEATURE SHOWCASE -->
-        <section class="bg-[var(--color-paper-card)] border-b border-[var(--color-rule)]">
-          <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-16 space-y-8">
-
+        <!-- SECTION 5: QUIET 4-STEP EDITORIAL WORKFLOW -->
+        <section class="bg-white border-t border-slate-200/80">
+          <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20 space-y-10">
             <div v-reveal class="reveal-item space-y-1.5">
-              <span class="text-xs font-semibold uppercase tracking-wider text-[var(--color-accent)] block">Công nghệ giám sát &amp; khảo thí trực quan</span>
-              <h2 class="landing-section text-2xl sm:text-3xl font-bold text-[var(--color-ink)] tracking-tight">
-                Ba kênh bằng chứng tách biệt, không báo lỗi oan.
+              <span class="text-sm font-medium text-[#1E40AF] block">Quy trình vận hành</span>
+              <h2 class="landing-section text-2xl sm:text-3xl font-semibold text-slate-900 tracking-[-0.02em]">
+                Bốn bước khép kín từ tạo lớp đến đánh giá đề thi
               </h2>
-              <p class="text-sm text-[var(--color-ink-2)] max-w-[64ch]">
-                Xử lý trực tiếp trên trình duyệt thí sinh theo nguyên tắc “AI cảnh báo đa kênh – Giảng viên hậu kiểm và kết luận”.
-              </p>
             </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
-              <!-- Feature Visual Card 1: Animated Screen & Tab Guard -->
-              <article v-reveal="{ delay: 0 }" class="reveal-item feature-card bg-[var(--color-paper)] border border-[var(--color-rule-2)] rounded-xl overflow-hidden flex flex-col justify-between shadow-sm">
-                <!-- Animated Mini Stage -->
-                <div class="h-48 bg-[#071A33] p-4 relative overflow-hidden flex flex-col justify-between">
-                  <div class="cam-grid absolute inset-0 opacity-20 pointer-events-none" aria-hidden="true"></div>
-                  <div class="relative z-10 flex items-center justify-between text-[11px] text-slate-300">
-                    <span class="font-semibold text-amber-300">Kênh 1 · Giám sát màn hình</span>
-                    <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-medium">Chụp tự động</span>
-                  </div>
-
-                  <!-- Animated Mini Browser Window -->
-                  <div class="relative z-10 my-auto mx-auto w-full max-w-[260px] rounded-lg border border-slate-600/80 bg-[#0d2444] overflow-hidden shadow-lg">
-                    <div class="flex items-center gap-1.5 px-2.5 py-1.5 bg-[#0a1c36] border-b border-slate-700/80">
-                      <span class="w-2 h-2 rounded-full bg-rose-400/80"></span>
-                      <span class="w-2 h-2 rounded-full bg-amber-400/80"></span>
-                      <span class="w-2 h-2 rounded-full bg-emerald-400/80"></span>
-                      <span class="ml-2 px-2 py-0.5 rounded bg-sky-500/20 text-[10px] text-sky-200 font-medium">Phòng thi #08</span>
-                      <span class="tab-rogue px-2 py-0.5 rounded bg-amber-500/25 border border-amber-400/50 text-[10px] text-amber-200 font-medium">Tra cứu...</span>
-                    </div>
-                    <div class="relative p-3 space-y-2">
-                      <div class="shutter-flash absolute inset-0 bg-amber-300/15 pointer-events-none"></div>
-                      <div class="h-2 w-3/4 rounded bg-slate-600/60"></div>
-                      <div class="h-2 w-1/2 rounded bg-slate-600/40"></div>
-                      <div class="flex items-center justify-between pt-1">
-                        <span class="text-[10px] text-amber-300 font-semibold">Phát hiện rời toàn màn hình</span>
-                        <span class="capture-pill text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-medium">Lưu S3 ✓</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="p-5 flex-1 flex flex-col justify-between gap-4">
-                  <div class="space-y-1.5">
-                    <h3 class="text-base font-bold text-[var(--color-ink)]">Chuyển tab hoặc thoát toàn màn hình</h3>
-                    <p class="text-sm text-[var(--color-ink-2)] leading-relaxed">
-                      Chụp ngay ảnh màn hình thực tế khi rời tab lưu lên kho đối tượng S3 và tự động miễn trừ hộp thoại cấp quyền camera, micro lần đầu.
-                    </p>
-                  </div>
-                  <div class="border border-[var(--color-rule)] bg-[var(--color-paper-card)] px-3 py-2 rounded-lg flex items-center justify-between text-xs">
-                    <span class="text-[var(--color-muted)]">Chống báo oan</span>
-                    <span class="font-semibold text-[var(--color-ok)]">Miễn trừ cấp quyền đầu</span>
-                  </div>
-                </div>
-              </article>
-
-              <!-- Feature Visual Card 2: Animated Biometric Face WebGL -->
-              <article v-reveal="{ delay: 100 }" class="reveal-item feature-card bg-[var(--color-paper)] border border-[var(--color-rule-2)] rounded-xl overflow-hidden flex flex-col justify-between shadow-sm">
-                <!-- Animated Mini Stage -->
-                <div class="h-48 bg-[#071A33] p-4 relative overflow-hidden flex flex-col justify-between">
-                  <div class="cam-grid absolute inset-0 opacity-20 pointer-events-none" aria-hidden="true"></div>
-                  <div class="relative z-10 flex items-center justify-between text-[11px] text-slate-300">
-                    <span class="font-semibold text-sky-300">Kênh 2 · Nhận diện WebGL</span>
-                    <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-medium">128D Vector</span>
-                  </div>
-
-                  <!-- Animated Biometric Face Radar -->
-                  <div class="relative z-10 my-auto flex items-center justify-center gap-4">
-                    <div class="relative w-24 h-24 rounded-lg border border-sky-400/40 bg-[#0a1f3d] flex items-center justify-center overflow-hidden">
-                      <div class="scan-laser absolute inset-x-1 h-[2px] bg-gradient-to-r from-transparent via-sky-400 to-transparent shadow-[0_0_10px_#38bdf8]"></div>
-                      <svg class="w-16 h-16 text-sky-300" aria-hidden="true" viewBox="0 0 80 80" fill="none">
-                        <path d="M10 20V10h10M70 20V10H60M10 60v10h10M70 60v10H60" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                        <ellipse cx="40" cy="40" rx="16" ry="20" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 3"/>
-                        <circle cx="34" cy="36" r="1.8" fill="#34d399" class="landmark-pulse"/>
-                        <circle cx="46" cy="36" r="1.8" fill="#34d399" class="landmark-pulse"/>
-                        <path d="M40 37v7M35 48c2 1.8 8 1.8 10 0" stroke="#34d399" stroke-width="1.5" stroke-linecap="round"/>
-                      </svg>
-                    </div>
-                    <div class="space-y-2 text-left">
-                      <div class="text-[11px] text-slate-300 font-medium">Khoảng cách Euclid</div>
-                      <div class="w-28 h-2 rounded-full bg-white/10 overflow-hidden">
-                        <div class="euclid-bar h-full w-3/4 rounded-full bg-gradient-to-r from-emerald-400 to-sky-400 origin-left"></div>
-                      </div>
-                      <div class="text-[11px] font-semibold text-emerald-300 num">d = 0,26 &lt; 0,50 ✓</div>
-                      <div class="text-[10px] text-slate-400">68 điểm mốc · 1 người</div>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="p-5 flex-1 flex flex-col justify-between gap-4">
-                  <div class="space-y-1.5">
-                    <h3 class="text-base font-bold text-[var(--color-ink)]">Điểm danh khuôn mặt &amp; phát hiện nhiều người</h3>
-                    <p class="text-sm text-[var(--color-ink-2)] leading-relaxed">
-                      Mô hình thị giác chạy trực tiếp trên trình duyệt giúp không tốn GPU máy chủ; phát hiện rời ghế, che camera hoặc có người hỗ trợ.
-                    </p>
-                  </div>
-                  <div class="border border-[var(--color-rule)] bg-[var(--color-paper-card)] px-3 py-2 rounded-lg flex items-center justify-between text-xs">
-                    <span class="text-[var(--color-muted)]">Xác thực sinh trắc</span>
-                    <span class="num font-semibold text-[var(--color-accent)]">Ảnh hồ sơ ↔ Webcam 68 điểm</span>
-                  </div>
-                </div>
-              </article>
-
-              <!-- Feature Visual Card 3: Animated Audio Ring Buffer + CTT Chart -->
-              <article v-reveal="{ delay: 200 }" class="reveal-item feature-card bg-[var(--color-paper)] border border-[var(--color-rule-2)] rounded-xl overflow-hidden flex flex-col justify-between shadow-sm">
-                <!-- Animated Mini Stage -->
-                <div class="h-48 bg-[#071A33] p-4 relative overflow-hidden flex flex-col justify-between">
-                  <div class="cam-grid absolute inset-0 opacity-20 pointer-events-none" aria-hidden="true"></div>
-                  <div class="relative z-10 flex items-center justify-between text-[11px] text-slate-300">
-                    <span class="font-semibold text-emerald-300">Kênh 3 · Âm thanh &amp; CTT</span>
-                    <span class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 font-medium">Kelley 27%</span>
-                  </div>
-
-                  <!-- Split Mini Stage: Audio Ring Buffer + Rising CTT Score Bars -->
-                  <div class="relative z-10 my-auto grid grid-cols-2 gap-3 items-end">
-                    <!-- Left: Audio Equalizer -->
-                    <div class="rounded-lg bg-[#0a1f3d] border border-slate-700/80 p-2.5 space-y-2">
-                      <span class="text-[10px] text-slate-300 block">Bộ đệm âm thanh</span>
-                      <div class="relative h-12 flex items-end justify-between gap-1 px-0.5">
-                        <div class="absolute inset-x-0 top-3 border-t border-dashed border-rose-400/60" aria-hidden="true"></div>
-                        <span v-for="n in 8" :key="n" class="eq-bar-calm w-1.5 rounded-t bg-sky-400" :style="{ '--bar-delay': `${n * 110}ms` }"></span>
-                      </div>
-                      <span class="text-[10px] text-sky-300 font-medium block">Chỉ lưu khi vượt ngưỡng</span>
-                    </div>
-
-                    <!-- Right: Animated CTT Rising Bars (translateY inside clipped track per Rule B9) -->
-                    <div class="rounded-lg bg-[#0a1f3d] border border-slate-700/80 p-2.5 space-y-2">
-                      <span class="text-[10px] text-slate-300 block">Phổ điểm &amp; Chỉ số P/D</span>
-                      <div class="h-12 flex items-end justify-between gap-1.5 px-1">
-                        <div v-for="(bar, bIdx) in cttMiniBars" :key="bIdx" class="flex-1 h-full flex items-end overflow-hidden">
-                          <div
-                            class="ctt-bar w-full rounded-t"
-                            :class="bar.color"
-                            :style="{ height: bar.h, '--ctt-delay': `${bIdx * 80}ms` }"
-                          ></div>
-                        </div>
-                      </div>
-                      <span class="text-[10px] text-emerald-300 font-medium block num">P = 0,62 · D = 0,44</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="p-5 flex-1 flex flex-col justify-between gap-4">
-                  <div class="space-y-1.5">
-                    <h3 class="text-base font-bold text-[var(--color-ink)]">Thu âm bộ đệm vòng &amp; đo lường CTT</h3>
-                    <p class="text-sm text-[var(--color-ink-2)] leading-relaxed">
-                      Chỉ đóng gói đoạn ghi âm ngắn khi âm lượng vượt ngưỡng nhằm bảo vệ quyền riêng tư; tự động tính độ khó P, độ phân cách D và phương án nhiễu.
-                    </p>
-                  </div>
-                  <div class="border border-[var(--color-rule)] bg-[var(--color-paper-card)] px-3 py-2 rounded-lg flex items-center justify-between text-xs">
-                    <span class="text-[var(--color-muted)]">Ngưỡng chuẩn Kelley 27%</span>
-                    <span class="num font-semibold text-[var(--color-ink)]">0,40 ≤ P &lt; 0,85 · D ≥ 0,30</span>
-                  </div>
-                </div>
-              </article>
-
-            </div>
-          </div>
-        </section>
-
-        <!-- SECTION 4: ANIMATED WORKFLOW PIPELINE (4 STEPS) -->
-        <section class="bg-[var(--color-paper)] border-b border-[var(--color-rule)]">
-          <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-16 space-y-8">
-            <div v-reveal class="reveal-item space-y-1.5">
-              <span class="text-xs font-semibold uppercase tracking-wider text-[var(--color-accent)] block">Quy trình khảo thí khép kín</span>
-              <h2 class="landing-section text-2xl sm:text-3xl font-bold text-[var(--color-ink)] tracking-tight">
-                Tổ chức kỳ thi chuyên nghiệp trong bốn bước.
-              </h2>
-              <p class="text-sm text-[var(--color-ink-2)] max-w-[60ch]">
-                Từ khâu nhập danh sách sinh viên đầu học kỳ, sinh đề ma trận cho đến giám sát trực tiếp, hậu kiểm nhân văn và phân tích chất lượng câu hỏi.
-              </p>
-            </div>
-
-            <div v-reveal class="reveal-item relative">
-              <!-- Animated Horizontal Connector Line (desktop) -->
-              <div class="hidden lg:block absolute top-7 left-10 right-10 h-[2px] bg-[var(--color-rule)] overflow-hidden" aria-hidden="true">
-                <div class="workflow-line h-full w-full bg-gradient-to-r from-[#071A33] via-blue-600 to-emerald-500 origin-left"></div>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                <div
-                  v-for="(step, sIdx) in workflowSteps"
-                  :key="sIdx"
-                  v-reveal="{ delay: sIdx * 90 }"
-                  class="reveal-item feature-card relative bg-[var(--color-paper-card)] border border-[var(--color-rule-2)] rounded-xl p-5 space-y-3 shadow-sm"
-                >
-                  <div class="flex items-center justify-between">
-                    <span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-[var(--color-board)] text-[var(--color-board-type)] font-bold text-xs num shadow-sm">
-                      0{{ sIdx + 1 }}
-                    </span>
-                    <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-[var(--color-paper-2)] text-[var(--color-muted)]">
-                      {{ step.tag }}
-                    </span>
-                  </div>
-                  <div class="space-y-1.5">
-                    <h3 class="text-sm font-bold text-[var(--color-ink)]">{{ step.title }}</h3>
-                    <p class="text-sm text-[var(--color-ink-2)] leading-relaxed">{{ step.desc }}</p>
-                  </div>
-                </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 border-t border-slate-200 pt-8">
+              <div
+                v-for="(step, sIdx) in workflowSteps"
+                :key="sIdx"
+                v-reveal="{ delay: sIdx * 80 }"
+                class="reveal-item space-y-2.5"
+              >
+                <span class="num text-xs font-semibold text-[#1E40AF] block">0{{ sIdx + 1 }}</span>
+                <h3 class="text-[15px] font-semibold text-slate-900">{{ step.title }}</h3>
+                <p class="text-sm text-slate-600 leading-relaxed">{{ step.desc }}</p>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- SECTION 5: INTERACTIVE VISUAL HIGHLIGHT — QUESTION BANK MATRIX & LIVE CAMERA WALL -->
-        <section class="bg-[var(--color-paper-card)] border-b border-[var(--color-rule)]">
-          <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-16 space-y-8">
-
-            <div v-reveal class="reveal-item space-y-1.5">
-              <span class="text-xs font-semibold uppercase tracking-wider text-[var(--color-accent)] block">Điểm nổi bật dành cho giảng viên</span>
-              <h2 class="landing-section text-2xl sm:text-3xl font-bold text-[var(--color-ink)] tracking-tight">
-                Sinh đề theo ma trận &amp; Tường Camera gia hạn giờ trực tiếp.
-              </h2>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-
-              <!-- Highlight 1: Matrix Exam Generator Visual -->
-              <div v-reveal="{ delay: 0 }" class="reveal-item feature-card bg-[var(--color-paper)] border border-[var(--color-rule-2)] rounded-xl p-6 space-y-5 shadow-sm">
-                <div class="flex items-start justify-between gap-3">
-                  <div>
-                    <h3 class="text-lg font-bold text-[var(--color-ink)]">Ngân hàng câu hỏi &amp; sinh đề ma trận</h3>
-                    <p class="text-sm text-[var(--color-ink-2)] mt-1">
-                      Nhập hàng loạt từ Word/Excel, phân loại Dễ – Trung bình – Khó và rút ngẫu nhiên không trùng lặp cho từng ca thi.
-                    </p>
-                  </div>
-                  <span class="shrink-0 text-xs font-semibold px-2.5 py-1 rounded-md bg-[var(--color-accent-soft)] text-[var(--color-accent)]">
-                    Tự động hóa
-                  </span>
-                </div>
-
-                <!-- Animated Matrix Bars -->
-                <div class="bg-[var(--color-paper-card)] border border-[var(--color-rule)] rounded-lg p-4 space-y-3">
-                  <div class="flex items-center justify-between text-xs font-semibold text-[var(--color-ink)]">
-                    <span>Cấu trúc ma trận đề mẫu (40 câu)</span>
-                    <span class="num text-[var(--color-ok)]">Đủ quỹ câu hỏi ✓</span>
-                  </div>
-                  <div class="space-y-2.5">
-                    <div v-for="(tier, idx) in matrixTiers" :key="tier.label" class="space-y-1">
-                      <div class="flex items-center justify-between text-xs">
-                        <span class="font-medium text-[var(--color-ink-2)]">{{ tier.label }}</span>
-                        <span class="num font-semibold text-[var(--color-ink)]">{{ tier.count }}</span>
-                      </div>
-                      <div class="h-2 w-full rounded-full bg-[var(--color-paper-2)] overflow-hidden">
-                        <div
-                          class="matrix-fill h-full rounded-full origin-left"
-                          :class="tier.barClass"
-                          :style="{ width: tier.pct, '--fill-delay': `${idx * 140}ms` }"
-                        ></div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Highlight 2: Live Camera Wall & Time Extension Visual -->
-              <div v-reveal="{ delay: 110 }" class="reveal-item feature-card bg-[var(--color-paper)] border border-[var(--color-rule-2)] rounded-xl p-6 space-y-5 shadow-sm">
-                <div class="flex items-start justify-between gap-3">
-                  <div>
-                    <h3 class="text-lg font-bold text-[var(--color-ink)]">Tường Camera trực tiếp &amp; gia hạn giờ (+1–120p)</h3>
-                    <p class="text-sm text-[var(--color-ink-2)] mt-1">
-                      Theo dõi ảnh thu nhỏ cập nhật mỗi 15 giây, ưu tiên thí sinh có cảnh báo lên đầu và bù giờ tức thời khi gặp sự cố mạng.
-                    </p>
-                  </div>
-                  <span class="shrink-0 text-xs font-semibold px-2.5 py-1 rounded-md bg-[var(--color-ok-soft)] text-[var(--color-ok)]">
-                    Thời gian thực
-                  </span>
-                </div>
-
-                <!-- Animated 2x2 Mini Live Camera Grid -->
-                <div class="grid grid-cols-2 gap-3">
-                  <div
-                    v-for="cam in liveWallTiles"
-                    :key="cam.code"
-                    class="rounded-lg border p-3 bg-[#071A33] text-white space-y-2 relative overflow-hidden"
-                    :class="cam.warn ? 'border-amber-400/70' : 'border-slate-700'"
-                  >
-                    <div class="flex items-center justify-between text-[11px]">
-                      <span class="font-semibold truncate">{{ cam.name }}</span>
-                      <span class="w-2 h-2 rounded-full animate-dot shrink-0" :class="cam.dotClass"></span>
-                    </div>
-                    <div class="flex items-center justify-between text-[10px] text-slate-300">
-                      <span class="num">{{ cam.progress }}</span>
-                      <span class="px-1.5 py-0.5 rounded font-medium" :class="cam.badgeClass">{{ cam.status }}</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-            </div>
-          </div>
-        </section>
-
-        <!-- SECTION 6: CLOSING BAND WITH SUBTLE CAMPUS BACKDROP -->
-        <section v-reveal class="reveal-item relative overflow-hidden bg-[var(--color-board)] text-[var(--color-board-type)]">
+        <!-- SECTION 6: CLOSING CAMPUS ARCHITECTURE BAND -->
+        <section v-reveal class="reveal-item relative overflow-hidden bg-[#0B172A] text-white">
           <img
             :src="campusBg"
-            alt=""
-            aria-hidden="true"
-            class="absolute inset-0 w-full h-full object-cover object-center opacity-20 select-none pointer-events-none"
+            alt="Khuôn viên tòa nhà trường đại học hiện đại vào buổi chiều tối"
+            class="absolute inset-0 w-full h-full object-cover object-center opacity-35 select-none pointer-events-none"
           />
-          <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-r from-[#071A33]/95 via-[#071A33]/85 to-[#041022]/92 pointer-events-none"></div>
+          <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-r from-[#0B172A]/92 via-[#0B172A]/78 to-[#0B172A]/55 pointer-events-none"></div>
 
-          <div class="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-12 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-            <div class="space-y-1.5">
-              <h2 class="text-xl sm:text-2xl font-bold text-[var(--color-board-type)] tracking-tight">
-                Sẵn sàng tổ chức kỳ thi trên EduGuard?
+          <div class="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-16 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+            <div class="space-y-2 max-w-[520px]">
+              <h2 class="text-2xl sm:text-3xl font-semibold text-white tracking-[-0.02em]">
+                Sẵn sàng tổ chức kỳ thi trên EduGuard
               </h2>
-              <p class="text-sm text-slate-200/85">
-                Vận hành trực tiếp trên Chrome, Edge và Brave — không cần cài phần mềm khóa máy, bảo vệ quyền riêng tư minh bạch.
+              <p class="text-sm sm:text-base text-slate-200/90 leading-relaxed">
+                Vận hành trực tiếp trên trình duyệt Chrome, Edge và Brave — không cần cài đặt phần mềm khóa máy, đảm bảo minh bạch quyền riêng tư cho sinh viên.
               </p>
             </div>
 
             <router-link
               :to="auth.token ? dashboardRoute : '/register'"
-              class="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-lg bg-[var(--color-paper-card)] text-[var(--color-board)] hover:bg-[var(--color-paper-2)] active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer whitespace-nowrap shrink-0 self-start sm:self-center shadow-sm"
+              class="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-medium rounded-lg bg-white text-[#0B172A] hover:bg-slate-100 active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer whitespace-nowrap shrink-0 self-start sm:self-center"
             >
               <span>{{ auth.token ? 'Mở bảng điều khiển' : 'Tạo tài khoản miễn phí' }}</span>
-              <svg class="w-4 h-4" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <svg class="w-4 h-4" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
               </svg>
             </router-link>
@@ -853,71 +822,72 @@
       <!-- ======================================================== -->
       <!-- TAB 2: REGULATIONS & CTT (Consolidated Guide)            -->
       <!-- ======================================================== -->
-      <div v-else-if="activeTab === 'guide'" class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+      <div v-else-if="activeTab === 'guide'" class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
         <button
           @click="switchMainTab('hub')"
           type="button"
-          class="dossier-btn-secondary inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer whitespace-nowrap"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer whitespace-nowrap"
         >
-          <svg class="w-3.5 h-3.5" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          <svg class="w-3.5 h-3.5" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
           </svg>
           <span>Về trang tổng quan</span>
         </button>
 
         <!-- CTT Summary -->
-        <div v-reveal="{ immediate: true }" class="reveal-item bg-[var(--color-paper-card)] border border-[var(--color-rule-2)] rounded-xl p-6 space-y-4 shadow-sm">
+        <div v-reveal="{ immediate: true }" class="reveal-item bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-5 shadow-sm">
           <div>
-            <h2 class="text-xl font-bold text-[var(--color-ink)]">Đo lường chất lượng đề thi CTT (Kelley 27%)</h2>
-            <p class="text-xs text-[var(--color-muted)] mt-1">Tự động phân tích sau khi kết thúc ca thi dựa trên điểm thô gốc và quy đổi phổ điểm thang 10 sang GPA 4.0.</p>
+            <h2 class="text-xl font-semibold text-slate-900">Đo lường chất lượng đề thi CTT (Kelley 27%)</h2>
+            <p class="text-sm text-slate-500 mt-1">Tự động phân tích sau khi kết thúc ca thi dựa trên điểm thô gốc và quy đổi phổ điểm thang 10 sang GPA 4.0.</p>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-3 border-t border-b border-[var(--color-rule)] divide-y md:divide-y-0 md:divide-x divide-[var(--color-rule)] text-xs">
-            <div class="py-4 md:pr-5 space-y-1">
-              <span class="font-semibold text-[var(--color-ink)] text-sm block">Độ khó chuẩn (P-value)</span>
-              <span class="num font-semibold text-[var(--color-accent)] block">0,40 &le; P &lt; 0,85</span>
-              <p class="text-[var(--color-muted)]">Tỷ lệ thí sinh trả lời đúng phù hợp tiêu chuẩn đánh giá đại học.</p>
+          <div class="grid grid-cols-1 md:grid-cols-3 border-t border-slate-200 divide-y md:divide-y-0 md:divide-x divide-slate-200 text-sm">
+            <div class="py-5 md:pr-6 space-y-1.5">
+              <span class="font-medium text-slate-500 text-xs block">Độ khó chuẩn (chỉ số P)</span>
+              <span class="num font-semibold text-xl text-[#1E40AF] block">0,40 &le; P &lt; 0,85</span>
+              <p class="text-xs text-slate-600 leading-relaxed">Tỷ lệ thí sinh trả lời đúng đạt tiêu chuẩn đánh giá bậc đại học.</p>
             </div>
-            <div class="py-4 md:px-5 space-y-1">
-              <span class="font-semibold text-[var(--color-ink)] text-sm block">Độ phân cách tốt (D-index)</span>
-              <span class="num font-semibold text-[var(--color-ok)] block">D &ge; 0,30</span>
-              <p class="text-[var(--color-muted)]">Khả năng phân biệt rõ thí sinh nhóm cao 27% và nhóm thấp 27%.</p>
+            <div class="py-5 md:px-6 space-y-1.5">
+              <span class="font-medium text-slate-500 text-xs block">Độ phân cách tốt (chỉ số D)</span>
+              <span class="num font-semibold text-xl text-emerald-700 block">D &ge; 0,30</span>
+              <p class="text-xs text-slate-600 leading-relaxed">Khả năng phân biệt rõ thí sinh nhóm điểm cao 27% và nhóm thấp 27%.</p>
             </div>
-            <div class="py-4 md:pl-5 space-y-1">
-              <span class="font-semibold text-[var(--color-bad)] text-sm block">Câu hỏi đảo chiều</span>
-              <span class="num font-semibold text-[var(--color-bad)] block">D &lt; 0</span>
-              <p class="text-[var(--color-muted)]">Cảnh báo cần rà soát lại đáp án chuẩn hoặc câu dẫn gây hiểu nhầm.</p>
+            <div class="py-5 md:pl-6 space-y-1.5">
+              <span class="font-medium text-slate-500 text-xs block">Câu hỏi đảo chiều</span>
+              <span class="num font-semibold text-xl text-rose-700 block">D &lt; 0</span>
+              <p class="text-xs text-slate-600 leading-relaxed">Cảnh báo cần rà soát lại đáp án chuẩn hoặc câu dẫn gây hiểu nhầm.</p>
             </div>
           </div>
         </div>
 
-        <!-- FAQ Accordion with Smooth CSS Grid Disclosure -->
-        <div v-reveal="{ delay: 80 }" class="reveal-item bg-[var(--color-paper-card)] border border-[var(--color-rule-2)] rounded-xl p-6 space-y-4 shadow-sm">
-          <h2 class="text-xl font-bold text-[var(--color-ink)]">Quy chế và câu hỏi thường gặp</h2>
+        <!-- FAQ Accordion -->
+        <div v-reveal="{ delay: 80 }" class="reveal-item bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-4 shadow-sm">
+          <h2 class="text-xl font-semibold text-slate-900">Quy chế và câu hỏi thường gặp</h2>
 
-          <div class="divide-y divide-[var(--color-rule)] border-t border-[var(--color-rule)]">
+          <div class="divide-y divide-slate-200 border-t border-slate-200">
             <div v-for="(item, idx) in faqItems" :key="idx" class="py-4">
               <button
                 @click="toggleFaq(idx)"
                 type="button"
                 :aria-expanded="openFaq === idx"
-                class="w-full text-left flex items-center justify-between gap-4 text-sm font-semibold text-[var(--color-ink)] hover:text-[var(--color-accent)] transition-colors duration-150 cursor-pointer"
+                class="w-full text-left flex items-center justify-between gap-4 text-sm font-medium text-slate-900 hover:text-[#1E40AF] transition-colors duration-150 cursor-pointer"
               >
                 <span>{{ item.q }}</span>
                 <svg
-                  class="w-4 h-4 text-[var(--color-muted)] shrink-0 transition-transform duration-300 ease-out motion-reduce:transition-none"
-                  :class="openFaq === idx ? 'rotate-180 text-[var(--color-accent)]' : ''"
+                  class="w-4 h-4 text-slate-400 shrink-0 transition-transform duration-300 ease-out motion-reduce:transition-none"
+                  :class="openFaq === idx ? 'rotate-180 text-[#1E40AF]' : ''"
                   aria-hidden="true"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
+                  stroke-width="1.8"
                 >
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
                 </svg>
               </button>
               <div class="accordion-panel" :data-open="openFaq === idx ? 'true' : 'false'">
                 <div class="overflow-hidden">
-                  <p class="accordion-body pt-3 text-sm text-[var(--color-ink-2)] leading-relaxed max-w-3xl">
+                  <p class="pt-3 text-sm text-slate-600 leading-relaxed max-w-3xl">
                     {{ item.a }}
                   </p>
                 </div>
@@ -929,18 +899,18 @@
 
     </main>
 
-    <!-- MINIMAL FOOTER -->
-    <footer class="border-t border-[var(--color-rule)] bg-[var(--color-paper-card)] text-[var(--color-muted)]">
-      <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+    <!-- QUIET FOOTER -->
+    <footer class="border-t border-slate-200 bg-white text-slate-500">
+      <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
         <div class="flex items-center gap-3">
-          <span class="font-bold text-sm text-[var(--color-ink)]">EduGuard</span>
-          <span class="h-3.5 w-px bg-[var(--color-rule-2)]" aria-hidden="true"></span>
-          <span>Hệ thống Khảo thí và Giám sát AI</span>
+          <span class="font-semibold text-sm text-slate-900">EduGuard</span>
+          <span class="h-3.5 w-px bg-slate-200" aria-hidden="true"></span>
+          <span>Hệ thống Khảo thí và Giám sát trực tuyến</span>
         </div>
 
         <div class="flex items-center gap-5">
-          <button @click="switchMainTab('guide')" type="button" class="hover:text-[var(--color-ink)] transition-colors duration-150 cursor-pointer">Quy chế và CTT</button>
-          <router-link to="/login" class="hover:text-[var(--color-ink)] transition-colors duration-150">Đăng nhập</router-link>
+          <button @click="switchMainTab('guide')" type="button" class="hover:text-slate-900 transition-colors duration-150 cursor-pointer">Quy chế và CTT</button>
+          <router-link to="/login" class="hover:text-slate-900 transition-colors duration-150">Đăng nhập</router-link>
         </div>
       </div>
     </footer>
@@ -951,6 +921,10 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, type Directive } from 'vue'
 import { useAuthStore } from '../stores/auth'
+import heroExamHall from '../assets/hero-exam-hall.webp'
+import studentWebcam from '../assets/student-webcam.webp'
+import studentWebcamFemale from '../assets/student-webcam-female.webp'
+import teacherAnalytics from '../assets/teacher-analytics.webp'
 import campusBg from '../assets/campus-bg.webp'
 
 const auth = useAuthStore()
@@ -962,11 +936,7 @@ const dashboardRoute = computed(() =>
 const activeTab = ref<'hub' | 'guide'>('hub')
 const isMobileMenuOpen = ref(false)
 const isScrolled = ref(false)
-const isTabHidden = ref(false)
-
 const scrollProgressRef = ref<HTMLElement | null>(null)
-const heroBgRef = ref<HTMLElement | null>(null)
-const heroSectionRef = ref<HTMLElement | null>(null)
 
 const switchMainTab = (tab: 'hub' | 'guide') => {
   activeTab.value = tab
@@ -974,11 +944,10 @@ const switchMainTab = (tab: 'hub' | 'guide') => {
 }
 
 // =========================================================================
-// BI-DIRECTIONAL SCROLL REVEAL DIRECTIVE (vuốt xuống & vuốt lên mượt mà)
+// BI-DIRECTIONAL EDITORIAL SCROLL REVEAL (vuốt xuống & vuốt lên mượt mà)
 // =========================================================================
 let scrollDir: 'down' | 'up' = 'down'
 let lastScrollY = 0
-const observedEls = new Set<HTMLElement>()
 let revealObserver: IntersectionObserver | null = null
 
 const getObserver = (): IntersectionObserver | null => {
@@ -991,13 +960,12 @@ const getObserver = (): IntersectionObserver | null => {
           if (entry.isIntersecting) {
             el.dataset.inview = 'true'
           } else if (entry.intersectionRatio === 0) {
-            // Reset cleanly ONLY when completely outside viewport so scrolling back up re-triggers smoothly
             el.dataset.dir = scrollDir === 'down' ? 'from-top' : 'from-bottom'
             el.dataset.inview = 'false'
           }
         }
       },
-      { threshold: [0, 0.12], rootMargin: '0px 0px -36px 0px' }
+      { threshold: [0, 0.1], rootMargin: '0px 0px -32px 0px' }
     )
   }
   return revealObserver
@@ -1013,14 +981,8 @@ const vReveal: Directive<HTMLElement, RevealBinding | undefined> = {
     const delay = binding.value?.delay ?? 0
     el.style.setProperty('--reveal-delay', `${delay}ms`)
     el.dataset.dir = 'from-bottom'
+    el.dataset.inview = binding.value?.immediate ? 'true' : 'false'
 
-    if (binding.value?.immediate) {
-      el.dataset.inview = 'true'
-    } else {
-      el.dataset.inview = 'false'
-    }
-
-    // Rule A17: immediately reveal if keyboard focus lands inside
     const onFocusIn = () => {
       el.dataset.inview = 'true'
     }
@@ -1031,7 +993,6 @@ const vReveal: Directive<HTMLElement, RevealBinding | undefined> = {
     const obs = getObserver()
     if (obs) {
       obs.observe(el)
-      observedEls.add(el)
     } else {
       el.dataset.inview = 'true'
     }
@@ -1039,17 +1000,10 @@ const vReveal: Directive<HTMLElement, RevealBinding | undefined> = {
   unmounted(el) {
     ;(el as HTMLElement & { _cleanupFocus?: () => void })._cleanupFocus?.()
     revealObserver?.unobserve(el)
-    observedEls.delete(el)
   }
 }
 
-// =========================================================================
-// SCROLL-LINKED PROGRESS BAR & HERO PARALLAX (rAF directly on DOM — Rule A10)
-// =========================================================================
 let rafId: number | null = null
-const prefersReducedMotion = () =>
-  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
 const updateScrollEffects = () => {
   rafId = null
   const y = window.scrollY || 0
@@ -1057,23 +1011,13 @@ const updateScrollEffects = () => {
     scrollDir = y >= lastScrollY ? 'down' : 'up'
     lastScrollY = y
   }
-
-  const nextScrolled = y > 12
-  if (isScrolled.value !== nextScrolled) {
-    isScrolled.value = nextScrolled
+  if (isScrolled.value !== (y > 12)) {
+    isScrolled.value = y > 12
   }
-
-  // Top progress bar
   if (scrollProgressRef.value) {
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
     const ratio = Math.min(1, Math.max(0, y / maxScroll))
     scrollProgressRef.value.style.transform = `scaleX(${ratio})`
-  }
-
-  // Subtle Hero background parallax (disabled under reduced motion)
-  if (heroBgRef.value && !prefersReducedMotion()) {
-    const shift = Math.min(48, y * 0.14)
-    heroBgRef.value.style.transform = `translate3d(0, ${shift.toFixed(1)}px, 0)`
   }
 }
 
@@ -1083,63 +1027,45 @@ const onScroll = () => {
   }
 }
 
-const onVisibilityChange = () => {
-  isTabHidden.value = document.hidden
-}
-
 // =========================================================================
-// INTERACTIVE AI PROCTORING STATION (AUTO-CYCLES + PAUSES ON INTERACTION)
+// REAL INTERACTIVE PRODUCT PREVIEW DATA
 // =========================================================================
-type DemoScenario = 'normal' | 'two_faces' | 'tab_escape'
-const demoScenario = ref<DemoScenario>('normal')
-const isDemoPaused = ref(false)
-const demoCycleKey = ref(0)
-
-const demoTabs: { key: DemoScenario; label: string; activeClass: string }[] = [
-  { key: 'normal', label: '1 người hợp lệ', activeClass: 'bg-[var(--color-board)] text-[var(--color-board-type)] font-semibold' },
-  { key: 'two_faces', label: '2 người (vi phạm)', activeClass: 'bg-[var(--color-bad)] text-[var(--color-accent-ink)] font-semibold' },
-  { key: 'tab_escape', label: 'Thoát tab', activeClass: 'bg-[var(--color-warn)] text-[var(--color-accent-ink)] font-semibold' }
+type PreviewTab = 'exam' | 'proctor' | 'ctt'
+const activePreview = ref<PreviewTab>('exam')
+const previewTabs: { key: PreviewTab; label: string }[] = [
+  { key: 'exam', label: 'Phòng thi sinh viên' },
+  { key: 'proctor', label: 'Tường Camera giám thị' },
+  { key: 'ctt', label: 'Phân tích đề CTT' }
 ]
 
-const selectDemoScenario = (key: DemoScenario) => {
-  demoScenario.value = key
-  demoCycleKey.value++
-}
+const selectedAnswer = ref<string>('C')
+const sampleQuestionOptions = [
+  { key: 'A', text: 'Ánh xạ trực tiếp' },
+  { key: 'B', text: 'Ánh xạ liên kết hoàn toàn' },
+  { key: 'C', text: 'Ánh xạ liên kết tập hợp' },
+  { key: 'D', text: 'Ánh xạ phân trang ảo' }
+]
 
-const scenarioDetails: Record<
-  DemoScenario,
-  { title: string; description: string; events: { label: string; time: string }[] }
-> = {
-  normal: {
-    title: 'Phiên thi tuân thủ quy chế',
-    description: 'Khuôn mặt ổn định trước camera, cửa sổ toàn màn hình được khóa và không ghi nhận tiếng nhắc bài.',
-    events: [
-      { label: 'Xác thực khuôn mặt 128D đạt ngưỡng', time: '08:00:12' },
-      { label: 'Khóa chế độ toàn màn hình ổn định', time: '08:14:05' }
-    ]
-  },
-  two_faces: {
-    title: 'Phát hiện 2 người trong phòng thi',
-    description: 'Tự động lưu ảnh webcam đối chiếu ảnh thẻ kèm đoạn ghi âm môi trường vào hồ sơ hậu kiểm và biên bản A4.',
-    events: [
-      { label: 'AI phát hiện thêm khuôn mặt thứ 2', time: '08:16:40' },
-      { label: 'Lưu ảnh webcam & đoạn thu âm lên S3', time: '08:16:42' }
-    ]
-  },
-  tab_escape: {
-    title: 'Phát hiện rời khỏi cửa sổ làm bài',
-    description: 'Tự động chụp toàn bộ màn hình tại thời điểm chuyển tab làm bằng chứng và gửi cảnh báo cho giám thị.',
-    events: [
-      { label: 'Thoát khỏi cửa sổ toàn màn hình', time: '08:18:09' },
-      { label: 'Chụp ảnh màn hình bằng chứng tự động', time: '08:18:10' }
-    ]
-  }
-}
+const demoExtraMinutes = ref(0)
 
-const currentScenario = computed(() => scenarioDetails[demoScenario.value])
+const scoreDistBars = [
+  { grade: 'F', count: 4, height: '24%', highlight: false },
+  { grade: 'D', count: 5, height: '32%', highlight: false },
+  { grade: 'C', count: 9, height: '58%', highlight: false },
+  { grade: 'B', count: 12, height: '82%', highlight: true },
+  { grade: 'A', count: 6, height: '42%', highlight: false }
+]
+
+const heatmapSegments = [0, 0, 1, 0, 2, 0, 0, 0, 1, 0, 0, 0]
+
+const matrixTiers = [
+  { label: 'Mức Dễ', count: '16 câu (40%)', pct: '40%' },
+  { label: 'Mức Trung bình', count: '16 câu (40%)', pct: '40%' },
+  { label: 'Mức Khó', count: '8 câu (20%)', pct: '20%' }
+]
 
 // =========================================================================
-// INTERACTIVE 3-ROLE SWITCHER
+// 3-ROLE WORKSPACE SWITCHER
 // =========================================================================
 type SystemRole = 'admin' | 'teacher' | 'student'
 const activeRole = ref<SystemRole>('teacher')
@@ -1166,114 +1092,85 @@ const roleDetails: Record<
   }
 > = {
   admin: {
-    heading: 'Quản trị viên (Phòng Khảo thí)',
-    summary: 'Kiểm soát toàn bộ tài khoản, phân quyền truy cập và quản trị vòng đời dữ liệu bằng chứng đám mây.',
+    heading: 'Quản trị viên hệ thống',
+    summary: 'Quản lý tập trung tài khoản, phân quyền truy cập và vòng đời tệp bằng chứng lưu trữ trên kho đối tượng S3.',
     points: [
-      'Cấp quyền, khóa/mở khóa hoặc đặt lại mật khẩu có ràng buộc bảo vệ tối thiểu 1 Quản trị viên.',
-      'Quản lý mã mời Giảng viên để chặn hoàn toàn việc tự đăng ký vượt quyền.',
-      'Thống kê và dọn tệp ảnh/âm thanh quá hạn trên S3 định kỳ 24h nhưng vẫn bảo toàn điểm số.'
+      'Tạo, phân quyền, khóa/mở khóa và đặt lại mật khẩu an toàn (luôn bảo vệ tối thiểu 1 Quản trị viên).',
+      'Kiểm soát mã mời đăng ký Giảng viên, ngăn chặn tuyệt đối sinh viên tự nâng quyền.',
+      'Thống kê và dọn dữ liệu ảnh, âm thanh quá hạn theo chu kỳ 24 giờ trong khi vẫn bảo toàn bảng điểm.'
     ],
-    tableTitle: 'Điều phối tài khoản & quản trị lưu trữ S3',
-    tableTag: 'Quản trị hệ thống',
-    columns: ['Họ và tên', 'Phân quyền', 'Trạng thái'],
+    tableTitle: 'Quản trị tài khoản và phân quyền',
+    tableTag: 'Bảng điều khiển quản trị',
+    columns: ['Họ và tên', 'Vai trò', 'Trạng thái'],
     rows: [
       { col1: 'TS. Nguyễn Văn An', col2: 'Giảng viên · 3 lớp', col3: 'Đang hoạt động', ok: true },
       { col1: 'ThS. Trần Thị Bình', col2: 'Giảng viên · 2 lớp', col3: 'Đang hoạt động', ok: true },
-      { col1: '1771020152 · Lê Minh', col2: 'Sinh viên · 4 lớp', col3: 'Đã xác thực', ok: true }
+      { col1: 'Nguyễn Mạnh Điềm', col2: 'Sinh viên · 1771020152', col3: 'Đã xác thực', ok: true }
     ],
-    footerNote: 'Tách biệt hoàn toàn quyền quản trị hệ thống với quyền coi thi.'
+    footerNote: 'Tách biệt hoàn toàn quyền quản trị hệ thống với quyền tổ chức coi thi.'
   },
   teacher: {
-    heading: 'Giảng viên (Cán bộ coi thi)',
-    summary: 'Quản lý lớp học phần, ngân hàng câu hỏi sinh đề ma trận, giám sát trực tiếp và hậu kiểm minh bạch.',
+    heading: 'Giảng viên và Cán bộ coi thi',
+    summary: 'Xây dựng ngân hàng câu hỏi, tổ chức ca thi theo lớp học phần, giám sát trực tiếp và hậu kiểm kết quả.',
     points: [
-      'Xây dựng ngân hàng câu hỏi (Dễ / Trung bình / Khó), nhập từ Word/Excel và sinh đề theo ma trận.',
-      'Theo dõi Tường Camera 15 giây, gửi nhắc nhở và gia hạn thời gian trực tiếp (+1–120 phút).',
-      'Hậu kiểm CRI, miễn trừ cảnh báo nhầm, áp dụng trừ 0/25/50%, xuất biên bản A4 & báo cáo CTT.'
+      'Nhập danh sách sinh viên theo MSSV, tạo ngân hàng câu hỏi 3 mức độ và sinh đề theo ma trận.',
+      'Theo dõi Tường Camera cập nhật 15 giây, gửi nhắc nhở và gia hạn thời gian trực tiếp (+1 đến 120 phút).',
+      'Hậu kiểm dòng thời gian CRI, miễn trừ cảnh báo nhầm, trừ 0/25/50%, xuất biên bản A4 và báo cáo CTT.'
     ],
-    tableTitle: 'Sổ lớp học phần · INT1306-01 (Mạng máy tính)',
+    tableTitle: 'Lớp học phần CNTT 17-07 · Kiến trúc máy tính',
     tableTag: 'Mã lớp: K7M9QP',
-    columns: ['Họ tên sinh viên', 'Mã SV', 'Liên kết TK'],
+    columns: ['Họ tên sinh viên', 'MSSV', 'Liên kết tài khoản'],
     rows: [
-      { col1: 'Nguyễn Văn An', col2: '1771020101', col3: 'Đã liên kết TK', ok: true },
-      { col1: 'Trần Thị Bình', col2: '1771020102', col3: 'Đã liên kết TK', ok: true },
-      { col1: 'Phạm Hoàng Nam', col2: '1771020103', col3: 'Chờ ĐK khớp MSSV', ok: false }
+      { col1: 'Nguyễn Văn An', col2: '1771020101', col3: 'Đã liên kết', ok: true },
+      { col1: 'Trần Thị Bình', col2: '1771020102', col3: 'Đã liên kết', ok: true },
+      { col1: 'Phạm Hoàng Nam', col2: '1771020103', col3: 'Chờ đăng ký khớp MSSV', ok: false }
     ],
-    footerNote: 'Giảng viên chỉ thấy và chấm các lớp, ngân hàng câu hỏi và ca thi mình phụ trách.'
+    footerNote: 'Giảng viên chỉ thao tác trên lớp học phần, ngân hàng đề và ca thi do mình phụ trách.'
   },
   student: {
-    heading: 'Sinh viên (Thí sinh)',
-    summary: 'Xác nhận quyền riêng tư minh bạch, điểm danh khuôn mặt nhanh chóng và tự động lưu bài chống mất kết nối.',
+    heading: 'Sinh viên dự thi',
+    summary: 'Xác nhận nội quy và quyền riêng tư rõ ràng, điểm danh khuôn mặt nhanh chóng và tự động lưu bài liên tục.',
     points: [
-      'Đề thi của lớp đang theo học tự động hiển thị trên bảng điều khiển hoặc vào qua mã 6 số.',
-      'Đọc và xác nhận đồng ý quyền riêng tư trước khi kích hoạt Webcam, Micro và chia sẻ màn hình.',
-      'Tự động lưu đáp án theo thời gian thực, đồng bộ giờ gia hạn từ giám thị và niêm phong đáp án đến khi đóng ca.'
+      'Nhận danh sách ca thi tự động theo lớp học phần đang theo học hoặc tham gia bằng mã phòng 6 chữ số.',
+      'Đọc và xác nhận đồng ý phạm vi thu thập dữ liệu trước khi kích hoạt webcam, micro và chia sẻ màn hình.',
+      'Tự động lưu đáp án chống rớt mạng, đồng bộ giờ gia hạn từ giám thị và niêm phong đáp án đến khi đóng ca.'
     ],
-    tableTitle: 'Phòng thi được gán tự động theo lớp',
+    tableTitle: 'Phòng thi gán tự động theo lớp học phần',
     tableTag: 'Trình duyệt Web',
-    columns: ['Bài thi', 'Lớp học phần', 'Quyền vào thi'],
+    columns: ['Kỳ thi', 'Lớp học phần', 'Trạng thái'],
     rows: [
-      { col1: 'Giữa kỳ Kiến trúc máy tính', col2: 'INT1306-01', col3: 'Mở qua lớp (không cần PIN)', ok: true },
-      { col1: 'Kiểm tra Hệ điều hành', col2: 'INT1319-02', col3: 'Mở qua lớp (không cần PIN)', ok: true },
-      { col1: 'Kỳ thi Olympic Tin học', col2: 'Tự do · PIN', col3: 'Nhập mã phòng 6 số', ok: false }
+      { col1: 'Giữa kỳ Kiến trúc máy tính', col2: 'CNTT 17-07', col3: 'Mở qua lớp học phần', ok: true },
+      { col1: 'Kiểm tra Hệ điều hành', col2: 'CNTT 17-07', col3: 'Mở qua lớp học phần', ok: true },
+      { col1: 'Kỳ thi Olympic Tin học', col2: 'Phòng mở', col3: 'Vào bằng mã 6 chữ số', ok: false }
     ],
-    footerNote: 'Bảo vệ đáp án chuẩn hoàn toàn tại máy chủ trước khi đóng ca thi.'
+    footerNote: 'Đáp án chuẩn được bảo vệ hoàn toàn tại máy chủ trong suốt thời gian làm bài.'
   }
 }
 
 const currentRoleData = computed(() => roleDetails[activeRole.value])
 
-// =========================================================================
-// ANIMATED DATA FOR SHOWCASE CARDS & WORKFLOW
-// =========================================================================
-const cttMiniBars = [
-  { h: '28%', color: 'bg-rose-400' },
-  { h: '48%', color: 'bg-amber-400' },
-  { h: '88%', color: 'bg-emerald-400' },
-  { h: '76%', color: 'bg-sky-400' },
-  { h: '40%', color: 'bg-indigo-400' }
-]
-
 const workflowSteps = [
   {
-    tag: 'Mã lớp 6 ký tự',
     title: 'Quản lý lớp học phần',
-    desc: 'Tạo lớp theo học kỳ, sinh mã tham gia 6 ký tự hoặc nhập hàng loạt MSSV từ Excel để tự liên kết tài khoản.'
+    desc: 'Tạo lớp theo học kỳ, sinh mã tham gia 6 ký tự hoặc nhập hàng loạt danh sách MSSV từ tệp bảng tính.'
   },
   {
-    tag: 'Ma trận độ khó',
-    title: 'Ngân hàng câu hỏi & tạo đề',
-    desc: 'Nhập câu hỏi hàng loạt kèm hình ảnh, sinh đề ngẫu nhiên theo ma trận Dễ – Trung bình – Khó và bật cấu hình AI.'
+    title: 'Ngân hàng câu hỏi và ma trận',
+    desc: 'Lưu trữ câu hỏi theo môn học, 3 mức độ nhận thức và rút ngẫu nhiên bộ đề không trùng lặp.'
   },
   {
-    tag: 'Tường Camera 15s',
     title: 'Giám sát trực tiếp đa kênh',
-    desc: 'Theo dõi sĩ số thực, ảnh trực tiếp, ghi nhận bằng chứng khuôn mặt/màn hình/âm thanh và gia hạn giờ khi có sự cố.'
+    desc: 'Theo dõi Tường Camera định kỳ 15 giây, đồng bộ nhịp tim 6 giây và gia hạn thời gian khi thí sinh gặp sự cố.'
   },
   {
-    tag: 'CRI & Kelley 27%',
-    title: 'Hậu kiểm, biên bản & CTT',
-    desc: 'Rà soát dòng thời gian CRI, miễn trừ lỗi nhầm hoặc trừ 0/25/50%, xuất biên bản A4 và phân tích chất lượng đề CTT.'
+    title: 'Hậu kiểm, biên bản và CTT',
+    desc: 'Rà soát dòng thời gian CRI, xuất biên bản sự vụ mẫu A4 và phân tích độ khó, độ phân cách theo Kelley 27%.'
   }
 ]
 
-const matrixTiers = [
-  { label: 'Mức Dễ (Nhận biết & Thông hiểu)', count: '16 câu · 40%', pct: '40%', barClass: 'bg-emerald-500' },
-  { label: 'Mức Trung bình (Vận dụng)', count: '16 câu · 40%', pct: '40%', barClass: 'bg-sky-500' },
-  { label: 'Mức Khó (Vận dụng cao)', count: '8 câu · 20%', pct: '20%', barClass: 'bg-amber-500' }
-]
-
-const liveWallTiles = [
-  { code: 'SV1', name: 'Nguyễn Minh Anh', progress: '32/40 câu · 08:21', status: 'Ổn định', warn: false, dotClass: 'bg-emerald-400', badgeClass: 'bg-emerald-500/20 text-emerald-300' },
-  { code: 'SV2', name: 'Trần Quốc Bảo', progress: '28/40 câu · 08:21', status: '1 cảnh báo', warn: true, dotClass: 'bg-amber-400', badgeClass: 'bg-amber-500/20 text-amber-300' },
-  { code: 'SV3', name: 'Lê Thu Hà', progress: '25/40 câu · 08:21', status: '+10p gia hạn', warn: false, dotClass: 'bg-sky-400', badgeClass: 'bg-sky-500/20 text-sky-300' },
-  { code: 'SV4', name: 'Phạm Đức Huy', progress: '36/40 câu · 08:21', status: 'Ổn định', warn: false, dotClass: 'bg-emerald-400', badgeClass: 'bg-emerald-500/20 text-emerald-300' }
-]
-
-// Countdown timer & auto-cycling demo scenario
-const timerSeconds = ref(38 * 60 + 24)
+// Countdown timer for exam preview
+const timerSeconds = ref(38 * 60 + 14)
 let timerInterval: ReturnType<typeof setInterval> | null = null
-let demoInterval: ReturnType<typeof setInterval> | null = null
 
 const formattedTimeLeft = computed(() => {
   const mins = Math.floor(timerSeconds.value / 60)
@@ -1290,25 +1187,24 @@ const toggleFaq = (idx: number) => {
 const faqItems = [
   {
     q: 'Hệ thống có yêu cầu sinh viên phải cài đặt thêm phần mềm nào không?',
-    a: 'Không. Toàn bộ hệ thống EduGuard hoạt động 100% trên trình duyệt web (Chrome, Edge, Brave). AI nhận diện khuôn mặt, thu âm bộ đệm vòng và phát hiện chuyển tab chạy trực tiếp trên trình duyệt của thí sinh.'
+    a: 'Không. Toàn bộ hệ thống EduGuard hoạt động trực tiếp trên trình duyệt web (Chrome, Edge, Brave). Nhận diện khuôn mặt, thu âm bộ đệm vòng và giám sát chuyển tab chạy trực tiếp phía trình duyệt thí sinh.'
   },
   {
     q: 'Hệ thống xử lý thế nào khi thí sinh bị rớt mạng hoặc gặp sự cố trong lúc thi?',
-    a: 'Các câu trả lời được tự động lưu liên tục về máy chủ. Khi kết nối phục hồi, hệ thống khôi phục nguyên vẹn bài làm và thời gian còn lại chuẩn theo máy chủ; đồng thời giám thị có thể cấp thêm 1–120 phút gia hạn trực tiếp.'
+    a: 'Mọi lựa chọn đáp án được tự động lưu liên tục về máy chủ. Khi kết nối phục hồi, hệ thống khôi phục nguyên vẹn bài làm cùng thời gian còn lại chuẩn theo đồng hồ máy chủ; giám thị có thể cấp thêm 1 đến 120 phút gia hạn trực tiếp.'
   },
   {
-    q: 'Giảng viên có thể xem lại các bằng chứng vi phạm và hậu kiểm như thế nào?',
-    a: 'Tại mục Nhật ký vi phạm, giảng viên xem dòng thời gian CRI (0–100%), bản đồ nhiệt 12 phân đoạn, ảnh chụp màn hình/webcam và đoạn ghi âm từ S3; có quyền miễn trừ cảnh báo nhầm, áp dụng trừ 0/25/50% trên điểm thô gốc và xuất biên bản mẫu A4.'
+    q: 'Giảng viên xem lại bằng chứng vi phạm và hậu kiểm như thế nào?',
+    a: 'Tại phân hệ Nhật ký vi phạm, giảng viên xem dòng thời gian CRI (0–100%), bản đồ nhiệt 12 phân đoạn, ảnh chụp màn hình/webcam và đoạn ghi âm từ kho S3; có quyền miễn trừ cảnh báo nhầm, trừ 0/25/50% trên điểm thô gốc và xuất biên bản mẫu A4.'
   },
   {
-    q: 'Cơ chế Lớp học phần, Ngân hàng câu hỏi và Whitelist khóa phòng hoạt động ra sao?',
-    a: 'Giảng viên xây dựng ngân hàng câu hỏi theo môn học và 3 mức độ (Dễ, Trung bình, Khó) để sinh đề ngẫu nhiên theo ma trận; nhập danh sách MSSV một lần cho cả Lớp học phần hoặc bật Whitelist riêng cho từng ca thi.'
+    q: 'Dữ liệu hình ảnh và âm thanh giám sát của sinh viên được lưu giữ bao lâu?',
+    a: 'Trước khi vào thi, sinh viên đọc rõ mục đích thu thập và xác nhận đồng ý quyền riêng tư. Tệp ảnh điểm danh, ảnh vi phạm và âm thanh lưu trên kho đối tượng chuẩn S3 sẽ được tiến trình tự động dọn dẹp sau thời hạn cấu hình (mặc định 90 ngày) nhưng vẫn bảo toàn bảng điểm và lịch sử học vụ.'
   }
 ]
 
 onMounted(() => {
   window.addEventListener('scroll', onScroll, { passive: true })
-  document.addEventListener('visibilitychange', onVisibilityChange)
   updateScrollEffects()
 
   timerInterval = setInterval(() => {
@@ -1316,34 +1212,21 @@ onMounted(() => {
     if (timerSeconds.value > 0) {
       timerSeconds.value--
     } else {
-      timerSeconds.value = 38 * 60 + 24
+      timerSeconds.value = 38 * 60 + 14
     }
   }, 1000)
-
-  const order: DemoScenario[] = ['normal', 'two_faces', 'tab_escape']
-  demoInterval = setInterval(() => {
-    if (isDemoPaused.value || document.hidden || prefersReducedMotion()) return
-    const heroEl = heroSectionRef.value
-    if (heroEl && heroEl.dataset.inview === 'false') return
-    const nextIdx = (order.indexOf(demoScenario.value) + 1) % order.length
-    demoScenario.value = order[nextIdx]
-    demoCycleKey.value++
-  }, 6000)
 })
 
 onUnmounted(() => {
   window.removeEventListener('scroll', onScroll)
-  document.removeEventListener('visibilitychange', onVisibilityChange)
   if (rafId !== null) cancelAnimationFrame(rafId)
   if (timerInterval) clearInterval(timerInterval)
-  if (demoInterval) clearInterval(demoInterval)
   revealObserver?.disconnect()
   revealObserver = null
 })
 </script>
 
 <style scoped>
-/* Animate UI exact curves: ease.out = cubic-bezier(0.23, 1, 0.32, 1), ease.soft = cubic-bezier(0.215, 0.61, 0.355, 1) */
 .landing-display,
 .landing-section {
   overflow-wrap: break-word;
@@ -1351,65 +1234,34 @@ onUnmounted(() => {
   text-wrap: balance;
 }
 
-.hero-dot-grid {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1px);
-  background-size: 24px 24px;
-}
+/* Subtle Hero load entrance (H1 instant, secondary items gently rise) */
+.hero-in-1 { animation: softRise 0.45s cubic-bezier(0.23, 1, 0.32, 1) 80ms both; }
+.hero-in-2 { animation: softRise 0.45s cubic-bezier(0.23, 1, 0.32, 1) 150ms both; }
+.hero-in-3 { animation: softRise 0.45s cubic-bezier(0.23, 1, 0.32, 1) 220ms both; }
 
-.cam-grid {
-  background-image:
-    linear-gradient(to right, rgba(148, 163, 184, 0.25) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.25) 1px, transparent 1px);
-  background-size: 22px 22px;
-}
-
-/* First-paint Hero stagger (main H1 stays instant per page.md recipe) */
-.hero-stagger-1 { animation: heroRise 0.45s cubic-bezier(0.23, 1, 0.32, 1) 40ms both; }
-.hero-stagger-2 { animation: heroRise 0.48s cubic-bezier(0.23, 1, 0.32, 1) 110ms both; }
-.hero-stagger-3 { animation: heroRise 0.48s cubic-bezier(0.23, 1, 0.32, 1) 180ms both; }
-.hero-stagger-4 { animation: heroRise 0.48s cubic-bezier(0.23, 1, 0.32, 1) 250ms both; }
-.hero-stagger-card { animation: heroCardIn 0.56s cubic-bezier(0.23, 1, 0.32, 1) 140ms both; }
-
-@keyframes heroRise {
+@keyframes softRise {
   from {
     opacity: 0;
     transform: translate3d(0, 12px, 0);
-    filter: blur(2px);
   }
   to {
     opacity: 1;
     transform: translate3d(0, 0, 0);
-    filter: blur(0px);
   }
 }
 
-@keyframes heroCardIn {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 16px, 0) scale(0.985);
-    filter: blur(4px);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-    filter: blur(0px);
-  }
-}
-
-/* Bi-directional Scroll Reveal (scroll down = rise up; scroll back up = glide down) */
+/* Bi-directional scroll reveal (scroll down = rise gently; scroll up = glide down gently) */
 .reveal-item {
-  transition-property: opacity, transform, filter;
+  transition-property: opacity, transform;
   transition-duration: 0.55s;
   transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
   transition-delay: var(--reveal-delay, 0ms);
-  will-change: opacity, transform;
 }
 
 .reveal-item[data-inview="false"] {
   opacity: 0;
-  filter: blur(3px);
-  transform: translate3d(0, 18px, 0);
-  transition-duration: 0.25s;
+  transform: translate3d(0, 16px, 0);
+  transition-duration: 0.22s;
   transition-delay: 0ms;
 }
 
@@ -1419,243 +1271,68 @@ onUnmounted(() => {
 
 .reveal-item[data-inview="true"] {
   opacity: 1;
-  filter: blur(0px);
   transform: translate3d(0, 0, 0);
 }
 
-/* Card hover lift gated strictly to hover-capable fine pointers (Rule A3 & B4) */
-.feature-card {
-  transition-property: transform, box-shadow, border-color;
-  transition-duration: 0.25s;
-  transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+/* Editorial photo scale-settle on scroll into view (Apple / Linear feel) */
+.photo-settle {
+  transform: scale(1.04);
+  transition: transform 0.85s cubic-bezier(0.23, 1, 0.32, 1);
+}
+[data-inview="true"] .photo-settle {
+  transform: scale(1);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .feature-card:hover {
-    transform: translate3d(0, -3px, 0);
-    box-shadow: 0 12px 28px -12px rgba(7, 26, 51, 0.16);
-    border-color: var(--color-accent-border);
-  }
+/* Matrix bars smooth grow on scroll into view */
+.matrix-bar {
+  transform: scaleX(0);
+  transition: transform 0.65s cubic-bezier(0.23, 1, 0.32, 1) var(--bar-delay, 0ms);
+}
+[data-inview="true"] .matrix-bar {
+  transform: scaleX(1);
 }
 
-/* Panel swap transition with light blur (Rule B6) */
-.panel-swap-enter-active {
-  transition: opacity 0.26s cubic-bezier(0.23, 1, 0.32, 1), transform 0.26s cubic-bezier(0.23, 1, 0.32, 1), filter 0.26s cubic-bezier(0.23, 1, 0.32, 1);
+/* Clean view fade swap */
+.view-fade-enter-active {
+  transition: opacity 0.24s cubic-bezier(0.23, 1, 0.32, 1), transform 0.24s cubic-bezier(0.23, 1, 0.32, 1);
 }
-.panel-swap-leave-active {
-  transition: opacity 0.14s cubic-bezier(0, 0, 0.58, 1), transform 0.14s cubic-bezier(0, 0, 0.58, 1), filter 0.14s cubic-bezier(0, 0, 0.58, 1);
+.view-fade-leave-active {
+  transition: opacity 0.14s cubic-bezier(0, 0, 0.58, 1);
 }
-.panel-swap-enter-from {
+.view-fade-enter-from {
   opacity: 0;
-  transform: translate3d(0, 8px, 0);
-  filter: blur(4px);
+  transform: translate3d(0, 6px, 0);
 }
-.panel-swap-leave-to {
+.view-fade-leave-to {
   opacity: 0;
-  transform: translate3d(0, -6px, 0);
-  filter: blur(4px);
 }
 
-/* Smooth FAQ Accordion disclosure (Rule B2: 350ms ease.soft) */
+/* Smooth FAQ Accordion disclosure */
 .accordion-panel {
   display: grid;
   grid-template-rows: 0fr;
   opacity: 0;
-  transition: grid-template-rows 0.35s cubic-bezier(0.215, 0.61, 0.355, 1), opacity 0.28s cubic-bezier(0.215, 0.61, 0.355, 1);
+  transition: grid-template-rows 0.32s cubic-bezier(0.215, 0.61, 0.355, 1), opacity 0.26s cubic-bezier(0.215, 0.61, 0.355, 1);
 }
 .accordion-panel[data-open="true"] {
   grid-template-rows: 1fr;
   opacity: 1;
 }
-.accordion-body {
-  filter: blur(2px);
-  transition: filter 0.28s cubic-bezier(0.215, 0.61, 0.355, 1);
-}
-.accordion-panel[data-open="true"] .accordion-body {
-  filter: blur(0px);
-}
 
-/* ========================================================================= */
-/* BESPOKE FEATURE ANIMATIONS (Paused automatically off-screen / hidden tab) */
-/* ========================================================================= */
-.status-ping {
-  animation: statusPing 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
-}
-@keyframes statusPing {
-  0% { transform: scale(1); opacity: 0.75; }
-  75%, 100% { transform: scale(2.1); opacity: 0; }
-}
-
-.animate-dot {
-  animation: dotPulse 2s ease-in-out infinite;
-}
-@keyframes dotPulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.45; }
-}
-
-.demo-progress-bar {
-  animation: progressSweep 6s linear forwards;
-}
-@keyframes progressSweep {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
-}
-
-.scan-laser {
-  animation: laserSweep 2.6s ease-in-out infinite;
-}
-@keyframes laserSweep {
-  0%, 100% { transform: translateY(-38px); opacity: 0.3; }
-  50% { transform: translateY(38px); opacity: 1; }
-}
-
-.landmark-pulse {
-  animation: landmarkBlink 2.2s ease-in-out infinite;
-}
-@keyframes landmarkBlink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.35; }
-}
-
-.alert-box-pulse {
-  animation: alertBlink 1.5s ease-in-out infinite;
-}
-@keyframes alertBlink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.45; }
-}
-
-.shutter-flash {
-  animation: shutterPulse 3.2s ease-in-out infinite;
-}
-@keyframes shutterPulse {
-  0%, 62%, 100% { opacity: 0; }
-  70% { opacity: 0.85; }
-  80% { opacity: 0; }
-}
-
-.tab-escape-slide {
-  animation: tabSlide 3.2s ease-in-out infinite;
-}
-@keyframes tabSlide {
-  0%, 40%, 100% { transform: translateX(0); opacity: 0.6; }
-  58%, 78% { transform: translateX(4px); opacity: 1; }
-}
-
-.tab-rogue {
-  animation: roguePop 3.2s ease-in-out infinite;
-}
-@keyframes roguePop {
-  0%, 25%, 100% { opacity: 0.45; transform: translateY(0); }
-  45%, 80% { opacity: 1; transform: translateY(-1px); }
-}
-
-.capture-pill {
-  animation: captureBadge 3.2s ease-in-out infinite;
-}
-@keyframes captureBadge {
-  0%, 58% { opacity: 0.35; }
-  72%, 92% { opacity: 1; }
-  100% { opacity: 0.35; }
-}
-
-.eq-bar {
-  height: 16px;
-  animation: eqBounce 1.05s ease-in-out var(--bar-delay, 0ms) infinite;
-}
-@keyframes eqBounce {
-  0%, 100% { transform: scaleY(0.28); }
-  50% { transform: scaleY(1); }
-}
-
-.eq-bar-calm {
-  height: 40px;
-  transform-origin: bottom;
-  animation: eqWave 1.6s ease-in-out var(--bar-delay, 0ms) infinite;
-}
-@keyframes eqWave {
-  0%, 100% { transform: scaleY(0.22); }
-  45% { transform: scaleY(0.85); }
-  70% { transform: scaleY(0.42); }
-}
-
-.euclid-bar {
-  animation: euclidPulse 2.8s ease-in-out infinite;
-}
-@keyframes euclidPulse {
-  0%, 100% { transform: scaleX(0.92); }
-  50% { transform: scaleX(1); }
-}
-
-/* Rising CTT bars (translateY inside clipped track per Rule B9 — triggered on scroll into view) */
-.ctt-bar {
-  transform: translateY(100%);
-  transition: transform 0.65s cubic-bezier(0.23, 1, 0.32, 1) var(--ctt-delay, 0ms);
-}
-[data-inview="true"] .ctt-bar {
-  transform: translateY(0);
-}
-
-/* Workflow horizontal progress line on scroll */
-.workflow-line {
-  transform: scaleX(0);
-  transition: transform 0.9s cubic-bezier(0.23, 1, 0.32, 1) 120ms;
-}
-[data-inview="true"] .workflow-line {
-  transform: scaleX(1);
-}
-
-/* Matrix difficulty distribution fill on scroll */
-.matrix-fill {
-  transform: scaleX(0);
-  transition: transform 0.7s cubic-bezier(0.23, 1, 0.32, 1) var(--fill-delay, 0ms);
-}
-[data-inview="true"] .matrix-fill {
-  transform: scaleX(1);
-}
-
-/* Rule A4: Pause all decorative CSS loops when off-screen or tab is hidden */
-[data-inview="false"] *,
-.is-tab-hidden * {
-  animation-play-state: paused !important;
-}
-
-/* Rule A1: Full reduced motion support (keep fades, zero travel & pause loops) */
+/* Full reduced motion support */
 @media (prefers-reduced-motion: reduce) {
-  .hero-stagger-1,
-  .hero-stagger-2,
-  .hero-stagger-3,
-  .hero-stagger-4,
-  .hero-stagger-card {
+  .hero-in-1,
+  .hero-in-2,
+  .hero-in-3 {
     animation: none !important;
   }
   .reveal-item,
   .reveal-item[data-inview="false"],
-  .reveal-item[data-inview="false"][data-dir="from-top"] {
+  .reveal-item[data-inview="false"][data-dir="from-top"],
+  .photo-settle,
+  .matrix-bar {
     transform: none !important;
     transition-duration: 0.15s !important;
-  }
-  .ctt-bar,
-  .workflow-line,
-  .matrix-fill {
-    transform: none !important;
-    transition: none !important;
-  }
-  .status-ping,
-  .animate-dot,
-  .scan-laser,
-  .landmark-pulse,
-  .alert-box-pulse,
-  .shutter-flash,
-  .tab-escape-slide,
-  .tab-rogue,
-  .capture-pill,
-  .eq-bar,
-  .eq-bar-calm,
-  .euclid-bar,
-  .demo-progress-bar {
-    animation: none !important;
   }
 }
 </style>
