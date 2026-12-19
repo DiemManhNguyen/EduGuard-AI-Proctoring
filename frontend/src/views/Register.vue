@@ -1,8 +1,19 @@
 <template>
   <div class="min-h-screen flex font-sans bg-[var(--color-paper)] text-[var(--color-ink)]">
-    <!-- Left: Official Prussian Indigo Brand Panel -->
-    <div class="hidden lg:flex lg:w-1/2 bg-[var(--color-board)] text-[var(--color-board-type)] p-12 flex-col justify-between border-r border-[var(--color-graphite-border)]">
-      <router-link to="/" class="flex items-center gap-3 font-editorial font-bold text-xl tracking-tight text-[var(--color-board-type)] cursor-pointer w-fit">
+    <!-- Left: Official Prussian Indigo Brand Panel + Campus Backdrop -->
+    <div class="relative overflow-hidden hidden lg:flex lg:w-1/2 bg-[var(--color-board)] text-[var(--color-board-type)] p-12 flex-col justify-between border-r border-[var(--color-graphite-border)]">
+      <img
+        :src="campusBg"
+        alt=""
+        aria-hidden="true"
+        class="absolute inset-0 w-full h-full object-cover object-center opacity-35 scale-[1.02] select-none pointer-events-none"
+      />
+      <div
+        aria-hidden="true"
+        class="absolute inset-0 bg-gradient-to-br from-[#071A33]/92 via-[#091F3D]/72 to-[#041022]/90 pointer-events-none"
+      ></div>
+
+      <router-link to="/" class="relative z-10 flex items-center gap-3 font-editorial font-bold text-xl tracking-tight text-[var(--color-board-type)] cursor-pointer w-fit">
         <div class="w-9 h-9 rounded-sm border-2 border-[var(--color-board-type)] flex items-center justify-center text-[var(--color-board-type)]">
           <svg aria-hidden="true" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>
@@ -12,8 +23,8 @@
         <span>EduGuard</span>
       </router-link>
 
-      <div class="max-w-md space-y-5">
-        <h2 class="font-editorial text-3xl xl:text-4xl font-bold leading-tight text-[var(--color-board-type)]">
+      <div class="relative z-10 max-w-md space-y-5">
+        <h2 class="font-editorial text-3xl xl:text-4xl font-bold leading-tight text-[var(--color-board-type)] drop-shadow-sm">
           Tạo tài khoản khảo thí trực tuyến chuẩn đại học.
         </h2>
         <p class="text-[var(--color-graphite-muted)] text-base leading-relaxed">
@@ -21,7 +32,7 @@
         </p>
       </div>
 
-      <div class="text-xs text-[var(--color-graphite-muted)]">
+      <div class="relative z-10 text-xs text-[var(--color-graphite-muted)]">
         © 2026 EduGuard · Hệ thống Khảo thí &amp; Giám sát AI.
       </div>
     </div>
@@ -157,6 +168,7 @@ import { useRouter } from 'vue-router'
 import api from '../api/axios'
 import { useToast } from 'vue-toastification'
 import BaseSelect from '../components/BaseSelect.vue'
+import campusBg from '../assets/campus-bg.webp'
 
 const registerRoleOptions = [
   { value: 'Student', label: 'Sinh viên / Thí sinh' },
