@@ -14,12 +14,7 @@
       ></div>
 
       <router-link to="/" class="relative z-10 flex items-center gap-3 font-semibold text-xl tracking-tight text-[var(--color-board-type)] cursor-pointer w-fit">
-        <div class="w-9 h-9 rounded-lg bg-[var(--color-accent)] flex items-center justify-center text-[var(--color-accent-ink)]">
-          <svg aria-hidden="true" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>
-            <path d="m9 12 2 2 4-4"/>
-          </svg>
-        </div>
+        <BrandMark :size="38" class="shrink-0 shadow-md shadow-black/25 rounded-[10px]" />
         <span>EduGuard</span>
       </router-link>
 
@@ -175,6 +170,7 @@ import api from '../api/axios'
 import { useToast } from 'vue-toastification'
 import BaseSelect from '../components/BaseSelect.vue'
 import campusBg from '../assets/campus-bg.webp'
+import BrandMark from '../components/BrandMark.vue'
 
 const registerRoleOptions = [
   { value: 'Student', label: 'Sinh viên / Thí sinh' },

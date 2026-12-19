@@ -8,18 +8,13 @@
     >
       <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
 
-        <!-- Flat Brand Wordmark -->
+        <!-- Bespoke Brand Wordmark -->
         <button
           @click="switchMainTab('hub')"
           type="button"
           class="flex items-center gap-2.5 shrink-0 cursor-pointer text-left focus-visible:outline-white active:scale-[0.98] transition-transform duration-150"
         >
-          <div class="w-8 h-8 rounded-lg bg-[#1E40AF] flex items-center justify-center text-white">
-            <svg class="w-4 h-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>
-              <path d="m9 12 2 2 4-4"/>
-            </svg>
-          </div>
+          <BrandMark :size="34" class="shrink-0 shadow-sm shadow-black/25 rounded-[9px]" />
           <span class="font-semibold text-[17px] tracking-tight text-white whitespace-nowrap">EduGuard</span>
         </button>
 
@@ -193,12 +188,7 @@
                 <!-- Authentic Product Header Bar -->
                 <div class="px-4 sm:px-6 py-3 bg-[#F8FAFC] border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div class="flex items-center gap-2.5">
-                    <div class="w-6 h-6 rounded-md bg-[#0B172A] flex items-center justify-center text-white shrink-0" aria-hidden="true">
-                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>
-                        <path d="m9 12 2 2 4-4"/>
-                      </svg>
-                    </div>
+                    <BrandMark :size="24" class="shrink-0" />
                     <span class="text-xs font-semibold text-slate-800">Không gian khảo thí EduGuard</span>
                     <span class="hidden sm:inline text-xs text-slate-400">·</span>
                     <span class="hidden sm:inline text-xs text-slate-500">Bấm chuyển tab để xem từng màn hình</span>
@@ -921,6 +911,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, type Directive } from 'vue'
 import { useAuthStore } from '../stores/auth'
+import BrandMark from '../components/BrandMark.vue'
 import heroExamHall from '../assets/hero-exam-hall.webp'
 import studentWebcam from '../assets/student-webcam.webp'
 import studentWebcamFemale from '../assets/student-webcam-female.webp'

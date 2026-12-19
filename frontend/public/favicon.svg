@@ -1,6 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="120" fill="#18181b"/>
-  <path d="M256 120L130 170V280C130 370 256 420 256 420C256 420 382 370 382 280V170L256 120Z" fill="none" stroke="#ffffff" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="256" cy="270" r="48" fill="#3b82f6"/>
-  <path d="M180 270 Q256 180 332 270" fill="none" stroke="#ffffff" stroke-width="24" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none">
+  <defs>
+    <linearGradient id="eg-bg" x1="4" y1="2" x2="36" y2="38" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="52%" stop-color="#1D4ED8"/>
+      <stop offset="100%" stop-color="#172554"/>
+    </linearGradient>
+    <linearGradient id="eg-rim" x1="20" y1="0" x2="20" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.04"/>
+    </linearGradient>
+  </defs>
+  <rect width="40" height="40" rx="10" fill="url(#eg-bg)"/>
+  <rect x="0.625" y="0.625" width="38.75" height="38.75" rx="9.375" stroke="url(#eg-rim)" stroke-width="1.25"/>
+  <path d="M9.4 10.9C9.4 9.95 10.35 9.33 11.22 9.67L18.8 12.6V32.2C13.1 30.15 9.4 26.35 9.4 20.65V10.9Z" fill="#FFFFFF"/>
+  <path d="M30.6 10.9C30.6 9.95 29.65 9.33 28.78 9.67L21.2 12.6V21.1L30.6 17.5V10.9Z" fill="#DBEAFE"/>
+  <path d="M21.2 23.7L30.6 20.1V20.65C30.6 26.35 26.9 30.15 21.2 32.2V23.7Z" fill="#60A5FA"/>
 </svg>

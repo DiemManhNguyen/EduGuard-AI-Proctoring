@@ -4,13 +4,8 @@
     <header class="bg-[var(--color-board)] text-[var(--color-board-type)] border-b border-[var(--color-graphite-border)]">
       <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
         <router-link to="/" class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-sm border-2 border-[var(--color-board-type)] flex items-center justify-center">
-            <svg aria-hidden="true" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>
-              <path d="m9 12 2 2 4-4"/>
-            </svg>
-          </div>
-          <span class="font-editorial font-bold text-lg text-[var(--color-board-type)]">EduGuard</span>
+          <BrandMark :size="34" class="shrink-0" />
+          <span class="font-semibold text-lg tracking-tight text-[var(--color-board-type)]">EduGuard</span>
         </router-link>
       </div>
     </header>
@@ -57,6 +52,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useAuthStore, normalizeRole } from '../stores/auth'
+import BrandMark from '../components/BrandMark.vue'
 
 const auth = useAuthStore()
 

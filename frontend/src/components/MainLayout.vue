@@ -20,12 +20,9 @@
           :title="isCollapsed ? 'Mở rộng thanh điều hướng (Ctrl+B)' : (isStaff ? 'Về Bảng điều khiển Giám thị' : (auth.role === 'Student' ? 'Về Kỳ thi của tôi' : 'EduGuard AI Proctoring'))"
           :aria-label="isCollapsed ? 'Mở rộng thanh điều hướng' : 'Về trang chính EduGuard'"
         >
-          <div class="relative w-9 h-9 rounded-lg bg-[var(--color-accent)] flex items-center justify-center text-[var(--color-accent-ink)] shrink-0 group-hover:bg-[var(--color-accent-hover)] transition-colors duration-150">
-            <!-- ShieldCheck Icon -->
-            <svg aria-hidden="true" class="w-5 h-5 text-[var(--color-accent-ink)] sidebar-logo-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-              <path d="m9 12 2 2 4-4"/>
-            </svg>
+          <div class="relative w-9 h-9 rounded-[9px] bg-[#1E40AF] flex items-center justify-center text-[var(--color-accent-ink)] shrink-0 overflow-hidden transition-transform duration-150 group-hover:scale-[1.03]">
+            <!-- Bespoke EduGuard Brand Mark -->
+            <BrandMark :size="36" class="w-full h-full sidebar-logo-shield" />
             <!-- Expand Chevron Icon (hover-only when collapsed) -->
             <svg aria-hidden="true" class="w-4 h-4 text-[var(--color-accent-ink)] absolute inset-0 m-auto sidebar-logo-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="13 17 18 12 13 7"></polyline>
@@ -34,7 +31,7 @@
           </div>
           <div class="sidebar-label flex flex-col min-w-0 ml-2.5">
             <span class="group-hover:text-[var(--color-accent-border)] transition-colors duration-150 font-semibold text-base leading-none text-[var(--color-graphite-ink)]">EduGuard</span>
-            <span class="text-[11px] text-[var(--color-graphite-muted)] font-normal mt-1">AI Proctoring</span>
+            <span class="text-[11px] text-[var(--color-graphite-muted)] font-normal mt-1">Khảo thí trực tuyến</span>
           </div>
         </button>
 
@@ -405,12 +402,7 @@
           class="flex items-center gap-2.5 font-bold text-[var(--color-ink)]"
           :title="isStaff ? 'Về Bảng điều khiển Giám thị' : (auth.role === 'Student' ? 'Về Kỳ thi của tôi' : 'EduGuard AI Proctoring')"
         >
-          <div class="w-8 h-8 rounded-lg bg-[var(--color-accent)] flex items-center justify-center text-white">
-            <svg aria-hidden="true" class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-              <path d="m9 12 2 2 4-4"/>
-            </svg>
-          </div>
+          <BrandMark :size="32" class="shrink-0" />
           <span class="font-bold text-base">EduGuard</span>
         </router-link>
 
@@ -822,6 +814,7 @@ import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { useToast } from 'vue-toastification'
 import api, { resolveMediaUrl } from '../api/axios'
+import BrandMark from './BrandMark.vue'
 
 const auth = useAuthStore()
 const router = useRouter()

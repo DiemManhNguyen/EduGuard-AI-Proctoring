@@ -626,13 +626,7 @@
       <div class="max-w-7xl mx-auto px-4 sm:px-6 h-full flex items-center justify-between gap-4">
         <!-- Exam Title & Auto-Save Status -->
         <div class="flex items-center gap-3.5 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-[var(--color-accent)] text-white flex items-center justify-center shadow-sm shadow-none shrink-0">
-            <!-- Lucide: ShieldCheck -->
-            <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-              <path d="m9 12 2 2 4-4"/>
-            </svg>
-          </div>
+          <BrandMark :size="36" class="shrink-0" />
           <div class="truncate">
             <h1 class="text-base font-bold text-zinc-900 truncate">{{ examData?.title || 'Phòng thi trực tuyến' }}</h1>
             <div class="flex items-center gap-2 text-xs">
@@ -1016,6 +1010,7 @@ import { useRouter, useRoute } from 'vue-router'
 import { useToast } from 'vue-toastification'
 import api, { resolveMediaUrl } from '../api/axios'
 import { useAuthStore } from '../stores/auth'
+import BrandMark from '../components/BrandMark.vue'
 import { initEyeGazeTracker, analyzeEyeGaze, disposeEyeGazeTracker } from '../services/eyeGazeTracker'
 
 type FaceApiModule = typeof import('face-api.js')
