@@ -6,7 +6,7 @@
       class="sticky top-0 z-40 bg-[#0B172A]/92 backdrop-blur-md text-white border-b border-white/10 transition-shadow duration-200"
       :class="isScrolled ? 'shadow-md shadow-black/20' : ''"
     >
-      <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
 
         <!-- Bespoke Brand Wordmark -->
         <button
@@ -106,85 +106,93 @@
       <!-- ======================================================== -->
       <div v-if="activeTab === 'hub'">
 
-        <!-- SECTION 1: EDITORIAL FULL-BLEED PHOTO SCENE HERO + REAL PRODUCT WINDOW -->
-        <section class="relative bg-[#0B172A]">
+        <!-- SECTION 1: EDITORIAL FULL-BLEED PHOTO SCENE HERO -->
+        <section class="relative overflow-hidden bg-[#0B172A]">
+          <img
+            :src="heroExamHall"
+            alt="Sinh viên đại học làm bài thi trực tuyến tập trung trên laptop tại thư viện đại học hiện đại"
+            fetchpriority="high"
+            class="absolute inset-0 w-full h-full object-cover object-[68%_center] select-none pointer-events-none"
+          />
+          <!-- Balanced directional scrim: crisp headline contrast on left while preserving architectural wall & sunlit library depth -->
+          <div
+            aria-hidden="true"
+            class="absolute inset-0 bg-gradient-to-r from-[#0B172A]/82 via-[#0B172A]/62 via-46% to-[#0B172A]/12 pointer-events-none"
+          ></div>
+          <div
+            aria-hidden="true"
+            class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0B172A]/45 to-transparent pointer-events-none"
+          ></div>
 
-          <!-- Full-Bleed University Library Editorial Photograph -->
-          <div class="relative overflow-hidden">
-            <img
-              :src="heroExamHall"
-              alt="Sinh viên đại học làm bài thi trực tuyến tập trung trên laptop tại thư viện đại học hiện đại"
-              fetchpriority="high"
-              class="absolute inset-0 w-full h-full object-cover object-[72%_center] select-none pointer-events-none"
-            />
-            <!-- Calm left scrim for crisp headline legibility while keeping the sunlit student & library bright on the right -->
-            <div
-              aria-hidden="true"
-              class="absolute inset-0 bg-gradient-to-r from-[#0B172A] via-[#0B172A]/76 via-44% to-transparent pointer-events-none"
-            ></div>
-            <div
-              aria-hidden="true"
-              class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#0B172A] via-[#0B172A]/50 to-transparent pointer-events-none"
-            ></div>
+          <div class="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-18 lg:py-22">
+            <div class="max-w-[580px] space-y-6">
+              <h1 class="landing-display text-3xl sm:text-5xl font-semibold text-white leading-[1.12] tracking-[-0.025em]">
+                Thi trực tuyến chuẩn khảo thí đại học
+              </h1>
 
-            <div class="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-28 sm:pt-20 sm:pb-36 lg:pt-24 lg:pb-44">
-              <div class="max-w-[560px] space-y-6">
-                <h1 class="landing-display text-3xl sm:text-5xl font-semibold text-white leading-[1.12] tracking-[-0.025em]">
-                  Thi trực tuyến chuẩn khảo thí đại học
-                </h1>
+              <p class="hero-in-1 text-base sm:text-[17px] text-slate-100/90 leading-relaxed max-w-[48ch]">
+                Tổ chức phòng thi theo lớp học phần, sinh đề từ ngân hàng câu hỏi theo ma trận, giám sát đa kênh ngay trên trình duyệt và phân tích chất lượng đề thi chuẩn Kelley 27%.
+              </p>
 
-                <p class="hero-in-1 text-base sm:text-[17px] text-slate-200/90 leading-relaxed max-w-[48ch]">
-                  Tổ chức phòng thi theo lớp học phần, sinh đề từ ngân hàng câu hỏi theo ma trận, giám sát đa kênh ngay trên trình duyệt và phân tích chất lượng đề thi chuẩn Kelley 27%.
-                </p>
+              <div class="hero-in-2 flex flex-wrap items-center gap-3 pt-1">
+                <router-link
+                  :to="auth.token ? dashboardRoute : '/register'"
+                  data-primary-action
+                  class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-medium bg-white text-[#0B172A] hover:bg-slate-100 active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer whitespace-nowrap shadow-sm"
+                >
+                  <span>{{ auth.token ? 'Vào bảng điều khiển' : 'Tạo tài khoản miễn phí' }}</span>
+                  <svg class="w-4 h-4" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+                  </svg>
+                </router-link>
 
-                <div class="hero-in-2 flex flex-wrap items-center gap-3 pt-1">
-                  <router-link
-                    :to="auth.token ? dashboardRoute : '/register'"
-                    data-primary-action
-                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-medium bg-white text-[#0B172A] hover:bg-slate-100 active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer whitespace-nowrap"
-                  >
-                    <span>{{ auth.token ? 'Vào bảng điều khiển' : 'Tạo tài khoản miễn phí' }}</span>
-                    <svg class="w-4 h-4" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
-                    </svg>
-                  </router-link>
+                <button
+                  @click="switchMainTab('guide')"
+                  type="button"
+                  class="px-5 py-2.5 rounded-lg text-sm font-medium bg-white/10 text-white border border-white/25 backdrop-blur-xs hover:bg-white/18 active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer whitespace-nowrap"
+                >
+                  Xem quy chế và CTT
+                </button>
+              </div>
 
-                  <button
-                    @click="switchMainTab('guide')"
-                    type="button"
-                    class="px-5 py-2.5 rounded-lg text-sm font-medium bg-white/10 text-white border border-white/20 hover:bg-white/15 active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer whitespace-nowrap"
-                  >
-                    Xem quy chế và CTT
-                  </button>
+              <!-- Quiet 3-column metrics strip -->
+              <div class="hero-in-3 pt-6 border-t border-white/20 grid grid-cols-3 gap-6 max-w-[440px]">
+                <div>
+                  <span class="num text-lg font-semibold text-white block">3 vai trò</span>
+                  <span class="text-xs text-slate-200/85 mt-0.5 block">Quản trị · GV · SV</span>
                 </div>
-
-                <!-- Quiet 3-column metrics strip -->
-                <div class="hero-in-3 pt-6 border-t border-white/15 grid grid-cols-3 gap-6 max-w-[440px]">
-                  <div>
-                    <span class="num text-lg font-semibold text-white block">3 vai trò</span>
-                    <span class="text-xs text-slate-300 mt-0.5 block">Quản trị · GV · SV</span>
-                  </div>
-                  <div>
-                    <span class="num text-lg font-semibold text-white block">3 kênh</span>
-                    <span class="text-xs text-slate-300 mt-0.5 block">Khuôn mặt · Tab · Mic</span>
-                  </div>
-                  <div>
-                    <span class="num text-lg font-semibold text-white block">0 cài đặt</span>
-                    <span class="text-xs text-slate-300 mt-0.5 block">Chạy trình duyệt</span>
-                  </div>
+                <div>
+                  <span class="num text-lg font-semibold text-white block">3 kênh</span>
+                  <span class="text-xs text-slate-200/85 mt-0.5 block">Khuôn mặt · Tab · Mic</span>
+                </div>
+                <div>
+                  <span class="num text-lg font-semibold text-white block">0 cài đặt</span>
+                  <span class="text-xs text-slate-200/85 mt-0.5 block">Chạy trình duyệt</span>
                 </div>
               </div>
             </div>
           </div>
+        </section>
 
-          <!-- Real Interactive EduGuard Product Window Rising from the Scene -->
-          <div class="relative z-20 bg-gradient-to-b from-[#0B172A] via-[#0B172A] via-42% to-[#FAF9F6] to-42% pb-16">
-            <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 -mt-20 sm:-mt-28">
-              <div
-                v-reveal="{ immediate: true }"
-                data-thesis
-                class="reveal-item bg-white rounded-2xl border border-slate-200/90 shadow-2xl shadow-slate-900/15 overflow-hidden"
-              >
+        <!-- SECTION 2: DEDICATED INTERACTIVE PRODUCT PREVIEW ON CLEAN WARM PAPER -->
+        <section class="bg-[#FAF9F6] border-t border-slate-200/80">
+          <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 space-y-6">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
+              <div class="space-y-1">
+                <span class="text-sm font-medium text-[#1E40AF] block">Trải nghiệm trực tiếp</span>
+                <h2 class="landing-section text-2xl sm:text-3xl font-semibold text-slate-900 tracking-[-0.02em]">
+                  Không gian khảo thí thực tế trên trình duyệt
+                </h2>
+              </div>
+              <p class="text-sm text-slate-500">
+                Chọn từng màn hình bên dưới để thao tác thử như trong ca thi thật.
+              </p>
+            </div>
+
+            <div
+              data-thesis
+              class="bg-white rounded-2xl border border-slate-200/90 shadow-lg shadow-slate-900/[0.06] overflow-hidden"
+            >
                 <!-- Authentic Product Header Bar -->
                 <div class="px-4 sm:px-6 py-3 bg-[#F8FAFC] border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div class="flex items-center gap-2.5">
@@ -476,14 +484,13 @@
                   </div>
 
                 </Transition>
-              </div>
             </div>
           </div>
         </section>
 
-        <!-- SECTION 2: EDITORIAL FEATURE SPLIT #1 — GIÁM SÁT ĐA KÊNH & HẬU KIỂM MINH BẠCH -->
-        <section class="bg-[#FAF9F6] border-t border-slate-200/80">
-          <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
+        <!-- SECTION 3: EDITORIAL FEATURE SPLIT #1 — GIÁM SÁT ĐA KÊNH & HẬU KIỂM MINH BẠCH -->
+        <section class="bg-white border-t border-slate-200/80">
+          <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
 
               <!-- Copy -->
@@ -590,9 +597,9 @@
           </div>
         </section>
 
-        <!-- SECTION 3: EDITORIAL FEATURE SPLIT #2 — NGÂN HÀNG CÂU HỎI & PHÂN TÍCH CTT (REVERSED) -->
-        <section class="bg-white border-t border-slate-200/80">
-          <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
+        <!-- SECTION 4: EDITORIAL FEATURE SPLIT #2 — NGÂN HÀNG CÂU HỎI & PHÂN TÍCH CTT (REVERSED) -->
+        <section class="bg-[#FAF9F6] border-t border-slate-200/80">
+          <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
 
               <!-- Real Lecturer Office Photo + Clean Matrix Strip -->
@@ -606,7 +613,7 @@
                 </div>
 
                 <!-- Real Matrix Quota Bar Card (Single-hue neutral + 1 accent) -->
-                <div class="bg-[#FAF9F6] rounded-xl border border-slate-200/90 p-5 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-white rounded-xl border border-slate-200/90 p-5 grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div v-for="(tier, idx) in matrixTiers" :key="tier.label" class="space-y-2">
                     <div class="flex items-center justify-between text-xs">
                       <span class="font-medium text-slate-700">{{ tier.label }}</span>
@@ -653,9 +660,9 @@
           </div>
         </section>
 
-        <!-- SECTION 4: 3-ROLE INSTITUTIONAL WORKSPACE -->
-        <section class="bg-[#FAF9F6] border-t border-slate-200/80">
-          <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20 space-y-8">
+        <!-- SECTION 5: 3-ROLE INSTITUTIONAL WORKSPACE -->
+        <section class="bg-white border-t border-slate-200/80">
+          <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20 space-y-8">
 
             <div v-reveal class="reveal-item flex flex-col md:flex-row md:items-end justify-between gap-4">
               <div class="space-y-1.5">
@@ -751,9 +758,9 @@
           </div>
         </section>
 
-        <!-- SECTION 5: QUIET 4-STEP EDITORIAL WORKFLOW -->
-        <section class="bg-white border-t border-slate-200/80">
-          <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20 space-y-10">
+        <!-- SECTION 6: QUIET 4-STEP EDITORIAL WORKFLOW -->
+        <section class="bg-[#FAF9F6] border-t border-slate-200/80">
+          <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20 space-y-10">
             <div v-reveal class="reveal-item space-y-1.5">
               <span class="text-sm font-medium text-[#1E40AF] block">Quy trình vận hành</span>
               <h2 class="landing-section text-2xl sm:text-3xl font-semibold text-slate-900 tracking-[-0.02em]">
@@ -785,7 +792,7 @@
           />
           <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-r from-[#0B172A]/92 via-[#0B172A]/78 to-[#0B172A]/55 pointer-events-none"></div>
 
-          <div class="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-16 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+          <div class="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-16 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
             <div class="space-y-2 max-w-[520px]">
               <h2 class="text-2xl sm:text-3xl font-semibold text-white tracking-[-0.02em]">
                 Sẵn sàng tổ chức kỳ thi trên EduGuard
@@ -812,7 +819,7 @@
       <!-- ======================================================== -->
       <!-- TAB 2: REGULATIONS & CTT (Consolidated Guide)            -->
       <!-- ======================================================== -->
-      <div v-else-if="activeTab === 'guide'" class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+      <div v-else-if="activeTab === 'guide'" class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
         <button
           @click="switchMainTab('hub')"
           type="button"
@@ -891,7 +898,7 @@
 
     <!-- QUIET FOOTER -->
     <footer class="border-t border-slate-200 bg-white text-slate-500">
-      <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+      <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
         <div class="flex items-center gap-3">
           <span class="font-semibold text-sm text-slate-900">EduGuard</span>
           <span class="h-3.5 w-px bg-slate-200" aria-hidden="true"></span>
