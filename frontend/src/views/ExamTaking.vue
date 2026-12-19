@@ -1155,7 +1155,7 @@ const cheatViolations = ref(0)
 const softWarnings = ref(0)
 const statusMessage = ref('Đang khởi động camera AI...')
 let currentSessionId = 0
-let lastLogTime = 0
+let lastLogTimeByCategory: Record<string, number> = {}
 
 // Anti-Cheat Engine, Fullscreen & Screen Share State
 const isFullscreen = ref(false)
@@ -1163,9 +1163,17 @@ const hasEnteredFullscreenOnce = ref(false)
 const isAntiCheatActive = ref(false)
 let startupGraceTimer: any = null
 let lastViolationTimestamp = 0
-let lastSoftWarningTimestamp = 0
+let lastSoftWarningByCategory: Record<string, number> = {}
 const VIOLATION_DEBOUNCE_MS = 3500 // 3.5s cooldown giữa 2 vi phạm cứng để chống phạt chùm
-const SOFT_WARNING_DEBOUNCE_MS = 8000 // 8s cooldown giữa 2 cảnh báo mềm để tránh spam khi có tiếng ồn/mỏi cổ
+const SOFT_WARNING_DEBOUNCE_MS = 6000 // 6s cooldown tách riêng từng nhóm cảnh báo mềm (Âm thanh / Liếc mắt / Quay đầu không chặn chéo nhau)
+
+const getViolationCategory = (type: string): string => {
+  const lower = type.toLowerCase()
+  if (lower.includes('âm thanh') || lower.includes('tiếng')) return 'audio'
+  if (lower.includes('liếc mắt')) return 'gaze'
+  if (lower.includes('quay đầu')) return 'head'
+  return 'hard'
+}
 
 // Screen Share Stream (chụp toàn màn hình khi rời tab / chuyển app)
 const screenVideoRef = ref<HTMLVideoElement | null>(null)
@@ -2225,9 +2233,9 @@ const startAI = async () => {
         const sampleRate = audioContext.sampleRate || 48000
         let isRecordingAudioAlert = false
 
-        // Phân tích Adaptive Speech-Band VAD mỗi 100ms (lọc tiếng bấm chuột, gõ phím, tiếng quạt; bắt cả câu nhắc ngắn)
+        // Phân tích Adaptive Speech-Band VAD mỗi 100ms (hiệu chuẩn nền ồn ngay trong thời gian ổn định đầu giờ để phản hồi tức thì)
         audioInterval = setInterval(async () => {
-          if (!analyser || !isAntiCheatActive.value || isSubmitting.value || isRecordingAudioAlert) return
+          if (!analyser || !hasStarted.value || isSubmitting.value || isRecordingAudioAlert) return
           if (audioContext && audioContext.state === 'suspended') {
             audioContext.resume().catch(() => {})
             return
@@ -2240,10 +2248,11 @@ const startAI = async () => {
             freqDbData,
             sampleRate,
             analyser.fftSize,
-            Date.now()
+            Date.now(),
+            isAntiCheatActive.value
           )
 
-          if (evaluation.triggered) {
+          if (evaluation.triggered && isAntiCheatActive.value) {
             isRecordingAudioAlert = true
             try {
               isCheating.value = true
@@ -2251,7 +2260,7 @@ const startAI = async () => {
               const audioBase64 = await getAudioBufferBase64()
               recordViolation(
                 'Âm thanh / Tiếng nói trong phòng thi',
-                'Lưu ý: Phát hiện tiếng nói / trao đổi liên tục trong phòng thi.',
+                'Lưu ý: Phát hiện tiếng nói / trao đổi trong phòng thi.',
                 false,
                 'camera',
                 audioBase64,
@@ -2514,10 +2523,12 @@ const recordViolation = (
   const now = Date.now()
 
   if (severity === 'soft') {
-    if (!force && now - lastSoftWarningTimestamp < SOFT_WARNING_DEBOUNCE_MS) {
+    const category = getViolationCategory(type)
+    const lastSoftAt = lastSoftWarningByCategory[category] ?? 0
+    if (!force && now - lastSoftAt < SOFT_WARNING_DEBOUNCE_MS) {
       return
     }
-    lastSoftWarningTimestamp = now
+    lastSoftWarningByCategory[category] = now
     softWarnings.value++
     logCheating(type, source, base64Audio, 'soft')
     toast.info(`${message} (Đã ghi nhận cảnh báo mềm cho giám thị hậu kiểm)`, { timeout: 3500 })
@@ -2554,8 +2565,10 @@ const logCheating = async (
 ) => {
   if (isSubmitting.value || !hasStarted.value) return
   const now = Date.now()
-  if (now - lastLogTime < 4000) return
-  lastLogTime = now
+  const category = getViolationCategory(type)
+  const lastCatLog = lastLogTimeByCategory[category] ?? 0
+  if (now - lastCatLog < 3000) return
+  lastLogTimeByCategory[category] = now
   if (currentSessionId === 0) return
 
   let base64Image = ''

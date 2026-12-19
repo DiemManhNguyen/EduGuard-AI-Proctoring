@@ -47,9 +47,9 @@ export interface SpeechVadConfig {
 
 export const DEFAULT_SPEECH_VAD_CONFIG: SpeechVadConfig = {
   frameIntervalMs: 100,
-  calibrationFrames: 30,
-  windowSize: 25,
-  minSpeechFramesInWindow: 5,
+  calibrationFrames: 20,
+  windowSize: 20,
+  minSpeechFramesInWindow: 4,
   minConsecutiveSpeechFrames: 2,
   minAbsoluteRms: 0.009,
   noiseFloorMultiplier: 2.5,
@@ -60,7 +60,7 @@ export const DEFAULT_SPEECH_VAD_CONFIG: SpeechVadConfig = {
   minZcrHz: 90,
   maxZcrHz: 4500,
   maxCrestFactor: 7.5,
-  cooldownMs: 15000
+  cooldownMs: 10000
 }
 
 export interface VadFrameEvaluation {
@@ -194,7 +194,8 @@ export class SpeechVadDetector {
     freqDb: Float32Array,
     sampleRate: number,
     fftSize: number,
-    nowMs = Date.now()
+    nowMs = Date.now(),
+    allowTrigger = true
   ): VadFrameEvaluation {
     const { rms, crestFactor, zcrHz } = computeTimeDomainFeatures(timeDomain, sampleRate)
     const { speechBandRatio, subBassRatio, highFreqRatio } = computeFrequencyBandRatios(
@@ -285,6 +286,7 @@ export class SpeechVadDetector {
 
     const inCooldown = nowMs - this.lastTriggerAt < this.cfg.cooldownMs
     const triggered =
+      allowTrigger &&
       !inCooldown &&
       speechFramesInWindow >= this.cfg.minSpeechFramesInWindow &&
       maxConsecutiveInWindow >= this.cfg.minConsecutiveSpeechFrames

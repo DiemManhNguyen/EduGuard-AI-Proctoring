@@ -58,8 +58,8 @@ function synthesizeMouseClick(amp = 0.5): { timeDomain: Float32Array; freqDb: Fl
 function calibrateQuietRoom(detector: SpeechVadDetector, startTimeMs = 0): number {
   const quiet = synthesizeSignal([{ freqHz: 80, amp: 0.003 }])
   let t = startTimeMs
-  for (let i = 0; i < 30; i++) {
-    const res = detector.evaluateFrame(quiet.timeDomain, quiet.freqDb, SAMPLE_RATE, FFT_SIZE, t)
+  for (let i = 0; i < 20; i++) {
+    const res = detector.evaluateFrame(quiet.timeDomain, quiet.freqDb, SAMPLE_RATE, FFT_SIZE, t, false)
     expect(res.triggered).toBe(false)
     t += 100
   }
@@ -151,7 +151,7 @@ describe('SpeechVadDetector (Adaptive Speech-Band VAD)', () => {
     expect(triggers).toBe(1)
   })
 
-  it('detects loud sustained speaking once and enforces 15s cooldown', () => {
+  it('detects loud sustained speaking rapidly (~0.4s) once and enforces 10s cooldown', () => {
     const detector = new SpeechVadDetector()
     let t = calibrateQuietRoom(detector, 1000)
 
@@ -162,18 +162,23 @@ describe('SpeechVadDetector (Adaptive Speech-Band VAD)', () => {
     ])
 
     let triggers = 0
-    // Nói to liên tục 5 giây -> chỉ kích hoạt đúng 1 lần nhờ hạ nhiệt 15s
+    let firstTriggerFrame = -1
+    // Nói to liên tục 5 giây -> bắt ngay ở khung thứ 4 (~400ms) và chỉ kích hoạt đúng 1 lần nhờ hạ nhiệt 10s
     for (let i = 0; i < 50; i++) {
       const res = detector.evaluateFrame(loudSpeech.timeDomain, loudSpeech.freqDb, SAMPLE_RATE, FFT_SIZE, t)
-      if (res.triggered) triggers++
+      if (res.triggered) {
+        if (firstTriggerFrame === -1) firstTriggerFrame = i + 1
+        triggers++
+      }
       t += 100
     }
+    expect(firstTriggerFrame).toBeLessThanOrEqual(5)
     expect(triggers).toBe(1)
 
-    // Hết hạ nhiệt 15s mà vẫn nói -> kích hoạt lần 2
-    t += 16000
+    // Hết hạ nhiệt 10s mà vẫn nói -> kích hoạt lần 2 ngay lập tức
+    t += 11000
     let secondTriggers = 0
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 6; i++) {
       const res = detector.evaluateFrame(loudSpeech.timeDomain, loudSpeech.freqDb, SAMPLE_RATE, FFT_SIZE, t)
       if (res.triggered) secondTriggers++
       t += 100
