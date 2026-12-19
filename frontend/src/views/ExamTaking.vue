@@ -227,9 +227,9 @@
           <div class="flex items-start gap-3 p-3.5 rounded-xl bg-rose-50/70 border border-rose-200 hover:border-rose-300 transition-colors md:col-span-2">
             <div class="w-6 h-6 rounded-full bg-rose-600 text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">5</div>
             <div>
-              <p class="font-bold text-rose-900 text-sm leading-snug">Chặn phím tắt gian lận, chuột phải & DevTools</p>
+              <p class="font-bold text-rose-900 text-sm leading-snug">Vô hiệu hóa chuột phải &amp; chặn phím tắt gian lận</p>
               <p class="text-xs text-rose-700 mt-1 leading-relaxed">
-                Nghiêm cấm chuột phải, sao chép/dán (Ctrl+C, Ctrl+V, Ctrl+A), in ấn (Ctrl+P) và mở DevTools F12/Inspect. Mọi hành vi cố tình vi phạm đều bị AI tự động chụp ảnh camera và gửi biên bản cho Giám thị.
+                Chuột phải được vô hiệu hóa tự động trong suốt thời gian làm bài. Nghiêm cấm sao chép/dán (Ctrl+C, Ctrl+V, Ctrl+A), in ấn (Ctrl+P) và mở DevTools (F12/Inspect). Mọi hành vi cố tình dùng phím tắt cấm sẽ bị chụp ảnh màn hình và gửi biên bản cho Giám thị.
               </p>
             </div>
           </div>
@@ -2225,9 +2225,13 @@ const startAI = async () => {
         const sampleRate = audioContext.sampleRate || 48000
         let isRecordingAudioAlert = false
 
-        // Phân tích Adaptive Speech-Band VAD mỗi 200ms (lọc tiếng bấm chuột, gõ phím, tiếng quạt và tạp âm ngắn)
+        // Phân tích Adaptive Speech-Band VAD mỗi 100ms (lọc tiếng bấm chuột, gõ phím, tiếng quạt; bắt cả câu nhắc ngắn)
         audioInterval = setInterval(async () => {
           if (!analyser || !isAntiCheatActive.value || isSubmitting.value || isRecordingAudioAlert) return
+          if (audioContext && audioContext.state === 'suspended') {
+            audioContext.resume().catch(() => {})
+            return
+          }
           analyser.getFloatTimeDomainData(timeData)
           analyser.getFloatFrequencyData(freqDbData)
 
@@ -2624,13 +2628,11 @@ const reenterFullscreen = async () => {
   }
 }
 
-// 1. Chặn chuột phải (Context Menu) -> CHỤP MÀN HÌNH
+// 1. Vô hiệu hóa chuột phải (Context Menu) âm thầm — không cảnh báo đỏ tránh phạt oan khi chạm nhầm touchpad/chuột
 const handleContextMenu = (e: MouseEvent) => {
   if (!hasStarted.value) return
   e.preventDefault()
   e.stopPropagation()
-  if (!isAntiCheatActive.value) return
-  recordViolation('Cố ý mở chuột phải (Context Menu)', 'CẢNH BÁO: Thao tác chuột phải bị nghiêm cấm trong phòng thi!', false, 'screen')
   return false
 }
 
