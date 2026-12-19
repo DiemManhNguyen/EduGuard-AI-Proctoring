@@ -6,11 +6,11 @@
         :src="campusBg"
         alt=""
         aria-hidden="true"
-        class="absolute inset-0 w-full h-full object-cover object-center opacity-35 scale-[1.02] select-none pointer-events-none"
+        class="absolute inset-0 w-full h-full object-cover object-center opacity-65 scale-[1.02] select-none pointer-events-none"
       />
       <div
         aria-hidden="true"
-        class="absolute inset-0 bg-gradient-to-br from-[#071A33]/92 via-[#091F3D]/72 to-[#041022]/90 pointer-events-none"
+        class="absolute inset-0 bg-gradient-to-t from-[#06152B]/85 via-[#071A33]/45 to-[#071A33]/60 pointer-events-none"
       ></div>
 
       <router-link to="/" class="relative z-10 flex items-center gap-3 font-editorial font-bold text-xl tracking-tight text-[var(--color-board-type)] cursor-pointer w-fit">
@@ -27,7 +27,7 @@
         <h2 class="font-editorial text-3xl xl:text-4xl font-bold leading-tight text-[var(--color-board-type)] drop-shadow-sm">
           Tạo tài khoản khảo thí trực tuyến chuẩn đại học.
         </h2>
-        <p class="text-[var(--color-graphite-muted)] text-base leading-relaxed">
+        <p class="text-slate-200/95 text-base leading-relaxed drop-shadow-sm">
           Sinh viên đăng ký miễn phí để vào phòng thi bằng mã PIN 6 chữ số. Tài khoản Giảng viên yêu cầu mã mời từ Phòng Khảo thí để bảo vệ an toàn đề thi.
         </p>
       </div>
