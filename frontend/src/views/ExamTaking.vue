@@ -880,7 +880,7 @@
             </div>
 
             <!-- Question Number Tiles Grid -->
-            <div class="grid grid-cols-5 gap-2 overflow-y-auto pr-1 flex-1 min-h-[120px] max-h-56 custom-exam-scrollbar">
+            <div class="grid grid-cols-5 gap-2 content-start auto-rows-max overflow-y-auto pt-1 pr-1 flex-1 min-h-[120px] max-h-56 custom-exam-scrollbar">
               <button 
                 v-for="(q, index) in questions" 
                 :key="q.id"
