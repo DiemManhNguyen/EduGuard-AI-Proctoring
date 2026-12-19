@@ -1012,6 +1012,7 @@ import api, { resolveMediaUrl } from '../api/axios'
 import { useAuthStore } from '../stores/auth'
 import BrandMark from '../components/BrandMark.vue'
 import { initEyeGazeTracker, analyzeEyeGaze, disposeEyeGazeTracker } from '../services/eyeGazeTracker'
+import { SpeechVadDetector, DEFAULT_SPEECH_VAD_CONFIG } from '../services/speechVad'
 
 type FaceApiModule = typeof import('face-api.js')
 let faceapiPromise: Promise<FaceApiModule> | null = null
@@ -1197,7 +1198,7 @@ let audioMuteGainNode: GainNode | null = null
 // Smart AI Debounce Filters (Chống bắt oan)
 let consecutiveNoFaceCount = 0      // Cần >= 4s liên tục mất mặt mới log
 let consecutiveMultiFaceCount = 0   // Cần >= 3s liên tục nhiều người mới log
-let consecutiveLoudCount = 0        // Cần >= 2 chu kỳ âm thanh lớn mới log
+const speechVad = new SpeechVadDetector() // Bộ lọc VAD thích nghi phân biệt tiếng nói người với tiếng click/ồn nền
 let consecutiveTurnHeadCount = 0    // Cần >= 3s liên tục quay đầu nghe nhắc bài mới log
 let consecutiveEyeGazeCount = 0     // Cần >= 4s liên tục liếc mắt mới log
 let lastEyeGazeDirection: 'center' | 'left' | 'right' | 'down' = 'center'
@@ -2186,13 +2187,25 @@ const startAI = async () => {
     
     let stream: MediaStream
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true })
-    } catch (eAudio) {
-      console.warn("Không thể kích hoạt Micro trong bài thi, tiếp tục chỉ với Camera:", eAudio)
-      stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false })
+      // Tắt autoGainControl để tránh trình duyệt tự khuếch đại tiếng quạt, gõ phím, bấm chuột trong phòng yên tĩnh
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: true,
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: false
+        }
+      })
+    } catch {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true })
+      } catch (eAudio) {
+        console.warn("Không thể kích hoạt Micro trong bài thi, tiếp tục chỉ với Camera:", eAudio)
+        stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false })
+      }
     }
 
-    // Audio Context Setup nếu có âm thanh (kích hoạt cả VAD lẫn Circular PCM Ring Buffer)
+    // Audio Context Setup nếu có âm thanh (kích hoạt cả Adaptive Speech-Band VAD lẫn Circular PCM Ring Buffer)
     if (stream.getAudioTracks().length > 0) {
       try {
         audioContext = new (window.AudioContext || (window as any).webkitAudioContext)()
@@ -2200,45 +2213,51 @@ const startAI = async () => {
           await audioContext.resume().catch(() => {})
         }
         analyser = audioContext.createAnalyser()
+        analyser.fftSize = 1024
+        analyser.smoothingTimeConstant = 0.25
         microphone = audioContext.createMediaStreamSource(stream)
         microphone.connect(analyser)
         startAudioRecorder(audioContext, microphone)
-        analyser.fftSize = 256
-        const bufferLength = analyser.frequencyBinCount
-        const dataArray = new Uint8Array(bufferLength)
-        
-        // Lọc âm thanh & Voice Activity Detection (dải tần giọng nói 300Hz - 3400Hz)
-        audioInterval = setInterval(async () => {
-          if (!analyser || !isAntiCheatActive.value) return
-          analyser.getByteFrequencyData(dataArray)
-          
-          let totalSum = 0
-          for (let i = 0; i < bufferLength; i++) { totalSum += dataArray[i] }
-          const averageVolume = totalSum / bufferLength
+        speechVad.reset()
 
-          // Đo riêng năng lượng dải tần giọng nói người (Bins 2 đến 18, ~340Hz - 3100Hz)
-          let voiceSum = 0
-          const startBin = 2
-          const endBin = Math.min(18, bufferLength)
-          for (let i = startBin; i <= endBin; i++) {
-            voiceSum += dataArray[i]
-          }
-          const voiceAvg = voiceSum / (endBin - startBin + 1)
-          
-          // Phát hiện tiếng nói / thì thầm (ngưỡng nhạy 38) hoặc âm thanh lớn liên tục
-          if (voiceAvg > 38 || averageVolume > 52) {
-            consecutiveLoudCount++
-            if (consecutiveLoudCount >= 2) {
+        const timeData = new Float32Array(analyser.fftSize)
+        const freqDbData = new Float32Array(analyser.frequencyBinCount)
+        const sampleRate = audioContext.sampleRate || 48000
+        let isRecordingAudioAlert = false
+
+        // Phân tích Adaptive Speech-Band VAD mỗi 200ms (lọc tiếng bấm chuột, gõ phím, tiếng quạt và tạp âm ngắn)
+        audioInterval = setInterval(async () => {
+          if (!analyser || !isAntiCheatActive.value || isSubmitting.value || isRecordingAudioAlert) return
+          analyser.getFloatTimeDomainData(timeData)
+          analyser.getFloatFrequencyData(freqDbData)
+
+          const evaluation = speechVad.evaluateFrame(
+            timeData,
+            freqDbData,
+            sampleRate,
+            analyser.fftSize,
+            Date.now()
+          )
+
+          if (evaluation.triggered) {
+            isRecordingAudioAlert = true
+            try {
               isCheating.value = true
-              statusMessage.value = '⚠️ CẢNH BÁO: Phát hiện tiếng nói / âm thanh trong phòng!'
+              statusMessage.value = '⚠️ CẢNH BÁO: Phát hiện tiếng nói / trao đổi trong phòng thi!'
               const audioBase64 = await getAudioBufferBase64()
-              recordViolation('Âm thanh / Tiếng nói trong phòng thi', 'Lưu ý: Phát hiện âm thanh / tiếng nói trong phòng thi.', false, 'camera', audioBase64, 'soft')
-              consecutiveLoudCount = 0
+              recordViolation(
+                'Âm thanh / Tiếng nói trong phòng thi',
+                'Lưu ý: Phát hiện tiếng nói / trao đổi liên tục trong phòng thi.',
+                false,
+                'camera',
+                audioBase64,
+                'soft'
+              )
+            } finally {
+              isRecordingAudioAlert = false
             }
-          } else {
-            consecutiveLoudCount = 0
           }
-        }, 2000)
+        }, DEFAULT_SPEECH_VAD_CONFIG.frameIntervalMs)
       } catch (errAudioCtx) {
         console.warn("Lỗi khởi tạo AudioContext:", errAudioCtx)
       }
@@ -2735,6 +2754,7 @@ const stopAllExamRuntimes = () => {
   clearInterval(faceDetectionInterval)
   disposeEyeGazeTracker()
   clearInterval(audioInterval)
+  speechVad.reset()
   clearTimeout(autoSaveDebounceTimer)
   if (audioContext && audioContext.state !== 'closed') {
     try { audioContext.close() } catch (e) {}
