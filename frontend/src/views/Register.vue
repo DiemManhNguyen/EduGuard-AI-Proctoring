@@ -71,14 +71,16 @@
             </div>
 
             <div>
-              <label for="reg-username" class="block font-medium text-[var(--color-ink)] text-xs mb-1.5">Tên đăng nhập (hoặc MSSV)</label>
+              <label for="reg-username" class="block font-medium text-[var(--color-ink)] text-xs mb-1.5">
+                {{ form.role === 'Teacher' ? 'Tên đăng nhập (hoặc Mã giảng viên)' : 'Tên đăng nhập (hoặc MSSV)' }}
+              </label>
               <input
                 id="reg-username"
                 v-model="form.username"
                 type="text"
                 required
                 class="w-full border border-[var(--color-rule-2)] px-3.5 py-2.5 rounded-sm text-sm bg-[var(--color-paper)] hover:bg-[var(--color-paper-card)] focus:bg-[var(--color-paper-card)] text-[var(--color-ink)] placeholder:text-[var(--color-muted)] focus:outline-none focus:border-[var(--color-focus)] transition-colors duration-150"
-                placeholder="Ví dụ: B21DCCN045"
+                :placeholder="form.role === 'Teacher' ? 'Ví dụ: gv_nguyenvana hoặc GV001' : 'Ví dụ: 1771020152'"
               >
             </div>
 
