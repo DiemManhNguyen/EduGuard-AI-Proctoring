@@ -1,143 +1,231 @@
 <template>
-    <div v-if="loading" class="flex flex-col items-center justify-center py-24 text-[var(--color-muted)] gap-3">
-      <svg aria-hidden="true" class="w-7 h-7 motion-safe:animate-spin text-[var(--color-accent)]" fill="none" viewBox="0 0 24 24">
-        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
-      </svg>
-      <span class="text-sm font-medium">Đang tải phiếu kết quả bài thi…</span>
-    </div>
+  <div class="max-w-4xl mx-auto w-full space-y-5">
+    <!-- Loading State -->
+    <a-card v-if="loading" :bordered="true" class="py-16 text-center">
+      <a-spin size="large" tip="Đang tải phiếu kết quả bài thi..." />
+    </a-card>
 
-    <div v-else-if="result" class="max-w-4xl mx-auto w-full space-y-6">
-      <!-- Phiếu Kết Quả Bài Thi (Archival Dossier Sheet) -->
-      <header class="bg-[var(--color-paper-card)] border-2 border-[var(--color-rule-heavy)] rounded-sm overflow-hidden">
-        <div class="px-6 py-4 bg-[var(--color-paper-2)] border-b border-[var(--color-rule-heavy)] flex items-center justify-between gap-3 flex-wrap">
-          <button
-            @click="$router.back()"
-            type="button"
-            class="dossier-btn-secondary inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-sm cursor-pointer whitespace-nowrap"
-          >
-            <svg aria-hidden="true" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-            </svg>
-            <span>Quay lại</span>
-          </button>
+    <!-- Error / Not Found State -->
+    <a-card v-else-if="!result" :bordered="true">
+      <a-result
+        status="error"
+        title="Không thể tải kết quả bài thi"
+        sub-title="Phiên thi không tồn tại, chưa hoàn thành hoặc bạn không có quyền truy cập."
+      >
+        <template #extra>
+          <a-button type="primary" @click="router.push('/student')">
+            <template #icon><HomeOutlined /></template>
+            Trở về danh sách kỳ thi
+          </a-button>
+        </template>
+      </a-result>
+    </a-card>
 
-          <span class="text-xs text-[var(--color-muted)]">
-            Nộp bài lúc: <span class="num font-semibold text-[var(--color-ink)]">{{ formatDateTime(result.submitTime) }}</span>
-          </span>
-        </div>
+    <!-- Result Content -->
+    <template v-else>
+      <!-- Top Action Bar -->
+      <div class="flex items-center justify-between gap-3 flex-wrap">
+        <a-button @click="router.back()">
+          <template #icon><ArrowLeftOutlined /></template>
+          Quay lại
+        </a-button>
+        <a-tag color="processing" class="m-0">
+          Nộp bài lúc: {{ formatDateTime(result.submitTime) }}
+        </a-tag>
+      </div>
 
-        <div class="p-6 sm:p-8 text-center space-y-6">
-          <div>
-            <h1 class="font-editorial text-2xl sm:text-3xl font-bold text-[var(--color-ink)]">
-              {{ result.examTitle }}
-            </h1>
-            <p class="text-xs text-[var(--color-muted)] mt-1">Phiếu xác nhận kết quả làm bài trắc nghiệm trực tuyến</p>
-          </div>
+      <!-- Summary Result Card -->
+      <a-card :bordered="true">
+        <a-result
+          status="success"
+          :title="result.examTitle || 'Kết quả bài thi'"
+          sub-title="Phiếu xác nhận kết quả làm bài trắc nghiệm trực tuyến"
+          class="pb-2 pt-4"
+        >
+          <template #extra>
+            <a-button type="primary" @click="router.push('/student')">
+              <template #icon><HomeOutlined /></template>
+              Trở về danh sách kỳ thi
+            </a-button>
+          </template>
+        </a-result>
 
-          <div class="flex flex-col sm:flex-row items-center justify-center gap-6 sm:gap-14 py-4 border-t border-b border-[var(--color-rule)]">
-            <div class="text-center">
-              <p class="text-xs font-medium text-[var(--color-muted)] mb-1">Tổng điểm đạt được</p>
-              <p class="text-4xl sm:text-5xl font-semibold text-[var(--color-ink)] num">{{ result.totalScore }}</p>
-            </div>
+        <a-row :gutter="[16, 16]" class="mt-2">
+          <a-col :xs="24" :sm="hasPenaltyInfo ? 8 : 8">
+            <a-card size="small" class="text-center bg-blue-50/50 border-blue-200">
+              <a-statistic
+                title="Tổng điểm đạt được"
+                :value="result.totalScore"
+                :value-style="{ color: '#1677ff', fontWeight: 700, fontSize: '32px' }"
+              />
+              <div v-if="hasPenaltyInfo" class="text-xs text-rose-600 mt-1">
+                Điểm gốc: <strong>{{ result.rawScore }}</strong>
+                <span v-if="result.penaltyPercent"> (-{{ result.penaltyPercent }}% phạt vi phạm)</span>
+              </div>
+            </a-card>
+          </a-col>
 
-            <div class="h-14 w-px bg-[var(--color-rule)] hidden sm:block" aria-hidden="true"></div>
+          <a-col :xs="24" :sm="8">
+            <a-card size="small" class="text-center bg-emerald-50/50 border-emerald-200">
+              <a-statistic
+                title="Số câu trả lời đúng"
+                :value="correctCount"
+                :suffix="`/ ${totalQuestions}`"
+                :value-style="{ color: '#16a34a', fontWeight: 700, fontSize: '32px' }"
+              />
+            </a-card>
+          </a-col>
 
-            <div class="text-center">
-              <p class="text-xs font-medium text-[var(--color-muted)] mb-1">Số câu trả lời đúng</p>
-              <p class="text-4xl sm:text-5xl font-semibold text-[var(--color-ok)] num">
-                {{ correctCount }}<span class="text-xl text-[var(--color-muted)]">/{{ totalQuestions }}</span>
-              </p>
-            </div>
-          </div>
-        </div>
-      </header>
+          <a-col :xs="24" :sm="8">
+            <a-card size="small" class="text-center bg-slate-50 border-slate-200">
+              <a-statistic
+                title="Tỷ lệ chính xác"
+                :value="accuracyPercent"
+                suffix="%"
+                :value-style="{ color: '#334155', fontWeight: 700, fontSize: '32px' }"
+              />
+            </a-card>
+          </a-col>
+        </a-row>
+
+        <a-descriptions
+          bordered
+          size="small"
+          :column="{ xs: 1, sm: 2 }"
+          class="mt-5"
+        >
+          <a-descriptions-item label="Mã phiên thi">
+            <span class="font-mono font-semibold">#{{ result.sessionId }}</span>
+          </a-descriptions-item>
+          <a-descriptions-item label="Thời điểm nộp bài">
+            {{ formatDateTime(result.submitTime) }}
+          </a-descriptions-item>
+          <a-descriptions-item label="Tổng số câu hỏi">
+            {{ totalQuestions }} câu
+          </a-descriptions-item>
+          <a-descriptions-item label="Trạng thái đáp án">
+            <a-tag v-if="canViewAnswers" color="success">Đã mở khóa đối chiếu</a-tag>
+            <a-tag v-else color="warning">Đang niêm phong</a-tag>
+          </a-descriptions-item>
+        </a-descriptions>
+      </a-card>
 
       <!-- Trạng thái niêm phong đáp án (khi ca thi chưa đóng) -->
-      <section
+      <a-alert
         v-if="!canViewAnswers"
-        class="bg-[var(--color-warn-soft)] border border-[var(--color-warn-border)] rounded-sm p-6 space-y-2.5"
+        type="warning"
+        show-icon
+        message="Đáp án chi tiết đang được niêm phong"
       >
-        <div class="flex items-start gap-3">
-          <svg aria-hidden="true" class="w-5 h-5 text-[var(--color-warn)] shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-          </svg>
-          <div class="space-y-1">
-            <h2 class="text-base font-semibold text-[var(--color-ink)]">Đáp án chi tiết đang được niêm phong</h2>
-            <p class="text-sm text-[var(--color-ink-2)] leading-relaxed">
-              Để đảm bảo công bằng cho các thí sinh vẫn đang làm bài trong cùng ca thi, hệ thống sẽ tự động mở xem đáp án đúng sau khi ca thi kết thúc lúc
-              <strong class="num text-[var(--color-ink)]">{{ formatDateTime(result.answersUnlockTime) }}</strong>.
+        <template #icon><LockOutlined /></template>
+        <template #description>
+          Để đảm bảo công bằng cho các thí sinh vẫn đang làm bài trong cùng ca thi, hệ thống sẽ tự động mở xem đáp án đúng sau khi ca thi kết thúc lúc
+          <strong>{{ formatDateTime(result.answersUnlockTime) }}</strong>.
+        </template>
+      </a-alert>
+
+      <!-- Chi tiết đối chiếu bài làm (Chỉ hiển thị khi đã mở khóa) -->
+      <a-card
+        v-if="canViewAnswers && result.details?.length"
+        :bordered="true"
+        title="Chi tiết đối chiếu bài làm"
+      >
+        <template #extra>
+          <a-tag color="blue" class="m-0">{{ result.details.length }} câu hỏi</a-tag>
+        </template>
+
+        <div class="space-y-4">
+          <a-card
+            v-for="(q, idx) in result.details"
+            :key="q.questionId"
+            size="small"
+            class="border-slate-200"
+          >
+            <template #title>
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div class="flex items-center gap-2">
+                  <a-tag :color="q.isCorrect ? 'success' : 'error'" class="m-0 font-semibold">
+                    Câu {{ Number(idx) + 1 }}
+                  </a-tag>
+                  <span v-if="q.points" class="text-xs text-slate-500 font-normal">
+                    ({{ q.points }} điểm)
+                  </span>
+                </div>
+                <a-tag :color="q.isCorrect ? 'success' : 'error'" class="m-0">
+                  <template #icon>
+                    <CheckCircleOutlined v-if="q.isCorrect" />
+                    <CloseCircleOutlined v-else />
+                  </template>
+                  {{ q.isCorrect ? 'Trả lời đúng' : 'Trả lời sai' }}
+                </a-tag>
+              </div>
+            </template>
+
+            <p class="font-medium text-slate-900 text-sm sm:text-base leading-relaxed mb-3">
+              {{ q.content }}
             </p>
-          </div>
-        </div>
-      </section>
 
-      <!-- Chi tiết bài làm (Chỉ hiển thị đáp án đúng khi đã mở khóa) -->
-      <section v-if="canViewAnswers && result.details?.length" class="space-y-4">
-        <h2 class="font-editorial text-xl font-bold text-[var(--color-ink)]">Chi tiết đối chiếu bài làm</h2>
-
-        <article
-          v-for="(q, idx) in result.details"
-          :key="q.questionId"
-          class="dossier-sheet rounded-sm p-5 space-y-4"
-        >
-          <div class="flex items-start gap-3.5">
-            <span
-              class="shrink-0 w-7 h-7 rounded-sm flex items-center justify-center font-semibold text-xs num border"
-              :class="q.isCorrect
-                ? 'bg-[var(--color-ok-soft)] text-[var(--color-ok)] border-[var(--color-ok-border)]'
-                : 'bg-[var(--color-bad-soft)] text-[var(--color-bad)] border-[var(--color-bad-border)]'"
-            >
-              {{ Number(idx) + 1 }}
-            </span>
-            <p class="font-medium text-[var(--color-ink)] text-sm sm:text-base leading-relaxed">{{ q.content }}</p>
-          </div>
-
-          <div v-if="q.imageUrl" class="pl-0 sm:pl-10">
-            <img
-              :src="resolveMediaUrl(q.imageUrl)"
-              alt="Hình minh họa câu hỏi"
-              class="max-h-64 rounded-sm border border-[var(--color-rule)] object-contain bg-[var(--color-paper)] p-1.5"
-            />
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 pl-0 sm:pl-10">
-            <div
-              v-for="opt in parseOptions(q.optionsJSON)"
-              :key="opt"
-              class="p-3 border rounded-sm text-xs sm:text-sm flex items-center justify-between gap-2"
-              :class="getOptionClass(q, opt)"
-            >
-              <span>{{ opt }}</span>
-              <svg aria-hidden="true" v-if="isOptionCorrect(q, opt)" class="w-4 h-4 text-[var(--color-ok)] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7" />
-              </svg>
-              <svg aria-hidden="true" v-else-if="isOptionSelectedWrong(q, opt)" class="w-4 h-4 text-[var(--color-bad)] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12" />
-              </svg>
+            <div v-if="q.imageUrl" class="mb-3">
+              <img
+                :src="resolveMediaUrl(q.imageUrl)"
+                alt="Hình minh họa câu hỏi"
+                class="max-h-64 rounded-lg border border-slate-200 object-contain bg-slate-50 p-1.5"
+              />
             </div>
-          </div>
-        </article>
-      </section>
 
-      <div class="pt-2 flex items-center justify-center">
-        <router-link
-          to="/student"
-          class="dossier-btn-primary text-center font-medium px-6 py-2.5 rounded-sm text-sm cursor-pointer whitespace-nowrap"
-        >
+            <a-row :gutter="[10, 10]">
+              <a-col
+                v-for="opt in parseOptions(q.optionsJSON)"
+                :key="opt"
+                :xs="24"
+                :md="12"
+              >
+                <div
+                  class="p-3 border rounded-lg text-xs sm:text-sm flex items-center justify-between gap-2 h-full"
+                  :class="getOptionClass(q, opt)"
+                >
+                  <span>{{ opt }}</span>
+                  <CheckCircleOutlined
+                    v-if="isOptionCorrect(q, opt)"
+                    class="text-emerald-600 text-base shrink-0"
+                  />
+                  <CloseCircleOutlined
+                    v-else-if="isOptionSelectedWrong(q, opt)"
+                    class="text-rose-600 text-base shrink-0"
+                  />
+                </div>
+              </a-col>
+            </a-row>
+          </a-card>
+        </div>
+      </a-card>
+
+      <!-- Bottom Return Action -->
+      <div class="pt-1 flex items-center justify-center">
+        <a-button type="primary" size="large" @click="router.push('/student')">
+          <template #icon><HomeOutlined /></template>
           Trở về danh sách kỳ thi
-        </router-link>
+        </a-button>
       </div>
-    </div>
+    </template>
+  </div>
 </template>
 
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
+import {
+  ArrowLeftOutlined,
+  CheckCircleOutlined,
+  CloseCircleOutlined,
+  LockOutlined,
+  HomeOutlined,
+} from '@ant-design/icons-vue'
 import api, { resolveMediaUrl } from '../api/axios'
 import { useToast } from 'vue-toastification'
 
 const route = useRoute()
+const router = useRouter()
 const toast = useToast()
 const loading = ref(true)
 const result = ref<any>(null)
@@ -156,6 +244,19 @@ const correctCount = computed(() => {
   if (!result.value) return 0
   if (typeof result.value.correctCount === 'number') return result.value.correctCount
   return (result.value.details || []).filter((d: any) => d.isCorrect).length
+})
+
+const accuracyPercent = computed(() => {
+  if (!totalQuestions.value) return 0
+  return Math.round((correctCount.value / totalQuestions.value) * 100)
+})
+
+const hasPenaltyInfo = computed(() => {
+  if (!result.value) return false
+  return (
+    typeof result.value.rawScore === 'number' &&
+    result.value.rawScore !== result.value.totalScore
+  )
 })
 
 const parseOptions = (optionsJSON: any): string[] => {
@@ -199,12 +300,12 @@ const isOptionSelectedWrong = (q: any, opt: string) => {
 
 const getOptionClass = (q: any, opt: string) => {
   if (isOptionCorrect(q, opt)) {
-    return 'bg-[var(--color-ok-soft)] border-[var(--color-ok-border)] text-[var(--color-ink)] font-semibold'
+    return 'bg-emerald-50 border-emerald-300 text-emerald-950 font-semibold'
   }
   if (isOptionSelectedWrong(q, opt)) {
-    return 'bg-[var(--color-bad-soft)] border-[var(--color-bad-border)] text-[var(--color-bad)] font-semibold'
+    return 'bg-rose-50 border-rose-300 text-rose-800 font-semibold'
   }
-  return 'bg-[var(--color-paper)] border-[var(--color-rule)] text-[var(--color-ink-2)]'
+  return 'bg-slate-50/70 border-slate-200 text-slate-700'
 }
 
 onMounted(async () => {

@@ -1,483 +1,432 @@
 <template>
-  <div class="max-w-7xl mx-auto space-y-6 pb-10">
-    <!-- 1. Page Header -->
-    <header class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 pb-4 border-b border-[var(--color-rule)]">
+  <div class="max-w-7xl mx-auto space-y-5 pb-10">
+    <!-- 1. Tiêu đề trang -->
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
       <div class="min-w-0">
-        <h1 class="text-2xl font-semibold text-[var(--color-ink)] tracking-tight leading-tight">
+        <h1 class="text-2xl font-semibold text-[#1f2937] tracking-tight leading-tight m-0">
           Quản lý lớp học phần
         </h1>
-        <p class="text-sm text-[var(--color-muted)] mt-1">
+        <p class="text-sm text-[#6b7280] mt-1 mb-0">
           Tổ chức lớp tín chỉ, quản lý danh sách sinh viên theo MSSV và giao đề thi cho đúng lớp phụ trách.
         </p>
       </div>
 
-      <div class="flex items-center gap-2.5 flex-wrap md:shrink-0">
-        <button
-          @click="loadClasses"
-          type="button"
-          :disabled="loading"
-          class="dossier-btn-secondary inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium cursor-pointer whitespace-nowrap disabled:opacity-50"
-        >
-          <svg aria-hidden="true" class="w-4 h-4 text-[var(--color-muted)]" :class="{ 'animate-spin': loading }" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
-            <path d="M21 3v5h-5"/>
-          </svg>
-          <span>Làm mới</span>
-        </button>
-
-        <button
-          @click="openCreateModal"
-          type="button"
-          class="dossier-btn-primary inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium cursor-pointer whitespace-nowrap"
-        >
-          <svg aria-hidden="true" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="12" x2="12" y1="5" y2="19"/>
-            <line x1="5" x2="19" y1="12" y2="12"/>
-          </svg>
-          <span>Tạo lớp mới</span>
-        </button>
-      </div>
-    </header>
-
-    <!-- 2. Main Split Layout -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-      <!-- Left Column: Classes List -->
-      <aside class="lg:col-span-4 min-w-0 dossier-sheet rounded-xl overflow-hidden flex flex-col">
-        <div class="p-4 border-b border-[var(--color-rule)] bg-[var(--color-paper)] space-y-2.5">
-          <div class="flex items-center justify-between">
-            <h2 class="text-sm font-semibold text-[var(--color-ink)]">Danh sách lớp ({{ filteredClasses.length }})</h2>
-          </div>
-
-          <div class="relative">
-            <svg aria-hidden="true" class="w-3.5 h-3.5 text-[var(--color-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="11" cy="11" r="8"/>
-              <line x1="21" x2="16.65" y1="21" y2="16.65"/>
-            </svg>
-            <input
-              v-model="searchQuery"
-              type="text"
-              placeholder="Tìm theo mã lớp, tên lớp, học kỳ..."
-              class="w-full pl-8.5 pr-3 py-2 rounded-lg text-xs bg-[var(--color-paper-card)] border border-[var(--color-rule-2)] text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-accent)]"
-            >
-          </div>
-        </div>
-
-        <div v-if="loading && classes.length === 0" class="p-8 text-center text-xs text-[var(--color-muted)]">
-          Đang tải danh sách lớp học phần...
-        </div>
-
-        <div v-else-if="filteredClasses.length === 0" class="p-8 text-center space-y-2">
-          <p class="text-sm font-semibold text-[var(--color-ink)]">
-            {{ classes.length === 0 ? 'Chưa có lớp học phần' : 'Không tìm thấy lớp học phần' }}
-          </p>
-          <p class="text-xs text-[var(--color-muted)]">
-            {{ classes.length === 0 ? 'Bấm "Tạo lớp mới" để khởi tạo lớp học phần và thêm danh sách sinh viên.' : 'Không có lớp nào khớp với từ khóa tìm kiếm.' }}
-          </p>
-        </div>
-
-        <div v-else class="divide-y divide-[var(--color-rule)] max-h-[360px] lg:max-h-[640px] overflow-y-auto">
-          <button
-            v-for="cls in filteredClasses"
-            :key="cls.id"
-            @click="selectClass(cls.id)"
-            type="button"
-            class="w-full text-left p-4 transition-colors cursor-pointer block"
-            :class="selectedClassId === cls.id ? 'bg-[var(--color-accent-soft)]' : 'bg-[var(--color-paper-card)] hover:bg-[var(--color-paper)]'"
-          >
-            <div class="flex items-start justify-between gap-2">
-              <div class="min-w-0">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="text-xs font-mono font-semibold px-2 py-0.5 rounded bg-[var(--color-paper-2)] text-[var(--color-ink)] border border-[var(--color-rule)]">
-                    {{ cls.code }}
-                  </span>
-                  <span
-                    v-if="cls.isArchived"
-                    class="text-[11px] font-medium px-1.5 py-0.5 rounded bg-[var(--color-warn-soft)] text-[var(--color-warn)] border border-[var(--color-warn-border)]"
-                  >
-                    Lưu trữ
-                  </span>
-                </div>
-                <p class="text-sm font-semibold text-[var(--color-ink)] mt-1.5 line-clamp-1">{{ cls.name }}</p>
-              </div>
-              <span class="text-[11px] font-mono font-semibold text-[var(--color-accent)] shrink-0">
-                {{ cls.joinCode }}
-              </span>
-            </div>
-
-            <div class="mt-2 flex items-center justify-between gap-2 text-xs text-[var(--color-muted)]">
-              <span class="num">{{ cls.membersCount }} SV &bull; {{ cls.examsCount }} đề</span>
-              <span v-if="cls.semester" class="truncate">{{ cls.semester }}</span>
-            </div>
-
-            <p v-if="isAdmin && cls.teacherName" class="text-[11px] text-[var(--color-ink-2)] mt-1 truncate">
-              GV: <strong>{{ cls.teacherName }}</strong> ({{ cls.teacherUsername }})
-            </p>
-          </button>
-        </div>
-      </aside>
-
-      <!-- Right Column: Selected Class Detail -->
-      <main class="lg:col-span-8 min-w-0 space-y-5">
-        <div v-if="!selectedClassId" class="dossier-sheet rounded-xl p-8 sm:p-12 text-center space-y-2">
-          <p class="text-sm font-semibold text-[var(--color-ink)]">Chọn một lớp học phần để quản lý</p>
-          <p class="text-xs text-[var(--color-muted)]">Danh sách sinh viên, mã tham gia lớp và các đề thi gắn với lớp sẽ hiển thị tại đây.</p>
-        </div>
-
-        <div v-else-if="loadingDetail && !classDetail" class="dossier-sheet rounded-xl p-8 sm:p-12 text-center text-xs text-[var(--color-muted)]">
-          Đang tải chi tiết lớp học phần...
-        </div>
-
-        <template v-else-if="classDetail">
-          <!-- Class Summary Card -->
-          <section class="dossier-sheet rounded-xl p-4 sm:p-5 space-y-4">
-            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-              <div class="space-y-1 min-w-0">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="text-xs font-mono font-semibold px-2.5 py-0.5 rounded bg-[var(--color-accent-soft)] text-[var(--color-accent)] border border-[var(--color-accent-border)]">
-                    {{ classDetail.code }}
-                  </span>
-                  <span v-if="classDetail.semester" class="text-xs px-2 py-0.5 rounded bg-[var(--color-paper-2)] text-[var(--color-ink-2)] border border-[var(--color-rule)]">
-                    {{ classDetail.semester }}
-                  </span>
-                  <span
-                    v-if="classDetail.isArchived"
-                    class="text-xs font-medium px-2 py-0.5 rounded bg-[var(--color-warn-soft)] text-[var(--color-warn)] border border-[var(--color-warn-border)]"
-                  >
-                    Đã lưu trữ
-                  </span>
-                </div>
-                <h2 class="text-lg font-semibold text-[var(--color-ink)] break-words">{{ classDetail.name }}</h2>
-                <p v-if="classDetail.description" class="text-xs text-[var(--color-muted)] break-words">{{ classDetail.description }}</p>
-              </div>
-
-              <div class="flex flex-wrap items-center gap-2 sm:shrink-0">
-                <router-link
-                  :to="`/teacher/create-exam?classId=${classDetail.id}`"
-                  class="dossier-btn-primary px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer whitespace-nowrap"
-                >
-                  + Tạo đề cho lớp này
-                </router-link>
-                <button
-                  @click="openEditModal(classDetail)"
-                  type="button"
-                  class="dossier-btn-secondary px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer whitespace-nowrap"
-                >
-                  Sửa lớp
-                </button>
-                <button
-                  @click="deleteSelectedClass"
-                  type="button"
-                  class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--color-bad-soft)] text-[var(--color-bad)] border border-[var(--color-bad-border)] hover:opacity-90 cursor-pointer whitespace-nowrap"
-                >
-                  Xóa lớp
-                </button>
-              </div>
-            </div>
-
-            <div class="pt-3 border-t border-[var(--color-rule)] flex flex-wrap items-center justify-between gap-3 text-xs">
-              <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 min-w-0">
-                <span class="text-[var(--color-muted)]">
-                  Giảng viên phụ trách: <strong class="text-[var(--color-ink)]">{{ classDetail.teacherName }}</strong>
-                </span>
-                <span class="text-[var(--color-muted)]">
-                  Sĩ số: <strong class="text-[var(--color-ink)] num">{{ classDetail.members?.length || 0 }}</strong> sinh viên
-                </span>
-              </div>
-
-              <button
-                @click="copyJoinCode(classDetail.joinCode)"
-                type="button"
-                class="inline-flex items-center flex-wrap gap-1.5 px-2.5 py-1 rounded-md bg-[var(--color-paper)] border border-[var(--color-rule-2)] hover:bg-[var(--color-paper-2)] text-[var(--color-ink)] font-mono font-semibold cursor-pointer max-w-full"
-                title="Sao chép mã để sinh viên tự tham gia lớp"
-              >
-                <span class="text-[var(--color-muted)] font-sans font-normal">Mã tham gia lớp:</span>
-                <span>{{ classDetail.joinCode }}</span>
-              </button>
-            </div>
-          </section>
-
-          <!-- Members Ledger -->
-          <section class="dossier-sheet rounded-xl overflow-hidden">
-            <div class="p-4 sm:p-5 border-b border-[var(--color-rule)] bg-[var(--color-paper)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <h3 class="text-base font-semibold text-[var(--color-ink)]">
-                  Danh sách sinh viên lớp (<span class="num">{{ classDetail.members?.length || 0 }}</span>)
-                </h3>
-                <p class="text-xs text-[var(--color-muted)] mt-0.5">
-                  Chỉ sinh viên có trong danh sách này mới nhìn thấy và được dự thi các đề thi gán cho lớp.
-                </p>
-              </div>
-              <button
-                @click="openImportModal"
-                type="button"
-                class="dossier-btn-primary px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer whitespace-nowrap self-start sm:self-auto"
-              >
-                + Thêm / Nhập danh sách SV
-              </button>
-            </div>
-
-            <div v-if="!classDetail.members || classDetail.members.length === 0" class="p-10 text-center space-y-1.5">
-              <p class="text-sm font-semibold text-[var(--color-ink)]">Lớp học phần chưa có sinh viên</p>
-              <p class="text-xs text-[var(--color-muted)]">Hãy nhập danh sách MSSV hoặc gửi mã <strong class="font-mono text-[var(--color-ink)]">{{ classDetail.joinCode }}</strong> cho sinh viên tham gia.</p>
-            </div>
-
-            <div v-else class="overflow-x-auto">
-              <table class="w-full text-left border-collapse text-xs whitespace-nowrap">
-                <thead>
-                  <tr class="bg-[var(--color-paper-2)] border-b border-[var(--color-rule)] text-[var(--color-ink-2)] font-semibold">
-                    <th class="py-2.5 px-4 w-12 text-center">#</th>
-                    <th class="py-2.5 px-4">MSSV / Tên đăng nhập</th>
-                    <th class="py-2.5 px-4">Họ và tên</th>
-                    <th class="py-2.5 px-4 text-center">Trạng thái tài khoản</th>
-                    <th class="py-2.5 px-4 text-right">Thao tác</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-[var(--color-rule)]">
-                  <tr v-for="(m, idx) in classDetail.members" :key="m.id" class="hover:bg-[var(--color-paper)] transition-colors">
-                    <td class="py-2.5 px-4 text-center text-[var(--color-muted)] num">{{ Number(idx) + 1 }}</td>
-                    <td class="py-2.5 px-4 font-mono font-semibold text-[var(--color-ink)]">{{ m.studentCode }}</td>
-                    <td class="py-2.5 px-4 font-medium text-[var(--color-ink)]">{{ m.fullName }}</td>
-                    <td class="py-2.5 px-4 text-center">
-                      <span
-                        v-if="m.hasAccount"
-                        class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-[var(--color-ok-soft)] text-[var(--color-ok)] border border-[var(--color-ok-border)]"
-                      >
-                        Đã liên kết TK
-                      </span>
-                      <span
-                        v-else
-                        class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-[var(--color-warn-soft)] text-[var(--color-warn)] border border-[var(--color-warn-border)]"
-                        title="Sinh viên chưa tạo tài khoản với MSSV này; khi đăng ký đúng MSSV sẽ tự liên kết"
-                      >
-                        Chưa đăng ký TK
-                      </span>
-                    </td>
-                    <td class="py-2.5 px-4 text-right">
-                      <button
-                        @click="removeMember(m)"
-                        type="button"
-                        class="px-2.5 py-1 rounded text-[11px] font-medium bg-[var(--color-bad-soft)] text-[var(--color-bad)] border border-[var(--color-bad-border)] hover:opacity-90 cursor-pointer"
-                      >
-                        Xóa
-                      </button>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </section>
-
-          <!-- Assigned Exams Section -->
-          <section class="dossier-sheet rounded-xl overflow-hidden">
-            <div class="p-4 sm:p-5 border-b border-[var(--color-rule)] bg-[var(--color-paper)] flex items-center justify-between">
-              <h3 class="text-base font-semibold text-[var(--color-ink)]">
-                Đề thi thuộc lớp này (<span class="num">{{ classDetail.exams?.length || 0 }}</span>)
-              </h3>
-            </div>
-
-            <div v-if="!classDetail.exams || classDetail.exams.length === 0" class="p-8 text-center text-xs text-[var(--color-muted)]">
-              Chưa có đề thi nào được gán cho lớp học phần này.
-            </div>
-
-            <div v-else class="divide-y divide-[var(--color-rule)]">
-              <div
-                v-for="ex in classDetail.exams"
-                :key="ex.id"
-                class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-              >
-                <div class="min-w-0">
-                  <p class="text-sm font-semibold text-[var(--color-ink)] truncate">{{ ex.title }}</p>
-                  <p class="text-xs text-[var(--color-muted)] mt-0.5 num">
-                    PIN: {{ ex.accessCode }} &bull; {{ ex.durationMinutes }} phút
-                  </p>
-                </div>
-
-                <div class="flex flex-wrap items-center gap-2 shrink-0">
-                  <router-link
-                    :to="`/teacher/exam/${ex.id}/live`"
-                    class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--color-accent-soft)] text-[var(--color-accent)] border border-[var(--color-accent-border)] cursor-pointer whitespace-nowrap"
-                  >
-                    Giám sát
-                  </router-link>
-                  <router-link
-                    :to="`/teacher/exam/${ex.id}/leaderboard`"
-                    class="dossier-btn-secondary px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer whitespace-nowrap"
-                  >
-                    Bảng điểm
-                  </router-link>
-                </div>
-              </div>
-            </div>
-          </section>
-        </template>
-      </main>
+      <a-space wrap>
+        <a-button :loading="loading" @click="loadClasses">
+          <template #icon><ReloadOutlined /></template>
+          Làm mới
+        </a-button>
+        <a-button type="primary" @click="openCreateModal">
+          <template #icon><PlusOutlined /></template>
+          Tạo lớp mới
+        </a-button>
+      </a-space>
     </div>
 
-    <!-- MODAL 1: TẠO / SỬA LỚP HỌC PHẦN -->
-    <div
-      v-if="showClassModal"
-      class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
-      @click="showClassModal = false"
-    >
-      <div class="dossier-sheet rounded-xl max-w-lg w-full p-4 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto" @click.stop>
-        <div class="flex items-center justify-between gap-3 pb-3 border-b border-[var(--color-rule)]">
-          <h2 class="text-base font-semibold text-[var(--color-ink)]">
-            {{ editingClassId ? 'Chỉnh sửa lớp học phần' : 'Tạo lớp học phần mới' }}
-          </h2>
-          <button @click="showClassModal = false" type="button" class="text-[var(--color-muted)] hover:text-[var(--color-ink)] text-xl font-semibold cursor-pointer shrink-0">&times;</button>
-        </div>
+    <!-- 2. Thống kê tổng quan lớp học phần -->
+    <a-row :gutter="[16, 16]">
+      <a-col :xs="24" :sm="8">
+        <a-card :bordered="false" class="shadow-xs">
+          <a-statistic title="Tổng số lớp học phần" :value="classes.length">
+            <template #prefix><BankOutlined class="text-[#1677ff]" /></template>
+          </a-statistic>
+        </a-card>
+      </a-col>
+      <a-col :xs="24" :sm="8">
+        <a-card :bordered="false" class="shadow-xs">
+          <a-statistic title="Tổng số sinh viên" :value="totalStudentsCount">
+            <template #prefix><TeamOutlined class="text-[#52c41a]" /></template>
+          </a-statistic>
+        </a-card>
+      </a-col>
+      <a-col :xs="24" :sm="8">
+        <a-card :bordered="false" class="shadow-xs">
+          <a-statistic title="Đề thi đã gán lớp" :value="totalClassExamsCount">
+            <template #prefix><FileTextOutlined class="text-[#faad14]" /></template>
+          </a-statistic>
+        </a-card>
+      </a-col>
+    </a-row>
 
-        <form @submit.prevent="submitClassForm" class="space-y-3.5">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-[var(--color-ink-2)] mb-1">Mã lớp học phần</label>
-              <input
-                v-model="classForm.code"
-                type="text"
-                required
-                placeholder="VD: INT1306-01"
-                class="w-full px-3 py-2 rounded-lg text-sm font-mono bg-[var(--color-paper)] border border-[var(--color-rule-2)] text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-accent)]"
-              >
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-[var(--color-ink-2)] mb-1">Học kỳ</label>
-              <input
-                v-model="classForm.semester"
-                type="text"
-                placeholder="VD: HK1 2026-2027"
-                class="w-full px-3 py-2 rounded-lg text-sm bg-[var(--color-paper)] border border-[var(--color-rule-2)] text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-accent)]"
-              >
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-[var(--color-ink-2)] mb-1">Tên lớp / Học phần</label>
-            <input
-              v-model="classForm.name"
-              type="text"
-              required
-              placeholder="VD: Mạng máy tính - Nhóm 01"
-              class="w-full px-3 py-2 rounded-lg text-sm bg-[var(--color-paper)] border border-[var(--color-rule-2)] text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-accent)]"
-            >
-          </div>
-
-          <div v-if="isAdmin">
-            <label class="block text-xs font-semibold text-[var(--color-ink-2)] mb-1">Phân công Giảng viên phụ trách</label>
-            <BaseSelect
-              v-model="classForm.teacherId"
-              :options="assignableTeacherOptions"
-              size="md"
+    <!-- 3. Bố cục chính 2 cột -->
+    <a-row :gutter="[16, 16]" align="top">
+      <!-- Cột trái: Danh sách lớp -->
+      <a-col :xs="24" :lg="9">
+        <a-card :bordered="false" class="shadow-xs" :title="`Danh sách lớp (${filteredClasses.length})`">
+          <div class="mb-3">
+            <a-input-search
+              v-model:value="searchQuery"
+              placeholder="Tìm theo mã lớp, tên lớp, học kỳ..."
+              allow-clear
             />
           </div>
 
-          <div>
-            <label class="block text-xs font-semibold text-[var(--color-ink-2)] mb-1">Mô tả (tùy chọn)</label>
-            <textarea
-              v-model="classForm.description"
-              rows="2"
-              placeholder="Ghi chú lịch học hoặc phòng học..."
-              class="w-full px-3 py-2 rounded-lg text-sm bg-[var(--color-paper)] border border-[var(--color-rule-2)] text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-accent)]"
-            ></textarea>
-          </div>
+          <a-table
+            :columns="classListColumns"
+            :data-source="filteredClasses"
+            :loading="loading && classes.length === 0"
+            row-key="id"
+            size="small"
+            :pagination="{ pageSize: 8, simple: true }"
+            :custom-row="classRowProps"
+            :row-class-name="classRowClassName"
+          >
+            <template #emptyText>
+              <a-empty :description="classes.length === 0 ? 'Chưa có lớp học phần' : 'Không tìm thấy lớp học phần'" />
+            </template>
 
-          <label v-if="editingClassId" class="flex items-center gap-2 text-xs font-medium text-[var(--color-ink-2)] cursor-pointer">
-            <input type="checkbox" v-model="classForm.isArchived" class="w-4 h-4 accent-[var(--color-accent)]">
-            <span>Lưu trữ lớp học phần (ẩn khỏi danh sách lớp đang hoạt động của sinh viên)</span>
-          </label>
+            <template #bodyCell="{ column, record }">
+              <template v-if="column.key === 'info'">
+                <div class="min-w-0 py-0.5">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <a-tag color="blue" class="m-0 font-mono">{{ record.code }}</a-tag>
+                    <a-tag v-if="record.isArchived" color="orange" class="m-0">Lưu trữ</a-tag>
+                  </div>
+                  <div class="font-semibold text-[#1f2937] text-sm mt-1 truncate">
+                    {{ record.name }}
+                  </div>
+                  <div class="text-xs text-[#8c8c8c] mt-0.5 flex items-center justify-between gap-2">
+                    <span>{{ record.membersCount }} SV • {{ record.examsCount }} đề</span>
+                    <span v-if="record.semester" class="truncate">{{ record.semester }}</span>
+                  </div>
+                  <div v-if="isAdmin && record.teacherName" class="text-[11px] text-[#595959] mt-0.5 truncate">
+                    GV: <strong>{{ record.teacherName }}</strong> ({{ record.teacherUsername }})
+                  </div>
+                </div>
+              </template>
 
-          <div class="pt-3 border-t border-[var(--color-rule)] flex items-center justify-end gap-2">
-            <button @click="showClassModal = false" type="button" class="dossier-btn-secondary px-4 py-2 rounded-lg text-xs font-medium cursor-pointer">Hủy</button>
-            <button type="submit" :disabled="savingClass" class="dossier-btn-primary px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-50">
-              {{ savingClass ? 'Đang lưu...' : (editingClassId ? 'Lưu thay đổi' : 'Tạo lớp học phần') }}
-            </button>
+              <template v-else-if="column.key === 'joinCode'">
+                <a-tag color="processing" class="font-mono m-0">{{ record.joinCode }}</a-tag>
+              </template>
+            </template>
+          </a-table>
+        </a-card>
+      </a-col>
+
+      <!-- Cột phải: Chi tiết lớp đang chọn -->
+      <a-col :xs="24" :lg="15">
+        <a-card v-if="!selectedClassId" :bordered="false" class="shadow-xs">
+          <a-empty description="Chọn một lớp học phần để quản lý danh sách sinh viên và đề thi" />
+        </a-card>
+
+        <a-spin v-else :spinning="loadingDetail" tip="Đang tải chi tiết lớp học phần...">
+          <div v-if="classDetail" class="space-y-4">
+            <!-- Thông tin tóm tắt lớp -->
+            <a-card :bordered="false" class="shadow-xs">
+              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                <div class="space-y-1.5 min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <a-tag color="blue" class="font-mono font-semibold">{{ classDetail.code }}</a-tag>
+                    <a-tag v-if="classDetail.semester">{{ classDetail.semester }}</a-tag>
+                    <a-tag v-if="classDetail.isArchived" color="orange">Đã lưu trữ</a-tag>
+                  </div>
+                  <h2 class="text-lg font-semibold text-[#1f2937] m-0 break-words">{{ classDetail.name }}</h2>
+                  <p v-if="classDetail.description" class="text-xs text-[#6b7280] m-0 break-words">{{ classDetail.description }}</p>
+                </div>
+
+                <a-space wrap class="shrink-0">
+                  <a-button
+                    type="primary"
+                    size="small"
+                    @click="router.push(`/teacher/create-exam?classId=${classDetail.id}`)"
+                  >
+                    <template #icon><PlusOutlined /></template>
+                    Tạo đề cho lớp
+                  </a-button>
+                  <a-button size="small" @click="openEditModal(classDetail)">
+                    <template #icon><EditOutlined /></template>
+                    Sửa lớp
+                  </a-button>
+                  <a-popconfirm
+                    :title="`Xác nhận xóa lớp &quot;${classDetail.code} - ${classDetail.name}&quot;?`"
+                    ok-text="Xóa lớp"
+                    cancel-text="Hủy"
+                    ok-type="danger"
+                    @confirm="deleteSelectedClass"
+                  >
+                    <a-button size="small" danger>
+                      <template #icon><DeleteOutlined /></template>
+                      Xóa lớp
+                    </a-button>
+                  </a-popconfirm>
+                </a-space>
+              </div>
+
+              <a-divider class="my-3" />
+
+              <div class="flex flex-wrap items-center justify-between gap-3 text-xs">
+                <a-space :size="16" wrap>
+                  <span class="text-[#6b7280]">
+                    Giảng viên phụ trách: <strong class="text-[#1f2937]">{{ classDetail.teacherName }}</strong>
+                  </span>
+                  <span class="text-[#6b7280]">
+                    Sĩ số: <strong class="text-[#1f2937]">{{ classDetail.members?.length || 0 }}</strong> sinh viên
+                  </span>
+                </a-space>
+
+                <a-tooltip title="Nhấn để sao chép mã tham gia lớp cho sinh viên">
+                  <a-button size="small" @click="copyJoinCode(classDetail.joinCode)">
+                    <span>Mã tham gia: <strong class="font-mono">{{ classDetail.joinCode }}</strong></span>
+                    <template #icon><CopyOutlined /></template>
+                  </a-button>
+                </a-tooltip>
+              </div>
+            </a-card>
+
+            <!-- Danh sách sinh viên lớp -->
+            <a-card :bordered="false" class="shadow-xs">
+              <template #title>
+                <span>Danh sách sinh viên lớp ({{ classDetail.members?.length || 0 }})</span>
+              </template>
+              <template #extra>
+                <a-button type="primary" size="small" @click="openImportModal">
+                  <template #icon><UserAddOutlined /></template>
+                  Thêm / Nhập danh sách SV
+                </a-button>
+              </template>
+
+              <p class="text-xs text-[#6b7280] mb-3 mt-0">
+                Chỉ sinh viên có trong danh sách này mới nhìn thấy và được dự thi các đề thi gán cho lớp.
+              </p>
+
+              <a-table
+                :columns="memberColumns"
+                :data-source="classDetail.members || []"
+                row-key="id"
+                size="small"
+                :pagination="{ pageSize: 10, showTotal: (total: number) => `Tổng ${total} sinh viên` }"
+                :scroll="{ x: 560 }"
+              >
+                <template #emptyText>
+                  <a-empty :description="`Lớp chưa có sinh viên. Nhập danh sách MSSV hoặc gửi mã ${classDetail.joinCode} cho sinh viên tham gia.`" />
+                </template>
+
+                <template #bodyCell="{ column, record, index }">
+                  <template v-if="column.key === 'index'">
+                    {{ index + 1 }}
+                  </template>
+
+                  <template v-else-if="column.key === 'studentCode'">
+                    <span class="font-mono font-semibold text-[#1f2937]">{{ record.studentCode }}</span>
+                  </template>
+
+                  <template v-else-if="column.key === 'hasAccount'">
+                    <a-tag v-if="record.hasAccount" color="success">Đã liên kết tài khoản</a-tag>
+                    <a-tooltip
+                      v-else
+                      title="Sinh viên chưa tạo tài khoản với MSSV này; khi đăng ký đúng MSSV sẽ tự liên kết"
+                    >
+                      <a-tag color="warning">Chờ đăng ký tài khoản</a-tag>
+                    </a-tooltip>
+                  </template>
+
+                  <template v-else-if="column.key === 'actions'">
+                    <a-popconfirm
+                      :title="`Xóa sinh viên &quot;${record.studentCode} - ${record.fullName}&quot; khỏi lớp?`"
+                      ok-text="Xóa"
+                      cancel-text="Hủy"
+                      ok-type="danger"
+                      @confirm="removeMember(record)"
+                    >
+                      <a-button size="small" danger type="text">
+                        <template #icon><DeleteOutlined /></template>
+                        Xóa
+                      </a-button>
+                    </a-popconfirm>
+                  </template>
+                </template>
+              </a-table>
+            </a-card>
+
+            <!-- Đề thi thuộc lớp -->
+            <a-card :bordered="false" class="shadow-xs" :title="`Đề thi thuộc lớp này (${classDetail.exams?.length || 0})`">
+              <a-empty
+                v-if="!classDetail.exams || classDetail.exams.length === 0"
+                description="Chưa có đề thi nào được gán cho lớp học phần này."
+              />
+
+              <a-table
+                v-else
+                :columns="assignedExamColumns"
+                :data-source="classDetail.exams"
+                row-key="id"
+                size="small"
+                :pagination="false"
+              >
+                <template #bodyCell="{ column, record }">
+                  <template v-if="column.key === 'title'">
+                    <span class="font-medium text-[#1f2937]">{{ record.title }}</span>
+                  </template>
+                  <template v-else-if="column.key === 'meta'">
+                    <a-space :size="6">
+                      <a-tag color="blue" class="font-mono m-0">{{ record.accessCode }}</a-tag>
+                      <span class="text-xs text-[#6b7280]">{{ record.durationMinutes }} phút</span>
+                    </a-space>
+                  </template>
+                  <template v-else-if="column.key === 'actions'">
+                    <a-space>
+                      <a-button
+                        size="small"
+                        type="primary"
+                        ghost
+                        @click="router.push(`/teacher/exam/${record.id}/live`)"
+                      >
+                        Giám sát
+                      </a-button>
+                      <a-button
+                        size="small"
+                        @click="router.push(`/teacher/exam/${record.id}/leaderboard`)"
+                      >
+                        Bảng điểm
+                      </a-button>
+                    </a-space>
+                  </template>
+                </template>
+              </a-table>
+            </a-card>
           </div>
-        </form>
-      </div>
-    </div>
+        </a-spin>
+      </a-col>
+    </a-row>
+
+    <!-- MODAL 1: TẠO / SỬA LỚP HỌC PHẦN -->
+    <a-modal
+      v-model:open="showClassModal"
+      :title="editingClassId ? 'Chỉnh sửa lớp học phần' : 'Tạo lớp học phần mới'"
+      :ok-text="editingClassId ? 'Lưu thay đổi' : 'Tạo lớp học phần'"
+      cancel-text="Hủy"
+      :confirm-loading="savingClass"
+      @ok="submitClassForm"
+    >
+      <a-form layout="vertical" class="mt-3">
+        <a-row :gutter="12">
+          <a-col :xs="24" :sm="12">
+            <a-form-item label="Mã lớp học phần" required>
+              <a-input v-model:value="classForm.code" placeholder="VD: INT1306-01" />
+            </a-form-item>
+          </a-col>
+          <a-col :xs="24" :sm="12">
+            <a-form-item label="Học kỳ">
+              <a-input v-model:value="classForm.semester" placeholder="VD: HK1 2026-2027" />
+            </a-form-item>
+          </a-col>
+        </a-row>
+
+        <a-form-item label="Tên lớp / Học phần" required>
+          <a-input v-model:value="classForm.name" placeholder="VD: Mạng máy tính - Nhóm 01" />
+        </a-form-item>
+
+        <a-form-item v-if="isAdmin" label="Phân công giảng viên phụ trách">
+          <a-select
+            v-model:value="classForm.teacherId"
+            :options="assignableTeacherOptions"
+            show-search
+            option-filter-prop="label"
+            placeholder="Chọn giảng viên phụ trách"
+          />
+        </a-form-item>
+
+        <a-form-item label="Mô tả (tùy chọn)">
+          <a-textarea
+            v-model:value="classForm.description"
+            :rows="2"
+            placeholder="Ghi chú lịch học hoặc phòng học..."
+          />
+        </a-form-item>
+
+        <a-form-item v-if="editingClassId" class="mb-0">
+          <a-checkbox v-model:checked="classForm.isArchived">
+            Lưu trữ lớp học phần (ẩn khỏi danh sách lớp đang hoạt động của sinh viên)
+          </a-checkbox>
+        </a-form-item>
+      </a-form>
+    </a-modal>
 
     <!-- MODAL 2: THÊM / NHẬP DANH SÁCH SINH VIÊN -->
-    <div
-      v-if="showImportModal"
-      class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
-      @click="showImportModal = false"
+    <a-modal
+      v-model:open="showImportModal"
+      title="Thêm / Nhập danh sách sinh viên"
+      width="640px"
+      :ok-text="`Lưu ${parsedStudentsPreview.length} sinh viên vào lớp`"
+      cancel-text="Hủy"
+      :confirm-loading="importingMembers"
+      :ok-button-props="{ disabled: parsedStudentsPreview.length === 0 }"
+      @ok="submitImportMembers"
     >
-      <div class="dossier-sheet rounded-xl max-w-2xl w-full p-4 sm:p-6 space-y-4 max-h-[90vh] flex flex-col" @click.stop>
-        <div class="flex items-center justify-between gap-3 pb-3 border-b border-[var(--color-rule)] shrink-0">
-          <div class="min-w-0">
-            <h2 class="text-base font-semibold text-[var(--color-ink)]">Thêm / Nhập danh sách sinh viên</h2>
-            <p class="text-xs text-[var(--color-muted)] mt-0.5">Thêm từng sinh viên hoặc dán danh sách từ Excel (cột MSSV và Họ tên).</p>
-          </div>
-          <button @click="showImportModal = false" type="button" class="text-[var(--color-muted)] hover:text-[var(--color-ink)] text-xl font-semibold cursor-pointer shrink-0">&times;</button>
-        </div>
+      <div class="space-y-4 mt-2">
+        <a-alert
+          type="info"
+          show-icon
+          message="Thêm từng sinh viên hoặc dán danh sách sao chép từ bảng tính Excel (cột MSSV và Họ tên)."
+        />
 
-        <div class="space-y-4 overflow-y-auto flex-1 pr-1">
-          <!-- Quick single add -->
-          <div class="p-3.5 rounded-lg bg-[var(--color-paper)] border border-[var(--color-rule)] space-y-2">
-            <span class="text-xs font-semibold text-[var(--color-ink)] block">Thêm nhanh 1 sinh viên</span>
-            <div class="flex flex-col sm:flex-row gap-2">
-              <input
-                v-model="singleStudent.studentCode"
-                type="text"
-                placeholder="MSSV / Username"
-                class="sm:w-44 px-3 py-1.5 rounded-lg text-xs font-mono bg-[var(--color-paper-card)] border border-[var(--color-rule-2)] text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-accent)]"
-              >
-              <input
-                v-model="singleStudent.fullName"
-                type="text"
+        <!-- Thêm nhanh 1 sinh viên -->
+        <a-card size="small" title="Thêm nhanh 1 sinh viên">
+          <a-row :gutter="[8, 8]">
+            <a-col :xs="24" :sm="8">
+              <a-input
+                v-model:value="singleStudent.studentCode"
+                placeholder="MSSV / Tên đăng nhập"
+              />
+            </a-col>
+            <a-col :xs="24" :sm="11">
+              <a-input
+                v-model:value="singleStudent.fullName"
                 placeholder="Họ và tên sinh viên"
-                class="flex-1 px-3 py-1.5 rounded-lg text-xs bg-[var(--color-paper-card)] border border-[var(--color-rule-2)] text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-accent)]"
-              >
-              <button
-                @click="appendSingleStudent"
-                type="button"
-                class="dossier-btn-secondary px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer shrink-0"
-              >
-                + Chèn dòng
-              </button>
-            </div>
-          </div>
+              />
+            </a-col>
+            <a-col :xs="24" :sm="5">
+              <a-button block @click="appendSingleStudent">
+                <template #icon><PlusOutlined /></template>
+                Chèn dòng
+              </a-button>
+            </a-col>
+          </a-row>
+        </a-card>
 
-          <!-- Bulk paste -->
-          <div class="space-y-1.5">
-            <label class="block text-xs font-semibold text-[var(--color-ink-2)]">
-              Hoặc dán hàng loạt (Mỗi dòng: <code class="bg-[var(--color-paper-2)] px-1 py-0.5 rounded">MSSV, Họ tên</code> hoặc copy từ Excel)
-            </label>
-            <textarea
-              v-model="importRawText"
-              rows="6"
-              placeholder="B21DCCN001, Nguyễn Văn An&#10;B21DCCN002, Trần Thị Bình"
-              class="w-full p-3 rounded-lg text-xs font-mono bg-[var(--color-paper)] border border-[var(--color-rule-2)] text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-accent)]"
-            ></textarea>
-          </div>
-
-          <div class="text-xs text-[var(--color-muted)]">
-            Nhận diện hợp lệ: <strong class="text-[var(--color-accent)] num">{{ parsedStudentsPreview.length }}</strong> sinh viên.
-          </div>
-        </div>
-
-        <div class="pt-3 border-t border-[var(--color-rule)] flex items-center justify-end gap-2 shrink-0">
-          <button @click="showImportModal = false" type="button" class="dossier-btn-secondary px-4 py-2 rounded-lg text-xs font-medium cursor-pointer">Hủy</button>
-          <button
-            @click="submitImportMembers"
-            type="button"
-            :disabled="importingMembers || parsedStudentsPreview.length === 0"
-            class="dossier-btn-primary px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-50"
+        <!-- Dán hàng loạt -->
+        <a-form layout="vertical">
+          <a-form-item
+            label="Dán hàng loạt (Mỗi dòng: MSSV, Họ tên hoặc sao chép từ Excel)"
+            class="mb-2"
           >
-            {{ importingMembers ? 'Đang nhập...' : `Lưu ${parsedStudentsPreview.length} sinh viên vào lớp` }}
-          </button>
+            <a-textarea
+              v-model:value="importRawText"
+              :rows="6"
+              class="font-mono text-xs"
+              placeholder="B21DCCN001, Nguyễn Văn An&#10;B21DCCN002, Trần Thị Bình"
+            />
+          </a-form-item>
+        </a-form>
+
+        <div class="text-xs text-[#6b7280]">
+          Nhận diện hợp lệ: <a-tag color="blue">{{ parsedStudentsPreview.length }} sinh viên</a-tag>
         </div>
       </div>
-    </div>
+    </a-modal>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
+import type { TableColumnsType } from 'ant-design-vue'
+import {
+  ReloadOutlined,
+  PlusOutlined,
+  BankOutlined,
+  TeamOutlined,
+  FileTextOutlined,
+  EditOutlined,
+  DeleteOutlined,
+  CopyOutlined,
+  UserAddOutlined
+} from '@ant-design/icons-vue'
 import api from '../api/axios'
 import { useAuthStore } from '../stores/auth'
 import { useToast } from 'vue-toastification'
-import BaseSelect from '../components/BaseSelect.vue'
 
+const router = useRouter()
 const auth = useAuthStore()
 const toast = useToast()
 
@@ -489,6 +438,40 @@ const classes = ref<any[]>([])
 const selectedClassId = ref<number | null>(null)
 const classDetail = ref<any>(null)
 const searchQuery = ref('')
+
+const totalStudentsCount = computed(() =>
+  classes.value.reduce((sum, cls) => sum + (Number(cls.membersCount) || 0), 0)
+)
+const totalClassExamsCount = computed(() =>
+  classes.value.reduce((sum, cls) => sum + (Number(cls.examsCount) || 0), 0)
+)
+
+const classListColumns: TableColumnsType = [
+  { title: 'Lớp học phần', key: 'info' },
+  { title: 'Mã lớp', key: 'joinCode', width: 96, align: 'right' }
+]
+
+const memberColumns: TableColumnsType = [
+  { title: 'STT', key: 'index', width: 60, align: 'center' },
+  { title: 'MSSV / Tên đăng nhập', key: 'studentCode', dataIndex: 'studentCode', width: 170 },
+  { title: 'Họ và tên', key: 'fullName', dataIndex: 'fullName' },
+  { title: 'Trạng thái tài khoản', key: 'hasAccount', align: 'center', width: 170 },
+  { title: 'Thao tác', key: 'actions', align: 'right', width: 90 }
+]
+
+const assignedExamColumns: TableColumnsType = [
+  { title: 'Tên đề thi', key: 'title', dataIndex: 'title' },
+  { title: 'Mã phòng / Thời lượng', key: 'meta', width: 200 },
+  { title: 'Thao tác', key: 'actions', align: 'right', width: 180 }
+]
+
+const classRowProps = (record: any) => ({
+  onClick: () => selectClass(record.id),
+  style: { cursor: 'pointer' }
+})
+
+const classRowClassName = (record: any) =>
+  selectedClassId.value === record.id ? 'bg-[#e6f4ff]' : ''
 
 const assignableTeachers = ref<any[]>([])
 const assignableTeacherOptions = computed(() =>
@@ -638,6 +621,11 @@ const openEditModal = async (cls: any) => {
 }
 
 const submitClassForm = async () => {
+  if (!classForm.value.code.trim() || !classForm.value.name.trim()) {
+    toast.warning('Vui lòng nhập đầy đủ mã lớp và tên lớp học phần!')
+    return
+  }
+
   savingClass.value = true
   try {
     const payload: Record<string, any> = {
@@ -673,10 +661,6 @@ const submitClassForm = async () => {
 
 const deleteSelectedClass = async () => {
   if (!classDetail.value) return
-  if (!confirm(`XÁC NHẬN XÓA LỚP: Bạn chắc chắn muốn xóa lớp "${classDetail.value.code} - ${classDetail.value.name}"?`)) {
-    return
-  }
-
   try {
     await api.delete(`/CourseClass/${classDetail.value.id}`)
     toast.success('Đã xóa lớp học phần thành công.')
@@ -734,7 +718,6 @@ const submitImportMembers = async () => {
 
 const removeMember = async (member: any) => {
   if (!selectedClassId.value) return
-  if (!confirm(`Xóa sinh viên "${member.studentCode} - ${member.fullName}" khỏi lớp học phần?`)) return
   try {
     await api.delete(`/CourseClass/${selectedClassId.value}/members/${member.id}`)
     toast.success('Đã xóa sinh viên khỏi lớp.')

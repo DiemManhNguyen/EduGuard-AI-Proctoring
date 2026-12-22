@@ -1,206 +1,267 @@
 <template>
-    <div class="max-w-2xl mx-auto w-full pt-2 sm:pt-4">
-      <header class="mb-5 sm:mb-6 pb-4 border-b border-[var(--color-rule)] flex justify-between items-start gap-3 sm:gap-4">
-        <div class="min-w-0">
-          <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--color-ink)] mb-1">Hồ sơ cá nhân</h1>
-          <p class="text-xs sm:text-sm text-[var(--color-muted)]">{{ isTeacher ? 'Quản lý thông tin cá nhân, ảnh đại diện và mật khẩu tài khoản.' : 'Quản lý thông tin, ảnh thẻ sinh viên định danh và mật khẩu.' }}</p>
-        </div>
-        <button @click="$router.back()" type="button" class="dossier-btn-secondary text-xs font-medium px-3 sm:px-3.5 py-2 rounded-lg cursor-pointer shrink-0">
-          &larr; Quay lại
-        </button>
-      </header>
-
-      <div class="dossier-sheet rounded-xl overflow-hidden mb-6">
-        <div class="p-4 sm:p-6 md:p-7 space-y-5 sm:space-y-6">
-          
-          <!-- Single Unified Profile Header & Avatar Management -->
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-5 pb-5 sm:pb-6 border-b border-[var(--color-rule)]">
-            <!-- Left: Avatar + Name + Role -->
-            <div class="flex items-center gap-3.5 sm:gap-4 min-w-0">
-              <!-- Single Avatar Display -->
-              <div class="relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden bg-[var(--color-paper-2)] border border-[var(--color-rule-2)] shrink-0 flex items-center justify-center">
-                <img v-if="formData.avatarUrl" :src="resolveMediaUrl(formData.avatarUrl)" class="w-full h-full object-cover" />
-                <span v-else class="text-2xl font-semibold text-[var(--color-muted)]">{{ formData.fullName ? formData.fullName.charAt(0).toUpperCase() : formData.username.charAt(0).toUpperCase() }}</span>
-              </div>
-
-              <!-- Info -->
-              <div class="space-y-1 min-w-0 flex-1">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="text-xs font-medium px-2 py-0.5 rounded-md border"
-                        :class="isTeacher ? 'bg-[var(--color-warn-soft)] text-[var(--color-warn)] border-[var(--color-warn-border)]' : 'bg-[var(--color-accent-soft)] text-[var(--color-accent)] border-[var(--color-accent-border)]'">
-                    {{ roleName }}
-                  </span>
-                  <span v-if="!isTeacher && formData.avatarUrl" class="text-xs font-medium text-[var(--color-ok)] bg-[var(--color-ok-soft)] px-2 py-0.5 rounded-md border border-[var(--color-ok-border)]">
-                    Đã định danh
-                  </span>
-                </div>
-                <h2 class="text-lg sm:text-xl font-semibold text-[var(--color-ink)] leading-tight truncate">{{ formData.fullName || formData.username }}</h2>
-                <p class="text-xs text-[var(--color-muted)] num truncate">@{{ formData.username }}</p>
-              </div>
-            </div>
-
-            <!-- Right: Action Buttons (Tải ảnh chỉ dành cho GV/Admin; Sinh viên bắt buộc chụp trực tiếp qua Camera) -->
-            <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto sm:self-center sm:shrink-0">
-              <input v-if="isTeacher" type="file" ref="fileInputRef" accept="image/*" @change="handleFileUpload" class="hidden" />
-              
-              <button 
-                v-if="isTeacher"
-                type="button" 
-                @click="fileInputRef?.click()" 
-                :disabled="isUploadingAvatar"
-                class="dossier-btn-secondary flex-1 sm:flex-initial justify-center px-3.5 py-2 text-xs font-medium rounded-lg flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-              >
-                <svg class="w-3.5 h-3.5 text-[var(--color-muted)] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-                </svg>
-                <span>{{ isUploadingAvatar ? 'Đang tải...' : 'Tải ảnh mới' }}</span>
-              </button>
-
-              <button 
-                type="button" 
-                @click="openWebcamModal" 
-                :disabled="isUploadingAvatar || isValidatingAvatar"
-                class="flex-1 sm:flex-initial justify-center px-3.5 py-2 bg-[var(--color-board)] hover:opacity-90 text-[var(--color-board-type)] text-xs font-medium rounded-lg transition-opacity flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-              >
-                <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-                </svg>
-                <span>{{ isTeacher ? 'Chụp từ Camera' : 'Chụp ảnh định danh bằng Camera' }}</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Note for Students only -->
-          <div v-if="!isTeacher" class="p-3.5 bg-[var(--color-accent-soft)] border border-[var(--color-accent-border)] rounded-lg text-xs text-[var(--color-ink)] flex items-start gap-2.5 leading-relaxed">
-            <svg class="w-4 h-4 text-[var(--color-accent)] shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            <span>Để đảm bảo AI đối soát sinh trắc học chính xác và chống thi hộ, thí sinh bắt buộc chụp ảnh chân dung trực tiếp qua Camera (hệ thống tự căn chỉnh và cắt ảnh thẻ 3:4).</span>
-          </div>
-
-          <!-- 2. Form chỉnh sửa thông tin -->
-          <form @submit.prevent="updateProfile" class="space-y-5 pt-1">
-            <div>
-              <label class="block text-xs font-semibold text-[var(--color-ink-2)] mb-1.5">{{ isTeacher ? 'Họ và tên Giảng viên / Giám thị' : 'Họ và tên Thí sinh' }}</label>
-              <input 
-                v-model="formData.fullName" 
-                type="text" 
-                class="w-full border border-[var(--color-rule-2)] p-2.5 rounded-lg text-sm focus:outline-none focus:border-[var(--color-accent)] transition-colors bg-[var(--color-paper)] focus:bg-[var(--color-paper-card)] text-[var(--color-ink)]"
-                required
-              >
-            </div>
-
-            <hr class="border-[var(--color-rule)]">
-            <div>
-              <h3 class="text-sm font-semibold text-[var(--color-ink)]">Đổi mật khẩu tài khoản</h3>
-              <p class="text-xs text-[var(--color-muted)] mt-0.5">Bỏ trống nếu không muốn thay đổi mật khẩu.</p>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label class="block text-xs font-medium text-[var(--color-ink-2)] mb-1.5">Mật khẩu hiện tại</label>
-                <div class="relative">
-                  <input 
-                    v-model="formData.currentPassword" 
-                    :type="showCurrentPassword ? 'text' : 'password'" 
-                    class="w-full border border-[var(--color-rule-2)] p-2.5 pr-10 rounded-lg text-sm focus:outline-none focus:border-[var(--color-accent)] transition-colors bg-[var(--color-paper)] focus:bg-[var(--color-paper-card)] text-[var(--color-ink)]"
-                    placeholder="••••••••"
-                  >
-                  <button type="button" @click="showCurrentPassword = !showCurrentPassword" class="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--color-muted)] hover:text-[var(--color-ink)] cursor-pointer">
-                    <svg v-if="!showCurrentPassword" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
-                    <svg v-else class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7a9.978 9.978 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.29 3.29m0 0a9.953 9.953 0 015.71-2.29c4.478 0 8.268 2.943 9.542 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" /></svg>
-                  </button>
-                </div>
-              </div>
-
-              <div>
-                <label class="block text-xs font-medium text-[var(--color-ink-2)] mb-1.5">Mật khẩu mới</label>
-                <div class="relative">
-                  <input 
-                    v-model="formData.newPassword" 
-                    :type="showNewPassword ? 'text' : 'password'" 
-                    class="w-full border border-[var(--color-rule-2)] p-2.5 pr-10 rounded-lg text-sm focus:outline-none focus:border-[var(--color-accent)] transition-colors bg-[var(--color-paper)] focus:bg-[var(--color-paper-card)] text-[var(--color-ink)]"
-                    placeholder="••••••••"
-                  >
-                  <button type="button" @click="showNewPassword = !showNewPassword" class="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--color-muted)] hover:text-[var(--color-ink)] cursor-pointer">
-                    <svg v-if="!showNewPassword" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
-                    <svg v-else class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7a9.978 9.978 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.29 3.29m0 0a9.953 9.953 0 015.71-2.29c4.478 0 8.268 2.943 9.542 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" /></svg>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <div class="pt-2">
-              <button 
-                type="submit" 
-                :disabled="isSaving"
-                class="dossier-btn-primary w-full sm:w-auto font-semibold py-2.5 px-6 rounded-lg text-sm cursor-pointer disabled:opacity-60"
-              >
-                {{ isSaving ? 'Đang lưu...' : 'Lưu thông tin hồ sơ' }}
-              </button>
-            </div>
-          </form>
-
-        </div>
+  <div class="max-w-3xl mx-auto w-full pt-2 sm:pt-4 space-y-5">
+    <!-- Page Header -->
+    <div class="flex flex-wrap items-start justify-between gap-3">
+      <div class="min-w-0">
+        <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-slate-900 m-0">Hồ sơ cá nhân</h1>
+        <p class="text-xs sm:text-sm text-slate-500 mt-1 mb-0">
+          {{ isTeacher ? 'Quản lý thông tin cá nhân, ảnh đại diện và mật khẩu tài khoản.' : 'Quản lý thông tin, ảnh thẻ sinh viên định danh và mật khẩu.' }}
+        </p>
       </div>
+      <a-button @click="$router.back()">
+        <template #icon><ArrowLeftOutlined /></template>
+        Quay lại
+      </a-button>
     </div>
 
-    <!-- Modal Chụp Ảnh Thẻ / Ảnh Đại Diện Bằng Webcam -->
-    <div v-if="showWebcamModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
-      <div class="dossier-sheet rounded-xl max-w-md w-full p-4 sm:p-6 text-center max-h-[92vh] overflow-y-auto">
-        <h3 class="text-base font-semibold text-[var(--color-ink)] mb-1">{{ isTeacher ? 'Chụp ảnh đại diện bằng Webcam' : 'Chụp ảnh thẻ sinh viên định danh' }}</h3>
-        <p class="text-xs text-[var(--color-muted)] mb-4">{{ isTeacher ? 'Căn chỉnh khuôn mặt vào giữa khung hình để lưu ảnh đại diện.' : 'Vui lòng ngồi thẳng, cởi kính/khẩu trang và đưa khuôn mặt vào giữa khung oval.' }}</p>
+    <!-- Main Profile Card -->
+    <a-card class="shadow-sm" :bordered="true">
+      <!-- Profile Identity & Avatar Actions -->
+      <a-row :gutter="[20, 16]" align="middle" justify="space-between">
+        <a-col :xs="24" :md="14">
+          <div class="flex items-center gap-4 min-w-0">
+            <a-avatar
+              :size="76"
+              shape="square"
+              :src="formData.avatarUrl ? resolveMediaUrl(formData.avatarUrl) : undefined"
+              class="!rounded-xl !bg-[#1677ff]/10 !text-[#1677ff] !font-semibold !text-2xl shrink-0 border border-slate-200"
+            >
+              {{ formData.fullName ? formData.fullName.charAt(0).toUpperCase() : (formData.username ? formData.username.charAt(0).toUpperCase() : 'U') }}
+            </a-avatar>
 
-        <div class="relative aspect-4/3 bg-black rounded-lg overflow-hidden mb-3 border border-[var(--color-rule-2)]">
-          <video ref="webcamVideoRef" autoplay muted playsinline class="w-full h-full object-cover transform -scale-x-100"></video>
-          <div class="absolute inset-0 border-2 border-dashed border-white/40 pointer-events-none flex items-center justify-center">
-            <div
-              class="w-32 h-44 sm:w-36 sm:h-48 rounded-[50%] border-2 transition-colors duration-150"
-              :class="isTeacher
-                ? 'border-[var(--color-ok-border)]'
-                : (webcamGuideStatus === 'ready'
-                    ? 'border-[var(--color-ok-border)]'
-                    : (webcamGuideStatus === 'multiple_faces' ? 'border-[var(--color-bad-border)]' : 'border-[var(--color-warn-border)]'))"
-            ></div>
+            <div class="min-w-0 flex-1 space-y-1">
+              <a-space :size="6" wrap>
+                <a-tag :color="isTeacher ? 'gold' : 'blue'">{{ roleName }}</a-tag>
+                <a-tag v-if="!isTeacher && formData.avatarUrl" color="success">
+                  <template #icon><CheckCircleOutlined /></template>
+                  Đã định danh
+                </a-tag>
+              </a-space>
+              <h2 class="text-lg sm:text-xl font-semibold text-slate-900 leading-tight truncate m-0">
+                {{ formData.fullName || formData.username }}
+              </h2>
+              <p class="text-xs text-slate-500 num truncate m-0">@{{ formData.username }}</p>
+            </div>
           </div>
-        </div>
+        </a-col>
 
-        <!-- Live AI Guidance Strip for Students -->
-        <div
-          v-if="!isTeacher"
-          class="mb-4 px-3 py-2 rounded-lg border text-xs font-medium text-center transition-colors duration-150"
-          :class="webcamGuideStatus === 'ready'
-            ? 'bg-[var(--color-ok-soft)] border-[var(--color-ok-border)] text-[var(--color-ok)]'
-            : (webcamGuideStatus === 'multiple_faces'
-                ? 'bg-[var(--color-bad-soft)] border-[var(--color-bad-border)] text-[var(--color-bad)]'
-                : 'bg-[var(--color-warn-soft)] border-[var(--color-warn-border)] text-[var(--color-warn)]')"
+        <a-col :xs="24" :md="10" class="md:text-right">
+          <input
+            v-if="isTeacher"
+            type="file"
+            ref="fileInputRef"
+            accept="image/*"
+            @change="handleFileUpload"
+            class="hidden"
+          />
+          <a-space wrap>
+            <a-button
+              v-if="isTeacher"
+              :loading="isUploadingAvatar"
+              @click="fileInputRef?.click()"
+            >
+              <template #icon><UploadOutlined /></template>
+              {{ isUploadingAvatar ? 'Đang tải…' : 'Tải ảnh mới' }}
+            </a-button>
+
+            <a-button
+              type="primary"
+              :loading="isUploadingAvatar || isValidatingAvatar"
+              @click="openWebcamModal"
+            >
+              <template #icon><CameraOutlined /></template>
+              {{ isTeacher ? 'Chụp từ máy ảnh' : 'Chụp ảnh định danh' }}
+            </a-button>
+          </a-space>
+        </a-col>
+      </a-row>
+
+      <!-- Account Summary Descriptions -->
+      <a-descriptions
+        :column="{ xs: 1, sm: 2 }"
+        bordered
+        size="small"
+        class="mt-6"
+      >
+        <a-descriptions-item label="Tên đăng nhập">
+          <span class="num font-medium">{{ formData.username || '—' }}</span>
+        </a-descriptions-item>
+        <a-descriptions-item label="Vai trò tài khoản">
+          <a-tag :color="isTeacher ? 'gold' : 'blue'" class="!m-0">{{ roleName }}</a-tag>
+        </a-descriptions-item>
+        <a-descriptions-item label="Họ và tên hiển thị">
+          {{ formData.fullName || '—' }}
+        </a-descriptions-item>
+        <a-descriptions-item label="Ảnh chân dung định danh">
+          <a-tag :color="formData.avatarUrl ? 'success' : 'warning'" class="!m-0">
+            {{ formData.avatarUrl ? 'Đã cập nhật' : 'Chưa cập nhật' }}
+          </a-tag>
+        </a-descriptions-item>
+      </a-descriptions>
+
+      <!-- Student Biometric Notice -->
+      <a-alert
+        v-if="!isTeacher"
+        type="info"
+        show-icon
+        class="mt-5"
+        message="Yêu cầu chụp ảnh chân dung định danh"
+        description="Để đảm bảo hệ thống đối soát sinh trắc học chính xác và chống thi hộ, thí sinh bắt buộc chụp ảnh chân dung trực tiếp qua máy ảnh (hệ thống tự căn chỉnh và cắt ảnh thẻ 3:4)."
+      />
+
+      <a-divider class="!my-6" />
+
+      <!-- Profile & Password Update Form -->
+      <a-form
+        layout="vertical"
+        :model="formData"
+        @finish="updateProfile"
+        :required-mark="false"
+      >
+        <a-form-item
+          :label="isTeacher ? 'Họ và tên Giảng viên / Giám thị' : 'Họ và tên Thí sinh'"
+          name="fullName"
+          :rules="[{ required: true, message: 'Vui lòng nhập họ và tên' }]"
         >
-          {{ webcamGuideMessage }}
+          <a-input
+            v-model:value="formData.fullName"
+            size="large"
+            placeholder="Nhập họ và tên…"
+          >
+            <template #prefix>
+              <UserOutlined class="text-slate-400" />
+            </template>
+          </a-input>
+        </a-form-item>
+
+        <div class="pt-2 mb-3">
+          <h3 class="text-sm font-semibold text-slate-900 m-0">Đổi mật khẩu tài khoản</h3>
+          <p class="text-xs text-slate-500 mt-0.5 mb-0">Bỏ trống nếu không muốn thay đổi mật khẩu.</p>
         </div>
 
-        <div class="flex items-center gap-2.5">
-          <button 
-            type="button" 
-            @click="closeWebcamModal" 
-            class="dossier-btn-secondary flex-1 py-2 font-medium text-xs rounded-lg cursor-pointer"
+        <a-row :gutter="16">
+          <a-col :xs="24" :sm="12">
+            <a-form-item label="Mật khẩu hiện tại" name="currentPassword">
+              <a-input-password
+                v-model:value="formData.currentPassword"
+                size="large"
+                placeholder="••••••••"
+                autocomplete="current-password"
+              >
+                <template #prefix>
+                  <LockOutlined class="text-slate-400" />
+                </template>
+              </a-input-password>
+            </a-form-item>
+          </a-col>
+
+          <a-col :xs="24" :sm="12">
+            <a-form-item label="Mật khẩu mới" name="newPassword">
+              <a-input-password
+                v-model:value="formData.newPassword"
+                size="large"
+                placeholder="••••••••"
+                autocomplete="new-password"
+              >
+                <template #prefix>
+                  <LockOutlined class="text-slate-400" />
+                </template>
+              </a-input-password>
+            </a-form-item>
+          </a-col>
+        </a-row>
+
+        <a-form-item class="!mb-0 pt-2">
+          <a-button
+            type="primary"
+            html-type="submit"
+            size="large"
+            :loading="isSaving"
           >
-            Hủy
-          </button>
-          <button 
-            type="button" 
-            @click="captureWebcamPhoto" 
-            :disabled="isUploadingAvatar || isValidatingAvatar || (!isTeacher && webcamGuideStatus !== 'ready')"
-            class="dossier-btn-primary flex-1 py-2 font-semibold text-xs rounded-lg cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {{ isValidatingAvatar ? 'Đang kiểm tra...' : (isUploadingAvatar ? 'Đang lưu...' : 'Chụp ảnh & Lưu') }}
-          </button>
+            <template #icon><SaveOutlined /></template>
+            {{ isSaving ? 'Đang lưu…' : 'Lưu thông tin hồ sơ' }}
+          </a-button>
+        </a-form-item>
+      </a-form>
+    </a-card>
+
+    <!-- Modal Chụp Ảnh Thẻ / Ảnh Đại Diện Bằng Máy Ảnh -->
+    <a-modal
+      :open="showWebcamModal"
+      :title="isTeacher ? 'Chụp ảnh đại diện bằng máy ảnh' : 'Chụp ảnh thẻ sinh viên định danh'"
+      :mask-closable="false"
+      :footer="null"
+      :width="460"
+      centered
+      @cancel="closeWebcamModal"
+    >
+      <p class="text-xs text-slate-500 mb-3">
+        {{ isTeacher ? 'Căn chỉnh khuôn mặt vào giữa khung hình để lưu ảnh đại diện.' : 'Vui lòng ngồi thẳng, cởi kính/khẩu trang và đưa khuôn mặt vào giữa khung bầu dục.' }}
+      </p>
+
+      <div class="relative aspect-4/3 bg-black rounded-lg overflow-hidden mb-3 border border-slate-200">
+        <video
+          ref="webcamVideoRef"
+          autoplay
+          muted
+          playsinline
+          class="w-full h-full object-cover transform -scale-x-100"
+        ></video>
+        <div class="absolute inset-0 border-2 border-dashed border-white/40 pointer-events-none flex items-center justify-center">
+          <div
+            class="w-32 h-44 sm:w-36 sm:h-48 rounded-[50%] border-2 transition-colors duration-150"
+            :class="isTeacher
+              ? 'border-emerald-400'
+              : (webcamGuideStatus === 'ready'
+                  ? 'border-emerald-400'
+                  : (webcamGuideStatus === 'multiple_faces' ? 'border-rose-400' : 'border-amber-400'))"
+          ></div>
         </div>
       </div>
-    </div>
+
+      <!-- Hướng dẫn căn chỉnh khuôn mặt trực tiếp cho Sinh viên -->
+      <a-alert
+        v-if="!isTeacher"
+        :type="webcamGuideAlertType"
+        :message="webcamGuideMessage"
+        show-icon
+        class="mb-4"
+      />
+
+      <a-row :gutter="12">
+        <a-col :span="12">
+          <a-button block size="large" @click="closeWebcamModal">
+            Hủy
+          </a-button>
+        </a-col>
+        <a-col :span="12">
+          <a-button
+            type="primary"
+            block
+            size="large"
+            :loading="isUploadingAvatar || isValidatingAvatar"
+            :disabled="!isTeacher && webcamGuideStatus !== 'ready'"
+            @click="captureWebcamPhoto"
+          >
+            {{ isValidatingAvatar ? 'Đang kiểm tra…' : (isUploadingAvatar ? 'Đang lưu…' : 'Chụp ảnh & Lưu') }}
+          </a-button>
+        </a-col>
+      </a-row>
+    </a-modal>
+  </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, computed, onUnmounted } from 'vue'
+import { ref, onMounted, computed, onUnmounted, nextTick } from 'vue'
+import {
+  ArrowLeftOutlined,
+  UploadOutlined,
+  CameraOutlined,
+  UserOutlined,
+  LockOutlined,
+  SaveOutlined,
+  CheckCircleOutlined
+} from '@ant-design/icons-vue'
 import api, { resolveMediaUrl } from '../api/axios'
 import { useToast } from 'vue-toastification'
 import { useAuthStore } from '../stores/auth'
@@ -222,8 +283,6 @@ const authStore = useAuthStore()
 const isSaving = ref(false)
 const isUploadingAvatar = ref(false)
 const isValidatingAvatar = ref(false)
-const showCurrentPassword = ref(false)
-const showNewPassword = ref(false)
 let isFaceModelsLoaded = false
 
 const fileInputRef = ref<HTMLInputElement | null>(null)
@@ -233,10 +292,17 @@ let webcamStream: MediaStream | null = null
 
 type WebcamGuideStatus = 'loading' | 'no_face' | 'multiple_faces' | 'too_far' | 'off_center' | 'ready'
 const webcamGuideStatus = ref<WebcamGuideStatus>('loading')
-const webcamGuideMessage = ref('Đang khởi động AI kiểm tra khuôn mặt...')
+const webcamGuideMessage = ref('Đang khởi động hệ thống kiểm tra khuôn mặt…')
 let webcamScanInterval: ReturnType<typeof setInterval> | null = null
 let isScanningWebcamFrame = false
 let lastDetectedFaceBox: { x: number; y: number; width: number; height: number } | null = null
+
+const webcamGuideAlertType = computed<'success' | 'error' | 'warning' | 'info'>(() => {
+  if (webcamGuideStatus.value === 'ready') return 'success'
+  if (webcamGuideStatus.value === 'multiple_faces') return 'error'
+  if (webcamGuideStatus.value === 'loading') return 'info'
+  return 'warning'
+})
 
 const formData = ref({
   username: '',
@@ -311,7 +377,7 @@ const startWebcamGuideScan = async () => {
   if (isTeacher.value) return
   stopWebcamGuideScan()
   webcamGuideStatus.value = 'loading'
-  webcamGuideMessage.value = 'Đang khởi động AI kiểm tra khuôn mặt...'
+  webcamGuideMessage.value = 'Đang khởi động hệ thống kiểm tra khuôn mặt…'
 
   let faceapi: FaceApiModule
   try {
@@ -319,7 +385,7 @@ const startWebcamGuideScan = async () => {
   } catch (err) {
     console.error('Không nạp được mô hình AI hướng dẫn chụp ảnh:', err)
     webcamGuideStatus.value = 'no_face'
-    webcamGuideMessage.value = 'Không thể tải mô hình AI. Vui lòng thử mở lại Camera.'
+    webcamGuideMessage.value = 'Không thể tải mô hình nhận diện. Vui lòng thử mở lại máy ảnh.'
     return
   }
 
@@ -340,7 +406,7 @@ const startWebcamGuideScan = async () => {
       if (detections.length === 0) {
         lastDetectedFaceBox = null
         webcamGuideStatus.value = 'no_face'
-        webcamGuideMessage.value = 'Hãy đưa khuôn mặt vào giữa khung oval'
+        webcamGuideMessage.value = 'Hãy đưa khuôn mặt vào giữa khung bầu dục'
       } else if (detections.length > 1) {
         lastDetectedFaceBox = null
         webcamGuideStatus.value = 'multiple_faces'
@@ -354,11 +420,11 @@ const startWebcamGuideScan = async () => {
         if (box.width < 110 || widthRatio < 0.20) {
           lastDetectedFaceBox = null
           webcamGuideStatus.value = 'too_far'
-          webcamGuideMessage.value = 'Khuôn mặt hơi xa — hãy ngồi gần camera hơn'
+          webcamGuideMessage.value = 'Khuôn mặt hơi xa — hãy ngồi gần máy ảnh hơn'
         } else if (centerOffsetX > 0.22 || centerOffsetY > 0.22) {
           lastDetectedFaceBox = null
           webcamGuideStatus.value = 'off_center'
-          webcamGuideMessage.value = 'Hãy căn chỉnh khuôn mặt vào giữa khung oval'
+          webcamGuideMessage.value = 'Hãy căn chỉnh khuôn mặt vào giữa khung bầu dục'
         } else {
           lastDetectedFaceBox = { x: box.x, y: box.y, width: box.width, height: box.height }
           webcamGuideStatus.value = 'ready'
@@ -366,19 +432,21 @@ const startWebcamGuideScan = async () => {
         }
       }
     } catch (err) {
-      console.warn('Lỗi quét khung hình webcam:', err)
+      console.warn('Lỗi quét khung hình máy ảnh:', err)
     } finally {
       isScanningWebcamFrame = false
     }
   }, 400)
 }
 
-// Bật camera chụp ảnh thẻ
+// Bật máy ảnh chụp ảnh thẻ
 const openWebcamModal = async () => {
   webcamGuideStatus.value = 'loading'
-  webcamGuideMessage.value = 'Đang khởi động AI kiểm tra khuôn mặt...'
+  webcamGuideMessage.value = 'Đang khởi động hệ thống kiểm tra khuôn mặt…'
   lastDetectedFaceBox = null
   showWebcamModal.value = true
+
+  await nextTick()
 
   try {
     const stream = await navigator.mediaDevices.getUserMedia({
@@ -386,6 +454,7 @@ const openWebcamModal = async () => {
       audio: false
     })
     webcamStream = stream
+    await nextTick()
     if (webcamVideoRef.value) {
       webcamVideoRef.value.srcObject = stream
       if (!isTeacher.value) {
@@ -395,7 +464,7 @@ const openWebcamModal = async () => {
       }
     }
   } catch (err: any) {
-    toast.error('Không thể mở camera: ' + (err.message || 'Thiết bị không hỗ trợ'))
+    toast.error('Không thể mở máy ảnh: ' + (err.message || 'Thiết bị không hỗ trợ'))
     closeWebcamModal()
   }
 }
@@ -448,7 +517,7 @@ const captureWebcamPhoto = async () => {
   canvas.width = targetW
   canvas.height = targetH
   if (ctx) {
-    // Khung preview dùng CSS -scale-x-100 nên lật ngang canvas để ảnh lưu đúng chiều thí sinh nhìn thấy
+    // Khung xem trước dùng CSS -scale-x-100 nên lật ngang canvas để ảnh lưu đúng chiều thí sinh nhìn thấy
     ctx.translate(targetW, 0)
     ctx.scale(-1, 1)
     ctx.drawImage(video, sx, sy, sw, sh, 0, 0, targetW, targetH)
@@ -487,7 +556,7 @@ const validateStudentAvatarFace = async (base64Image: string): Promise<string | 
     const box = det.detection.box
     const widthRatio = img.naturalWidth > 0 ? box.width / img.naturalWidth : 0
     if (!det.descriptor || box.width < 55 || box.height < 55 || widthRatio < 0.14) {
-      return 'Khuôn mặt trong ảnh quá nhỏ hoặc chụp quá xa. Vui lòng ngồi gần camera hơn rồi chụp lại.'
+      return 'Khuôn mặt trong ảnh quá nhỏ hoặc chụp quá xa. Vui lòng ngồi gần máy ảnh hơn rồi chụp lại.'
     }
 
     return null
@@ -535,11 +604,11 @@ const updateProfile = async () => {
       currentPassword: formData.value.currentPassword,
       newPassword: formData.value.newPassword
     })
-    
+
     authStore.fullName = res.data.fullName
     formData.value.currentPassword = ''
     formData.value.newPassword = ''
-    
+
     toast.success(res.data.message || 'Cập nhật thành công!')
   } catch (err: any) {
     toast.error(err.response?.data?.message || 'Có lỗi xảy ra khi cập nhật!')

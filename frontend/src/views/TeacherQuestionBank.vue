@@ -1,598 +1,439 @@
 <template>
-  <div class="max-w-7xl mx-auto space-y-6 pb-10">
-    <!-- 1. Page Header -->
-    <header class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 pb-4 border-b border-[var(--color-rule)]">
+  <div class="max-w-7xl mx-auto space-y-5 pb-10">
+    <!-- 1. Tiêu đề trang -->
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
       <div class="min-w-0">
-        <h1 class="text-2xl font-semibold text-[var(--color-ink)] tracking-tight leading-tight">
+        <h1 class="text-2xl font-semibold text-[#1f2937] tracking-tight leading-tight m-0">
           Ngân hàng câu hỏi
         </h1>
-        <p class="text-sm text-[var(--color-muted)] mt-1">
+        <p class="text-sm text-[#6b7280] mt-1 mb-0">
           Lưu trữ, phân loại theo môn học, chủ đề và mức độ khó để tái sử dụng hoặc sinh đề theo ma trận.
         </p>
       </div>
 
-      <div class="flex items-center gap-2.5 flex-wrap md:shrink-0">
-        <button
-          @click="openBulkModal"
-          type="button"
-          class="dossier-btn-secondary inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium cursor-pointer whitespace-nowrap"
-        >
-          <svg aria-hidden="true" class="w-4 h-4 text-[var(--color-muted)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-            <polyline points="17 8 12 3 7 8"/>
-            <line x1="12" x2="12" y1="3" y2="15"/>
-          </svg>
-          <span>Nhập Word / Excel</span>
-        </button>
-
-        <button
-          @click="openCreateModal"
-          type="button"
-          class="dossier-btn-primary inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium cursor-pointer whitespace-nowrap"
-        >
-          <svg aria-hidden="true" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="12" x2="12" y1="5" y2="19"/>
-            <line x1="5" x2="19" y1="12" y2="12"/>
-          </svg>
-          <span>Thêm câu hỏi</span>
-        </button>
-      </div>
-    </header>
-
-    <!-- 2. 4 KPI Cards -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <div class="dossier-sheet p-4 rounded-xl flex flex-col justify-between gap-2.5">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-medium text-[var(--color-muted)]">Tổng câu hỏi</span>
-          <svg aria-hidden="true" class="w-4 h-4 text-[var(--color-muted)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <ellipse cx="12" cy="5" rx="9" ry="3"/>
-            <path d="M3 5v14a9 3 0 0 0 18 0V5"/>
-            <path d="M3 12a9 3 0 0 0 18 0"/>
-          </svg>
-        </div>
-        <p class="text-2xl font-semibold text-[var(--color-ink)] num">{{ stats.total }}</p>
-      </div>
-
-      <div class="dossier-sheet p-4 rounded-xl flex flex-col justify-between gap-2.5">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-medium text-[var(--color-muted)]">Dễ</span>
-          <span class="inline-block w-2.5 h-2.5 rounded-full bg-[var(--color-ok)]"></span>
-        </div>
-        <p class="text-2xl font-semibold text-[var(--color-ok)] num">{{ stats.easy }}</p>
-      </div>
-
-      <div class="dossier-sheet p-4 rounded-xl flex flex-col justify-between gap-2.5">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-medium text-[var(--color-muted)]">Trung bình</span>
-          <span class="inline-block w-2.5 h-2.5 rounded-full bg-[var(--color-warn)]"></span>
-        </div>
-        <p class="text-2xl font-semibold text-[var(--color-warn)] num">{{ stats.medium }}</p>
-      </div>
-
-      <div class="dossier-sheet p-4 rounded-xl flex flex-col justify-between gap-2.5">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-medium text-[var(--color-muted)]">Khó</span>
-          <span class="inline-block w-2.5 h-2.5 rounded-full bg-[var(--color-bad)]"></span>
-        </div>
-        <p class="text-2xl font-semibold text-[var(--color-bad)] num">{{ stats.hard }}</p>
-      </div>
-    </section>
-
-    <!-- 3. Filter Bar -->
-    <section class="dossier-sheet rounded-xl p-4 flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
-      <div class="relative flex-1 min-w-0">
-        <svg aria-hidden="true" class="w-4 h-4 text-[var(--color-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="11" cy="11" r="8"/>
-          <line x1="21" x2="16.65" y1="21" y2="16.65"/>
-        </svg>
-        <input
-          v-model="searchQuery"
-          @input="debouncedFetch"
-          type="text"
-          placeholder="Tìm theo nội dung câu hỏi, chủ đề, môn học..."
-          class="w-full pl-9 pr-3 py-2 rounded-lg text-sm bg-[var(--color-paper)] border border-[var(--color-rule-2)] text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-accent)]"
-        />
-      </div>
-
-      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
-        <div class="w-full sm:w-52">
-          <BaseSelect
-            v-model="selectedSubject"
-            :options="subjectFilterOptions"
-            placeholder="Tất cả môn học"
-            size="sm"
-            block
-            searchable
-            aria-label="Lọc theo môn học"
-            @update:modelValue="fetchQuestions"
-          />
-        </div>
-
-        <div class="w-full sm:w-44">
-          <BaseSelect
-            v-model="selectedDifficulty"
-            :options="difficultyFilterOptions"
-            placeholder="Tất cả mức độ"
-            size="sm"
-            block
-            aria-label="Lọc theo độ khó"
-            @update:modelValue="fetchQuestions"
-          />
-        </div>
-
-        <button
-          v-if="hasActiveFilters"
-          @click="resetFilters"
-          type="button"
-          class="dossier-btn-secondary px-3 py-2 rounded-lg text-xs font-medium cursor-pointer whitespace-nowrap"
-        >
-          Xóa lọc
-        </button>
-      </div>
-    </section>
-
-    <!-- 4. Question List -->
-    <section v-if="loading && items.length === 0" class="dossier-sheet rounded-xl p-10 text-center text-sm text-[var(--color-muted)]">
-      Đang tải ngân hàng câu hỏi...
-    </section>
-
-    <section v-else-if="items.length === 0" class="dossier-sheet rounded-xl p-10 text-center space-y-3">
-      <div class="w-11 h-11 rounded-full bg-[var(--color-paper-2)] border border-[var(--color-rule)] mx-auto flex items-center justify-center text-[var(--color-muted)]">
-        <svg aria-hidden="true" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10"/>
-          <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
-          <line x1="12" x2="12.01" y1="17" y2="17"/>
-        </svg>
-      </div>
-      <div class="space-y-1">
-        <p class="text-sm font-semibold text-[var(--color-ink)]">
-          {{ hasActiveFilters ? 'Không tìm thấy câu hỏi phù hợp' : 'Ngân hàng câu hỏi đang trống' }}
-        </p>
-        <p class="text-xs text-[var(--color-muted)]">
-          {{ hasActiveFilters ? 'Thử thay đổi từ khóa tìm kiếm hoặc bộ lọc môn học / độ khó.' : 'Thêm câu hỏi thủ công hoặc nhập hàng loạt từ Word / Excel để bắt đầu.' }}
-        </p>
-      </div>
-    </section>
-
-    <section v-else class="space-y-3">
-      <article
-        v-for="(item, idx) in items"
-        :key="item.id"
-        class="dossier-sheet rounded-xl p-4 sm:p-5 space-y-3 transition-colors"
-      >
-        <!-- Card Header -->
-        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-          <div class="flex items-center gap-2 flex-wrap min-w-0">
-            <span class="text-xs font-mono font-semibold px-2 py-0.5 rounded bg-[var(--color-paper-2)] text-[var(--color-ink-2)] border border-[var(--color-rule)] num">
-              #{{ idx + 1 }}
-            </span>
-            <span class="text-xs font-semibold px-2.5 py-0.5 rounded bg-[var(--color-accent-soft)] text-[var(--color-accent)] border border-[var(--color-accent-border)]">
-              {{ item.subject || 'Chưa phân môn' }}
-            </span>
-            <span v-if="item.topic" class="text-xs px-2.5 py-0.5 rounded bg-[var(--color-paper-2)] text-[var(--color-ink-2)] border border-[var(--color-rule)]">
-              {{ item.topic }}
-            </span>
-            <span
-              class="text-xs font-semibold px-2.5 py-0.5 rounded border"
-              :class="difficultyBadgeClass(item.difficulty)"
-            >
-              {{ difficultyLabel(item.difficulty) }}
-            </span>
-          </div>
-
-          <div class="flex items-center gap-2 shrink-0">
-            <button
-              @click="openEditModal(item)"
-              type="button"
-              class="dossier-btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer"
-            >
-              <svg aria-hidden="true" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 20h9"/>
-                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
-              </svg>
-              <span>Sửa</span>
-            </button>
-
-            <button
-              @click="handleDelete(item)"
-              type="button"
-              :disabled="deletingId === item.id"
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--color-bad-border)] bg-[var(--color-bad-soft)] text-[var(--color-bad)] hover:brightness-95 transition cursor-pointer disabled:opacity-50"
-            >
-              <svg aria-hidden="true" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="3 6 5 6 21 6"/>
-                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-              </svg>
-              <span>{{ deletingId === item.id ? 'Đang xóa...' : 'Xóa' }}</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Question Content -->
-        <p class="text-sm sm:text-base font-medium text-[var(--color-ink)] leading-relaxed whitespace-pre-line break-words">
-          {{ item.content }}
-        </p>
-
-        <!-- Options Grid (4 options, highlighting CorrectAnswer) -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-          <div
-            v-for="opt in parseOptionsList(item.optionsJSON)"
-            :key="opt.letter"
-            class="flex items-start gap-2.5 px-3 py-2 rounded-lg border text-xs sm:text-sm"
-            :class="isCorrectOption(item.correctAnswer, opt.letter)
-              ? 'bg-[var(--color-ok-soft)] border-[var(--color-ok-border)] text-[var(--color-ink)] font-medium'
-              : 'bg-[var(--color-paper)] border-[var(--color-rule)] text-[var(--color-ink-2)]'"
-          >
-            <span
-              class="inline-flex items-center justify-center w-5 h-5 rounded text-[11px] font-mono font-bold shrink-0 mt-0.5"
-              :class="isCorrectOption(item.correctAnswer, opt.letter)
-                ? 'bg-[var(--color-ok)] text-white'
-                : 'bg-[var(--color-paper-2)] text-[var(--color-muted)] border border-[var(--color-rule)]'"
-            >
-              {{ opt.letter }}
-            </span>
-            <span class="min-w-0 break-words flex-1">{{ opt.text || '—' }}</span>
-            <span
-              v-if="isCorrectOption(item.correctAnswer, opt.letter)"
-              class="text-[11px] font-semibold text-[var(--color-ok)] shrink-0"
-            >
-              Đúng
-            </span>
-          </div>
-        </div>
-      </article>
-    </section>
-
-    <!-- Modal 1: Thêm / Sửa câu hỏi -->
-    <div
-      v-if="showEditModal"
-      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-[1px]"
-      @click.self="closeEditModal"
-    >
-      <div class="dossier-sheet rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-5">
-        <div class="flex items-center justify-between pb-3 border-b border-[var(--color-rule)]">
-          <h2 class="text-lg font-semibold text-[var(--color-ink)]">
-            {{ editingId ? 'Chỉnh sửa câu hỏi' : 'Thêm câu hỏi mới' }}
-          </h2>
-          <button
-            @click="closeEditModal"
-            type="button"
-            class="p-1.5 rounded-lg text-[var(--color-muted)] hover:text-[var(--color-ink)] hover:bg-[var(--color-paper-2)] cursor-pointer"
-            aria-label="Đóng"
-          >
-            <svg aria-hidden="true" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="18" x2="6" y1="6" y2="18"/>
-              <line x1="6" x2="18" y1="6" y2="18"/>
-            </svg>
-          </button>
-        </div>
-
-        <form @submit.prevent="submitQuestionForm" class="space-y-4">
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label class="block text-xs font-medium text-[var(--color-ink-2)] mb-1">
-                Môn học <span class="text-[var(--color-bad)]">*</span>
-              </label>
-              <input
-                v-model="form.subject"
-                type="text"
-                list="qbank-subjects-list"
-                required
-                placeholder="VD: Toán rời rạc"
-                class="w-full px-3 py-2 rounded-lg text-sm bg-[var(--color-paper)] border border-[var(--color-rule-2)] text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-accent)]"
-              />
-              <datalist id="qbank-subjects-list">
-                <option v-for="s in subjects" :key="s" :value="s" />
-              </datalist>
-            </div>
-
-            <div>
-              <label class="block text-xs font-medium text-[var(--color-ink-2)] mb-1">Chủ đề / Chương</label>
-              <input
-                v-model="form.topic"
-                type="text"
-                placeholder="VD: Đồ thị"
-                class="w-full px-3 py-2 rounded-lg text-sm bg-[var(--color-paper)] border border-[var(--color-rule-2)] text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-accent)]"
-              />
-            </div>
-
-            <div>
-              <label class="block text-xs font-medium text-[var(--color-ink-2)] mb-1">Độ khó</label>
-              <BaseSelect
-                v-model="form.difficulty"
-                :options="difficultyFormOptions"
-                size="sm"
-                block
-                aria-label="Chọn độ khó"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-xs font-medium text-[var(--color-ink-2)] mb-1">
-              Nội dung câu hỏi <span class="text-[var(--color-bad)]">*</span>
-            </label>
-            <textarea
-              v-model="form.content"
-              rows="3"
-              required
-              placeholder="Nhập nội dung câu hỏi..."
-              class="w-full px-3 py-2 rounded-lg text-sm bg-[var(--color-paper)] border border-[var(--color-rule-2)] text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-accent)]"
-            ></textarea>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div v-for="letter in (['A', 'B', 'C', 'D'] as const)" :key="letter">
-              <label class="block text-xs font-medium text-[var(--color-ink-2)] mb-1">
-                Đáp án {{ letter }} <span v-if="letter === 'A' || letter === 'B'" class="text-[var(--color-bad)]">*</span>
-              </label>
-              <input
-                v-model="form[`opt${letter}`]"
-                type="text"
-                :required="letter === 'A' || letter === 'B'"
-                :placeholder="`Nhập lựa chọn ${letter}...`"
-                class="w-full px-3 py-2 rounded-lg text-sm bg-[var(--color-paper)] border border-[var(--color-rule-2)] text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-accent)]"
-              />
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-medium text-[var(--color-ink-2)] mb-1">Đáp án đúng</label>
-              <div class="grid grid-cols-4 gap-2">
-                <button
-                  v-for="letter in (['A', 'B', 'C', 'D'] as const)"
-                  :key="letter"
-                  type="button"
-                  @click="form.correctAnswer = letter"
-                  class="py-2 rounded-lg text-xs font-semibold border transition cursor-pointer"
-                  :class="form.correctAnswer === letter
-                    ? 'bg-[var(--color-ok)] text-white border-[var(--color-ok)]'
-                    : 'bg-[var(--color-paper)] text-[var(--color-ink-2)] border-[var(--color-rule-2)] hover:bg-[var(--color-paper-2)]'"
-                >
-                  {{ letter }}
-                </button>
-              </div>
-            </div>
-
-            <div>
-              <label class="block text-xs font-medium text-[var(--color-ink-2)] mb-1">URL hình ảnh (tùy chọn)</label>
-              <input
-                v-model="form.imageUrl"
-                type="text"
-                placeholder="https://..."
-                class="w-full px-3 py-2 rounded-lg text-sm bg-[var(--color-paper)] border border-[var(--color-rule-2)] text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-accent)]"
-              />
-            </div>
-          </div>
-
-          <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-[var(--color-rule)]">
-            <button
-              @click="closeEditModal"
-              type="button"
-              class="dossier-btn-secondary px-4 py-2 rounded-lg text-sm font-medium cursor-pointer"
-            >
-              Hủy
-            </button>
-            <button
-              type="submit"
-              :disabled="savingForm"
-              class="dossier-btn-primary px-5 py-2 rounded-lg text-sm font-medium cursor-pointer disabled:opacity-50"
-            >
-              {{ savingForm ? 'Đang lưu...' : (editingId ? 'Cập nhật' : 'Lưu câu hỏi') }}
-            </button>
-          </div>
-        </form>
-      </div>
+      <a-space wrap>
+        <a-button @click="openBulkModal">
+          <template #icon><UploadOutlined /></template>
+          Nhập Word / Excel
+        </a-button>
+        <a-button type="primary" @click="openCreateModal">
+          <template #icon><PlusOutlined /></template>
+          Thêm câu hỏi
+        </a-button>
+      </a-space>
     </div>
 
-    <!-- Modal 2: Nhập hàng loạt từ Word/Excel -->
-    <div
-      v-if="showBulkModal"
-      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-[1px]"
-      @click.self="closeBulkModal"
+    <!-- 2. 4 Thẻ chỉ số KPI -->
+    <a-row :gutter="[16, 16]">
+      <a-col :xs="24" :sm="12" :lg="6">
+        <a-card :bordered="false" class="shadow-xs">
+          <a-statistic title="Tổng câu hỏi" :value="stats.total">
+            <template #prefix><DatabaseOutlined class="text-[#1677ff]" /></template>
+          </a-statistic>
+        </a-card>
+      </a-col>
+      <a-col :xs="24" :sm="12" :lg="6">
+        <a-card :bordered="false" class="shadow-xs">
+          <a-statistic title="Dễ" :value="stats.easy" :value-style="{ color: '#52c41a' }">
+            <template #prefix><CheckCircleOutlined class="text-[#52c41a]" /></template>
+          </a-statistic>
+        </a-card>
+      </a-col>
+      <a-col :xs="24" :sm="12" :lg="6">
+        <a-card :bordered="false" class="shadow-xs">
+          <a-statistic title="Trung bình" :value="stats.medium" :value-style="{ color: '#faad14' }">
+            <template #prefix><ExclamationCircleOutlined class="text-[#faad14]" /></template>
+          </a-statistic>
+        </a-card>
+      </a-col>
+      <a-col :xs="24" :sm="12" :lg="6">
+        <a-card :bordered="false" class="shadow-xs">
+          <a-statistic title="Khó" :value="stats.hard" :value-style="{ color: '#ff4d4f' }">
+            <template #prefix><FireOutlined class="text-[#ff4d4f]" /></template>
+          </a-statistic>
+        </a-card>
+      </a-col>
+    </a-row>
+
+    <!-- 3. Thanh bộ lọc -->
+    <a-card :bordered="false" class="shadow-xs">
+      <a-row :gutter="[12, 12]" align="middle">
+        <a-col :xs="24" :lg="11">
+          <a-input-search
+            v-model:value="searchQuery"
+            placeholder="Tìm theo nội dung câu hỏi, chủ đề, môn học..."
+            allow-clear
+            @change="debouncedFetch"
+            @search="fetchQuestions"
+          />
+        </a-col>
+        <a-col :xs="24" :sm="12" :lg="6">
+          <a-select
+            v-model:value="selectedSubject"
+            :options="subjectFilterOptions"
+            show-search
+            option-filter-prop="label"
+            placeholder="Tất cả môn học"
+            class="w-full"
+            @change="fetchQuestions"
+          />
+        </a-col>
+        <a-col :xs="24" :sm="12" :lg="5">
+          <a-select
+            v-model:value="selectedDifficulty"
+            :options="difficultyFilterOptions"
+            placeholder="Tất cả mức độ"
+            class="w-full"
+            @change="fetchQuestions"
+          />
+        </a-col>
+        <a-col v-if="hasActiveFilters" :xs="24" :lg="2">
+          <a-button block @click="resetFilters">Xóa lọc</a-button>
+        </a-col>
+      </a-row>
+    </a-card>
+
+    <!-- 4. Bảng danh sách câu hỏi -->
+    <a-card :bordered="false" class="shadow-xs">
+      <a-table
+        :columns="questionColumns"
+        :data-source="items"
+        :loading="loading"
+        row-key="id"
+        :pagination="{
+          pageSize: 10,
+          showSizeChanger: true,
+          showTotal: (total: number) => `Tổng ${total} câu hỏi`
+        }"
+        :scroll="{ x: 920 }"
+      >
+        <template #emptyText>
+          <a-empty
+            :description="hasActiveFilters ? 'Không tìm thấy câu hỏi phù hợp' : 'Ngân hàng câu hỏi đang trống'"
+          >
+            <a-button v-if="hasActiveFilters" size="small" @click="resetFilters">Xóa bộ lọc</a-button>
+            <a-button v-else type="primary" size="small" @click="openCreateModal">Thêm câu hỏi đầu tiên</a-button>
+          </a-empty>
+        </template>
+
+        <template #bodyCell="{ column, record, index }">
+          <template v-if="column.key === 'index'">
+            <span class="font-mono text-xs text-[#8c8c8c]">#{{ index + 1 }}</span>
+          </template>
+
+          <template v-else-if="column.key === 'content'">
+            <div class="space-y-2 py-1">
+              <div class="font-medium text-sm text-[#1f2937] whitespace-pre-line break-words">
+                {{ record.content }}
+              </div>
+              <div v-if="record.imageUrl" class="pt-1">
+                <img
+                  :src="resolveMediaUrl(record.imageUrl)"
+                  alt="Hình minh họa câu hỏi"
+                  class="max-h-28 rounded border border-[#f0f0f0] object-contain"
+                />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                <div
+                  v-for="opt in parseOptionsList(record.optionsJSON)"
+                  :key="opt.letter"
+                  class="flex items-start gap-2 px-2.5 py-1.5 rounded border text-xs"
+                  :class="isCorrectOption(record.correctAnswer, opt.letter)
+                    ? 'bg-[#f6ffed] border-[#b7eb8f] text-[#1f2937] font-medium'
+                    : 'bg-[#fafafa] border-[#f0f0f0] text-[#595959]'"
+                >
+                  <span
+                    class="inline-flex items-center justify-center w-5 h-5 rounded text-[11px] font-mono font-bold shrink-0"
+                    :class="isCorrectOption(record.correctAnswer, opt.letter)
+                      ? 'bg-[#52c41a] text-white'
+                      : 'bg-white text-[#8c8c8c] border border-[#d9d9d9]'"
+                  >
+                    {{ opt.letter }}
+                  </span>
+                  <span class="min-w-0 break-words flex-1">{{ opt.text || '—' }}</span>
+                  <a-tag v-if="isCorrectOption(record.correctAnswer, opt.letter)" color="success" class="m-0 shrink-0">
+                    Đúng
+                  </a-tag>
+                </div>
+              </div>
+            </div>
+          </template>
+
+          <template v-else-if="column.key === 'meta'">
+            <a-space direction="vertical" :size="4">
+              <a-tag color="blue" class="m-0">{{ record.subject || 'Chưa phân môn' }}</a-tag>
+              <a-tag v-if="record.topic" class="m-0">{{ record.topic }}</a-tag>
+            </a-space>
+          </template>
+
+          <template v-else-if="column.key === 'difficulty'">
+            <a-tag :color="difficultyTagColor(record.difficulty)">
+              {{ difficultyLabel(record.difficulty) }}
+            </a-tag>
+          </template>
+
+          <template v-else-if="column.key === 'actions'">
+            <a-space>
+              <a-button size="small" @click="openEditModal(record as QuestionBankItem)">
+                <template #icon><EditOutlined /></template>
+                Sửa
+              </a-button>
+              <a-popconfirm
+                title="Bạn có chắc muốn xóa câu hỏi này khỏi ngân hàng?"
+                ok-text="Xóa"
+                cancel-text="Hủy"
+                ok-type="danger"
+                @confirm="handleDelete(record as QuestionBankItem)"
+              >
+                <a-button size="small" danger :loading="deletingId === record.id">
+                  <template #icon><DeleteOutlined /></template>
+                  Xóa
+                </a-button>
+              </a-popconfirm>
+            </a-space>
+          </template>
+        </template>
+      </a-table>
+    </a-card>
+
+    <!-- MODAL 1: THÊM / SỬA CÂU HỎI -->
+    <a-modal
+      v-model:open="showEditModal"
+      :title="editingId ? 'Chỉnh sửa câu hỏi' : 'Thêm câu hỏi mới'"
+      width="700px"
+      :ok-text="editingId ? 'Cập nhật' : 'Lưu câu hỏi'"
+      cancel-text="Hủy"
+      :confirm-loading="savingForm"
+      @ok="submitQuestionForm"
     >
-      <div class="dossier-sheet rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-5">
-        <div class="flex items-center justify-between pb-3 border-b border-[var(--color-rule)]">
-          <div>
-            <h2 class="text-lg font-semibold text-[var(--color-ink)]">Nhập hàng loạt từ Word / Excel</h2>
-            <p class="text-xs text-[var(--color-muted)] mt-0.5">
-              Phân tích nhanh câu hỏi trắc nghiệm từ văn bản Word hoặc file Excel (.xlsx, .xls, .csv).
-            </p>
-          </div>
-          <button
-            @click="closeBulkModal"
-            type="button"
-            class="p-1.5 rounded-lg text-[var(--color-muted)] hover:text-[var(--color-ink)] hover:bg-[var(--color-paper-2)] cursor-pointer"
-            aria-label="Đóng"
-          >
-            <svg aria-hidden="true" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="18" x2="6" y1="6" y2="18"/>
-              <line x1="6" x2="18" y1="6" y2="18"/>
-            </svg>
-          </button>
-        </div>
-
-        <!-- Common Metadata -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 rounded-xl bg-[var(--color-paper)] border border-[var(--color-rule)]">
-          <div>
-            <label class="block text-xs font-medium text-[var(--color-ink-2)] mb-1">
-              Môn học chung <span class="text-[var(--color-bad)]">*</span>
-            </label>
-            <input
-              v-model="bulkMeta.subject"
-              type="text"
-              list="qbank-subjects-list"
-              placeholder="VD: Cơ sở dữ liệu"
-              class="w-full px-3 py-2 rounded-lg text-sm bg-[var(--color-paper-card)] border border-[var(--color-rule-2)] text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-accent)]"
-            />
-          </div>
-
-          <div>
-            <label class="block text-xs font-medium text-[var(--color-ink-2)] mb-1">Chủ đề chung</label>
-            <input
-              v-model="bulkMeta.topic"
-              type="text"
-              placeholder="VD: Chuẩn hóa SQL"
-              class="w-full px-3 py-2 rounded-lg text-sm bg-[var(--color-paper-card)] border border-[var(--color-rule-2)] text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-accent)]"
-            />
-          </div>
-
-          <div>
-            <label class="block text-xs font-medium text-[var(--color-ink-2)] mb-1">Độ khó mặc định</label>
-            <BaseSelect
-              v-model="bulkMeta.difficulty"
-              :options="difficultyFormOptions"
-              size="sm"
-              block
-              aria-label="Chọn độ khó mặc định"
-            />
-          </div>
-        </div>
-
-        <!-- Source Mode Tabs -->
-        <div class="flex items-center gap-2 border-b border-[var(--color-rule)] pb-3">
-          <button
-            type="button"
-            @click="bulkTab = 'word'"
-            class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer"
-            :class="bulkTab === 'word'
-              ? 'bg-[var(--color-ink)] text-white'
-              : 'bg-[var(--color-paper-2)] text-[var(--color-ink-2)] hover:bg-[var(--color-paper)]'"
-          >
-            Dán văn bản Word
-          </button>
-          <button
-            type="button"
-            @click="bulkTab = 'excel'"
-            class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer"
-            :class="bulkTab === 'excel'
-              ? 'bg-[var(--color-ink)] text-white'
-              : 'bg-[var(--color-paper-2)] text-[var(--color-ink-2)] hover:bg-[var(--color-paper)]'"
-          >
-            Tải lên Excel (.xlsx)
-          </button>
-        </div>
-
-        <!-- Tab 1: Word Text -->
-        <div v-if="bulkTab === 'word'" class="space-y-2">
-          <p class="text-xs text-[var(--color-muted)]">
-            Hỗ trợ định dạng: <code class="font-mono">Câu 1: ...</code>, đáp án <code class="font-mono">A. ... B. ... C. ... D. ...</code>, đánh dấu <code class="font-mono">*A.</code> hoặc dòng <code class="font-mono">Đáp án: B</code>.
-          </p>
-          <textarea
-            v-model="wordRawText"
-            @input="handleParseWord"
-            rows="6"
-            placeholder="Câu 1: 1 + 1 bằng mấy?&#10;A. 1&#10;*B. 2&#10;C. 3&#10;D. 4"
-            class="w-full px-3 py-2.5 rounded-lg text-xs sm:text-sm font-mono bg-[var(--color-paper)] border border-[var(--color-rule-2)] text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-accent)]"
-          ></textarea>
-        </div>
-
-        <!-- Tab 2: Excel Upload -->
-        <div v-else class="space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl border border-dashed border-[var(--color-rule-2)] bg-[var(--color-paper)]">
-            <div class="space-y-0.5">
-              <p class="text-sm font-medium text-[var(--color-ink)]">Chọn file Excel (.xlsx, .xls, .csv)</p>
-              <p class="text-xs text-[var(--color-muted)]">Cột: Nội dung | Đáp án A | Đáp án B | Đáp án C | Đáp án D | Đáp án đúng (A/B/C/D)</p>
-            </div>
-            <div class="flex items-center gap-2">
-              <button
-                type="button"
-                @click="downloadExcelTemplate"
-                class="dossier-btn-secondary px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer"
-              >
-                Tải file mẫu
-              </button>
-              <button
-                type="button"
-                @click="excelInputRef?.click()"
-                class="dossier-btn-primary px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer"
-              >
-                Chọn file
-              </button>
-              <input
-                ref="excelInputRef"
-                type="file"
-                accept=".xlsx,.xls,.csv"
-                class="hidden"
-                @change="handleExcelUpload"
+      <a-form layout="vertical" class="mt-3">
+        <a-row :gutter="12">
+          <a-col :xs="24" :sm="8">
+            <a-form-item label="Môn học" required>
+              <a-auto-complete
+                v-model:value="form.subject"
+                :options="subjectAutoOptions"
+                placeholder="VD: Toán rời rạc"
+                allow-clear
               />
-            </div>
-          </div>
-        </div>
+            </a-form-item>
+          </a-col>
+          <a-col :xs="24" :sm="8">
+            <a-form-item label="Chủ đề / Chương">
+              <a-input v-model:value="form.topic" placeholder="VD: Đồ thị" />
+            </a-form-item>
+          </a-col>
+          <a-col :xs="24" :sm="8">
+            <a-form-item label="Độ khó">
+              <a-select
+                v-model:value="form.difficulty"
+                :options="difficultyFormOptions"
+                class="w-full"
+              />
+            </a-form-item>
+          </a-col>
+        </a-row>
 
-        <!-- Preview Parsed Questions -->
+        <a-form-item label="Nội dung câu hỏi" required>
+          <a-textarea
+            v-model:value="form.content"
+            :rows="3"
+            placeholder="Nhập nội dung câu hỏi..."
+          />
+        </a-form-item>
+
+        <a-row :gutter="12">
+          <a-col v-for="letter in (['A', 'B', 'C', 'D'] as const)" :key="letter" :xs="24" :sm="12">
+            <a-form-item :label="`Đáp án ${letter}`" :required="letter === 'A' || letter === 'B'">
+              <a-input
+                v-model:value="form[`opt${letter}`]"
+                :placeholder="`Nhập lựa chọn ${letter}...`"
+              />
+            </a-form-item>
+          </a-col>
+        </a-row>
+
+        <a-row :gutter="12">
+          <a-col :xs="24" :sm="10">
+            <a-form-item label="Đáp án đúng">
+              <a-radio-group v-model:value="form.correctAnswer" button-style="solid">
+                <a-radio-button v-for="letter in (['A', 'B', 'C', 'D'] as const)" :key="letter" :value="letter">
+                  {{ letter }}
+                </a-radio-button>
+              </a-radio-group>
+            </a-form-item>
+          </a-col>
+          <a-col :xs="24" :sm="14">
+            <a-form-item label="Hình ảnh minh họa (tùy chọn)">
+              <div class="flex items-center gap-2">
+                <a-input
+                  v-model:value="form.imageUrl"
+                  placeholder="Đường dẫn ảnh hoặc tải ảnh lên..."
+                  allow-clear
+                />
+                <a-button :loading="uploadingImage" @click="imageInputRef?.click()">
+                  <template #icon><PictureOutlined /></template>
+                  Tải ảnh
+                </a-button>
+                <input
+                  ref="imageInputRef"
+                  type="file"
+                  accept="image/*"
+                  class="hidden"
+                  @change="handleQuestionImageUpload"
+                />
+              </div>
+            </a-form-item>
+          </a-col>
+        </a-row>
+
+        <div v-if="form.imageUrl" class="mb-2">
+          <img
+            :src="resolveMediaUrl(form.imageUrl)"
+            alt="Xem trước ảnh câu hỏi"
+            class="max-h-36 rounded-md border border-[#f0f0f0] object-contain p-1"
+          />
+        </div>
+      </a-form>
+    </a-modal>
+
+    <!-- MODAL 2: NHẬP HÀNG LOẠT TỪ WORD / EXCEL -->
+    <a-modal
+      v-model:open="showBulkModal"
+      title="Nhập hàng loạt từ Word / Excel"
+      width="760px"
+      :ok-text="`Nhập ${bulkPreview.length} câu hỏi`"
+      cancel-text="Hủy"
+      :confirm-loading="savingBulk"
+      :ok-button-props="{ disabled: bulkPreview.length === 0 }"
+      @ok="submitBulkImport"
+    >
+      <div class="space-y-4 mt-2">
+        <a-card size="small" title="Thông tin phân loại chung">
+          <a-row :gutter="12">
+            <a-col :xs="24" :sm="8">
+              <div class="text-xs font-medium text-[#595959] mb-1">
+                Môn học chung <span class="text-[#ff4d4f]">*</span>
+              </div>
+              <a-auto-complete
+                v-model:value="bulkMeta.subject"
+                :options="subjectAutoOptions"
+                placeholder="VD: Cơ sở dữ liệu"
+                class="w-full"
+              />
+            </a-col>
+            <a-col :xs="24" :sm="8">
+              <div class="text-xs font-medium text-[#595959] mb-1">Chủ đề chung</div>
+              <a-input v-model:value="bulkMeta.topic" placeholder="VD: Chuẩn hóa SQL" />
+            </a-col>
+            <a-col :xs="24" :sm="8">
+              <div class="text-xs font-medium text-[#595959] mb-1">Độ khó mặc định</div>
+              <a-select
+                v-model:value="bulkMeta.difficulty"
+                :options="difficultyFormOptions"
+                class="w-full"
+              />
+            </a-col>
+          </a-row>
+        </a-card>
+
+        <a-tabs v-model:activeKey="bulkTab">
+          <a-tab-pane key="word" tab="Dán văn bản Word">
+            <p class="text-xs text-[#6b7280] mb-2">
+              Hỗ trợ định dạng: <code class="font-mono">Câu 1: ...</code>, đáp án <code class="font-mono">A. ... B. ... C. ... D. ...</code>, đánh dấu <code class="font-mono">*A.</code> hoặc dòng <code class="font-mono">Đáp án: B</code>.
+            </p>
+            <a-textarea
+              v-model:value="wordRawText"
+              :rows="6"
+              class="font-mono text-xs"
+              placeholder="Câu 1: 1 + 1 bằng mấy?&#10;A. 1&#10;*B. 2&#10;C. 3&#10;D. 4"
+              @change="handleParseWord"
+            />
+          </a-tab-pane>
+
+          <a-tab-pane key="excel" tab="Tải lên tệp Excel (.xlsx)">
+            <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-lg border border-dashed border-[#d9d9d9] bg-[#fafafa]">
+              <div>
+                <p class="text-sm font-medium text-[#1f2937] m-0">Chọn tệp Excel (.xlsx, .xls, .csv)</p>
+                <p class="text-xs text-[#6b7280] mt-1 mb-0">
+                  Cột: Nội dung | Đáp án A | Đáp án B | Đáp án C | Đáp án D | Đáp án đúng (A/B/C/D)
+                </p>
+              </div>
+              <a-space>
+                <a-button @click="downloadExcelTemplate">
+                  <template #icon><DownloadOutlined /></template>
+                  Tải tệp mẫu
+                </a-button>
+                <a-button type="primary" @click="excelInputRef?.click()">
+                  <template #icon><UploadOutlined /></template>
+                  Chọn tệp
+                </a-button>
+                <input
+                  ref="excelInputRef"
+                  type="file"
+                  accept=".xlsx,.xls,.csv"
+                  class="hidden"
+                  @change="handleExcelUpload"
+                />
+              </a-space>
+            </div>
+          </a-tab-pane>
+        </a-tabs>
+
+        <!-- Xem trước câu hỏi -->
         <div class="space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-[var(--color-ink)]">
-              Xem trước câu hỏi hợp lệ (<span class="num">{{ bulkPreview.length }}</span>)
+            <span class="text-xs font-semibold text-[#1f2937]">
+              Xem trước câu hỏi hợp lệ ({{ bulkPreview.length }})
             </span>
-            <button
-              v-if="bulkPreview.length > 0"
-              type="button"
-              @click="clearBulkPreview"
-              class="text-xs text-[var(--color-bad)] hover:underline cursor-pointer"
-            >
+            <a-button v-if="bulkPreview.length > 0" type="link" danger size="small" @click="clearBulkPreview">
               Xóa danh sách
-            </button>
+            </a-button>
           </div>
 
-          <div
-            v-if="bulkPreview.length === 0"
-            class="p-5 rounded-xl bg-[var(--color-paper)] border border-[var(--color-rule)] text-center text-xs text-[var(--color-muted)]"
-          >
-            Chưa có câu hỏi nào được phân tích.
-          </div>
+          <a-empty v-if="bulkPreview.length === 0" description="Chưa có câu hỏi nào được phân tích." />
 
           <div v-else class="max-h-56 overflow-y-auto space-y-2 pr-1">
             <div
               v-for="(pq, idx) in bulkPreview"
               :key="idx"
-              class="p-3 rounded-lg bg-[var(--color-paper)] border border-[var(--color-rule)] text-xs space-y-1"
+              class="p-3 rounded-lg bg-[#fafafa] border border-[#f0f0f0] text-xs space-y-1"
             >
               <div class="flex items-start justify-between gap-2">
-                <p class="font-medium text-[var(--color-ink)]">
-                  <span class="font-mono text-[var(--color-muted)] mr-1">#{{ idx + 1 }}</span>
+                <p class="font-medium text-[#1f2937] m-0">
+                  <span class="font-mono text-[#8c8c8c] mr-1">#{{ idx + 1 }}</span>
                   {{ pq.content }}
                 </p>
-                <span class="px-1.5 py-0.5 rounded bg-[var(--color-ok-soft)] text-[var(--color-ok)] border border-[var(--color-ok-border)] font-mono font-bold shrink-0">
-                  {{ pq.correctAnswer }}
-                </span>
+                <a-tag color="success" class="m-0 font-mono font-bold shrink-0">{{ pq.correctAnswer }}</a-tag>
               </div>
-              <p class="text-[var(--color-muted)] truncate">
+              <p class="text-[#6b7280] truncate m-0">
                 A. {{ pq.optA }} | B. {{ pq.optB }} | C. {{ pq.optC }} | D. {{ pq.optD }}
               </p>
             </div>
           </div>
         </div>
-
-        <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-[var(--color-rule)]">
-          <button
-            @click="closeBulkModal"
-            type="button"
-            class="dossier-btn-secondary px-4 py-2 rounded-lg text-sm font-medium cursor-pointer"
-          >
-            Hủy
-          </button>
-          <button
-            type="button"
-            @click="submitBulkImport"
-            :disabled="savingBulk || bulkPreview.length === 0"
-            class="dossier-btn-primary px-5 py-2 rounded-lg text-sm font-medium cursor-pointer disabled:opacity-50"
-          >
-            {{ savingBulk ? 'Đang nhập...' : `Nhập ${bulkPreview.length} câu hỏi` }}
-          </button>
-        </div>
       </div>
-    </div>
+    </a-modal>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
+import type { TableColumnsType } from 'ant-design-vue'
+import {
+  UploadOutlined,
+  PlusOutlined,
+  DatabaseOutlined,
+  CheckCircleOutlined,
+  ExclamationCircleOutlined,
+  FireOutlined,
+  EditOutlined,
+  DeleteOutlined,
+  PictureOutlined,
+  DownloadOutlined
+} from '@ant-design/icons-vue'
 import { useToast } from 'vue-toastification'
-import api from '../api/axios'
-import BaseSelect, { type SelectOption } from '../components/BaseSelect.vue'
+import api, { resolveMediaUrl } from '../api/axios'
 import { parseWordText, type QuestionForm } from '../utils/questionParser'
 
 interface QuestionBankItem {
@@ -622,28 +463,39 @@ const items = ref<QuestionBankItem[]>([])
 const subjects = ref<string[]>([])
 const stats = ref<QuestionBankStats>({ total: 0, easy: 0, medium: 0, hard: 0 })
 
-// Filters
+const questionColumns: TableColumnsType = [
+  { title: 'STT', key: 'index', width: 64, align: 'center' },
+  { title: 'Nội dung & Đáp án', key: 'content', dataIndex: 'content' },
+  { title: 'Môn học / Chủ đề', key: 'meta', width: 170 },
+  { title: 'Độ khó', key: 'difficulty', width: 120, align: 'center' },
+  { title: 'Thao tác', key: 'actions', width: 160, align: 'right' }
+]
+
 const searchQuery = ref('')
 const selectedSubject = ref<string>('')
 const selectedDifficulty = ref<string>('')
 
-const difficultyFilterOptions: SelectOption[] = [
-  { value: '', label: 'Tất cả' },
+const difficultyFilterOptions = [
+  { value: '', label: 'Tất cả mức độ' },
   { value: 'Easy', label: 'Dễ' },
   { value: 'Medium', label: 'Trung bình' },
   { value: 'Hard', label: 'Khó' }
 ]
 
-const difficultyFormOptions: SelectOption[] = [
+const difficultyFormOptions = [
   { value: 'Easy', label: 'Dễ' },
   { value: 'Medium', label: 'Trung bình' },
   { value: 'Hard', label: 'Khó' }
 ]
 
-const subjectFilterOptions = computed<SelectOption[]>(() => [
+const subjectFilterOptions = computed(() => [
   { value: '', label: 'Tất cả môn học' },
   ...subjects.value.map(s => ({ value: s, label: s }))
 ])
+
+const subjectAutoOptions = computed(() =>
+  subjects.value.map(s => ({ value: s }))
+)
 
 const hasActiveFilters = computed(() =>
   Boolean(searchQuery.value.trim() || selectedSubject.value || selectedDifficulty.value)
@@ -683,7 +535,6 @@ const resetFilters = () => {
   fetchQuestions()
 }
 
-// Helpers for optionsJSON & difficulty display
 const parseOptionsList = (raw: string | string[]) => {
   let arr: string[] = []
   if (Array.isArray(raw)) {
@@ -730,16 +581,18 @@ const difficultyLabel = (diff: string) => {
   return diff || 'Trung bình'
 }
 
-const difficultyBadgeClass = (diff: string) => {
-  if (diff === 'Easy') return 'bg-[var(--color-ok-soft)] text-[var(--color-ok)] border-[var(--color-ok-border)]'
-  if (diff === 'Hard') return 'bg-[var(--color-bad-soft)] text-[var(--color-bad)] border-[var(--color-bad-border)]'
-  return 'bg-[var(--color-warn-soft)] text-[var(--color-warn)] border-[var(--color-warn-border)]'
+const difficultyTagColor = (diff: string) => {
+  if (diff === 'Easy') return 'green'
+  if (diff === 'Hard') return 'red'
+  return 'orange'
 }
 
-// Create / Edit Modal
+// Modal Thêm / Sửa câu hỏi
 const showEditModal = ref(false)
 const editingId = ref<number | null>(null)
 const savingForm = ref(false)
+const uploadingImage = ref(false)
+const imageInputRef = ref<HTMLInputElement | null>(null)
 
 const form = ref({
   subject: '',
@@ -793,9 +646,35 @@ const closeEditModal = () => {
   showEditModal.value = false
 }
 
+const handleQuestionImageUpload = async (event: Event) => {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  if (!file) return
+
+  uploadingImage.value = true
+  try {
+    const formData = new FormData()
+    formData.append('file', file)
+    const res = await api.post('/Question/upload-image', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    })
+    form.value.imageUrl = res.data.imageUrl || res.data.ImageUrl || ''
+    toast.success('Đã tải ảnh minh họa thành công!')
+  } catch (err: any) {
+    toast.error(err?.response?.data?.message || 'Không thể tải ảnh minh họa.')
+  } finally {
+    uploadingImage.value = false
+    input.value = ''
+  }
+}
+
 const submitQuestionForm = async () => {
   if (!form.value.subject.trim() || !form.value.content.trim()) {
     toast.warning('Vui lòng nhập môn học và nội dung câu hỏi.')
+    return
+  }
+  if (!form.value.optA.trim() || !form.value.optB.trim()) {
+    toast.warning('Vui lòng nhập ít nhất đáp án A và đáp án B.')
     return
   }
 
@@ -828,10 +707,9 @@ const submitQuestionForm = async () => {
   }
 }
 
-// Delete
+// Xóa câu hỏi
 const deletingId = ref<number | null>(null)
 const handleDelete = async (item: QuestionBankItem) => {
-  if (!window.confirm('Bạn có chắc muốn xóa câu hỏi này khỏi ngân hàng?')) return
   deletingId.value = item.id
   try {
     await api.delete(`/QuestionBank/${item.id}`)
@@ -844,7 +722,7 @@ const handleDelete = async (item: QuestionBankItem) => {
   }
 }
 
-// Bulk Import Modal (Word / Excel)
+// Modal Nhập hàng loạt (Word / Excel)
 const showBulkModal = ref(false)
 const bulkTab = ref<'word' | 'excel'>('word')
 const wordRawText = ref('')
@@ -929,12 +807,12 @@ const handleExcelUpload = (event: Event) => {
 
       if (parsed.length > 0) {
         bulkPreview.value = parsed
-        toast.success(`Đã đọc ${parsed.length} câu hỏi từ file Excel!`)
+        toast.success(`Đã đọc ${parsed.length} câu hỏi từ tệp Excel!`)
       } else {
-        toast.warning('Không tìm thấy dữ liệu hợp lệ trong file Excel.')
+        toast.warning('Không tìm thấy dữ liệu hợp lệ trong tệp Excel.')
       }
     } catch {
-      toast.error('Lỗi khi đọc file Excel!')
+      toast.error('Lỗi khi đọc tệp Excel!')
     } finally {
       if (excelInputRef.value) excelInputRef.value.value = ''
     }

@@ -1,532 +1,400 @@
 <template>
-  <div class="max-w-7xl mx-auto space-y-6 pb-10">
-    <!-- 1. Page Header -->
-    <header class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 pb-4 border-b border-[var(--color-rule)]">
+  <div class="max-w-7xl mx-auto space-y-5 pb-10">
+    <!-- 1. Tiêu đề trang -->
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
       <div class="min-w-0">
-        <h1 class="text-2xl font-semibold text-[var(--color-ink)] tracking-tight leading-tight">
+        <h1 class="text-2xl font-semibold text-[#1f2937] tracking-tight leading-tight m-0">
           Quản trị tài khoản
         </h1>
-        <p class="text-sm text-[var(--color-muted)] mt-1">
+        <p class="text-sm text-[#6b7280] mt-1 mb-0">
           Quản lý người dùng, phân quyền Giảng viên / Sinh viên, đặt lại mật khẩu và khóa tài khoản vi phạm.
         </p>
       </div>
 
-      <div class="flex items-center gap-2.5 shrink-0 flex-wrap">
-        <button
-          @click="fetchUsers"
-          type="button"
-          :disabled="loading"
-          class="dossier-btn-secondary inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium cursor-pointer whitespace-nowrap disabled:opacity-50"
-        >
-          <svg aria-hidden="true" class="w-4 h-4 text-[var(--color-muted)]" :class="{ 'animate-spin': loading }" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
-            <path d="M21 3v5h-5"/>
-          </svg>
-          <span>Làm mới</span>
-        </button>
-
-        <button
-          @click="openCreateModal"
-          type="button"
-          class="dossier-btn-primary inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium cursor-pointer whitespace-nowrap"
-        >
-          <svg aria-hidden="true" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
-            <circle cx="9" cy="7" r="4"/>
-            <line x1="19" x2="19" y1="8" y2="14"/>
-            <line x1="22" x2="16" y1="11" y2="11"/>
-          </svg>
-          <span>Tạo tài khoản</span>
-        </button>
-      </div>
-    </header>
-
-    <!-- 2. 5-Card Summary KPI Strip -->
-    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
-      <div class="dossier-sheet p-4 rounded-xl flex flex-col justify-between gap-2">
-        <span class="text-xs font-medium text-[var(--color-muted)]">Tổng tài khoản</span>
-        <p class="text-2xl font-semibold text-[var(--color-ink)] num">{{ summary.totalUsers }}</p>
-      </div>
-
-      <div class="dossier-sheet p-4 rounded-xl flex flex-col justify-between gap-2">
-        <span class="text-xs font-medium text-[var(--color-muted)]">Quản trị viên</span>
-        <p class="text-2xl font-semibold text-[var(--color-accent)] num">{{ summary.adminCount }}</p>
-      </div>
-
-      <div class="dossier-sheet p-4 rounded-xl flex flex-col justify-between gap-2">
-        <span class="text-xs font-medium text-[var(--color-muted)]">Giảng viên</span>
-        <p class="text-2xl font-semibold text-[var(--color-ink)] num">{{ summary.teacherCount }}</p>
-      </div>
-
-      <div class="dossier-sheet p-4 rounded-xl flex flex-col justify-between gap-2">
-        <span class="text-xs font-medium text-[var(--color-muted)]">Sinh viên</span>
-        <p class="text-2xl font-semibold text-[var(--color-ok)] num">{{ summary.studentCount }}</p>
-      </div>
-
-      <div class="dossier-sheet p-4 rounded-xl flex flex-col justify-between gap-2 col-span-2 sm:col-span-1">
-        <span class="text-xs font-medium text-[var(--color-muted)]">Đang bị khóa</span>
-        <p class="text-2xl font-semibold num" :class="summary.lockedCount > 0 ? 'text-[var(--color-bad)]' : 'text-[var(--color-ink)]'">
-          {{ summary.lockedCount }}
-        </p>
-      </div>
+      <a-space wrap>
+        <a-button :loading="loading" @click="fetchUsers">
+          <template #icon><ReloadOutlined /></template>
+          Làm mới
+        </a-button>
+        <a-button type="primary" @click="openCreateModal">
+          <template #icon><UserAddOutlined /></template>
+          Tạo tài khoản
+        </a-button>
+      </a-space>
     </div>
 
-    <!-- 3. Filter Toolbar & Users Table Ledger -->
-    <section class="dossier-sheet rounded-xl overflow-hidden flex flex-col" aria-label="Danh sách tài khoản người dùng">
-      <!-- Toolbar -->
-      <div class="p-4 sm:p-5 border-b border-[var(--color-rule)] bg-[var(--color-paper)] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div class="relative flex-1 min-w-[220px]">
-          <svg aria-hidden="true" class="w-4 h-4 text-[var(--color-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="8"/>
-            <line x1="21" x2="16.65" y1="21" y2="16.65"/>
-          </svg>
-          <input
-            v-model="searchQuery"
-            @input="debouncedFetchUsers"
-            type="text"
+    <!-- 2. Thẻ chỉ số KPI tài khoản -->
+    <a-row :gutter="[16, 16]">
+      <a-col :xs="12" :sm="8" :lg="4">
+        <a-card :bordered="false" class="shadow-xs">
+          <a-statistic title="Tổng tài khoản" :value="summary.totalUsers" />
+        </a-card>
+      </a-col>
+      <a-col :xs="12" :sm="8" :lg="5">
+        <a-card :bordered="false" class="shadow-xs">
+          <a-statistic title="Quản trị viên" :value="summary.adminCount" :value-style="{ color: '#1677ff' }" />
+        </a-card>
+      </a-col>
+      <a-col :xs="12" :sm="8" :lg="5">
+        <a-card :bordered="false" class="shadow-xs">
+          <a-statistic title="Giảng viên" :value="summary.teacherCount" :value-style="{ color: '#722ed1' }" />
+        </a-card>
+      </a-col>
+      <a-col :xs="12" :sm="12" :lg="5">
+        <a-card :bordered="false" class="shadow-xs">
+          <a-statistic title="Sinh viên" :value="summary.studentCount" :value-style="{ color: '#52c41a' }" />
+        </a-card>
+      </a-col>
+      <a-col :xs="24" :sm="12" :lg="5">
+        <a-card :bordered="false" class="shadow-xs">
+          <a-statistic
+            title="Đang bị khóa"
+            :value="summary.lockedCount"
+            :value-style="summary.lockedCount > 0 ? { color: '#ff4d4f' } : undefined"
+          />
+        </a-card>
+      </a-col>
+    </a-row>
+
+    <!-- 3. Bảng danh sách tài khoản -->
+    <a-card :bordered="false" class="shadow-xs">
+      <template #title>
+        <span>Danh sách tài khoản người dùng ({{ users.length }})</span>
+      </template>
+
+      <template #extra>
+        <a-space wrap>
+          <a-input-search
+            v-model:value="searchQuery"
             placeholder="Tìm theo tên đăng nhập / MSSV hoặc họ tên..."
-            class="w-full pl-9 pr-3 py-2 rounded-lg text-sm bg-[var(--color-paper-card)] border border-[var(--color-rule-2)] text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-accent)] transition-colors"
-          >
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-          <BaseSelect
-            v-model="roleFilter"
+            allow-clear
+            style="width: 280px"
+            @change="debouncedFetchUsers"
+            @search="fetchUsers"
+          />
+          <a-select
+            v-model:value="roleFilter"
             :options="roleFilterOptions"
-            size="sm"
-            :block="false"
-            ariaLabel="Lọc theo vai trò"
+            style="width: 170px"
             @change="fetchUsers"
           />
-
-          <BaseSelect
-            v-model="statusFilter"
+          <a-select
+            v-model:value="statusFilter"
             :options="statusFilterOptions"
-            size="sm"
-            :block="false"
-            ariaLabel="Lọc theo trạng thái"
+            style="width: 165px"
             @change="fetchUsers"
           />
-        </div>
-      </div>
+        </a-space>
+      </template>
 
-      <!-- Loading State -->
-      <div v-if="loading && users.length === 0" class="p-12 text-center space-y-2">
-        <p class="text-sm font-medium text-[var(--color-ink)]">Đang tải danh sách tài khoản...</p>
-        <p class="text-xs text-[var(--color-muted)]">Vui lòng chờ trong giây lát.</p>
-      </div>
+      <a-table
+        :columns="userColumns"
+        :data-source="users"
+        :loading="loading"
+        row-key="id"
+        :pagination="{
+          pageSize: 10,
+          showSizeChanger: true,
+          showTotal: (total: number) => `Tổng ${total} tài khoản`
+        }"
+        :scroll="{ x: 920 }"
+      >
+        <template #emptyText>
+          <a-empty description="Không tìm thấy tài khoản phù hợp" />
+        </template>
 
-      <!-- Empty State -->
-      <div v-else-if="users.length === 0" class="p-12 text-center space-y-2">
-        <p class="text-sm font-semibold text-[var(--color-ink)]">Không tìm thấy tài khoản phù hợp</p>
-        <p class="text-xs text-[var(--color-muted)]">Hãy thử điều chỉnh từ khóa tìm kiếm hoặc bộ lọc vai trò/trạng thái.</p>
-      </div>
+        <template #bodyCell="{ column, record }">
+          <template v-if="column.key === 'fullName'">
+            <div class="flex items-center gap-3">
+              <a-avatar
+                v-if="record.avatarUrl"
+                :src="resolveMediaUrl(record.avatarUrl)"
+                :size="36"
+              />
+              <a-avatar v-else :size="36" style="background-color: #1677ff">
+                {{ (record.fullName || record.username || 'U').charAt(0).toUpperCase() }}
+              </a-avatar>
+              <div class="min-w-0 flex items-center gap-1.5">
+                <span class="font-semibold text-[#1f2937]">{{ record.fullName }}</span>
+                <a-tag v-if="record.id === auth.userId" color="blue" class="m-0">Bạn</a-tag>
+              </div>
+            </div>
+          </template>
 
-      <!-- Table -->
-      <div v-else class="overflow-x-auto">
-        <table class="w-full text-left border-collapse text-sm whitespace-nowrap">
-          <thead>
-            <tr class="bg-[var(--color-paper-2)] border-b border-[var(--color-rule)] text-xs font-semibold text-[var(--color-ink-2)]">
-              <th class="py-3 px-4">Người dùng</th>
-              <th class="py-3 px-4">Tên đăng nhập / MSSV</th>
-              <th class="py-3 px-4">Vai trò</th>
-              <th class="py-3 px-4 text-center">Hoạt động</th>
-              <th class="py-3 px-4 text-center">Trạng thái</th>
-              <th class="py-3 px-4 text-right">Thao tác</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-[var(--color-rule)] text-xs">
-            <tr
-              v-for="u in users"
-              :key="u.id"
-              class="hover:bg-[var(--color-paper)] transition-colors"
-              :class="{ 'bg-[var(--color-bad-soft)]/35': !u.isActive }"
-            >
-              <!-- Full Name & Avatar -->
-              <td class="py-3.5 px-4">
-                <div class="flex items-center gap-3">
-                  <div class="w-9 h-9 rounded-lg overflow-hidden border border-[var(--color-rule-2)] bg-[var(--color-paper-2)] flex items-center justify-center shrink-0 font-semibold text-[var(--color-ink)] text-xs">
-                    <img
-                      v-if="u.avatarUrl"
-                      :src="resolveMediaUrl(u.avatarUrl)"
-                      :alt="u.fullName"
-                      class="w-full h-full object-cover"
-                    />
-                    <span v-else>{{ (u.fullName || u.username || 'U').charAt(0).toUpperCase() }}</span>
-                  </div>
-                  <div class="min-w-0">
-                    <div class="flex items-center gap-1.5">
-                      <span class="font-semibold text-[var(--color-ink)] text-sm">{{ u.fullName }}</span>
-                      <span
-                        v-if="u.id === auth.userId"
-                        class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[var(--color-accent-soft)] text-[var(--color-accent)] border border-[var(--color-accent-border)]"
-                      >
-                        Bạn
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </td>
+          <template v-else-if="column.key === 'username'">
+            <span class="font-mono font-semibold text-[#595959]">{{ record.username }}</span>
+          </template>
 
-              <!-- Username -->
-              <td class="py-3.5 px-4 font-mono font-semibold text-[var(--color-ink-2)]">
-                {{ u.username }}
-              </td>
-
-              <!-- Inline Role Selector -->
-              <td class="py-3.5 px-4">
-                <BaseSelect
-                  :modelValue="u.role"
-                  :options="inlineRoleOptions"
-                  size="xs"
-                  :block="false"
-                  :disabled="u.id === auth.userId || busyUserId === u.id"
-                  ariaLabel="Phân quyền vai trò"
-                  @change="onRoleChange(u, $event)"
-                />
-              </td>
-
-              <!-- Activity -->
-              <td class="py-3.5 px-4 text-center text-[var(--color-muted)] num">
-                <span>{{ u.examsCreatedCount }} đề</span>
-                <span class="mx-1.5">&bull;</span>
-                <span>{{ u.sessionsCount }} lượt thi</span>
-              </td>
-
-              <!-- Status -->
-              <td class="py-3.5 px-4 text-center">
-                <span
-                  v-if="u.isActive"
-                  class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[var(--color-ok-soft)] text-[var(--color-ok)] border border-[var(--color-ok-border)]"
+          <template v-else-if="column.key === 'role'">
+            <a-space :size="6">
+              <a-tag :color="roleTagColor(record.role)">{{ roleLabel(record.role) }}</a-tag>
+              <a-tooltip
+                :title="record.id === auth.userId ? 'Không thể tự đổi vai trò của chính mình' : 'Đổi vai trò tài khoản'"
+              >
+                <a-button
+                  size="small"
+                  type="text"
+                  :disabled="record.id === auth.userId || busyUserId === record.id"
+                  @click="openRoleModal(record as AdminUserRow)"
                 >
-                  <span class="w-1.5 h-1.5 rounded-full bg-[var(--color-ok)]"></span>
-                  Hoạt động
-                </span>
-                <span
-                  v-else
-                  class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[var(--color-bad-soft)] text-[var(--color-bad)] border border-[var(--color-bad-border)]"
-                >
-                  <span class="w-1.5 h-1.5 rounded-full bg-[var(--color-bad)]"></span>
-                  Đã khóa
-                </span>
-              </td>
+                  <template #icon><SwapOutlined /></template>
+                </a-button>
+              </a-tooltip>
+            </a-space>
+          </template>
 
-              <!-- Actions -->
-              <td class="py-3.5 px-4 text-right">
-                <div class="flex items-center justify-end gap-2">
-                  <button
-                    @click="openResetModal(u)"
-                    type="button"
-                    class="dossier-btn-secondary px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer"
-                    title="Đặt lại mật khẩu mới cho tài khoản này"
-                  >
-                    Đặt lại MK
-                  </button>
-
-                  <button
-                    @click="toggleUserActive(u)"
-                    type="button"
-                    :disabled="u.id === auth.userId || busyUserId === u.id"
-                    class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-opacity cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                    :class="u.isActive
-                      ? 'bg-[var(--color-bad-soft)] text-[var(--color-bad)] border-[var(--color-bad-border)] hover:opacity-90'
-                      : 'bg-[var(--color-ok-soft)] text-[var(--color-ok)] border-[var(--color-ok-border)] hover:opacity-90'"
-                    :title="u.id === auth.userId ? 'Không thể tự khóa tài khoản đang đăng nhập' : (u.isActive ? 'Khóa tài khoản' : 'Mở khóa tài khoản')"
-                  >
-                    {{ busyUserId === u.id ? 'Đang xử lý...' : (u.isActive ? 'Khóa' : 'Mở khóa') }}
-                  </button>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <!-- Footer -->
-      <div class="px-4 sm:px-5 py-3 bg-[var(--color-paper)] border-t border-[var(--color-rule)] flex items-center justify-between text-xs text-[var(--color-muted)]">
-        <span>Hiển thị <strong class="text-[var(--color-ink)] num">{{ users.length }}</strong> tài khoản</span>
-        <span>Chỉ Quản trị viên có quyền truy cập mục này</span>
-      </div>
-    </section>
-
-    <!-- 4. Quản trị Lưu trữ & Dọn dữ liệu Media -->
-    <section class="dossier-sheet rounded-xl overflow-hidden flex flex-col" aria-label="Quản trị Lưu trữ và Dọn dữ liệu Media">
-      <div class="p-4 sm:p-5 border-b border-[var(--color-rule)] bg-[var(--color-paper)] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div class="space-y-1 min-w-0">
-          <div class="flex flex-wrap items-center gap-2.5">
-            <h2 class="text-base font-semibold text-[var(--color-ink)] tracking-tight">
-              Quản trị Lưu trữ &amp; Dọn dữ liệu Media
-            </h2>
-            <span
-              class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium border"
-              :class="storageSummary.cloudStorageEnabled
-                ? 'bg-[var(--color-accent-soft)] text-[var(--color-accent)] border-[var(--color-accent-border)]'
-                : 'bg-[var(--color-paper-2)] text-[var(--color-ink-2)] border-[var(--color-rule-2)]'"
-            >
-              <svg aria-hidden="true" class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path v-if="storageSummary.cloudStorageEnabled" d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
-                <rect v-else x="3" y="4" width="18" height="16" rx="2"/>
-                <line v-if="!storageSummary.cloudStorageEnabled" x1="3" x2="21" y1="10" y2="10"/>
-              </svg>
-              <span>{{ storageSummary.cloudStorageEnabled ? 'Cloud Storage (S3/Supabase)' : 'Lưu trữ cục bộ' }}</span>
+          <template v-else-if="column.key === 'activity'">
+            <span class="text-xs text-[#6b7280]">
+              {{ record.examsCreatedCount }} đề • {{ record.sessionsCount }} lượt thi
             </span>
-          </div>
-          <p class="text-xs text-[var(--color-muted)]">
-            Giải phóng ảnh check-in, ảnh và âm thanh vi phạm của các kỳ thi đã kết thúc quá hạn. Điểm số và nhật ký vi phạm dạng văn bản luôn được bảo toàn.
-          </p>
-        </div>
+          </template>
 
-        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-          <BaseSelect
-            v-model="retentionDays"
+          <template v-else-if="column.key === 'status'">
+            <a-space>
+              <a-badge
+                :status="record.isActive ? 'success' : 'error'"
+                :text="record.isActive ? 'Hoạt động' : 'Đã khóa'"
+              />
+            </a-space>
+          </template>
+
+          <template v-else-if="column.key === 'actions'">
+            <a-space>
+              <a-button size="small" @click="openResetModal(record as AdminUserRow)">
+                <template #icon><KeyOutlined /></template>
+                Đặt lại mật khẩu
+              </a-button>
+
+              <a-popconfirm
+                :title="`Bạn chắc chắn muốn ${record.isActive ? 'khóa' : 'mở khóa'} tài khoản &quot;${record.username}&quot;?`"
+                :ok-text="record.isActive ? 'Khóa tài khoản' : 'Mở khóa'"
+                cancel-text="Hủy"
+                :ok-type="record.isActive ? 'danger' : 'primary'"
+                :disabled="record.id === auth.userId || busyUserId === record.id"
+                @confirm="toggleUserActive(record as AdminUserRow)"
+              >
+                <a-tooltip
+                  :title="record.id === auth.userId ? 'Không thể tự khóa tài khoản đang đăng nhập' : (record.isActive ? 'Khóa tài khoản' : 'Mở khóa tài khoản')"
+                >
+                  <a-button
+                    size="small"
+                    :danger="record.isActive"
+                    :loading="busyUserId === record.id"
+                    :disabled="record.id === auth.userId"
+                  >
+                    <template #icon>
+                      <LockOutlined v-if="record.isActive" />
+                      <UnlockOutlined v-else />
+                    </template>
+                    {{ record.isActive ? 'Khóa' : 'Mở khóa' }}
+                  </a-button>
+                </a-tooltip>
+              </a-popconfirm>
+            </a-space>
+          </template>
+        </template>
+      </a-table>
+    </a-card>
+
+    <!-- 4. Quản trị lưu trữ & dọn dữ liệu phương tiện -->
+    <a-card :bordered="false" class="shadow-xs">
+      <template #title>
+        <a-space wrap>
+          <span>Quản trị lưu trữ &amp; dọn dữ liệu phương tiện</span>
+          <a-tag :color="storageSummary.cloudStorageEnabled ? 'blue' : 'default'">
+            <template #icon>
+              <CloudOutlined v-if="storageSummary.cloudStorageEnabled" />
+              <HddOutlined v-else />
+            </template>
+            {{ storageSummary.cloudStorageEnabled ? 'Lưu trữ đám mây (S3)' : 'Lưu trữ cục bộ' }}
+          </a-tag>
+        </a-space>
+      </template>
+
+      <template #extra>
+        <a-space wrap>
+          <a-select
+            v-model:value="retentionDays"
             :options="retentionOptions"
-            size="sm"
-            :block="false"
             :disabled="loadingStorage || cleaningMedia"
-            ariaLabel="Chọn ngưỡng thời gian lưu trữ"
+            style="width: 150px"
             @change="fetchStorageSummary"
           />
-
-          <button
+          <a-button
+            :loading="loadingStorage"
+            :disabled="cleaningMedia"
             @click="fetchStorageSummary"
-            type="button"
-            :disabled="loadingStorage || cleaningMedia"
-            class="dossier-btn-secondary inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium cursor-pointer whitespace-nowrap disabled:opacity-50"
           >
-            <svg aria-hidden="true" class="w-3.5 h-3.5 text-[var(--color-muted)]" :class="{ 'animate-spin': loadingStorage }" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
-              <path d="M21 3v5h-5"/>
-            </svg>
-            <span>Kiểm tra</span>
-          </button>
-
-          <button
-            @click="cleanupOldMedia"
-            type="button"
+            <template #icon><ReloadOutlined /></template>
+            Kiểm tra
+          </a-button>
+          <a-popconfirm
+            :title="`Xác nhận xóa ${storageSummary.totalMediaFiles} tệp phương tiện của các kỳ thi đã kết thúc quá ${retentionDays} ngày?`"
+            description="Điểm số bài thi và nhật ký vi phạm dạng văn bản sẽ được giữ nguyên."
+            ok-text="Xác nhận dọn"
+            cancel-text="Hủy"
+            ok-type="danger"
             :disabled="loadingStorage || cleaningMedia || storageSummary.totalMediaFiles === 0"
-            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap transition-colors bg-[var(--color-bad)] text-white hover:opacity-90 disabled:opacity-45 disabled:cursor-not-allowed"
+            @confirm="cleanupOldMedia"
           >
-            <svg aria-hidden="true" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M3 6h18"/>
-              <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
-              <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
-            </svg>
-            <span>{{ cleaningMedia ? 'Đang dọn...' : 'Dọn media cũ' }}</span>
-          </button>
-        </div>
-      </div>
-
-      <div class="p-4 sm:p-5">
-        <div v-if="loadingStorage" class="py-6 text-center text-xs text-[var(--color-muted)]">
-          Đang thống kê dung lượng media quá {{ retentionDays }} ngày...
-        </div>
-
-        <div v-else class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-          <div class="p-3.5 rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper)] flex flex-col justify-between gap-1.5">
-            <span class="text-xs font-medium text-[var(--color-muted)]">Kỳ thi đã kết thúc</span>
-            <p class="text-xl font-semibold text-[var(--color-ink)] num">{{ storageSummary.endedExamsCount }}</p>
-          </div>
-
-          <div class="p-3.5 rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper)] flex flex-col justify-between gap-1.5">
-            <span class="text-xs font-medium text-[var(--color-muted)]">Ảnh check-in</span>
-            <p class="text-xl font-semibold text-[var(--color-ink)] num">{{ storageSummary.checkinSnapshotsCount }}</p>
-          </div>
-
-          <div class="p-3.5 rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper)] flex flex-col justify-between gap-1.5">
-            <span class="text-xs font-medium text-[var(--color-muted)]">Ảnh vi phạm</span>
-            <p class="text-xl font-semibold text-[var(--color-ink)] num">{{ storageSummary.violationSnapshotsCount }}</p>
-          </div>
-
-          <div class="p-3.5 rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper)] flex flex-col justify-between gap-1.5">
-            <span class="text-xs font-medium text-[var(--color-muted)]">Âm thanh vi phạm</span>
-            <p class="text-xl font-semibold text-[var(--color-ink)] num">{{ storageSummary.violationAudioCount }}</p>
-          </div>
-
-          <div class="p-3.5 rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper)] flex flex-col justify-between gap-1.5 col-span-2 sm:col-span-1">
-            <span class="text-xs font-medium text-[var(--color-muted)]">Tổng tệp media cũ</span>
-            <p
-              class="text-xl font-semibold num"
-              :class="storageSummary.totalMediaFiles > 0 ? 'text-[var(--color-bad)]' : 'text-[var(--color-ok)]'"
+            <a-button
+              type="primary"
+              danger
+              :loading="cleaningMedia"
+              :disabled="loadingStorage || storageSummary.totalMediaFiles === 0"
             >
-              {{ storageSummary.totalMediaFiles }}
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
+              <template #icon><DeleteOutlined /></template>
+              Dọn dữ liệu cũ
+            </a-button>
+          </a-popconfirm>
+        </a-space>
+      </template>
+
+      <p class="text-xs text-[#6b7280] mb-4 mt-0">
+        Giải phóng ảnh điểm danh, ảnh và âm thanh vi phạm của các kỳ thi đã kết thúc quá hạn. Điểm số và nhật ký vi phạm dạng văn bản luôn được bảo toàn.
+      </p>
+
+      <a-spin :spinning="loadingStorage" :tip="`Đang thống kê dung lượng tệp quá ${retentionDays} ngày...`">
+        <a-row :gutter="[16, 16]">
+          <a-col :xs="12" :sm="8" :lg="4">
+            <a-card size="small">
+              <a-statistic title="Kỳ thi đã kết thúc" :value="storageSummary.endedExamsCount" />
+            </a-card>
+          </a-col>
+          <a-col :xs="12" :sm="8" :lg="5">
+            <a-card size="small">
+              <a-statistic title="Ảnh điểm danh" :value="storageSummary.checkinSnapshotsCount" />
+            </a-card>
+          </a-col>
+          <a-col :xs="12" :sm="8" :lg="5">
+            <a-card size="small">
+              <a-statistic title="Ảnh vi phạm" :value="storageSummary.violationSnapshotsCount" />
+            </a-card>
+          </a-col>
+          <a-col :xs="12" :sm="12" :lg="5">
+            <a-card size="small">
+              <a-statistic title="Âm thanh vi phạm" :value="storageSummary.violationAudioCount" />
+            </a-card>
+          </a-col>
+          <a-col :xs="24" :sm="12" :lg="5">
+            <a-card size="small">
+              <a-statistic
+                title="Tổng tệp phương tiện cũ"
+                :value="storageSummary.totalMediaFiles"
+                :value-style="{ color: storageSummary.totalMediaFiles > 0 ? '#ff4d4f' : '#52c41a' }"
+              />
+            </a-card>
+          </a-col>
+        </a-row>
+      </a-spin>
+    </a-card>
 
     <!-- MODAL 1: TẠO TÀI KHOẢN MỚI -->
-    <div
-      v-if="showCreateModal"
-      class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
-      @click="showCreateModal = false"
+    <a-modal
+      v-model:open="showCreateModal"
+      title="Tạo tài khoản mới"
+      ok-text="Xác nhận tạo"
+      cancel-text="Hủy"
+      :confirm-loading="creatingUser"
+      @ok="submitCreateUser"
     >
-      <div
-        class="dossier-sheet rounded-xl max-w-md w-full p-6 space-y-4"
-        @click.stop
-      >
-        <div class="flex items-center justify-between pb-3 border-b border-[var(--color-rule)]">
-          <div>
-            <h2 class="text-base font-semibold text-[var(--color-ink)]">Tạo tài khoản mới</h2>
-            <p class="text-xs text-[var(--color-muted)] mt-0.5">Cấp tài khoản trực tiếp không cần mã mời giảng viên.</p>
-          </div>
-          <button
-            @click="showCreateModal = false"
-            type="button"
-            class="text-[var(--color-muted)] hover:text-[var(--color-ink)] text-xl font-semibold cursor-pointer"
-            aria-label="Đóng"
-          >&times;</button>
-        </div>
+      <a-form layout="vertical" class="mt-3">
+        <a-form-item label="Họ và tên" required>
+          <a-input v-model:value="createForm.fullName" placeholder="VD: Nguyễn Văn A" />
+        </a-form-item>
 
-        <form @submit.prevent="submitCreateUser" class="space-y-3.5">
-          <div>
-            <label class="block text-xs font-semibold text-[var(--color-ink-2)] mb-1">Họ và tên</label>
-            <input
-              v-model="createForm.fullName"
-              type="text"
-              required
-              placeholder="VD: Nguyễn Văn A"
-              class="w-full px-3 py-2 rounded-lg text-sm bg-[var(--color-paper)] border border-[var(--color-rule-2)] text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-accent)]"
-            >
-          </div>
+        <a-form-item label="Tên đăng nhập / MSSV" required>
+          <a-input v-model:value="createForm.username" placeholder="VD: gv.nguyenvana hoặc B21DCCN001" />
+        </a-form-item>
 
-          <div>
-            <label class="block text-xs font-semibold text-[var(--color-ink-2)] mb-1">Tên đăng nhập / MSSV</label>
-            <input
-              v-model="createForm.username"
-              type="text"
-              required
-              placeholder="VD: gv.nguyenvana hoặc B21DCCN001"
-              class="w-full px-3 py-2 rounded-lg text-sm font-mono bg-[var(--color-paper)] border border-[var(--color-rule-2)] text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-accent)]"
-            >
-          </div>
+        <a-form-item label="Vai trò hệ thống" required>
+          <a-select v-model:value="createForm.role" :options="createRoleOptions" class="w-full" />
+        </a-form-item>
 
-          <div>
-            <label class="block text-xs font-semibold text-[var(--color-ink-2)] mb-1">Vai trò hệ thống</label>
-            <BaseSelect
-              v-model="createForm.role"
-              :options="createRoleOptions"
-              size="md"
-            />
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-[var(--color-ink-2)] mb-1">Mật khẩu khởi tạo (tối thiểu 6 ký tự)</label>
-            <input
-              v-model="createForm.password"
-              type="password"
-              required
-              minlength="6"
-              placeholder="Nhập mật khẩu..."
-              class="w-full px-3 py-2 rounded-lg text-sm bg-[var(--color-paper)] border border-[var(--color-rule-2)] text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-accent)]"
-            >
-          </div>
-
-          <div class="pt-3 border-t border-[var(--color-rule)] flex items-center justify-end gap-2">
-            <button
-              @click="showCreateModal = false"
-              type="button"
-              class="dossier-btn-secondary px-4 py-2 rounded-lg text-xs font-medium cursor-pointer"
-            >
-              Hủy
-            </button>
-            <button
-              type="submit"
-              :disabled="creatingUser"
-              class="dossier-btn-primary px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-50"
-            >
-              {{ creatingUser ? 'Đang tạo...' : 'Xác nhận tạo' }}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+        <a-form-item label="Mật khẩu khởi tạo (tối thiểu 6 ký tự)" required class="mb-0">
+          <a-input-password v-model:value="createForm.password" placeholder="Nhập mật khẩu..." />
+        </a-form-item>
+      </a-form>
+    </a-modal>
 
     <!-- MODAL 2: ĐẶT LẠI MẬT KHẨU -->
-    <div
-      v-if="resetTargetUser"
-      class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
-      @click="resetTargetUser = null"
+    <a-modal
+      v-model:open="showResetModal"
+      title="Đặt lại mật khẩu"
+      ok-text="Đặt lại mật khẩu"
+      cancel-text="Hủy"
+      :confirm-loading="resettingPassword"
+      @ok="submitResetPassword"
+      @cancel="resetTargetUser = null"
     >
-      <div
-        class="dossier-sheet rounded-xl max-w-md w-full p-6 space-y-4"
-        @click.stop
-      >
-        <div class="flex items-center justify-between pb-3 border-b border-[var(--color-rule)]">
-          <div>
-            <h2 class="text-base font-semibold text-[var(--color-ink)]">Đặt lại mật khẩu</h2>
-            <p class="text-xs text-[var(--color-muted)] mt-0.5">
-              Tài khoản: <strong class="text-[var(--color-ink)]">{{ resetTargetUser.fullName }}</strong>
-              (<span class="font-mono">{{ resetTargetUser.username }}</span>)
-            </p>
-          </div>
-          <button
-            @click="resetTargetUser = null"
-            type="button"
-            class="text-[var(--color-muted)] hover:text-[var(--color-ink)] text-xl font-semibold cursor-pointer"
-            aria-label="Đóng"
-          >&times;</button>
-        </div>
+      <div v-if="resetTargetUser" class="space-y-3 mt-2">
+        <a-alert
+          type="info"
+          show-icon
+          :message="`Tài khoản: ${resetTargetUser.fullName} (${resetTargetUser.username})`"
+        />
+        <a-form layout="vertical">
+          <a-form-item label="Mật khẩu mới (tối thiểu 6 ký tự)" required>
+            <a-input-password v-model:value="resetPasswordForm.newPassword" placeholder="Nhập mật khẩu mới..." />
+          </a-form-item>
 
-        <form @submit.prevent="submitResetPassword" class="space-y-3.5">
-          <div>
-            <label class="block text-xs font-semibold text-[var(--color-ink-2)] mb-1">Mật khẩu mới (tối thiểu 6 ký tự)</label>
-            <input
-              v-model="resetPasswordForm.newPassword"
-              type="password"
-              required
-              minlength="6"
-              placeholder="Nhập mật khẩu mới..."
-              class="w-full px-3 py-2 rounded-lg text-sm bg-[var(--color-paper)] border border-[var(--color-rule-2)] text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-accent)]"
-            >
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-[var(--color-ink-2)] mb-1">Xác nhận mật khẩu mới</label>
-            <input
-              v-model="resetPasswordForm.confirmPassword"
-              type="password"
-              required
-              minlength="6"
-              placeholder="Nhập lại mật khẩu mới..."
-              class="w-full px-3 py-2 rounded-lg text-sm bg-[var(--color-paper)] border border-[var(--color-rule-2)] text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-accent)]"
-            >
-          </div>
-
-          <div class="pt-3 border-t border-[var(--color-rule)] flex items-center justify-end gap-2">
-            <button
-              @click="resetTargetUser = null"
-              type="button"
-              class="dossier-btn-secondary px-4 py-2 rounded-lg text-xs font-medium cursor-pointer"
-            >
-              Hủy
-            </button>
-            <button
-              type="submit"
-              :disabled="resettingPassword"
-              class="dossier-btn-primary px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-50"
-            >
-              {{ resettingPassword ? 'Đang lưu...' : 'Đặt lại mật khẩu' }}
-            </button>
-          </div>
-        </form>
+          <a-form-item label="Xác nhận mật khẩu mới" required class="mb-0">
+            <a-input-password v-model:value="resetPasswordForm.confirmPassword" placeholder="Nhập lại mật khẩu mới..." />
+          </a-form-item>
+        </a-form>
       </div>
-    </div>
+    </a-modal>
+
+    <!-- MODAL 3: PHÂN QUYỀN VAI TRÒ -->
+    <a-modal
+      v-model:open="showRoleModal"
+      title="Thay đổi vai trò tài khoản"
+      ok-text="Lưu vai trò"
+      cancel-text="Hủy"
+      :confirm-loading="updatingRole"
+      @ok="submitRoleChange"
+      @cancel="roleTargetUser = null"
+    >
+      <div v-if="roleTargetUser" class="space-y-3 mt-2">
+        <a-alert
+          type="warning"
+          show-icon
+          :message="`Tài khoản: ${roleTargetUser.fullName} (${roleTargetUser.username})`"
+          description="Hệ thống luôn bảo vệ tối thiểu 1 tài khoản Quản trị viên hoạt động."
+        />
+        <a-form layout="vertical">
+          <a-form-item label="Chọn vai trò mới" required class="mb-0">
+            <a-select v-model:value="nextRoleValue" :options="createRoleOptions" class="w-full" />
+          </a-form-item>
+        </a-form>
+      </div>
+    </a-modal>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
+import type { TableColumnsType } from 'ant-design-vue'
+import {
+  ReloadOutlined,
+  UserAddOutlined,
+  SwapOutlined,
+  KeyOutlined,
+  LockOutlined,
+  UnlockOutlined,
+  CloudOutlined,
+  HddOutlined,
+  DeleteOutlined
+} from '@ant-design/icons-vue'
 import api, { resolveMediaUrl } from '../api/axios'
 import { useAuthStore } from '../stores/auth'
 import { useToast } from 'vue-toastification'
-import BaseSelect from '../components/BaseSelect.vue'
 
 const roleFilterOptions = [
   { value: 'all', label: 'Tất cả vai trò' },
-  { value: 'Admin', label: 'Quản trị viên (Admin)' },
-  { value: 'Teacher', label: 'Giảng viên (Teacher)' },
-  { value: 'Student', label: 'Sinh viên (Student)' }
+  { value: 'Admin', label: 'Quản trị viên' },
+  { value: 'Teacher', label: 'Giảng viên' },
+  { value: 'Student', label: 'Sinh viên' }
 ]
 
 const statusFilterOptions = [
@@ -535,16 +403,10 @@ const statusFilterOptions = [
   { value: 'locked', label: 'Đã khóa' }
 ]
 
-const inlineRoleOptions = [
+const createRoleOptions = [
   { value: 'Student', label: 'Sinh viên' },
   { value: 'Teacher', label: 'Giảng viên' },
   { value: 'Admin', label: 'Quản trị viên' }
-]
-
-const createRoleOptions = [
-  { value: 'Student', label: 'Sinh viên (Student)' },
-  { value: 'Teacher', label: 'Giảng viên (Teacher)' },
-  { value: 'Admin', label: 'Quản trị viên (Admin)' }
 ]
 
 const retentionOptions = [
@@ -552,6 +414,15 @@ const retentionOptions = [
   { value: 60, label: 'Trên 60 ngày' },
   { value: 90, label: 'Trên 90 ngày' },
   { value: 180, label: 'Trên 180 ngày' }
+]
+
+const userColumns: TableColumnsType = [
+  { title: 'Người dùng', key: 'fullName', dataIndex: 'fullName', width: 240 },
+  { title: 'Tên đăng nhập / MSSV', key: 'username', dataIndex: 'username', width: 180 },
+  { title: 'Vai trò', key: 'role', dataIndex: 'role', width: 170 },
+  { title: 'Hoạt động', key: 'activity', align: 'center', width: 170 },
+  { title: 'Trạng thái', key: 'status', align: 'center', width: 130 },
+  { title: 'Thao tác', key: 'actions', align: 'right', width: 240 }
 ]
 
 interface StorageSummary {
@@ -606,11 +477,23 @@ const createForm = ref({
 })
 
 const resetTargetUser = ref<AdminUserRow | null>(null)
+const showResetModal = computed({
+  get: () => Boolean(resetTargetUser.value),
+  set: (v: boolean) => { if (!v) resetTargetUser.value = null }
+})
 const resettingPassword = ref(false)
 const resetPasswordForm = ref({
   newPassword: '',
   confirmPassword: ''
 })
+
+const roleTargetUser = ref<AdminUserRow | null>(null)
+const showRoleModal = computed({
+  get: () => Boolean(roleTargetUser.value),
+  set: (v: boolean) => { if (!v) roleTargetUser.value = null }
+})
+const nextRoleValue = ref('Student')
+const updatingRole = ref(false)
 
 const retentionDays = ref(30)
 const loadingStorage = ref(false)
@@ -624,6 +507,18 @@ const storageSummary = ref<StorageSummary>({
   totalMediaFiles: 0,
   cloudStorageEnabled: false
 })
+
+const roleLabel = (role: string) => {
+  if (role === 'Admin') return 'Quản trị viên'
+  if (role === 'Teacher') return 'Giảng viên'
+  return 'Sinh viên'
+}
+
+const roleTagColor = (role: string) => {
+  if (role === 'Admin') return 'blue'
+  if (role === 'Teacher') return 'purple'
+  return 'green'
+}
 
 const extractErrorMessage = (err: any) => {
   return err.response?.data?.message || (typeof err.response?.data === 'string' ? err.response.data : err.message)
@@ -668,6 +563,9 @@ const openCreateModal = () => {
 }
 
 const submitCreateUser = async () => {
+  if (!createForm.value.fullName.trim() || !createForm.value.username.trim()) {
+    return toast.warning('Vui lòng nhập đầy đủ họ tên và tên đăng nhập.')
+  }
   if (createForm.value.password.trim().length < 6) {
     return toast.error('Mật khẩu phải có tối thiểu 6 ký tự.')
   }
@@ -690,31 +588,36 @@ const submitCreateUser = async () => {
   }
 }
 
-const onRoleChange = async (user: AdminUserRow, nextRole: string) => {
-  if (!nextRole || nextRole === user.role) return
+const openRoleModal = (user: AdminUserRow) => {
+  roleTargetUser.value = user
+  nextRoleValue.value = user.role
+}
 
-  if (!confirm(`Xác nhận chuyển quyền tài khoản "${user.username}" từ ${user.role} sang ${nextRole}?`)) {
+const submitRoleChange = async () => {
+  if (!roleTargetUser.value) return
+  if (nextRoleValue.value === roleTargetUser.value.role) {
+    roleTargetUser.value = null
     return
   }
 
-  busyUserId.value = user.id
+  updatingRole.value = true
+  busyUserId.value = roleTargetUser.value.id
   try {
-    const res = await api.put(`/Admin/users/${user.id}/role`, { role: nextRole })
+    const res = await api.put(`/Admin/users/${roleTargetUser.value.id}/role`, {
+      role: nextRoleValue.value
+    })
     toast.success(res.data?.message || 'Đã cập nhật vai trò tài khoản.')
+    roleTargetUser.value = null
     await fetchUsers()
   } catch (err: any) {
     toast.error('Không thể đổi vai trò: ' + extractErrorMessage(err))
   } finally {
+    updatingRole.value = false
     busyUserId.value = null
   }
 }
 
 const toggleUserActive = async (user: AdminUserRow) => {
-  const actionLabel = user.isActive ? 'KHÓA' : 'MỞ KHÓA'
-  if (!confirm(`XÁC NHẬN ${actionLabel} TÀI KHOẢN: Bạn chắc chắn muốn ${actionLabel.toLowerCase()} tài khoản "${user.username}" (${user.fullName})?`)) {
-    return
-  }
-
   busyUserId.value = user.id
   try {
     const res = await api.put(`/Admin/users/${user.id}/toggle-active`)
@@ -785,20 +688,16 @@ const fetchStorageSummary = async () => {
 
 const cleanupOldMedia = async () => {
   if (storageSummary.value.totalMediaFiles === 0) return
-  const confirmed = confirm(
-    `Xác nhận xóa ${storageSummary.value.totalMediaFiles} tệp media (ảnh check-in, ảnh và âm thanh vi phạm) của các kỳ thi đã kết thúc quá ${retentionDays.value} ngày?\n\nLưu ý: Điểm số bài thi và nhật ký vi phạm dạng văn bản sẽ được GIỮ NGUYÊN.`
-  )
-  if (!confirmed) return
 
   cleaningMedia.value = true
   try {
     const res = await api.post('/Admin/cleanup-media', {
       olderThanDays: retentionDays.value
     })
-    toast.success(res.data?.message || 'Đã dọn dẹp dữ liệu media cũ thành công.')
+    toast.success(res.data?.message || 'Đã dọn dẹp dữ liệu phương tiện cũ thành công.')
     await fetchStorageSummary()
   } catch (err: any) {
-    toast.error('Không thể dọn dữ liệu media: ' + extractErrorMessage(err))
+    toast.error('Không thể dọn dữ liệu phương tiện: ' + extractErrorMessage(err))
   } finally {
     cleaningMedia.value = false
   }

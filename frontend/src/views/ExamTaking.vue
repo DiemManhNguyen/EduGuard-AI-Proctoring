@@ -1,760 +1,744 @@
 <template>
   <!-- Pre-Exam Onboarding Modal OR Schedule Window Screens -->
-  <div v-if="!hasStarted" class="min-h-screen flex items-center justify-center bg-zinc-100/80 p-4 sm:p-6 font-sans text-zinc-800">
-    
+  <div v-if="!hasStarted" class="min-h-screen flex items-center justify-center bg-slate-100/90 p-4 sm:p-6 font-sans text-slate-800">
+
     <!-- CASE A: Phòng chờ ca thi (Chưa đến giờ mở) -->
-    <div v-if="timingStatus === 'waiting'" class="w-full max-w-2xl bg-white rounded-3xl shadow-xl border border-zinc-200 overflow-hidden text-center">
+    <a-card
+      v-if="timingStatus === 'waiting'"
+      class="w-full max-w-2xl shadow-md overflow-hidden"
+      :body-style="{ padding: 0 }"
+    >
       <!-- Waiting Header -->
-      <div class="bg-[var(--color-board)] text-[var(--color-board-type)] p-8 sm:p-10 relative">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-xs font-semibold text-[var(--color-graphite-muted)] mb-4">
-          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+      <div class="bg-slate-900 text-white p-8 sm:p-10 text-center">
+        <a-tag color="processing" class="mb-3 px-3 py-0.5 rounded-full">
           Phòng chờ khảo thí trực tuyến EduGuard
-        </div>
-        <h1 class="text-2xl sm:text-3xl font-semibold text-white leading-tight">
+        </a-tag>
+        <h1 class="text-2xl sm:text-3xl font-semibold text-white leading-tight m-0">
           {{ examData?.title || 'Phòng thi trực tuyến' }}
         </h1>
-        <p class="text-[var(--color-graphite-muted)] text-xs sm:text-sm mt-2 max-w-lg mx-auto">
+        <p class="text-slate-300 text-xs sm:text-sm mt-2 mb-0 max-w-lg mx-auto">
           Ca thi chưa đến giờ mở. Hệ thống sẽ tự động kích hoạt phòng thi và chuyển vào bước điểm danh ngay khi đồng hồ đếm ngược kết thúc.
         </p>
 
         <!-- Big Countdown Clock -->
-        <div class="mt-8 flex items-center justify-center gap-3 sm:gap-4 num">
-          <div class="bg-white/10 border border-white/20 rounded-xl p-3 sm:p-4 min-w-[70px] sm:min-w-[85px]">
+        <div class="mt-7 flex items-center justify-center gap-3 sm:gap-4 font-mono">
+          <div class="bg-white/10 border border-white/20 rounded-xl p-3 sm:p-4 min-w-[72px] sm:min-w-[88px]">
             <span class="text-3xl sm:text-4xl font-semibold text-white block">{{ formatWaitingCountdown(waitingCountdownSeconds).h }}</span>
-            <span class="text-[11px] font-medium text-[var(--color-graphite-muted)]">Giờ</span>
+            <span class="text-[11px] font-medium text-slate-300">Giờ</span>
           </div>
-          <span class="text-2xl sm:text-3xl font-semibold text-[var(--color-graphite-muted)]">:</span>
-          <div class="bg-white/10 border border-white/20 rounded-xl p-3 sm:p-4 min-w-[70px] sm:min-w-[85px]">
+          <span class="text-2xl sm:text-3xl font-semibold text-slate-400">:</span>
+          <div class="bg-white/10 border border-white/20 rounded-xl p-3 sm:p-4 min-w-[72px] sm:min-w-[88px]">
             <span class="text-3xl sm:text-4xl font-semibold text-white block">{{ formatWaitingCountdown(waitingCountdownSeconds).m }}</span>
-            <span class="text-[11px] font-medium text-[var(--color-graphite-muted)]">Phút</span>
+            <span class="text-[11px] font-medium text-slate-300">Phút</span>
           </div>
-          <span class="text-2xl sm:text-3xl font-semibold text-[var(--color-graphite-muted)]">:</span>
-          <div class="bg-white/10 border border-white/20 rounded-xl p-3 sm:p-4 min-w-[70px] sm:min-w-[85px]">
+          <span class="text-2xl sm:text-3xl font-semibold text-slate-400">:</span>
+          <div class="bg-white/10 border border-white/20 rounded-xl p-3 sm:p-4 min-w-[72px] sm:min-w-[88px]">
             <span class="text-3xl sm:text-4xl font-semibold text-amber-300 block">{{ formatWaitingCountdown(waitingCountdownSeconds).s }}</span>
-            <span class="text-[11px] font-medium text-[var(--color-graphite-muted)]">Giây</span>
+            <span class="text-[11px] font-medium text-slate-300">Giây</span>
           </div>
         </div>
       </div>
 
       <!-- Schedule Details & Instructions -->
-      <div class="p-6 sm:p-8 space-y-5 text-left">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-zinc-50 p-4 rounded-2xl border border-zinc-200">
-          <div>
-            <span class="font-semibold text-zinc-500 block mb-0.5">Thời gian mở ca thi:</span>
-            <span class="font-bold text-zinc-900 text-sm">{{ formatDateTime(examData?.startTime) }}</span>
-          </div>
-          <div>
-            <span class="font-semibold text-zinc-500 block mb-0.5">Thời gian đóng ca thi:</span>
-            <span class="font-bold text-zinc-900 text-sm">{{ formatDateTime(examData?.endTime) }}</span>
-          </div>
-          <div class="pt-2 border-t border-zinc-200 sm:col-span-2 flex items-center justify-between">
-            <span class="text-zinc-600 font-semibold">Thời lượng làm bài: <strong class="text-[var(--color-accent)]">{{ examData?.durationMinutes }} phút</strong></span>
-            <span class="text-amber-800 font-bold bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200">
-              Vào trễ tối đa: {{ examData?.lateToleranceMinutes || 15 }} phút
-            </span>
-          </div>
-        </div>
+      <div class="p-6 sm:p-8 space-y-5">
+        <a-descriptions bordered size="small" :column="{ xs: 1, sm: 2 }">
+          <a-descriptions-item label="Thời gian mở ca thi">
+            <strong>{{ formatDateTime(examData?.startTime) }}</strong>
+          </a-descriptions-item>
+          <a-descriptions-item label="Thời gian đóng ca thi">
+            <strong>{{ formatDateTime(examData?.endTime) }}</strong>
+          </a-descriptions-item>
+          <a-descriptions-item label="Thời lượng làm bài">
+            <a-tag color="blue" class="m-0 font-semibold">{{ examData?.durationMinutes }} phút</a-tag>
+          </a-descriptions-item>
+          <a-descriptions-item label="Vào trễ tối đa">
+            <a-tag color="warning" class="m-0 font-semibold">{{ examData?.lateToleranceMinutes || 15 }} phút</a-tag>
+          </a-descriptions-item>
+        </a-descriptions>
 
-        <div class="p-4 rounded-2xl bg-[var(--color-accent-soft)] border border-[var(--color-accent-border)] text-xs text-[var(--color-ink)] space-y-1.5">
-          <p class="font-bold flex items-center gap-1.5 text-[var(--color-accent)]">
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-            Chuẩn bị trước khi ca thi mở cổng:
-          </p>
-          <ul class="list-disc list-inside space-y-1 text-[var(--color-ink)] text-[11px] leading-relaxed">
-            <li>Đảm bảo webcam và micro hoạt động tốt để quét khuôn mặt điểm danh.</li>
-            <li>Sắp xếp không gian yên tĩnh, đủ ánh sáng và ổn định đường truyền mạng.</li>
-            <li>Trang web sẽ tự chuyển bước điểm danh khi hết giờ đếm ngược, bạn không cần nhấn F5.</li>
-          </ul>
-        </div>
+        <a-alert
+          type="info"
+          show-icon
+          message="Chuẩn bị trước khi ca thi mở cổng"
+        >
+          <template #description>
+            <ul class="list-disc list-inside space-y-1 text-xs m-0 pl-0">
+              <li>Đảm bảo webcam và micro hoạt động tốt để quét khuôn mặt điểm danh.</li>
+              <li>Sắp xếp không gian yên tĩnh, đủ ánh sáng và ổn định đường truyền mạng.</li>
+              <li>Trang web sẽ tự chuyển bước điểm danh khi hết giờ đếm ngược, bạn không cần tải lại trang.</li>
+            </ul>
+          </template>
+        </a-alert>
 
-        <div class="pt-2 flex justify-center">
-          <button 
-            @click="$router.push('/student')" 
-            class="px-6 py-2.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-bold text-xs rounded-xl transition-colors cursor-pointer"
-          >
-            ← Quay lại Cổng Thí Sinh
-          </button>
+        <div class="pt-1 flex justify-center">
+          <a-button @click="$router.push('/student')">
+            <template #icon><ArrowLeftOutlined /></template>
+            Quay lại Cổng Thí Sinh
+          </a-button>
         </div>
       </div>
-    </div>
+    </a-card>
 
-    <!-- CASE B: Từ chối do đến trễ quá thời gian quy định (Late Entry Policy) -->
-    <div v-else-if="timingStatus === 'too_late'" class="w-full max-w-xl bg-white rounded-3xl shadow-xl border border-rose-200 overflow-hidden text-center p-8 sm:p-10">
-      <div class="w-16 h-16 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-4 border border-rose-200">
-        <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-        </svg>
-      </div>
-
-      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-700 font-bold text-xs uppercase tracking-wider mb-2">
-        Quy chế thi chuẩn Đại học
-      </div>
-
-      <h1 class="text-2xl font-black text-zinc-900 mb-2">
-        Đã quá thời gian cho phép vào phòng thi
-      </h1>
-
-      <p class="text-zinc-600 text-xs sm:text-sm leading-relaxed max-w-md mx-auto mb-6">
-        Căn cứ theo quy chế khảo thí, thí sinh đến trễ quá <strong class="text-rose-700">{{ examData?.lateToleranceMinutes || 15 }} phút</strong> sau giờ mở đề thi (<span class="font-bold text-zinc-800">{{ formatDateTime(examData?.startTime) }}</span>) sẽ không được phép tham gia bài thi. Cổng phòng thi đã tự động khóa.
-      </p>
-
-      <div class="bg-zinc-50 p-4 rounded-2xl border border-zinc-200 text-xs text-left mb-6 space-y-1.5">
-        <div class="flex justify-between">
-          <span class="text-zinc-500">Kỳ thi / Học phần:</span>
-          <span class="font-bold text-zinc-900">{{ examData?.title }}</span>
-        </div>
-        <div class="flex justify-between">
-          <span class="text-zinc-500">Thời gian mở ca thi:</span>
-          <span class="font-bold text-zinc-800">{{ formatDateTime(examData?.startTime) }}</span>
-        </div>
-        <div class="flex justify-between">
-          <span class="text-zinc-500">Hạn chót vào thi:</span>
-          <span class="font-bold text-rose-700">{{ formatLateLimitTime() }}</span>
-        </div>
-      </div>
-
-      <button 
-        @click="$router.push('/student')" 
-        class="w-full sm:w-auto px-8 py-3 bg-zinc-900 hover:bg-zinc-800 text-white font-bold text-xs rounded-xl shadow-md transition-colors cursor-pointer"
+    <!-- CASE B: Từ chối do đến trễ quá thời gian quy định -->
+    <a-card v-else-if="timingStatus === 'too_late'" class="w-full max-w-xl shadow-md">
+      <a-result
+        status="error"
+        title="Đã quá thời gian cho phép vào phòng thi"
       >
-        Quay lại Cổng Thí Sinh
-      </button>
-    </div>
+        <template #subTitle>
+          <span>
+            Căn cứ theo quy chế khảo thí, thí sinh đến trễ quá
+            <strong class="text-rose-600">{{ examData?.lateToleranceMinutes || 15 }} phút</strong>
+            sau giờ mở đề thi (<strong>{{ formatDateTime(examData?.startTime) }}</strong>) sẽ không được phép tham gia bài thi. Cổng phòng thi đã tự động khóa.
+          </span>
+        </template>
+        <template #extra>
+          <a-button type="primary" @click="$router.push('/student')">
+            <template #icon><ArrowLeftOutlined /></template>
+            Quay lại Cổng Thí Sinh
+          </a-button>
+        </template>
+      </a-result>
+
+      <a-descriptions bordered size="small" :column="1" class="mt-2">
+        <a-descriptions-item label="Kỳ thi / Học phần">
+          <strong>{{ examData?.title }}</strong>
+        </a-descriptions-item>
+        <a-descriptions-item label="Thời gian mở ca thi">
+          {{ formatDateTime(examData?.startTime) }}
+        </a-descriptions-item>
+        <a-descriptions-item label="Hạn chót vào thi">
+          <span class="text-rose-600 font-semibold">{{ formatLateLimitTime() }}</span>
+        </a-descriptions-item>
+      </a-descriptions>
+    </a-card>
 
     <!-- CASE C: Ca thi đã kết thúc -->
-    <div v-else-if="timingStatus === 'ended'" class="w-full max-w-lg bg-white rounded-3xl shadow-xl border border-zinc-200 text-center p-8">
-      <div class="w-14 h-14 rounded-full bg-zinc-100 text-zinc-500 flex items-center justify-center mx-auto mb-3">
-        <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-      </div>
-      <h1 class="text-xl font-bold text-zinc-900 mb-1">Ca thi đã kết thúc</h1>
-      <p class="text-xs text-zinc-500 mb-6">Thời gian làm bài cho ca thi này đã kết thúc lúc {{ formatDateTime(examData?.endTime) }}.</p>
-      <button @click="$router.push('/student')" class="px-6 py-2.5 bg-zinc-900 text-white font-bold text-xs rounded-xl cursor-pointer">
-        Quay lại Cổng Thí Sinh
-      </button>
-    </div>
+    <a-card v-else-if="timingStatus === 'ended'" class="w-full max-w-lg shadow-md">
+      <a-result
+        status="warning"
+        title="Ca thi đã kết thúc"
+        :sub-title="`Thời gian làm bài cho ca thi này đã kết thúc lúc ${formatDateTime(examData?.endTime)}.`"
+      >
+        <template #extra>
+          <a-button type="primary" @click="$router.push('/student')">
+            <template #icon><ArrowLeftOutlined /></template>
+            Quay lại Cổng Thí Sinh
+          </a-button>
+        </template>
+      </a-result>
+    </a-card>
 
     <!-- STEP 1: Nội quy & Cam kết -->
-    <div v-else-if="onboardingStep === 1" class="w-full max-w-4xl bg-white rounded-2xl shadow-sm border border-zinc-200 overflow-hidden">
-      <!-- Card Header: Title & Info Strip -->
-      <div class="px-6 py-4 border-b border-zinc-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white">
+    <a-card
+      v-else-if="onboardingStep === 1"
+      class="w-full max-w-4xl shadow-sm"
+      :body-style="{ padding: '24px' }"
+    >
+      <!-- Steps Indicator -->
+      <a-steps
+        v-if="requireAiProctoring"
+        :current="0"
+        size="small"
+        class="mb-5"
+        :items="[
+          { title: 'Nội quy & Cam kết', description: 'Đọc kỹ quy chế phòng thi' },
+          { title: 'Điểm danh khuôn mặt', description: 'Xác thực sinh trắc học & chia sẻ màn hình' }
+        ]"
+      />
+
+      <!-- Header Strip -->
+      <div class="pb-4 mb-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--color-accent)] mb-0.5">
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-            </svg>
-            Phòng thi trực tuyến EduGuard • Bước 1/2
+          <div class="flex items-center gap-2 text-xs font-semibold text-blue-600 mb-1">
+            <SafetyCertificateOutlined />
+            <span>Phòng thi trực tuyến EduGuard</span>
           </div>
-          <h1 class="text-2xl font-black text-zinc-900 leading-tight">
+          <h1 class="text-xl sm:text-2xl font-bold text-slate-900 leading-tight m-0">
             {{ examData?.title || 'Nội quy & Hướng dẫn làm bài' }}
           </h1>
         </div>
-        
-        <div class="flex items-center gap-3 text-sm font-semibold text-zinc-700 bg-zinc-50 border border-zinc-200/80 px-4 py-2 rounded-xl shrink-0">
-          <span class="flex items-center gap-1.5 text-[var(--color-accent)] font-bold">
-            <svg class="w-4 h-4 text-[var(--color-accent)]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <a-tag color="blue" class="m-0 py-1 px-3 text-xs font-semibold">
+            <template #icon><ClockCircleOutlined /></template>
             {{ examData?.durationMinutes || 60 }} phút
-          </span>
-          <span class="text-zinc-300">|</span>
-          <span class="flex items-center gap-1.5 text-zinc-800 font-bold">
-            <svg class="w-4 h-4 text-zinc-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+          </a-tag>
+          <a-tag color="default" class="m-0 py-1 px-3 text-xs font-semibold">
+            <template #icon><FileTextOutlined /></template>
             {{ questions.length }} câu hỏi
-          </span>
+          </a-tag>
         </div>
       </div>
 
-      <!-- Mode badges strip (Shuffle questions / Shuffle options) -->
-      <div v-if="examData?.shuffleQuestions || examData?.shuffleOptions" class="px-6 py-2.5 bg-zinc-50 border-b border-zinc-100 flex flex-wrap items-center gap-2 text-xs">
-        <span class="text-zinc-500 font-semibold">Chế độ khảo thí:</span>
-        <span v-if="examData?.shuffleQuestions" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[var(--color-accent-soft)] border border-[var(--color-accent-border)] text-[var(--color-accent)] font-bold">
-          🔀 Xáo trộn câu hỏi ngẫu nhiên
-        </span>
-        <span v-if="examData?.shuffleOptions" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[var(--color-warn-soft)] border border-[var(--color-warn-border)] text-[var(--color-warn)] font-bold">
-          🔀 Xáo trộn thứ tự đáp án (A,B,C,D)
-        </span>
+      <!-- Mode badges strip -->
+      <div v-if="examData?.shuffleQuestions || examData?.shuffleOptions" class="mb-4 flex flex-wrap items-center gap-2 text-xs">
+        <span class="text-slate-500 font-medium">Chế độ khảo thí:</span>
+        <a-tag v-if="examData?.shuffleQuestions" color="blue" class="m-0">
+          Xáo trộn câu hỏi ngẫu nhiên
+        </a-tag>
+        <a-tag v-if="examData?.shuffleOptions" color="orange" class="m-0">
+          Xáo trộn thứ tự đáp án (A, B, C, D)
+        </a-tag>
       </div>
 
-      <!-- Card Body: 2-Column Rules Grid + Notice -->
-      <div class="p-6 py-5 space-y-4">
+      <!-- Rules Grid -->
+      <div class="space-y-4">
         <div class="flex items-center justify-between">
-          <p class="text-sm font-bold text-zinc-700 uppercase tracking-wider">Nội quy bắt buộc đối với thí sinh:</p>
-          <span class="text-xs text-zinc-500 font-medium">Vui lòng đọc kỹ trước khi tiếp tục</span>
-        </div>
-        
-        <!-- 2x2 Grid for Rules -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
-          <div class="flex items-start gap-3 p-3.5 rounded-xl bg-zinc-50/80 border border-zinc-100 hover:border-zinc-200 transition-colors">
-            <div class="w-6 h-6 rounded-full bg-[var(--color-accent-soft)] text-[var(--color-accent)] flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">1</div>
-            <div>
-              <p class="font-bold text-zinc-900 text-sm leading-snug">Bật toàn màn hình (Fullscreen)</p>
-              <p class="text-xs text-zinc-600 mt-1 leading-relaxed">
-                Hệ thống tự động bật toàn màn hình khi bắt đầu. Mọi thao tác thoát chế độ này sẽ bị tính vi phạm.
-              </p>
-            </div>
-          </div>
-
-          <div class="flex items-start gap-3 p-3.5 rounded-xl bg-zinc-50/80 border border-zinc-100 hover:border-zinc-200 transition-colors">
-            <div class="w-6 h-6 rounded-full bg-[var(--color-accent-soft)] text-[var(--color-accent)] flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">2</div>
-            <div>
-              <p class="font-bold text-zinc-900 text-sm leading-snug">Không chuyển Tab hoặc thu nhỏ trình duyệt</p>
-              <p class="text-xs text-zinc-600 mt-1 leading-relaxed">
-                Nghiêm cấm mở tab mới, tra cứu tài liệu hoặc chuyển sang bất kỳ cửa sổ hay phần mềm nào khác.
-              </p>
-            </div>
-          </div>
-
-          <div class="flex items-start gap-3 p-3.5 rounded-xl bg-zinc-50/80 border border-zinc-100 hover:border-zinc-200 transition-colors">
-            <div class="w-6 h-6 rounded-full bg-[var(--color-accent-soft)] text-[var(--color-accent)] flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">3</div>
-            <div>
-              <p class="font-bold text-zinc-900 text-sm leading-snug">Tự động lưu bài đám mây</p>
-              <p class="text-xs text-zinc-600 mt-1 leading-relaxed">
-                Mỗi câu trả lời đều được lưu tức thời. Nếu gặp sự cố mạng hoặc tắt nhầm máy, bài làm được khôi phục 100%.
-              </p>
-            </div>
-          </div>
-
-          <div class="flex items-start gap-3 p-3.5 rounded-xl bg-zinc-50/80 border border-zinc-100 hover:border-zinc-200 transition-colors">
-            <div class="w-6 h-6 rounded-full bg-[var(--color-accent-soft)] text-[var(--color-accent)] flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">4</div>
-            <div>
-              <p class="font-bold text-zinc-900 text-sm leading-snug">Điểm danh khuôn mặt & Giám sát AI</p>
-              <p class="text-xs text-zinc-600 mt-1 leading-relaxed">
-                Chụp ảnh điểm danh đối soát danh tính trước khi vào thi và giữ camera luôn nhận diện thí sinh.
-              </p>
-            </div>
-          </div>
-
-          <div class="flex items-start gap-3 p-3.5 rounded-xl bg-rose-50/70 border border-rose-200 hover:border-rose-300 transition-colors md:col-span-2">
-            <div class="w-6 h-6 rounded-full bg-rose-600 text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">5</div>
-            <div>
-              <p class="font-bold text-rose-900 text-sm leading-snug">Vô hiệu hóa chuột phải &amp; chặn phím tắt gian lận</p>
-              <p class="text-xs text-rose-700 mt-1 leading-relaxed">
-                Chuột phải được vô hiệu hóa tự động trong suốt thời gian làm bài. Nghiêm cấm sao chép/dán (Ctrl+C, Ctrl+V, Ctrl+A), in ấn (Ctrl+P) và mở DevTools (F12/Inspect). Mọi hành vi cố tình dùng phím tắt cấm sẽ bị chụp ảnh màn hình và gửi biên bản cho Giám thị.
-              </p>
-            </div>
-          </div>
+          <span class="text-sm font-semibold text-slate-800">Nội quy bắt buộc đối với thí sinh</span>
+          <span class="text-xs text-slate-500">Vui lòng đọc kỹ trước khi tiếp tục</span>
         </div>
 
-        <!-- Compact Notice Box -->
-        <div
-          v-if="requireAiProctoring"
-          class="p-3.5 rounded-xl bg-amber-50 border border-amber-200/80 flex items-center gap-3 text-xs text-amber-950 font-medium leading-relaxed"
-        >
-          <svg class="w-5 h-5 text-amber-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-          </svg>
-          <div>
-            <strong>Lưu ý:</strong> Hệ thống tự động ghi lại bằng chứng khi phát hiện bất thường.
-            <span v-if="maxViolations > 0">
-              Vi phạm nghiêm trọng (rời tab, thoát toàn màn hình, nhiều người, đổi người, mất mặt lâu) <strong class="text-red-700 font-bold">từ {{ maxViolations }} lần</strong> sẽ tự động đình chỉ và nộp bài. Các cảnh báo hành vi (âm thanh môi trường, quay đầu, liếc mắt) chỉ lưu nhật ký để Giám thị hậu kiểm, không tự khóa bài.
+        <a-row :gutter="[12, 12]">
+          <a-col :xs="24" :md="12">
+            <div class="flex items-start gap-3 p-3.5 rounded-lg bg-slate-50 border border-slate-200/80 h-full">
+              <a-tag color="blue" class="m-0 font-bold shrink-0">1</a-tag>
+              <div>
+                <p class="font-semibold text-slate-900 text-sm m-0">Bật chế độ toàn màn hình</p>
+                <p class="text-xs text-slate-600 mt-1 mb-0 leading-relaxed">
+                  Hệ thống tự động bật toàn màn hình khi bắt đầu. Mọi thao tác thoát chế độ này sẽ bị tính vi phạm.
+                </p>
+              </div>
+            </div>
+          </a-col>
+
+          <a-col :xs="24" :md="12">
+            <div class="flex items-start gap-3 p-3.5 rounded-lg bg-slate-50 border border-slate-200/80 h-full">
+              <a-tag color="blue" class="m-0 font-bold shrink-0">2</a-tag>
+              <div>
+                <p class="font-semibold text-slate-900 text-sm m-0">Không chuyển thẻ hoặc thu nhỏ trình duyệt</p>
+                <p class="text-xs text-slate-600 mt-1 mb-0 leading-relaxed">
+                  Nghiêm cấm mở thẻ mới, tra cứu tài liệu hoặc chuyển sang bất kỳ cửa sổ hay phần mềm nào khác.
+                </p>
+              </div>
+            </div>
+          </a-col>
+
+          <a-col :xs="24" :md="12">
+            <div class="flex items-start gap-3 p-3.5 rounded-lg bg-slate-50 border border-slate-200/80 h-full">
+              <a-tag color="blue" class="m-0 font-bold shrink-0">3</a-tag>
+              <div>
+                <p class="font-semibold text-slate-900 text-sm m-0">Tự động lưu bài đám mây</p>
+                <p class="text-xs text-slate-600 mt-1 mb-0 leading-relaxed">
+                  Mỗi câu trả lời đều được lưu tức thời. Nếu gặp sự cố mạng hoặc tắt nhầm máy, bài làm được khôi phục 100%.
+                </p>
+              </div>
+            </div>
+          </a-col>
+
+          <a-col :xs="24" :md="12">
+            <div class="flex items-start gap-3 p-3.5 rounded-lg bg-slate-50 border border-slate-200/80 h-full">
+              <a-tag color="blue" class="m-0 font-bold shrink-0">4</a-tag>
+              <div>
+                <p class="font-semibold text-slate-900 text-sm m-0">Điểm danh khuôn mặt &amp; Giám sát AI</p>
+                <p class="text-xs text-slate-600 mt-1 mb-0 leading-relaxed">
+                  Chụp ảnh điểm danh đối soát danh tính trước khi vào thi và giữ camera luôn nhận diện thí sinh.
+                </p>
+              </div>
+            </div>
+          </a-col>
+
+          <a-col :xs="24">
+            <div class="flex items-start gap-3 p-3.5 rounded-lg bg-rose-50/70 border border-rose-200">
+              <a-tag color="error" class="m-0 font-bold shrink-0">5</a-tag>
+              <div>
+                <p class="font-semibold text-rose-900 text-sm m-0">Vô hiệu hóa chuột phải &amp; chặn phím tắt gian lận</p>
+                <p class="text-xs text-rose-700 mt-1 mb-0 leading-relaxed">
+                  Chuột phải được vô hiệu hóa tự động trong suốt thời gian làm bài. Nghiêm cấm sao chép/dán (Ctrl+C, Ctrl+V, Ctrl+A), in ấn (Ctrl+P) và mở công cụ nhà phát triển (F12). Mọi hành vi cố tình dùng phím tắt cấm sẽ bị chụp ảnh màn hình và gửi biên bản cho Giám thị.
+                </p>
+              </div>
+            </div>
+          </a-col>
+        </a-row>
+
+        <!-- Proctoring Policy Alert -->
+        <a-alert v-if="requireAiProctoring" type="warning" show-icon>
+          <template #message>
+            <span class="font-semibold">Lưu ý về hệ thống giám sát AI</span>
+          </template>
+          <template #description>
+            <span class="text-xs leading-relaxed">
+              Hệ thống tự động ghi lại bằng chứng khi phát hiện bất thường.
+              <span v-if="maxViolations > 0">
+                Vi phạm nghiêm trọng (rời thẻ trình duyệt, thoát toàn màn hình, nhiều người, đổi người, mất mặt lâu)
+                <strong class="text-rose-600">từ {{ maxViolations }} lần</strong>
+                sẽ tự động đình chỉ và nộp bài. Các cảnh báo hành vi (âm thanh môi trường, quay đầu, liếc mắt) chỉ lưu nhật ký để Giám thị hậu kiểm, không tự khóa bài.
+              </span>
+              <span v-else>
+                Hệ thống ghi nhận toàn bộ vi phạm và cảnh báo vào nhật ký để Giám thị hậu kiểm (không tự thu bài).
+              </span>
             </span>
-            <span v-else>
-              Hệ thống ghi nhận toàn bộ vi phạm và cảnh báo vào nhật ký để Giám thị hậu kiểm (không tự thu bài).
-            </span>
-          </div>
-        </div>
-        <div
+          </template>
+        </a-alert>
+
+        <a-alert
           v-else
-          class="p-3.5 rounded-xl bg-[var(--color-accent-soft)] border border-[var(--color-accent-border)] flex items-center gap-3 text-xs text-[var(--color-ink)] font-medium leading-relaxed"
-        >
-          <svg class="w-5 h-5 text-[var(--color-accent)] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          <div>
-            <strong>Chế độ thi tiêu chuẩn:</strong> Kỳ thi này không yêu cầu bật Camera, Micro hoặc Chia sẻ màn hình giám sát AI. Bạn có thể bắt đầu làm bài ngay sau khi xác nhận nội quy.
-          </div>
-        </div>
+          type="info"
+          show-icon
+          message="Chế độ thi tiêu chuẩn"
+          description="Kỳ thi này không yêu cầu bật Camera, Micro hoặc Chia sẻ màn hình giám sát AI. Bạn có thể bắt đầu làm bài ngay sau khi xác nhận nội quy."
+        />
 
         <!-- Privacy & Personal Data Consent Notice -->
-        <div
-          v-if="requireAiProctoring"
-          class="p-4 rounded-xl bg-zinc-50 border border-zinc-200 space-y-2 text-xs text-zinc-700"
-        >
-          <div class="flex items-center gap-2 font-bold text-zinc-900">
-            <svg class="w-4 h-4 text-[var(--color-accent)] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-            </svg>
-            <span>Thông báo Quyền riêng tư &amp; Bảo vệ Dữ liệu Cá nhân</span>
-          </div>
-          <ul class="space-y-1 pl-6 list-disc text-zinc-600 leading-relaxed">
-            <li><strong class="text-zinc-800">Dữ liệu ghi nhận:</strong> Ảnh khuôn mặt điểm danh, khung hình webcam, ảnh chụp màn hình và đoạn âm thanh ngắn <em>chỉ khi phát hiện bất thường</em>.</li>
-            <li><strong class="text-zinc-800">Mục đích &amp; Phạm vi:</strong> Chỉ phục vụ xác minh danh tính và đảm bảo công bằng kỳ thi; chỉ Giảng viên phụ trách và Hội đồng thi được quyền xem.</li>
-            <li><strong class="text-zinc-800">Bảo mật lưu trữ:</strong> Dữ liệu được truyền tải mã hóa và lưu trữ bảo mật trên Cloud Storage; không chia sẻ cho bên thứ ba ngoài mục đích khảo thí.</li>
+        <a-card v-if="requireAiProctoring" size="small" class="bg-slate-50 border-slate-200">
+          <template #title>
+            <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-800">
+              <LockOutlined class="text-blue-600" />
+              Thông báo Quyền riêng tư &amp; Bảo vệ Dữ liệu Cá nhân
+            </span>
+          </template>
+          <ul class="space-y-1 pl-5 list-disc text-xs text-slate-600 m-0 leading-relaxed">
+            <li><strong class="text-slate-800">Dữ liệu ghi nhận:</strong> Ảnh khuôn mặt điểm danh, khung hình webcam, ảnh chụp màn hình và đoạn âm thanh ngắn <em>chỉ khi phát hiện bất thường</em>.</li>
+            <li><strong class="text-slate-800">Mục đích &amp; Phạm vi:</strong> Chỉ phục vụ xác minh danh tính và đảm bảo công bằng kỳ thi; chỉ Giảng viên phụ trách và Hội đồng thi được quyền xem.</li>
+            <li><strong class="text-slate-800">Bảo mật lưu trữ:</strong> Dữ liệu được truyền tải mã hóa và lưu trữ bảo mật trên hệ thống lưu trữ đám mây; không chia sẻ cho bên thứ ba ngoài mục đích khảo thí.</li>
           </ul>
-        </div>
+        </a-card>
       </div>
 
-      <!-- Card Footer: Integrity Pledge + Privacy Consent + Next Button -->
-      <div class="px-6 py-4 bg-zinc-50/80 border-t border-zinc-100 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div class="space-y-2.5">
-          <label class="flex items-start gap-2.5 cursor-pointer select-none">
-            <input type="checkbox" v-model="hasAgreedRules" class="w-4 h-4 mt-0.5 rounded border-zinc-300 text-[var(--color-accent)] focus:ring-[var(--color-accent)] cursor-pointer shrink-0">
-            <span class="text-sm font-semibold text-zinc-800 leading-snug">
+      <!-- Footer: Integrity Pledge + Privacy Consent + Action Buttons -->
+      <div class="mt-5 pt-4 border-t border-slate-200 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div class="flex flex-col gap-2.5">
+          <a-checkbox v-model:checked="hasAgreedRules">
+            <span class="text-sm font-medium text-slate-800">
               Tôi đã đọc, hiểu rõ nội quy và cam kết làm bài trung thực.
             </span>
-          </label>
+          </a-checkbox>
 
-          <label v-if="requireAiProctoring" class="flex items-start gap-2.5 cursor-pointer select-none">
-            <input type="checkbox" v-model="hasAgreedPrivacy" class="w-4 h-4 mt-0.5 rounded border-zinc-300 text-[var(--color-accent)] focus:ring-[var(--color-accent)] cursor-pointer shrink-0">
-            <span class="text-sm font-semibold text-zinc-800 leading-snug">
+          <a-checkbox v-if="requireAiProctoring" v-model:checked="hasAgreedPrivacy">
+            <span class="text-sm font-medium text-slate-800">
               Tôi đồng ý cho phép hệ thống ghi nhận dữ liệu camera, màn hình và âm thanh phục vụ giám sát thi theo thông báo trên.
             </span>
-          </label>
+          </a-checkbox>
         </div>
 
-        <div class="flex items-center gap-3 w-full sm:w-auto shrink-0 justify-end">
-          <button 
-            @click="$router.back()" 
-            class="px-4 py-2 text-sm font-semibold text-zinc-600 hover:text-zinc-900 transition-colors cursor-pointer"
-          >
-            ← Quay lại
-          </button>
+        <div class="flex items-center gap-2.5 w-full sm:w-auto shrink-0 justify-end">
+          <a-button @click="$router.back()">
+            <template #icon><ArrowLeftOutlined /></template>
+            Quay lại
+          </a-button>
 
-          <div v-if="isLoadingExam" class="flex items-center gap-2 px-5 py-2 rounded-xl bg-zinc-200 text-zinc-600 text-sm font-semibold">
-            <svg class="animate-spin w-4 h-4 text-[var(--color-accent)]" fill="none" viewBox="0 0 24 24">
-              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-            </svg>
+          <a-button v-if="isLoadingExam" loading disabled>
             Đang nạp đề...
-          </div>
+          </a-button>
 
-          <button 
+          <a-button
             v-else-if="requireAiProctoring"
-            @click="goToStep2Checkin" 
+            type="primary"
+            size="large"
             :disabled="!canProceedStep1"
-            class="px-6 py-2 rounded-xl font-bold text-sm text-white transition-all shadow-sm flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-            :class="canProceedStep1 ? 'bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] shadow-none' : 'bg-zinc-400'"
+            @click="goToStep2Checkin"
           >
-            <span>ĐIỂM DANH KHUÔN MẶT →</span>
-          </button>
+            Điểm danh khuôn mặt
+            <ArrowRightOutlined />
+          </a-button>
 
-          <button
+          <a-button
             v-else
-            @click="startExamWithoutProctoring"
+            type="primary"
+            size="large"
             :disabled="!canProceedStep1"
-            class="px-6 py-2 rounded-xl font-bold text-sm text-white transition-all shadow-sm flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-            :class="canProceedStep1 ? 'bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] shadow-none' : 'bg-zinc-400'"
+            @click="startExamWithoutProctoring"
           >
-            <span>BẮT ĐẦU LÀM BÀI →</span>
-          </button>
+            Bắt đầu làm bài
+            <ArrowRightOutlined />
+          </a-button>
         </div>
       </div>
-    </div>
+    </a-card>
 
-    <!-- STEP 2: Điểm danh khuôn mặt đầu vào (Face Check-in Onboarding) -->
-    <div v-else-if="onboardingStep === 2" class="w-full max-w-4xl bg-white rounded-2xl shadow-sm border border-zinc-200 overflow-hidden">
-      <!-- Card Header -->
-      <div class="px-6 py-4 border-b border-zinc-100 flex items-center justify-between bg-white">
+    <!-- STEP 2: Điểm danh khuôn mặt đầu vào -->
+    <a-card
+      v-else-if="onboardingStep === 2"
+      class="w-full max-w-4xl shadow-sm"
+      :body-style="{ padding: '24px' }"
+    >
+      <!-- Steps Indicator -->
+      <a-steps
+        :current="1"
+        size="small"
+        class="mb-5"
+        :items="[
+          { title: 'Nội quy & Cam kết', description: 'Đã xác nhận' },
+          { title: 'Điểm danh khuôn mặt', description: 'Xác thực sinh trắc học & chia sẻ màn hình' }
+        ]"
+      />
+
+      <!-- Header -->
+      <div class="pb-4 mb-5 border-b border-slate-100 flex items-center justify-between gap-3 flex-wrap">
         <div>
-          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-600 mb-0.5">
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            Bước 2/2: Điểm danh Khuôn mặt & Đối soát Danh tính
+          <div class="flex items-center gap-2 text-xs font-semibold text-emerald-600 mb-0.5">
+            <CameraOutlined />
+            <span>Bước 2/2: Điểm danh Khuôn mặt &amp; Đối soát Danh tính</span>
           </div>
-          <h2 class="text-xl font-black text-zinc-900 leading-tight">
+          <h2 class="text-xl font-bold text-slate-900 leading-tight m-0">
             Xác thực thí sinh trước khi vào làm bài
           </h2>
         </div>
 
-        <button 
-          @click="backToStep1" 
-          class="text-xs font-bold text-zinc-500 hover:text-zinc-900 transition-colors flex items-center gap-1 cursor-pointer"
-        >
-          ← Quay lại Bước 1
-        </button>
+        <a-button size="small" @click="backToStep1">
+          <template #icon><ArrowLeftOutlined /></template>
+          Quay lại Bước 1
+        </a-button>
       </div>
 
-      <!-- Card Body: Webcam Box & Information -->
-      <div class="p-6 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+      <!-- Body: Webcam Box & Profile Verification -->
+      <a-row :gutter="[24, 20]" align="middle">
         <!-- Left: Webcam Camera Frame with Oval Guide -->
-        <div class="md:col-span-7 flex flex-col items-center">
-          <div class="relative w-full max-w-md aspect-4/3 rounded-2xl overflow-hidden bg-black border-2 transition-all flex items-center justify-center shadow-inner"
-               :class="faceMatchStatus === 'matched' ? 'border-emerald-500 ring-4 ring-emerald-400/20' : (faceMatchStatus === 'mismatched' ? 'border-rose-600 ring-4 ring-rose-500/30' : (checkinFaceCount === 1 ? 'border-amber-400 ring-4 ring-amber-300/20' : (checkinFaceCount > 1 ? 'border-rose-500 ring-4 ring-rose-400/20' : 'border-zinc-300')))">
-            
+        <a-col :xs="24" :md="14" class="flex flex-col items-center">
+          <div
+            class="relative w-full max-w-md aspect-4/3 rounded-xl overflow-hidden bg-black border-2 transition-all flex items-center justify-center shadow-inner"
+            :class="faceMatchStatus === 'matched' ? 'border-emerald-500 ring-4 ring-emerald-400/20' : (faceMatchStatus === 'mismatched' ? 'border-rose-600 ring-4 ring-rose-500/30' : (checkinFaceCount === 1 ? 'border-amber-400 ring-4 ring-amber-300/20' : (checkinFaceCount > 1 ? 'border-rose-500 ring-4 ring-rose-400/20' : 'border-slate-300')))"
+          >
             <video ref="checkinVideoRef" autoplay muted playsinline class="w-full h-full object-cover transform -scale-x-100"></video>
 
             <!-- Oval Face Silhouette Guide Overlay -->
             <div class="absolute inset-0 pointer-events-none flex flex-col items-center justify-center">
-              <div class="w-44 h-56 rounded-[50%] border-2 border-dashed transition-all"
-                   :class="faceMatchStatus === 'matched' ? 'border-emerald-400 shadow-[0_0_25px_rgba(52,211,153,0.3)]' : (faceMatchStatus === 'mismatched' ? 'border-rose-500 shadow-[0_0_25px_rgba(244,63,94,0.4)]' : (checkinFaceCount === 1 ? 'border-amber-400' : 'border-white/50'))">
-              </div>
+              <div
+                class="w-44 h-56 rounded-[50%] border-2 border-dashed transition-all"
+                :class="faceMatchStatus === 'matched' ? 'border-emerald-400 shadow-[0_0_25px_rgba(52,211,153,0.3)]' : (faceMatchStatus === 'mismatched' ? 'border-rose-500 shadow-[0_0_25px_rgba(244,63,94,0.4)]' : (checkinFaceCount === 1 ? 'border-amber-400' : 'border-white/50'))"
+              ></div>
             </div>
 
             <!-- Status Indicator Overlay Badge -->
-            <div class="absolute bottom-3 inset-x-3 py-2 px-3 rounded-xl text-center text-xs font-bold backdrop-blur-md transition-all flex items-center justify-center gap-2 shadow-sm"
-                 :class="faceMatchStatus === 'matched' ? 'bg-emerald-600/95 text-white' : (faceMatchStatus === 'mismatched' || faceMatchStatus === 'invalid_reference' ? 'bg-rose-600/95 text-white animate-pulse' : (checkinFaceCount > 1 ? 'bg-rose-600/90 text-white animate-pulse' : (checkinFaceCount === 1 ? 'bg-amber-600/90 text-white' : 'bg-zinc-900/80 text-zinc-200')))">
-              
-              <svg v-if="faceMatchStatus === 'matched'" class="w-4 h-4 text-emerald-200 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-              </svg>
-              <svg v-else-if="faceMatchStatus === 'mismatched' || faceMatchStatus === 'invalid_reference' || checkinFaceCount > 1" class="w-4 h-4 text-rose-200 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-              </svg>
-              <svg v-else class="animate-spin w-3.5 h-3.5 text-zinc-400 shrink-0" fill="none" viewBox="0 0 24 24">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-              </svg>
+            <div
+              class="absolute bottom-3 inset-x-3 py-2 px-3 rounded-lg text-center text-xs font-semibold backdrop-blur-md transition-all flex items-center justify-center gap-2 shadow-sm"
+              :class="faceMatchStatus === 'matched' ? 'bg-emerald-600/95 text-white' : (faceMatchStatus === 'mismatched' || faceMatchStatus === 'invalid_reference' ? 'bg-rose-600/95 text-white animate-pulse' : (checkinFaceCount > 1 ? 'bg-rose-600/90 text-white animate-pulse' : (checkinFaceCount === 1 ? 'bg-amber-600/90 text-white' : 'bg-slate-900/80 text-slate-200')))"
+            >
+              <CheckCircleOutlined v-if="faceMatchStatus === 'matched'" class="shrink-0" />
+              <ExclamationCircleOutlined v-else-if="faceMatchStatus === 'mismatched' || faceMatchStatus === 'invalid_reference' || checkinFaceCount > 1" class="shrink-0" />
+              <LoadingOutlined v-else spin class="shrink-0" />
 
               <span class="truncate">
-                {{ 
+                {{
                   faceMatchStatus === 'invalid_reference'
-                    ? '⛔ Ảnh hồ sơ chưa rõ khuôn mặt! Vui lòng cập nhật ảnh chân dung trong Hồ sơ'
+                    ? 'Ảnh hồ sơ chưa rõ khuôn mặt! Vui lòng cập nhật ảnh chân dung trong Hồ sơ'
                     : (faceMatchStatus === 'matched'
-                        ? `✓ Trùng khớp ảnh hồ sơ (${faceSimilarityPercent}%) - Sẵn sàng vào thi`
+                        ? `Trùng khớp ảnh hồ sơ (${faceSimilarityPercent}%) - Sẵn sàng vào thi`
                         : (faceMatchStatus === 'mismatched'
-                            ? `⚠️ CẢNH BÁO: Không trùng khớp! (${faceSimilarityPercent}% khớp - Nghi vấn thi hộ)`
-                            : (checkinFaceCount > 1 
-                                ? 'Cảnh báo: Phát hiện nhiều người trong khung hình' 
-                                : (checkinFaceCount === 1 
-                                    ? (avatarDescriptor ? 'Đang phân tích vector khuôn mặt đối soát...' : 'Khuôn mặt hợp lệ! Sẵn sàng chụp ảnh điểm danh')
+                            ? `CẢNH BÁO: Không trùng khớp! (${faceSimilarityPercent}% khớp - Nghi vấn thi hộ)`
+                            : (checkinFaceCount > 1
+                                ? 'Cảnh báo: Phát hiện nhiều người trong khung hình'
+                                : (checkinFaceCount === 1
+                                    ? (avatarDescriptor ? 'Đang phân tích khuôn mặt đối soát...' : 'Khuôn mặt hợp lệ! Sẵn sàng chụp ảnh điểm danh')
                                     : (checkinFaceCount === 0 ? 'Đang căn chỉnh: Hãy nhìn thẳng vào giữa camera' : 'Đang khởi động camera AI...')))))
                 }}
               </span>
             </div>
           </div>
 
-          <!-- Camera Error Alert (If Denied/Missing) -->
-          <div v-if="cameraError" class="mt-3 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs w-full max-w-md flex items-center justify-between">
-            <span class="truncate">{{ cameraError }}</span>
-            <button @click="startCheckinCamera" class="font-bold underline ml-2 shrink-0 cursor-pointer">Thử lại</button>
-          </div>
+          <!-- Camera Error Alert -->
+          <a-alert
+            v-if="cameraError"
+            type="error"
+            show-icon
+            :message="cameraError"
+            class="mt-3 w-full max-w-md"
+          >
+            <template #action>
+              <a-button size="small" danger @click="startCheckinCamera">Thử lại</a-button>
+            </template>
+          </a-alert>
 
           <!-- Micro & Camera Permission Tip -->
-          <div class="mt-2.5 px-3.5 py-2.5 rounded-xl bg-[var(--color-accent-soft)] border border-[var(--color-accent-border)] text-[11px] text-[var(--color-ink)] w-full max-w-md flex items-center gap-2.5 shadow-2xs">
-            <svg class="w-4 h-4 text-[var(--color-accent)] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            <span>Vui lòng chọn <strong>"Cho phép" (Allow)</strong> cả Camera và Micro trên thông báo trình duyệt để chuẩn bị thiết bị vào phòng thi.</span>
-          </div>
-        </div>
+          <a-alert
+            type="info"
+            show-icon
+            class="mt-3 w-full max-w-md"
+            message="Vui lòng chọn 'Cho phép' cả Camera và Micro trên thông báo trình duyệt để chuẩn bị thiết bị vào phòng thi."
+          />
+        </a-col>
 
         <!-- Right: Candidate Profile & Verification Checklist -->
-        <div class="md:col-span-5 space-y-3.5">
+        <a-col :xs="24" :md="10" class="space-y-3.5">
           <!-- Ground Truth Photo from Profile -->
-          <div class="bg-zinc-50 p-4 rounded-xl border border-zinc-200 text-xs">
-            <h3 class="font-bold text-zinc-900 uppercase text-[11px] tracking-wider border-b border-zinc-200 pb-2 mb-3 flex items-center justify-between">
-              <span>ẢNH ĐẠI DIỆN HỒ SƠ</span>
-              <span v-if="hasProfileAvatar" class="text-emerald-700 bg-emerald-100 font-bold px-2 py-0.5 rounded-full text-[10px]">
-                ✓ Đã có ảnh hồ sơ
-              </span>
-              <span v-else class="text-amber-800 bg-amber-100 font-bold px-2 py-0.5 rounded-full text-[10px]">
-                Ảnh đăng ký đầu vào
-              </span>
-            </h3>
+          <a-card size="small" class="bg-slate-50/70">
+            <template #title>
+              <span class="text-xs font-semibold text-slate-700">Ảnh đại diện hồ sơ</span>
+            </template>
+            <template #extra>
+              <a-tag v-if="hasProfileAvatar" color="success" class="m-0">Đã có ảnh hồ sơ</a-tag>
+              <a-tag v-else color="warning" class="m-0">Ảnh đăng ký đầu vào</a-tag>
+            </template>
 
             <div class="flex items-center gap-3.5">
-              <div class="w-16 h-20 rounded-lg overflow-hidden bg-zinc-200 border-2 border-zinc-300 shrink-0 shadow-2xs flex items-center justify-center">
+              <div class="w-16 h-20 rounded-lg overflow-hidden bg-slate-200 border border-slate-300 shrink-0 flex items-center justify-center">
                 <img v-if="hasProfileAvatar" :src="resolveMediaUrl(examData?.userAvatarUrl || auth.avatarUrl)" class="w-full h-full object-cover" />
-                <div v-else class="text-center p-1">
-                  <svg class="w-6 h-6 text-zinc-400 mx-auto mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                  </svg>
-                  <span class="text-[9px] font-bold text-zinc-400 uppercase leading-none">Chưa có</span>
+                <div v-else class="text-center p-1 text-slate-400">
+                  <UserOutlined class="text-xl block" />
+                  <span class="text-[10px] font-medium">Chưa có</span>
                 </div>
               </div>
 
-              <div class="space-y-1 text-zinc-700 min-w-0">
-                <p class="truncate"><span class="font-semibold text-zinc-500">Thí sinh:</span> <strong class="text-zinc-900 text-sm ml-1">{{ auth.fullName || 'Thí sinh' }}</strong></p>
-                <p><span class="font-semibold text-zinc-500">Mã kỳ thi:</span> <span class="font-mono font-bold text-zinc-900 ml-1">#{{ examId }}</span></p>
-                <p><span class="font-semibold text-zinc-500">Thời lượng:</span> <span class="font-bold text-[var(--color-accent)] ml-1">{{ examData?.durationMinutes }} phút</span></p>
-                <p class="text-[11px] text-zinc-500 leading-tight pt-0.5">
+              <div class="space-y-1 text-xs text-slate-700 min-w-0">
+                <p class="truncate m-0"><span class="text-slate-500">Thí sinh:</span> <strong class="text-slate-900 ml-1">{{ auth.fullName || 'Thí sinh' }}</strong></p>
+                <p class="m-0"><span class="text-slate-500">Mã kỳ thi:</span> <span class="font-mono font-semibold text-slate-900 ml-1">#{{ examId }}</span></p>
+                <p class="m-0"><span class="text-slate-500">Thời lượng:</span> <strong class="text-blue-600 ml-1">{{ examData?.durationMinutes }} phút</strong></p>
+                <p class="text-[11px] text-slate-500 leading-tight pt-0.5 m-0">
                   {{ hasProfileAvatar ? 'Hệ thống AI và Giám thị trực tiếp đối soát sinh trắc học khuôn mặt webcam với ảnh hồ sơ này.' : 'Ảnh webcam này sẽ được lưu làm ảnh hồ sơ và cán bộ giám thị đối soát trực tiếp.' }}
                 </p>
               </div>
             </div>
-          </div>
+          </a-card>
 
-          <!-- Kết quả đối soát sinh trắc học AI (Biometric Match Card) -->
-          <div class="p-3.5 rounded-xl border text-xs space-y-2 transition-all"
-               :class="faceMatchStatus === 'matched' ? 'bg-emerald-50/80 border-emerald-200 text-emerald-950' : (faceMatchStatus === 'mismatched' || faceMatchStatus === 'invalid_reference' ? 'bg-rose-50 border-rose-300 text-rose-950' : 'bg-[var(--color-accent-soft)] border-[var(--color-accent-border)] text-[var(--color-ink)]')">
-            <div class="flex items-center justify-between font-bold">
-              <span class="flex items-center gap-1.5">
-                <svg v-if="faceMatchStatus === 'matched'" class="w-4 h-4 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                </svg>
-                <svg v-else-if="faceMatchStatus === 'mismatched' || faceMatchStatus === 'invalid_reference'" class="w-4 h-4 text-rose-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                </svg>
-                <svg v-else class="w-4 h-4 text-[var(--color-accent)] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                <span>{{ faceMatchStatus === 'matched' ? 'ĐỐI SOÁT SINH TRẮC HỌC: ĐÃ TRÙNG KHỚP' : (faceMatchStatus === 'mismatched' ? 'CẢNH BÁO: KHÔNG TRÙNG KHỚP HỒ SƠ' : (faceMatchStatus === 'invalid_reference' ? 'ẢNH HỒ SƠ KHÔNG HỢP LỆ' : 'ĐỐI SOÁT DANH TÍNH ĐẦU VÀO')) }}</span>
-              </span>
-              <span v-if="faceSimilarityPercent > 0 && faceMatchStatus !== 'invalid_reference'" class="text-xs font-black font-mono"
-                    :class="faceMatchStatus === 'matched' ? 'text-emerald-700' : 'text-rose-700'">
-                {{ faceSimilarityPercent }}% khớp
-              </span>
-            </div>
-
-            <!-- Match Progress Meter -->
-            <div v-if="avatarDescriptor" class="w-full bg-black/10 h-2 rounded-full overflow-hidden">
-              <div class="h-full transition-all duration-300"
-                   :class="faceMatchStatus === 'matched' ? 'bg-emerald-500' : (faceMatchStatus === 'mismatched' ? 'bg-rose-500' : 'bg-amber-400')"
-                   :style="{ width: `${faceSimilarityPercent}%` }"></div>
-            </div>
-
-            <div class="text-[11px] leading-relaxed">
-              <p v-if="faceMatchStatus === 'matched'">
-                ✓ Khuôn mặt trước webcam hoàn toàn trùng khớp với ảnh hồ sơ sinh viên. Thí sinh đủ điều kiện vào làm bài thi.
-              </p>
-              <p v-else-if="faceMatchStatus === 'mismatched'">
-                ⛔ CẢNH BÁO: Khuôn mặt người trước camera KHÔNG PHẢI là thí sinh trong ảnh đại diện hồ sơ. Bạn KHÔNG ĐƯỢC PHÉP vào làm bài thi. Hành vi thi hộ sẽ bị lập biên bản kỷ luật.
-              </p>
-              <div v-else-if="faceMatchStatus === 'invalid_reference'" class="space-y-1.5">
-                <p>
-                  ⛔ Ảnh đại diện trong hồ sơ bị mờ, chụp quá xa hoặc không rõ khuôn mặt nên AI không thể đối soát danh tính.
-                </p>
-                <router-link to="/profile" class="inline-flex items-center gap-1 font-bold text-rose-700 underline">
-                  Đi tới Hồ sơ cập nhật ảnh chân dung rõ nét &rarr;
-                </router-link>
-              </div>
-              <p v-else>
-                {{ avatarDescriptor ? 'Vui lòng ngồi thẳng, hướng mặt vào giữa camera để hệ thống AI nhận diện và đối soát với ảnh thẻ.' : 'Thí sinh chưa có ảnh thẻ gốc trong hồ sơ. Ảnh chụp điểm danh sẽ được gửi cho Giám thị đối chiếu trực tiếp.' }}
-              </p>
-            </div>
-          </div>
-
-          <!-- Bước 1: Chia sẻ toàn bộ màn hình & Bước 2: Bắt đầu thi (Tách 2 bước để giữ User Activation cho Fullscreen) -->
-          <div class="pt-2 space-y-2.5">
-            <!-- Screen Share Pre-Flight Step -->
-            <div v-if="supportsScreenShare" class="p-3 rounded-xl border text-xs space-y-2" :class="isScreenShareActive ? 'bg-[var(--color-ok-soft)] border-[var(--color-ok-border)] text-[var(--color-ok)]' : 'bg-[var(--color-paper)] border-[var(--color-rule-2)] text-[var(--color-ink)]'">
-              <div v-if="isScreenShareActive" class="flex items-center justify-between gap-2 font-semibold">
-                <span class="flex items-center gap-2">
-                  <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-                  </svg>
-                  <span>Đã kết nối chia sẻ toàn bộ màn hình</span>
+          <!-- Biometric Match Card -->
+          <a-alert
+            :type="faceMatchStatus === 'matched' ? 'success' : (faceMatchStatus === 'mismatched' || faceMatchStatus === 'invalid_reference' ? 'error' : 'info')"
+            show-icon
+          >
+            <template #message>
+              <div class="flex items-center justify-between gap-2 text-xs font-semibold">
+                <span>
+                  {{
+                    faceMatchStatus === 'matched'
+                      ? 'Đối soát sinh trắc học: Đã trùng khớp'
+                      : (faceMatchStatus === 'mismatched'
+                          ? 'Cảnh báo: Không trùng khớp hồ sơ'
+                          : (faceMatchStatus === 'invalid_reference'
+                              ? 'Ảnh hồ sơ không hợp lệ'
+                              : 'Đối soát danh tính đầu vào'))
+                  }}
                 </span>
-                <span class="text-[11px] font-medium px-2 py-0.5 rounded bg-white/80 border border-[var(--color-ok-border)]">Sẵn sàng</span>
-              </div>
-
-              <template v-else>
-                <button
-                  type="button"
-                  @click="requestScreenShare"
-                  :disabled="isRequestingScreenShare || !canStartExam"
-                  class="w-full py-2.5 px-3.5 rounded-lg font-semibold text-xs border border-[var(--color-accent-border)] bg-[var(--color-accent-soft)] text-[var(--color-accent)] hover:bg-[var(--color-paper-3)] transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                <a-tag
+                  v-if="faceSimilarityPercent > 0 && faceMatchStatus !== 'invalid_reference'"
+                  :color="faceMatchStatus === 'matched' ? 'success' : 'error'"
+                  class="m-0 font-mono"
                 >
-                  <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
-                    <line x1="8" y1="21" x2="16" y2="21" />
-                    <line x1="12" y1="17" x2="12" y2="21" />
-                  </svg>
-                  <span>{{ isRequestingScreenShare ? 'Đang chờ chọn toàn bộ màn hình...' : '1. Chia sẻ toàn bộ màn hình' }}</span>
-                </button>
+                  {{ faceSimilarityPercent }}% khớp
+                </a-tag>
+              </div>
+            </template>
+            <template #description>
+              <div class="space-y-2 text-xs">
+                <a-progress
+                  v-if="avatarDescriptor"
+                  :percent="faceSimilarityPercent"
+                  :status="faceMatchStatus === 'matched' ? 'success' : (faceMatchStatus === 'mismatched' ? 'exception' : 'active')"
+                  :show-info="false"
+                  size="small"
+                />
+                <p v-if="faceMatchStatus === 'matched'" class="m-0">
+                  Khuôn mặt trước webcam hoàn toàn trùng khớp với ảnh hồ sơ sinh viên. Thí sinh đủ điều kiện vào làm bài thi.
+                </p>
+                <p v-else-if="faceMatchStatus === 'mismatched'" class="m-0">
+                  CẢNH BÁO: Khuôn mặt người trước camera KHÔNG PHẢI là thí sinh trong ảnh đại diện hồ sơ. Bạn KHÔNG ĐƯỢC PHÉP vào làm bài thi.
+                </p>
+                <div v-else-if="faceMatchStatus === 'invalid_reference'" class="space-y-1.5">
+                  <p class="m-0">
+                    Ảnh đại diện trong hồ sơ bị mờ, chụp quá xa hoặc không rõ khuôn mặt nên AI không thể đối soát danh tính.
+                  </p>
+                  <router-link to="/profile" class="font-semibold text-rose-600 underline">
+                    Đi tới Hồ sơ cập nhật ảnh chân dung rõ nét &rarr;
+                  </router-link>
+                </div>
+                <p v-else class="m-0">
+                  {{ avatarDescriptor ? 'Vui lòng ngồi thẳng, hướng mặt vào giữa camera để hệ thống AI nhận diện và đối soát với ảnh thẻ.' : 'Thí sinh chưa có ảnh thẻ gốc trong hồ sơ. Ảnh chụp điểm danh sẽ được gửi cho Giám thị đối chiếu trực tiếp.' }}
+                </p>
+              </div>
+            </template>
+          </a-alert>
 
-                <div v-if="screenShareError && !skippedScreenShare" class="space-y-1.5 text-[11px]">
-                  <p class="text-[var(--color-bad)] font-medium leading-snug">{{ screenShareError }}</p>
-                  <button
-                    type="button"
-                    @click="skippedScreenShare = true"
-                    class="text-[var(--color-muted)] hover:text-[var(--color-ink)] underline font-medium cursor-pointer"
-                  >
+          <!-- Screen Share Pre-Flight Step & Start Exam Button -->
+          <div class="space-y-2.5 pt-1">
+            <div v-if="supportsScreenShare">
+              <a-alert
+                v-if="isScreenShareActive"
+                type="success"
+                show-icon
+                message="Đã kết nối chia sẻ toàn bộ màn hình"
+              >
+                <template #action>
+                  <a-tag color="success" class="m-0">Sẵn sàng</a-tag>
+                </template>
+              </a-alert>
+
+              <div v-else class="space-y-2">
+                <a-button
+                  block
+                  size="large"
+                  :loading="isRequestingScreenShare"
+                  :disabled="!canStartExam"
+                  @click="requestScreenShare"
+                >
+                  <template #icon><DesktopOutlined /></template>
+                  {{ isRequestingScreenShare ? 'Đang chờ chọn toàn bộ màn hình...' : '1. Chia sẻ toàn bộ màn hình' }}
+                </a-button>
+
+                <div v-if="screenShareError && !skippedScreenShare" class="space-y-1 text-xs">
+                  <p class="text-rose-600 font-medium m-0">{{ screenShareError }}</p>
+                  <a-button type="link" size="small" class="px-0" @click="skippedScreenShare = true">
                     Bỏ qua (chỉ giám sát Camera)
-                  </button>
+                  </a-button>
                 </div>
 
-                <div v-else-if="skippedScreenShare" class="flex items-center justify-between gap-2 text-[11px] text-[var(--color-warn)] font-medium">
+                <div v-else-if="skippedScreenShare" class="flex items-center justify-between gap-2 text-xs text-amber-700">
                   <span>Đang dùng chế độ chỉ giám sát Camera</span>
-                  <button
-                    type="button"
-                    @click="requestScreenShare"
-                    class="text-[var(--color-accent)] hover:underline font-semibold cursor-pointer shrink-0"
-                  >
+                  <a-button type="link" size="small" class="px-0" @click="requestScreenShare">
                     Bật chia sẻ màn hình
-                  </button>
+                  </a-button>
                 </div>
-              </template>
+              </div>
             </div>
 
             <!-- Capture & Start Exam Action Button -->
-            <button 
-              type="button"
-              @click="captureAndStartExam"
+            <a-button
+              type="primary"
+              block
+              size="large"
+              :danger="faceMatchStatus === 'mismatched' || faceMatchStatus === 'invalid_reference'"
               :disabled="!canEnterExamRoom"
-              class="w-full py-3 px-4 rounded-xl font-bold text-sm text-white transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-              :class="canEnterExamRoom ? 'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-600/25' : (faceMatchStatus === 'mismatched' || faceMatchStatus === 'invalid_reference' ? 'bg-rose-600' : 'bg-zinc-400')"
+              @click="captureAndStartExam"
             >
-              <template v-if="faceMatchStatus === 'mismatched'">
-                <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
-                </svg>
-                <span>KHÔNG THỂ VÀO THI (ẢNH KHÔNG TRÙNG KHỚP)</span>
+              <template #icon>
+                <StopOutlined v-if="faceMatchStatus === 'mismatched' || faceMatchStatus === 'invalid_reference'" />
+                <FullscreenOutlined v-else />
               </template>
-              <template v-else-if="faceMatchStatus === 'invalid_reference'">
-                <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
-                </svg>
-                <span>KHÔNG THỂ VÀO THI (CẦN CẬP NHẬT ẢNH HỒ SƠ)</span>
-              </template>
-              <template v-else>
-                <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-                </svg>
-                <span>{{ supportsScreenShare ? '2. BẬT TOÀN MÀN HÌNH & BẮT ĐẦU THI' : 'BẬT TOÀN MÀN HÌNH & BẮT ĐẦU THI' }}</span>
-              </template>
-            </button>
-            <p v-if="faceMatchStatus === 'mismatched'" class="text-center text-[11px] text-rose-600 font-bold mt-2">
+              <span v-if="faceMatchStatus === 'mismatched'">Không thể vào thi (ảnh không trùng khớp)</span>
+              <span v-else-if="faceMatchStatus === 'invalid_reference'">Không thể vào thi (cần cập nhật ảnh hồ sơ)</span>
+              <span v-else>{{ supportsScreenShare ? '2. Bật toàn màn hình & Bắt đầu thi' : 'Bật toàn màn hình & Bắt đầu thi' }}</span>
+            </a-button>
+
+            <p v-if="faceMatchStatus === 'mismatched'" class="text-center text-xs text-rose-600 font-medium m-0">
               Hệ thống đã khóa nút chia sẻ màn hình và vào thi do phát hiện sai lệch khuôn mặt so với ảnh hồ sơ.
             </p>
-            <p v-else-if="faceMatchStatus === 'invalid_reference'" class="text-center text-[11px] text-rose-600 font-bold mt-2">
+            <p v-else-if="faceMatchStatus === 'invalid_reference'" class="text-center text-xs text-rose-600 font-medium m-0">
               Vui lòng cập nhật ảnh chân dung rõ khuôn mặt trong Hồ sơ trước khi vào phòng thi.
             </p>
-            <p v-else-if="canStartExam && !canEnterExamRoom" class="text-center text-[11px] text-[var(--color-muted)] mt-2">
+            <p v-else-if="canStartExam && !canEnterExamRoom" class="text-center text-xs text-slate-500 m-0">
               Vui lòng hoàn tất bước 1 (Chia sẻ toàn bộ màn hình) trước khi bật chế độ toàn màn hình và vào thi.
             </p>
-            <p v-else-if="!canStartExam && !cameraError" class="text-center text-[11px] text-zinc-500 mt-2">
+            <p v-else-if="!canStartExam && !cameraError" class="text-center text-xs text-slate-500 m-0">
               Vui lòng nhìn thẳng camera để hệ thống hoàn tất so khớp sinh trắc học trước khi chia sẻ màn hình và vào thi.
             </p>
           </div>
-        </div>
-      </div>
-    </div>
-
+        </a-col>
+      </a-row>
+    </a-card>
   </div>
 
   <!-- Main Active Exam Taking View (Fixed App Layout: Pinned Header + Independent Question Scroll + Pinned Proctoring Sidebar) -->
-  <div v-else class="h-screen w-screen overflow-hidden flex flex-col bg-zinc-100/60 font-sans selection:bg-[var(--color-accent-soft)] text-zinc-900"
-       @contextmenu.prevent 
-       @copy.prevent 
-       @paste.prevent 
-       @selectstart.prevent>
-       
-    <!-- Top Fixed Navigation & Header (Never scrolls away) -->
-    <header class="bg-white border-b border-zinc-200 shrink-0 z-30 shadow-xs h-16">
+  <div
+    v-else
+    class="h-screen w-screen overflow-hidden flex flex-col bg-slate-100/80 font-sans selection:bg-blue-100 text-slate-900"
+    @contextmenu.prevent
+    @copy.prevent
+    @paste.prevent
+    @selectstart.prevent
+  >
+    <!-- Top Fixed Navigation & Header -->
+    <header class="bg-white border-b border-slate-200 shrink-0 z-30 shadow-2xs h-16">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 h-full flex items-center justify-between gap-4">
         <!-- Exam Title & Auto-Save Status -->
         <div class="flex items-center gap-3.5 min-w-0">
           <BrandMark :size="36" class="shrink-0" />
           <div class="truncate">
-            <h1 class="text-base font-bold text-zinc-900 truncate">{{ examData?.title || 'Phòng thi trực tuyến' }}</h1>
-            <div class="flex items-center gap-2 text-xs">
-              <span class="inline-flex items-center gap-1.5 font-medium text-emerald-600" v-if="saveStatus === 'saved'">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                {{ lastSavedText }}
-              </span>
-              <span class="inline-flex items-center gap-1.5 font-medium text-amber-600 animate-pulse" v-else-if="saveStatus === 'saving'">
-                <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                Đang đồng bộ đám mây...
-              </span>
-              <span class="inline-flex items-center gap-1.5 font-medium text-zinc-500" v-else>
-                Tự động lưu câu trả lời
-              </span>
+            <h1 class="text-base font-bold text-slate-900 truncate m-0">{{ examData?.title || 'Phòng thi trực tuyến' }}</h1>
+            <div class="text-xs leading-tight mt-0.5">
+              <a-badge v-if="saveStatus === 'saved'" status="success" :text="lastSavedText" />
+              <a-badge v-else-if="saveStatus === 'saving'" status="processing" text="Đang đồng bộ đám mây..." />
+              <a-badge v-else status="default" text="Tự động lưu câu trả lời" />
             </div>
           </div>
         </div>
 
         <!-- Timer & Submit Actions -->
         <div class="flex items-center gap-3 shrink-0">
-          <!-- Countdown Badge -->
-          <div class="flex items-center gap-2 px-3.5 py-1.5 rounded-xl font-mono text-sm font-bold border transition-colors shadow-2xs"
-               :class="timeLeft < 300 ? 'bg-red-50 border-red-200 text-red-600 animate-pulse' : 'bg-zinc-50 border-zinc-200 text-zinc-800'">
-            <svg class="w-4 h-4 text-zinc-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            <span>{{ formatTime(timeLeft) }}</span>
-          </div>
-
-          <!-- Submit Button -->
-          <button 
-            @click="promptSubmitModal" 
-            class="bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] text-white px-4.5 py-2 rounded-xl text-sm font-bold transition-all shadow-md shadow-none active:scale-[0.98] cursor-pointer flex items-center gap-2"
+          <a-tag
+            :color="timeLeft < 300 ? 'error' : 'blue'"
+            class="m-0 px-3.5 py-1.5 text-sm font-mono font-bold flex items-center gap-1.5 rounded-lg"
+            :class="{ 'animate-pulse': timeLeft < 300 }"
           >
-            <span>Nộp bài</span>
-            <svg class="w-4 h-4 text-[var(--color-graphite-muted)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-          </button>
+            <ClockCircleOutlined />
+            <span>{{ formatTime(timeLeft) }}</span>
+          </a-tag>
+
+          <a-button type="primary" size="middle" @click="promptSubmitModal">
+            <template #icon><CheckCircleOutlined /></template>
+            Nộp bài
+          </a-button>
         </div>
       </div>
     </header>
-     
-    <!-- Lost Fullscreen Urgent Alert Banner (Only shown after student genuinely entered Fullscreen at least once) -->
-    <div v-if="requireAiProctoring && !isFullscreen && isAntiCheatActive && hasEnteredFullscreenOnce" class="bg-rose-600 text-white px-4 py-2.5 flex items-center justify-between text-xs font-bold shrink-0 z-30 shadow-md animate-pulse">
-      <div class="flex items-center gap-2">
-        <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-        </svg>
-        <span>CẢNH BÁO: BẠN ĐÃ THOÁT TOÀN MÀN HÌNH! Vui lòng bấm vào đây để bật lại toàn màn hình và tiếp tục làm bài.</span>
-      </div>
-      <button @click="reenterFullscreen" type="button" class="bg-white text-rose-700 px-3.5 py-1.5 rounded-lg font-black hover:bg-rose-50 transition-colors shadow-sm cursor-pointer whitespace-nowrap text-xs">
-        BẬT LẠI TOÀN MÀN HÌNH
-      </button>
-    </div>
+
+    <!-- Lost Fullscreen Urgent Alert Banner -->
+    <a-alert
+      v-if="requireAiProctoring && !isFullscreen && isAntiCheatActive && hasEnteredFullscreenOnce"
+      type="error"
+      banner
+      show-icon
+      class="shrink-0 z-30"
+      message="CẢNH BÁO: BẠN ĐÃ THOÁT TOÀN MÀN HÌNH! Vui lòng bấm bật lại toàn màn hình để tiếp tục làm bài."
+    >
+      <template #action>
+        <a-button size="small" type="primary" danger @click="reenterFullscreen">
+          <template #icon><FullscreenOutlined /></template>
+          Bật lại toàn màn hình
+        </a-button>
+      </template>
+    </a-alert>
 
     <!-- Startup Grace Period Alert Bar -->
-    <div v-if="requireAiProctoring && !isAntiCheatActive" class="bg-amber-500 text-white px-4 py-2 flex items-center justify-center text-xs font-semibold shrink-0 gap-2.5 shadow-xs z-30">
-      <span class="w-2 h-2 rounded-full bg-white animate-ping"></span>
-      <span>Hệ thống đang ổn định thiết bị và kiểm tra phòng thi... Giám sát AI sẽ bắt đầu ghi nhận sau giây lát.</span>
-    </div>
+    <a-alert
+      v-if="requireAiProctoring && !isAntiCheatActive"
+      type="warning"
+      banner
+      show-icon
+      class="shrink-0 z-30"
+      message="Hệ thống đang ổn định thiết bị và kiểm tra phòng thi... Giám sát AI sẽ bắt đầu ghi nhận sau giây lát."
+    />
 
-    <!-- Live Proctor Warning Notification Banner (if any) -->
+    <!-- Live Proctor Warning Notification Banner -->
     <div v-if="activeProctorWarning" class="max-w-7xl mx-auto px-4 sm:px-6 pt-3 shrink-0 w-full z-20">
-      <div class="bg-gradient-to-r from-amber-500 to-rose-600 text-white p-3.5 rounded-2xl shadow-lg flex items-center justify-between border border-amber-300 animate-pulse">
-        <div class="flex items-center gap-3">
-          <div class="w-8 h-8 rounded-full bg-white text-rose-600 flex items-center justify-center shrink-0 shadow-sm">
-            <svg class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-            </svg>
-          </div>
-          <div>
-            <p class="text-[10px] font-black uppercase tracking-wider text-amber-100">CẢNH BÁO TỪ GIÁM THỊ PHÒNG THI</p>
-            <p class="text-xs sm:text-sm font-bold text-white mt-0.5">{{ activeProctorWarning }}</p>
-          </div>
-        </div>
-        <button 
-          @click="activeProctorWarning = ''"
-          class="px-3.5 py-1.5 bg-white/20 hover:bg-white/30 text-white font-bold text-xs rounded-xl transition-colors cursor-pointer shrink-0 ml-3"
-        >
-          Đã hiểu ✕
-        </button>
-      </div>
+      <a-alert
+        type="error"
+        show-icon
+        closable
+        message="CẢNH BÁO TỪ GIÁM THỊ PHÒNG THI"
+        :description="activeProctorWarning"
+        @close="activeProctorWarning = ''"
+      />
     </div>
 
-    <!-- Main Content Area: Takes remaining viewport height -->
+    <!-- Main Content Area -->
     <main class="flex-1 min-h-0 w-full max-w-7xl mx-auto px-4 sm:px-6 py-4 overflow-hidden">
-      <div class="h-full grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        
+      <div class="h-full grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
         <!-- Left Column: Questions Feed (Span 8) - INDEPENDENT SCROLL CONTAINER -->
-        <section 
+        <section
           id="exam-questions-scroll-container"
-          class="lg:col-span-8 h-full overflow-y-auto pr-2 sm:pr-3 space-y-5 select-none custom-exam-scrollbar overscroll-contain"
+          class="lg:col-span-8 h-full overflow-y-auto pr-2 sm:pr-3 space-y-4 select-none custom-exam-scrollbar overscroll-contain"
         >
-          <div 
-            v-for="(q, index) in questions" 
-            :key="q.id" 
+          <a-card
+            v-for="(q, index) in questions"
+            :key="q.id"
             :id="'question-' + q.id"
-            class="bg-white p-5 sm:p-6 rounded-2xl border transition-all scroll-mt-4 shadow-2xs"
-            :class="flaggedQuestions.has(q.id) ? 'border-amber-300 ring-2 ring-amber-100' : 'border-zinc-200 hover:border-zinc-300'"
+            size="small"
+            class="scroll-mt-4 transition-all"
+            :class="flaggedQuestions.has(q.id) ? 'border-amber-400 ring-2 ring-amber-100' : ''"
+            :body-style="{ padding: '18px 20px' }"
           >
-            <!-- Question Header: Number + Flag for Review -->
-            <div class="flex items-center justify-between pb-3.5 mb-3.5 border-b border-zinc-100">
-              <div class="flex items-center gap-2.5">
-                <span class="w-7 h-7 rounded-lg bg-zinc-100 border border-zinc-200 text-zinc-800 font-bold text-xs flex items-center justify-center">
-                  {{ index + 1 }}
-                </span>
-                <span class="text-xs font-semibold text-zinc-500 uppercase tracking-wider">
-                  Câu hỏi trắc nghiệm ({{ q.points || 1 }} điểm)
+            <template #title>
+              <div class="flex items-center gap-2">
+                <a-tag color="blue" class="m-0 font-bold">Câu {{ index + 1 }}</a-tag>
+                <span class="text-xs font-medium text-slate-500">
+                  Trắc nghiệm ({{ q.points || 1 }} điểm)
                 </span>
               </div>
+            </template>
 
-              <!-- Flag Button -->
-              <button 
-                type="button"
-                @click="toggleFlag(q.id)" 
-                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
-                :class="flaggedQuestions.has(q.id) ? 'bg-amber-100 text-amber-800 font-bold' : 'text-zinc-500 hover:bg-zinc-100 hover:text-zinc-800'"
+            <template #extra>
+              <a-button
+                size="small"
+                :type="flaggedQuestions.has(q.id) ? 'primary' : 'text'"
+                :ghost="flaggedQuestions.has(q.id)"
+                @click="toggleFlag(q.id)"
               >
-                <svg class="w-3.5 h-3.5" :fill="flaggedQuestions.has(q.id) ? 'currentColor' : 'none'" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9" />
-                </svg>
-                <span>{{ flaggedQuestions.has(q.id) ? 'Đã đánh dấu' : 'Xem lại sau' }}</span>
-              </button>
-            </div>
+                <template #icon><FlagOutlined /></template>
+                {{ flaggedQuestions.has(q.id) ? 'Đã đánh dấu' : 'Xem lại sau' }}
+              </a-button>
+            </template>
 
             <!-- Question Content -->
-            <h3 class="font-bold text-base text-zinc-900 leading-relaxed mb-4">
+            <h3 class="font-semibold text-base text-slate-900 leading-relaxed mb-4 mt-0">
               {{ q.content }}
             </h3>
             <div v-if="q.imageUrl" class="mb-4">
@@ -762,38 +746,40 @@
                 :src="resolveMediaUrl(q.imageUrl)"
                 alt="Hình minh họa câu hỏi"
                 @click="zoomedQuestionImage = resolveMediaUrl(q.imageUrl)"
-                class="max-h-72 rounded-xl border border-zinc-200 object-contain bg-zinc-50 p-1.5 cursor-zoom-in"
+                class="max-h-72 rounded-lg border border-slate-200 object-contain bg-slate-50 p-1.5 cursor-zoom-in"
               />
             </div>
 
             <!-- Options List -->
             <div class="space-y-2.5">
-              <label 
-                v-for="(opt, optIdx) in q.parsedOptions" 
-                :key="optIdx" 
-                class="flex items-start gap-3 p-3.5 rounded-xl border transition-all cursor-pointer"
-                :class="answers[q.id] === opt.originalKey 
-                  ? 'border-[var(--color-accent)] bg-[var(--color-accent-soft)] text-[var(--color-ink)] font-semibold ring-1 ring-[var(--color-accent)] shadow-2xs' 
-                  : 'border-zinc-200 hover:border-zinc-300 hover:bg-zinc-50 text-zinc-800 font-medium'"
+              <label
+                v-for="(opt, optIdx) in q.parsedOptions"
+                :key="optIdx"
+                class="flex items-start gap-3 p-3.5 rounded-lg border transition-all cursor-pointer"
+                :class="answers[q.id] === opt.originalKey
+                  ? 'border-blue-500 bg-blue-50/70 text-slate-900 font-semibold ring-1 ring-blue-500'
+                  : 'border-slate-200 hover:border-blue-300 hover:bg-slate-50 text-slate-800 font-medium'"
               >
-                <input 
-                  type="radio" 
-                  :name="'question_' + q.id" 
-                  :value="opt.originalKey" 
+                <input
+                  type="radio"
+                  :name="'question_' + q.id"
+                  :value="opt.originalKey"
                   :checked="answers[q.id] === opt.originalKey"
                   @change="onAnswerSelected(q.id, opt.originalKey)"
-                  class="mt-1 w-4 h-4 text-[var(--color-accent)] focus:ring-[var(--color-accent)] cursor-pointer"
+                  class="mt-1 w-4 h-4 accent-blue-600 cursor-pointer"
                 >
                 <div class="flex-1 min-w-0 flex items-baseline gap-2">
-                  <span class="w-5 h-5 rounded-md flex items-center justify-center text-xs font-bold shrink-0"
-                        :class="answers[q.id] === opt.originalKey ? 'bg-[var(--color-accent)] text-white' : 'bg-zinc-100 text-zinc-600'">
+                  <span
+                    class="w-5 h-5 rounded flex items-center justify-center text-xs font-bold shrink-0"
+                    :class="answers[q.id] === opt.originalKey ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'"
+                  >
                     {{ opt.displayLetter }}
                   </span>
                   <span class="text-sm leading-relaxed">{{ opt.text }}</span>
                 </div>
               </label>
             </div>
-          </div>
+          </a-card>
 
           <!-- Bottom spacing cushion -->
           <div class="h-16"></div>
@@ -801,26 +787,30 @@
 
         <!-- Right Column: AI Camera & Question Palette Sidebar (Span 4) - PINNED IN VIEW -->
         <aside class="hidden lg:flex lg:col-span-4 h-full flex-col gap-4 overflow-y-auto custom-exam-scrollbar pr-1 select-none">
-          
+
           <!-- 1. AI Proctoring Feed Card -->
-          <div v-if="requireAiProctoring" class="bg-white p-4.5 rounded-2xl border border-zinc-200 shadow-2xs shrink-0">
-            <div class="flex items-center justify-between mb-3">
-              <h3 class="font-bold text-xs uppercase tracking-wider text-zinc-700 flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                Giám sát AI Camera
-              </h3>
-              <div class="flex items-center gap-2">
-                <span v-if="softWarnings > 0" class="text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded" title="Cảnh báo hành vi đã lưu cho giám thị hậu kiểm (không tự khóa bài)">
-                  Lưu ý: {{ softWarnings }}
-                </span>
-                <span class="text-xs font-semibold" :class="cheatViolations > 0 ? 'text-rose-600 font-bold' : 'text-zinc-500'">
+          <a-card v-if="requireAiProctoring" size="small" class="shrink-0">
+            <template #title>
+              <a-badge status="processing" text="Giám sát AI Camera" />
+            </template>
+            <template #extra>
+              <div class="flex items-center gap-1.5">
+                <a-tooltip
+                  v-if="softWarnings > 0"
+                  title="Cảnh báo hành vi đã lưu cho giám thị hậu kiểm (không tự khóa bài)"
+                >
+                  <a-tag color="warning" class="m-0 text-[11px]">
+                    Lưu ý: {{ softWarnings }}
+                  </a-tag>
+                </a-tooltip>
+                <a-tag :color="cheatViolations > 0 ? 'error' : 'default'" class="m-0 text-xs font-semibold">
                   {{ maxViolations > 0 ? `Vi phạm: ${cheatViolations}/${maxViolations}` : `Vi phạm: ${cheatViolations}` }}
-                </span>
+                </a-tag>
               </div>
-            </div>
+            </template>
 
             <!-- Video Stream with Landmark Canvas -->
-            <div class="relative rounded-xl overflow-hidden bg-black aspect-video border border-zinc-200 shadow-inner">
+            <div class="relative rounded-lg overflow-hidden bg-black aspect-video border border-slate-200 shadow-inner">
               <video ref="videoRef" autoplay muted playsinline class="w-full h-full object-cover transform -scale-x-100"></video>
               <canvas ref="canvasRef" class="absolute inset-0 w-full h-full object-cover"></canvas>
               <!-- Offscreen decoded video for Screen Share Stream (Used for forensic screen capture on tab leave; display:none stalls decoding) -->
@@ -828,179 +818,185 @@
             </div>
 
             <!-- Real-time AI Status Indicator -->
-            <div v-if="!isAntiCheatActive" class="mt-3 p-2.5 rounded-xl text-center font-bold text-xs flex items-center justify-center gap-2 bg-amber-50 text-amber-800 border border-amber-200">
-              <span class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span>
-              <span>Đang ổn định thiết bị (4s)...</span>
-            </div>
-            <div v-else class="mt-3 p-2.5 rounded-xl text-center font-bold text-xs flex items-center justify-center gap-2 transition-colors"
-                 :class="isCheating ? 'bg-rose-50 text-rose-700 border border-rose-200 animate-pulse' : 'bg-emerald-50 text-emerald-800 border border-emerald-200/60'">
-              <svg v-if="!isCheating" class="w-4 h-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              <svg v-else class="w-4 h-4 text-rose-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-              </svg>
-              <span>{{ statusMessage }}</span>
-            </div>
-          </div>
+            <a-alert
+              v-if="!isAntiCheatActive"
+              type="warning"
+              show-icon
+              class="mt-3"
+              message="Đang ổn định thiết bị (4s)..."
+            />
+            <a-alert
+              v-else
+              :type="isCheating ? 'error' : 'success'"
+              show-icon
+              class="mt-3"
+              :class="{ 'animate-pulse': isCheating }"
+              :message="statusMessage"
+            />
+          </a-card>
 
-          <div v-else class="bg-white p-4.5 rounded-2xl border border-zinc-200 shadow-2xs shrink-0 text-xs text-zinc-600 font-medium">
-            Chế độ thi tiêu chuẩn &mdash; Không yêu cầu Camera AI
-          </div>
+          <a-card v-else size="small" class="shrink-0">
+            <a-alert
+              type="info"
+              show-icon
+              message="Chế độ thi tiêu chuẩn — Không yêu cầu Camera AI"
+            />
+          </a-card>
 
           <!-- 2. Question Navigation Palette Grid Card -->
-          <div class="bg-white p-4.5 rounded-2xl border border-zinc-200 shadow-2xs flex-1 flex flex-col min-h-0">
-            <!-- Palette Header & Progress Counter -->
-            <div class="flex items-center justify-between mb-2">
-              <h3 class="font-bold text-xs uppercase tracking-wider text-zinc-700">Bảng câu hỏi</h3>
-              <span class="text-xs font-bold text-[var(--color-accent)]">
+          <a-card
+            size="small"
+            class="flex-1 flex flex-col min-h-0"
+            :body-style="{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, padding: '14px 16px' }"
+          >
+            <template #title>
+              <span class="text-xs font-bold uppercase tracking-wide text-slate-700">Bảng câu hỏi</span>
+            </template>
+            <template #extra>
+              <a-tag color="blue" class="m-0 font-semibold">
                 {{ answeredCount }} / {{ questions.length }} câu ({{ Math.round((answeredCount / (questions.length || 1)) * 100) }}%)
-              </span>
-            </div>
+              </a-tag>
+            </template>
 
-            <!-- Animated Progress Bar -->
-            <div class="w-full bg-zinc-100 h-1.5 rounded-full overflow-hidden mb-4 shrink-0">
-              <div 
-                class="bg-[var(--color-accent)] h-full rounded-full transition-all duration-300"
-                :style="{ width: `${(answeredCount / (questions.length || 1)) * 100}%` }"
-              ></div>
-            </div>
+            <!-- Progress Bar -->
+            <a-progress
+              :percent="Math.round((answeredCount / (questions.length || 1)) * 100)"
+              :show-info="false"
+              size="small"
+              class="mb-3 shrink-0"
+            />
 
             <!-- Legend Bar -->
-            <div class="flex items-center justify-between text-[11px] font-medium text-zinc-500 mb-3.5 pb-2.5 border-b border-zinc-100 shrink-0">
+            <div class="flex items-center justify-between text-[11px] font-medium text-slate-500 mb-3 pb-2.5 border-b border-slate-100 shrink-0">
               <span class="flex items-center gap-1">
-                <span class="w-2.5 h-2.5 rounded-sm bg-[var(--color-accent)]"></span> Đã làm
+                <span class="w-2.5 h-2.5 rounded-xs bg-[#1677ff]"></span> Đã làm
               </span>
               <span class="flex items-center gap-1">
-                <span class="w-2.5 h-2.5 rounded-sm bg-amber-400"></span> Xem lại
+                <span class="w-2.5 h-2.5 rounded-xs bg-amber-400"></span> Xem lại
               </span>
               <span class="flex items-center gap-1">
-                <span class="w-2.5 h-2.5 rounded-sm bg-zinc-100 border border-zinc-200"></span> Chưa làm
+                <span class="w-2.5 h-2.5 rounded-xs bg-slate-100 border border-slate-300"></span> Chưa làm
               </span>
             </div>
 
-            <!-- Question Number Tiles Grid -->
+            <!-- Question Number Tiles Grid (Fixed non-stretching rows) -->
             <div class="grid grid-cols-5 gap-2 content-start auto-rows-max overflow-y-auto pt-1 pr-1 flex-1 min-h-[120px] max-h-56 custom-exam-scrollbar">
-              <button 
-                v-for="(q, index) in questions" 
+              <a-tooltip
+                v-for="(q, index) in questions"
                 :key="q.id"
-                type="button"
-                @click="scrollToQuestion(q.id)"
-                class="h-9 rounded-lg font-bold text-xs flex items-center justify-center transition-all cursor-pointer relative"
-                :class="getPaletteClass(q.id)"
+                :title="`Câu ${index + 1}${answers[q.id] ? ' (Đã trả lời)' : ' (Chưa làm)'}${flaggedQuestions.has(q.id) ? ' • Đang đánh dấu' : ''}`"
               >
-                {{ index + 1 }}
-                <span v-if="flaggedQuestions.has(q.id)" class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-500 ring-2 ring-white"></span>
-              </button>
+                <button
+                  type="button"
+                  @click="scrollToQuestion(q.id)"
+                  class="h-9 rounded-lg font-bold text-xs flex items-center justify-center transition-all cursor-pointer relative"
+                  :class="getPaletteClass(q.id)"
+                >
+                  {{ index + 1 }}
+                  <span v-if="flaggedQuestions.has(q.id)" class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-500 ring-2 ring-white"></span>
+                </button>
+              </a-tooltip>
             </div>
 
             <!-- Final Submit Button in Palette -->
-            <button 
-              type="button"
+            <a-button
+              type="primary"
+              block
+              size="middle"
+              class="mt-4 shrink-0"
               @click="promptSubmitModal"
-              class="w-full mt-4 py-2.5 bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-none active:scale-[0.98] flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
             >
+              <template #icon><CheckCircleOutlined /></template>
               Nộp bài thi ngay
-            </button>
-          </div>
-
+            </a-button>
+          </a-card>
         </aside>
       </div>
     </main>
 
-    <!-- Non-punitive Fullscreen Entry Gate (when browser blocked auto-fullscreen, e.g. F5 resume) -->
-    <div v-if="needsFullscreenGate" class="fixed inset-0 z-50 bg-[var(--color-board)]/90 backdrop-blur-xs flex items-center justify-center p-4">
-      <div class="bg-[var(--color-paper-card)] border border-[var(--color-rule)] rounded-2xl max-w-md w-full p-6 shadow-2xl text-center space-y-4">
-        <div class="w-12 h-12 rounded-xl bg-[var(--color-accent-soft)] text-[var(--color-accent)] border border-[var(--color-accent-border)] flex items-center justify-center mx-auto">
-          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3" />
-          </svg>
+    <!-- Non-punitive Fullscreen Entry Gate -->
+    <a-modal
+      :open="needsFullscreenGate"
+      :closable="false"
+      :mask-closable="false"
+      :footer="null"
+      centered
+      :width="440"
+    >
+      <div class="text-center space-y-4 py-2">
+        <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 border border-blue-200 flex items-center justify-center mx-auto text-xl">
+          <FullscreenOutlined />
         </div>
         <div class="space-y-1.5">
-          <h3 class="text-lg font-bold text-[var(--color-ink)]">Kích hoạt chế độ Toàn màn hình</h3>
-          <p class="text-xs text-[var(--color-muted)] leading-relaxed">
+          <h3 class="text-lg font-bold text-slate-900 m-0">Kích hoạt chế độ Toàn màn hình</h3>
+          <p class="text-xs text-slate-500 leading-relaxed m-0">
             Trình duyệt yêu cầu thao tác bấm trực tiếp để đưa phòng thi vào chế độ toàn màn hình trước khi giám sát AI bắt đầu ghi nhận.
           </p>
         </div>
-        <button
-          type="button"
-          @click="enterFullscreenAndActivate"
-          class="dossier-btn-primary w-full py-3 px-4 rounded-xl font-bold text-sm cursor-pointer"
-        >
+        <a-button type="primary" size="large" block @click="enterFullscreenAndActivate">
+          <template #icon><FullscreenOutlined /></template>
           Vào Toàn màn hình &amp; Tiếp tục làm bài
-        </button>
-        <p class="text-[11px] font-medium text-[var(--color-ok)]">
+        </a-button>
+        <p class="text-xs font-medium text-emerald-600 m-0">
           Thao tác này không bị tính vi phạm.
         </p>
       </div>
-    </div>
+    </a-modal>
 
     <!-- Submit Confirmation Modal -->
-    <div v-if="showConfirmModal" class="fixed inset-0 z-50 flex items-center justify-center bg-zinc-900/60 backdrop-blur-xs p-4" @click="showConfirmModal = false">
-      <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-zinc-200 text-center" @click.stop>
-        <div class="w-12 h-12 rounded-full bg-[var(--color-accent-soft)] text-[var(--color-accent)] flex items-center justify-center mx-auto mb-3.5">
-          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-        </div>
+    <a-modal
+      v-model:open="showConfirmModal"
+      title="Xác nhận nộp bài thi"
+      centered
+      :width="440"
+      ok-text="Đồng ý nộp bài"
+      cancel-text="Tiếp tục làm bài"
+      :confirm-loading="isSubmitting"
+      @ok="confirmAndSubmit"
+    >
+      <div class="space-y-4 py-2">
+        <a-alert
+          v-if="unansweredCount > 0"
+          type="warning"
+          show-icon
+          :message="`Bạn còn ${unansweredCount} câu hỏi chưa hoàn thành`"
+          description="Bạn có chắc chắn muốn nộp bài ngay bây giờ không? Sau khi nộp bài, bạn không thể thay đổi đáp án."
+        />
+        <a-alert
+          v-else
+          type="success"
+          show-icon
+          :message="`Bạn đã hoàn thành toàn bộ ${questions.length} câu hỏi`"
+          description="Nhấn 'Đồng ý nộp bài' để hệ thống chấm điểm và lưu kết quả."
+        />
 
-        <h3 class="text-lg font-black text-zinc-900 mb-1.5">Xác nhận nộp bài thi</h3>
-        
-        <p class="text-sm text-zinc-600 mb-4" v-if="unansweredCount > 0">
-          Bạn còn <strong class="text-rose-600">{{ unansweredCount }} câu</strong> chưa hoàn thành. Bạn có chắc chắn muốn nộp bài bây giờ không?
-        </p>
-        <p class="text-sm text-zinc-600 mb-4" v-else>
-          Bạn đã hoàn thành toàn bộ <strong>{{ questions.length }} câu hỏi</strong>. Bạn có chắc chắn muốn nộp bài ngay bây giờ?
-        </p>
-
-        <div class="p-3 bg-zinc-50 rounded-xl mb-5 text-xs text-zinc-600 flex justify-between font-medium">
+        <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 text-xs text-slate-700 flex items-center justify-between font-medium">
           <span>Đã hoàn thành: <strong>{{ answeredCount }}/{{ questions.length }}</strong></span>
-          <span v-if="flaggedQuestions.size > 0" class="text-amber-700">Đang đánh dấu: <strong>{{ flaggedQuestions.size }}</strong></span>
-        </div>
-
-        <div class="flex items-center gap-3">
-          <button 
-            type="button" 
-            @click="showConfirmModal = false" 
-            class="flex-1 py-2.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-800 rounded-xl font-bold text-xs transition-colors cursor-pointer"
-          >
-            Tiếp tục làm bài
-          </button>
-          <button 
-            type="button" 
-            @click="confirmAndSubmit" 
-            :disabled="isSubmitting"
-            class="flex-1 py-2.5 bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] disabled:opacity-50 text-white rounded-xl font-bold text-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5 shadow-md shadow-none active:scale-[0.98]"
-          >
-            <svg v-if="isSubmitting" class="animate-spin w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24">
-              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
-            </svg>
-            <span>{{ isSubmitting ? 'Đang nộp bài...' : 'Đồng ý nộp bài' }}</span>
-          </button>
+          <a-tag v-if="flaggedQuestions.size > 0" color="warning" class="m-0">
+            Đang đánh dấu: {{ flaggedQuestions.size }}
+          </a-tag>
         </div>
       </div>
-    </div>
+    </a-modal>
 
     <!-- Question Image Lightbox -->
-    <div
-      v-if="zoomedQuestionImage"
-      class="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4"
-      @click="zoomedQuestionImage = null"
+    <a-modal
+      :open="Boolean(zoomedQuestionImage)"
+      :footer="null"
+      centered
+      :width="840"
+      title="Hình minh họa câu hỏi"
+      @cancel="zoomedQuestionImage = null"
     >
-      <div class="relative max-w-4xl max-h-[90vh]" @click.stop>
-        <button
-          @click="zoomedQuestionImage = null"
-          type="button"
-          class="absolute -top-3 -right-3 w-8 h-8 rounded-full bg-white text-zinc-900 font-bold shadow-md flex items-center justify-center cursor-pointer"
-          aria-label="Đóng ảnh"
-        >
-          &times;
-        </button>
-        <img :src="zoomedQuestionImage" alt="Phóng to hình minh họa câu hỏi" class="max-h-[85vh] rounded-xl bg-white p-1.5 object-contain" />
+      <div class="flex justify-center py-2">
+        <img
+          v-if="zoomedQuestionImage"
+          :src="zoomedQuestionImage"
+          alt="Phóng to hình minh họa câu hỏi"
+          class="max-h-[75vh] rounded-lg object-contain"
+        />
       </div>
-    </div>
-
+    </a-modal>
   </div>
 </template>
 
@@ -1008,6 +1004,23 @@
 import { ref, onMounted, onUnmounted, nextTick, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useToast } from 'vue-toastification'
+import {
+  ArrowLeftOutlined,
+  ArrowRightOutlined,
+  CameraOutlined,
+  CheckCircleOutlined,
+  ClockCircleOutlined,
+  DesktopOutlined,
+  ExclamationCircleOutlined,
+  FileTextOutlined,
+  FlagOutlined,
+  FullscreenOutlined,
+  LoadingOutlined,
+  LockOutlined,
+  SafetyCertificateOutlined,
+  StopOutlined,
+  UserOutlined,
+} from '@ant-design/icons-vue'
 import api, { resolveMediaUrl } from '../api/axios'
 import { useAuthStore } from '../stores/auth'
 import BrandMark from '../components/BrandMark.vue'
