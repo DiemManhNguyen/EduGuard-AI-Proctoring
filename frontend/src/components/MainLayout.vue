@@ -1,811 +1,625 @@
 <template>
-  <div class="min-h-screen bg-[var(--color-paper)] flex font-sans selection:bg-[var(--color-accent-soft)] text-[var(--color-ink)] w-full max-w-full overflow-x-clip">
-    
-    <!-- Sidebar -->
-    <aside 
-      class="sidebar-shell print:hidden bg-[var(--color-graphite)] text-[var(--color-graphite-muted)] fixed inset-y-0 left-0 z-40 border-r border-[var(--color-graphite-border)] select-none w-72"
-      :class="[
-        isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0',
-        isCollapsed ? 'sidebar-collapsed md:w-[72px]' : 'md:w-[272px]'
-      ]"
+  <a-layout class="min-h-screen eduguard-pro-layout">
+    <!-- Desktop Ant Design Pro Dark Sider -->
+    <a-layout-sider
+      v-model:collapsed="isCollapsed"
+      :trigger="null"
+      collapsible
+      :width="256"
+      :collapsed-width="80"
+      theme="dark"
+      class="eduguard-sider hidden md:block print:hidden"
     >
-      <!-- Clipped Inner Column so text never overflows during smooth width glide -->
-      <div class="flex flex-col h-full w-full overflow-x-clip">
-      <!-- Top Header: Fixed-Rail Brand Logo + Inline Collapse Button -->
-      <div class="h-16 flex items-center justify-between pl-[18px] pr-3 border-b border-[var(--color-graphite-border)] shrink-0">
-        <button
-          @click="handleBrandClick"
-          type="button"
-          class="text-[var(--color-graphite-ink)] font-bold text-lg tracking-tight flex items-center group min-w-0 cursor-pointer text-left"
-          :title="isCollapsed ? 'Mở rộng thanh điều hướng (Ctrl+B)' : (isStaff ? 'Về Bảng điều khiển Giám thị' : (auth.role === 'Student' ? 'Về Kỳ thi của tôi' : 'EduGuard AI Proctoring'))"
-          :aria-label="isCollapsed ? 'Mở rộng thanh điều hướng' : 'Về trang chính EduGuard'"
-        >
-          <div class="relative w-9 h-9 rounded-[9px] bg-[#1E40AF] flex items-center justify-center text-[var(--color-accent-ink)] shrink-0 overflow-hidden transition-transform duration-150 group-hover:scale-[1.03]">
-            <!-- Bespoke EduGuard Brand Mark -->
-            <BrandMark :size="36" class="w-full h-full sidebar-logo-shield" />
-            <!-- Expand Chevron Icon (hover-only when collapsed) -->
-            <svg aria-hidden="true" class="w-4 h-4 text-[var(--color-accent-ink)] absolute inset-0 m-auto sidebar-logo-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="13 17 18 12 13 7"></polyline>
-              <polyline points="6 17 11 12 6 7"></polyline>
-            </svg>
-          </div>
-          <div class="sidebar-label flex flex-col min-w-0 ml-2.5">
-            <span class="group-hover:text-[var(--color-accent-border)] transition-colors duration-150 font-semibold text-base leading-none text-[var(--color-graphite-ink)]">EduGuard</span>
-            <span class="text-[11px] text-[var(--color-graphite-muted)] font-normal mt-1">Khảo thí trực tuyến</span>
-          </div>
-        </button>
-
-        <!-- Inline Desktop Collapse Button (smoothly fades & collapses away when sidebar is hidden) -->
-        <button
-          @click="toggleCollapse"
-          type="button"
-          class="sidebar-collapse-btn hidden md:flex items-center justify-center w-7 h-7 rounded-lg text-[var(--color-graphite-muted)] hover:text-white hover:bg-[var(--color-graphite-2)] active:scale-95 cursor-pointer shrink-0"
-          title="Thu gọn thanh điều hướng (Ctrl+B)"
-          aria-label="Thu gọn thanh điều hướng"
-          :tabindex="isCollapsed ? -1 : 0"
-        >
-          <svg aria-hidden="true" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="11 17 6 12 11 7"></polyline>
-            <polyline points="18 17 13 12 18 7"></polyline>
-          </svg>
-        </button>
-
-        <!-- Mobile Close Button (shown on mobile drawer only) -->
-        <button 
-          @click="isMobileMenuOpen = false" 
-          type="button"
-          class="md:hidden p-1.5 rounded-lg text-[var(--color-graphite-muted)] hover:text-white hover:bg-[var(--color-graphite-2)] transition-colors duration-150 cursor-pointer shrink-0"
-          aria-label="Đóng thanh điều hướng"
-        >
-          <svg aria-hidden="true" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-
-      <!-- Navigation Links (Fixed-rail icon column: zero horizontal jitter) -->
-      <nav class="flex-1 overflow-y-auto overflow-x-clip py-2.5 px-3 space-y-0.5 sidebar-nav-scroll">
-        
-        <!-- TEACHER / ADMIN MENU -->
-        <template v-if="isStaff">
-          <!-- Section 1: Tổng quan -->
-          <div class="h-6 relative flex items-center mb-1">
-            <p class="sidebar-section-title px-2 text-xs font-semibold text-[var(--color-graphite-muted)] whitespace-nowrap">Tổng quan</p>
-            <div class="sidebar-section-rule absolute inset-x-2 h-px bg-[var(--color-graphite-border)]"></div>
-          </div>
-
-          <!-- 1. Bảng điều khiển -->
-          <router-link 
-            to="/teacher" 
-            class="flex items-center h-10 w-full pl-[14px] pr-3 rounded-xl transition-colors duration-150 font-medium text-sm"
-            :class="route.path === '/teacher' 
-              ? 'bg-[var(--color-graphite-2)] text-white font-semibold border border-[var(--color-graphite-border)]' 
-              : 'text-[var(--color-graphite-muted)] hover:bg-[var(--color-graphite-2)] hover:text-white active:bg-[var(--color-graphite-border)] border border-transparent'"
-            title="Bảng điều khiển"
-          >
-            <!-- LayoutDashboard Icon -->
-            <svg aria-hidden="true" class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect width="7" height="9" x="3" y="3" rx="1"/>
-              <rect width="7" height="5" x="14" y="3" rx="1"/>
-              <rect width="7" height="9" x="14" y="12" rx="1"/>
-              <rect width="7" height="5" x="3" y="16" rx="1"/>
-            </svg>
-            <span class="sidebar-label ml-3 truncate">Bảng điều khiển</span>
-          </router-link>
-
-          <!-- 2. Giám sát trực tiếp (Live Proctoring Hub) -->
-          <button 
-            @click="openExamPicker('live')"
+      <div class="flex flex-col h-full">
+        <!-- Brand Header -->
+        <div class="h-16 flex items-center px-4 border-b border-white/10 shrink-0 overflow-hidden">
+          <button
             type="button"
-            class="flex items-center h-10 w-full pl-[14px] pr-3 rounded-xl transition-colors duration-150 font-medium text-sm text-left cursor-pointer"
-            :class="isLiveRoute 
-              ? 'bg-[var(--color-graphite-2)] text-[var(--color-graphite-ink)] font-semibold border border-[var(--color-graphite-border)]' 
-              : 'text-[var(--color-graphite-muted)] hover:bg-[var(--color-graphite-2)] hover:text-[var(--color-graphite-ink)] active:bg-[var(--color-graphite-border)] border border-transparent'"
-            title="Giám sát trực tiếp (Live)"
+            class="flex items-center gap-2.5 min-w-0 w-full text-left cursor-pointer bg-transparent border-0 p-0"
+            :class="isCollapsed ? 'justify-center' : ''"
+            :title="isCollapsed ? 'Mở rộng thanh điều hướng (Ctrl+B)' : 'Về trang chính EduGuard'"
+            :aria-label="isCollapsed ? 'Mở rộng thanh điều hướng' : 'Về trang chính EduGuard'"
+            @click="handleBrandClick"
           >
-            <div class="relative shrink-0 flex items-center justify-center">
-              <!-- Video Camera Icon -->
-              <svg aria-hidden="true" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="m22 8-6 4 6 4V8Z"/>
-                <rect width="14" height="12" x="2" y="6" rx="2" ry="2"/>
-              </svg>
-              <!-- Collapsed Live indicator dot (fades in smoothly) -->
-              <span class="sidebar-collapsed-badge absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[var(--color-ok)] ring-2 ring-[var(--color-graphite)]"></span>
+            <div class="w-9 h-9 rounded-lg bg-[#1677ff] flex items-center justify-center shrink-0 overflow-hidden shadow-xs">
+              <BrandMark :size="36" class="w-full h-full" />
             </div>
-
-            <span class="sidebar-label ml-3 truncate flex-1">Giám sát trực tiếp</span>
-            
-            <!-- Live badge when expanded -->
-            <span class="sidebar-label ml-auto inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-medium bg-[var(--color-graphite-2)] text-[var(--color-ok-border)] border border-[var(--color-graphite-border)] shrink-0">
-              <span class="w-1.5 h-1.5 rounded-full bg-[var(--color-ok)]"></span>
-              Live
-            </span>
-          </button>
-
-          <!-- 3. Nhật ký vi phạm -->
-          <router-link 
-            to="/teacher/logs" 
-            class="flex items-center h-10 w-full pl-[14px] pr-3 rounded-xl transition-colors duration-150 font-medium text-sm"
-            :class="route.path === '/teacher/logs' 
-              ? 'bg-[var(--color-graphite-2)] text-white font-semibold border border-[var(--color-graphite-border)]' 
-              : 'text-[var(--color-graphite-muted)] hover:bg-[var(--color-graphite-2)] hover:text-white active:bg-[var(--color-graphite-border)] border border-transparent'"
-            :title="violationCount > 0 ? `Nhật ký vi phạm (${violationCount} sự vụ)` : 'Nhật ký vi phạm'"
-          >
-            <div class="relative shrink-0 flex items-center justify-center">
-              <!-- ShieldAlert Icon -->
-              <svg aria-hidden="true" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                <line x1="12" x2="12" y1="8" y2="12"/>
-                <line x1="12" x2="12.01" y1="16" y2="16"/>
-              </svg>
-              <!-- Mini badge when collapsed -->
-              <span 
-                v-if="violationCount > 0" 
-                class="sidebar-collapsed-badge absolute -top-1.5 -right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-[var(--color-bad)] text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-[var(--color-graphite)] num"
-              >
-                {{ violationCount > 99 ? '99+' : violationCount }}
-              </span>
+            <div v-if="!isCollapsed" class="flex flex-col min-w-0">
+              <span class="text-white font-semibold text-base leading-tight truncate">EduGuard</span>
+              <span class="text-white/65 text-[11px] leading-tight mt-0.5 truncate">Khảo thí trực tuyến</span>
             </div>
-
-            <span class="sidebar-label ml-3 truncate flex-1">Nhật ký vi phạm</span>
-
-            <!-- Counter badge when expanded -->
-            <span 
-              v-if="violationCount > 0" 
-              class="sidebar-label ml-auto inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-[var(--color-bad-soft)] text-[var(--color-bad)] border border-[var(--color-bad-border)] shrink-0 num"
-              title="Tổng số sự vụ vi phạm được AI ghi nhận"
-            >
-              {{ violationCount > 99 ? '99+' : violationCount }}
-            </span>
-          </router-link>
-
-          <!-- Section 2: Quản lý thi cử -->
-          <div class="h-6 relative flex items-center mt-3 mb-1">
-            <p class="sidebar-section-title px-2 text-xs font-semibold text-[var(--color-graphite-muted)] whitespace-nowrap">Quản lý thi cử</p>
-            <div class="sidebar-section-rule absolute inset-x-2 h-px bg-[var(--color-graphite-border)]"></div>
-          </div>
-
-          <!-- 3.5 Lớp học phần -->
-          <router-link 
-            to="/teacher/classes" 
-            class="flex items-center h-10 w-full pl-[14px] pr-3 rounded-xl transition-colors duration-150 font-medium text-sm"
-            :class="route.path === '/teacher/classes' 
-              ? 'bg-[var(--color-graphite-2)] text-white font-semibold border border-[var(--color-graphite-border)]' 
-              : 'text-[var(--color-graphite-muted)] hover:bg-[var(--color-graphite-2)] hover:text-white active:bg-[var(--color-graphite-border)] border border-transparent'"
-            title="Lớp học phần"
-          >
-            <!-- GraduationCap / BookOpen Icon -->
-            <svg aria-hidden="true" class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
-              <path d="M6 12v5c3 3 9 3 12 0v-5"/>
-            </svg>
-            <span class="sidebar-label ml-3 truncate">Lớp học phần</span>
-          </router-link>
-
-          <!-- 3.6 Ngân hàng câu hỏi -->
-          <router-link 
-            to="/teacher/question-bank" 
-            class="flex items-center h-10 w-full pl-[14px] pr-3 rounded-xl transition-colors duration-150 font-medium text-sm"
-            :class="route.path === '/teacher/question-bank' 
-              ? 'bg-[var(--color-graphite-2)] text-white font-semibold border border-[var(--color-graphite-border)]' 
-              : 'text-[var(--color-graphite-muted)] hover:bg-[var(--color-graphite-2)] hover:text-white active:bg-[var(--color-graphite-border)] border border-transparent'"
-            title="Ngân hàng câu hỏi"
-          >
-            <!-- Database / Library Icon -->
-            <svg aria-hidden="true" class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <ellipse cx="12" cy="5" rx="9" ry="3"/>
-              <path d="M3 5v14a9 3 0 0 0 18 0V5"/>
-              <path d="M3 12a9 3 0 0 0 18 0"/>
-            </svg>
-            <span class="sidebar-label ml-3 truncate">Ngân hàng câu hỏi</span>
-          </router-link>
-
-          <!-- 4. Tạo đề thi mới -->
-          <router-link 
-            to="/teacher/create-exam" 
-            class="flex items-center h-10 w-full pl-[14px] pr-3 rounded-xl transition-colors duration-150 font-medium text-sm"
-            :class="route.path === '/teacher/create-exam' 
-              ? 'bg-[var(--color-graphite-2)] text-white font-semibold border border-[var(--color-graphite-border)]' 
-              : 'text-[var(--color-graphite-muted)] hover:bg-[var(--color-graphite-2)] hover:text-white active:bg-[var(--color-graphite-border)] border border-transparent'"
-            title="Tạo đề thi mới"
-          >
-            <!-- PlusCircle Icon -->
-            <svg aria-hidden="true" class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="10"/>
-              <line x1="12" x2="12" y1="8" y2="16"/>
-              <line x1="8" x2="16" y1="12" y2="12"/>
-            </svg>
-            <span class="sidebar-label ml-3 truncate">Tạo đề thi mới</span>
-          </router-link>
-
-          <!-- 5. Phổ điểm & Đo lường CTT -->
-          <button 
-            @click="openExamPicker('leaderboard')"
-            type="button"
-            class="flex items-center h-10 w-full pl-[14px] pr-3 rounded-xl transition-colors duration-150 font-medium text-sm text-left cursor-pointer"
-            :class="isLeaderboardRoute 
-              ? 'bg-[var(--color-graphite-2)] text-white font-semibold border border-[var(--color-graphite-border)]' 
-              : 'text-[var(--color-graphite-muted)] hover:bg-[var(--color-graphite-2)] hover:text-white active:bg-[var(--color-graphite-border)] border border-transparent'"
-            title="Báo cáo & Phổ điểm CTT"
-          >
-            <!-- BarChart3 Icon -->
-            <svg aria-hidden="true" class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M3 3v18h18"/>
-              <path d="M18 17V9"/>
-              <path d="M13 17V5"/>
-              <path d="M8 17v-3"/>
-            </svg>
-            <span class="sidebar-label ml-3 truncate flex-1">Báo cáo & Đo lường CTT</span>
           </button>
-        </template>
-
-        <!-- STUDENT MENU -->
-        <template v-if="auth.role === 'Student'">
-          <div class="h-6 relative flex items-center mb-1">
-            <p class="sidebar-section-title px-2 text-xs font-semibold text-[var(--color-graphite-muted)] whitespace-nowrap">Học tập</p>
-            <div class="sidebar-section-rule absolute inset-x-2 h-px bg-[var(--color-graphite-border)]"></div>
-          </div>
-
-          <router-link 
-            to="/student" 
-            class="flex items-center h-10 w-full pl-[14px] pr-3 rounded-xl transition-colors duration-150 font-medium text-sm"
-            :class="route.path === '/student' 
-              ? 'bg-[var(--color-graphite-2)] text-white font-semibold border border-[var(--color-graphite-border)]' 
-              : 'text-[var(--color-graphite-muted)] hover:bg-[var(--color-graphite-2)] hover:text-white active:bg-[var(--color-graphite-border)] border border-transparent'"
-            title="Kỳ thi của tôi"
-          >
-            <!-- BookOpen Icon -->
-            <svg aria-hidden="true" class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-            </svg>
-            <span class="sidebar-label ml-3 truncate">Kỳ thi của tôi</span>
-          </router-link>
-        </template>
-
-        <!-- SYSTEM & GUIDELINES -->
-        <div class="h-6 relative flex items-center mt-3 mb-1">
-          <p class="sidebar-section-title px-2 text-xs font-semibold text-[var(--color-graphite-muted)] whitespace-nowrap">Hệ thống</p>
-          <div class="sidebar-section-rule absolute inset-x-2 h-px bg-[var(--color-graphite-border)]"></div>
         </div>
 
-        <!-- Quản trị tài khoản (Admin only) -->
-        <router-link
-          v-if="isAdmin"
-          to="/admin/users"
-          class="flex items-center h-10 w-full pl-[14px] pr-3 rounded-xl transition-colors duration-150 font-medium text-sm"
-          :class="route.path === '/admin/users'
-            ? 'bg-[var(--color-graphite-2)] text-white font-semibold border border-[var(--color-graphite-border)]'
-            : 'text-[var(--color-graphite-muted)] hover:bg-[var(--color-graphite-2)] hover:text-white active:bg-[var(--color-graphite-border)] border border-transparent'"
-          title="Quản trị tài khoản"
-        >
-          <!-- Users Icon -->
-          <svg aria-hidden="true" class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
-            <circle cx="9" cy="7" r="4"/>
-            <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
-            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-          </svg>
-          <span class="sidebar-label ml-3 truncate">Quản trị tài khoản</span>
-        </router-link>
+        <!-- Navigation Menu -->
+        <div class="flex-1 overflow-y-auto overflow-x-hidden py-2 eduguard-sider-scroll">
+          <a-menu
+            theme="dark"
+            mode="inline"
+            :selected-keys="selectedMenuKeys"
+            @click="handleMenuClick"
+          >
+            <!-- TEACHER / ADMIN MENU -->
+            <template v-if="isStaff">
+              <a-menu-item-group title="Tổng quan">
+                <a-menu-item key="/teacher">
+                  <template #icon><DashboardOutlined /></template>
+                  <span>Bảng điều khiển</span>
+                </a-menu-item>
 
-        <!-- Cổng thông tin (Landing) -->
-        <router-link 
-          to="/" 
-          class="flex items-center h-10 w-full pl-[14px] pr-3 rounded-xl transition-colors duration-150 font-medium text-sm text-[var(--color-graphite-muted)] hover:bg-[var(--color-graphite-2)] hover:text-white active:bg-[var(--color-graphite-border)] border border-transparent"
-          title="Cổng thông tin & Trang chủ"
-        >
-          <!-- Globe Icon -->
-          <svg aria-hidden="true" class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10"/>
-            <line x1="2" x2="22" y1="12" y2="12"/>
-            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
-          </svg>
-          <span class="sidebar-label ml-3 truncate flex-1">Cổng thông tin</span>
-          <span class="sidebar-label ml-auto text-xs text-[var(--color-graphite-muted)] shrink-0">Hub</span>
-        </router-link>
+                <a-menu-item key="picker:live">
+                  <template #icon><VideoCameraOutlined /></template>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="truncate">Giám sát trực tiếp</span>
+                    <a-badge v-if="!isCollapsed" status="processing" color="#52c41a" />
+                  </div>
+                </a-menu-item>
 
-        <!-- Quy chế & Hướng dẫn AI Proctoring -->
-        <button 
-          @click="showGuidelinesModal = true"
-          type="button"
-          class="flex items-center h-10 w-full pl-[14px] pr-3 rounded-xl transition-colors duration-150 font-medium text-sm text-left text-[var(--color-graphite-muted)] hover:bg-[var(--color-graphite-2)] hover:text-white active:bg-[var(--color-graphite-border)] border border-transparent cursor-pointer"
-          title="Quy chế & Hướng dẫn AI"
-        >
-          <!-- Info Icon -->
-          <svg aria-hidden="true" class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10"/>
-            <path d="M12 16v-4"/>
-            <path d="M12 8h.01"/>
-          </svg>
-          <span class="sidebar-label ml-3 truncate flex-1">Quy chế & Hướng dẫn AI</span>
-        </button>
+                <a-menu-item key="/teacher/logs">
+                  <template #icon>
+                    <a-badge
+                      v-if="isCollapsed && violationCount > 0"
+                      :count="violationCount"
+                      :overflow-count="99"
+                      size="small"
+                    >
+                      <AlertOutlined />
+                    </a-badge>
+                    <AlertOutlined v-else />
+                  </template>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="truncate">Nhật ký vi phạm</span>
+                    <a-badge
+                      v-if="!isCollapsed && violationCount > 0"
+                      :count="violationCount"
+                      :overflow-count="99"
+                      :number-style="{ backgroundColor: '#ff4d4f', boxShadow: 'none' }"
+                    />
+                  </div>
+                </a-menu-item>
+              </a-menu-item-group>
 
-      </nav>
+              <a-menu-item-group title="Quản lý thi cử">
+                <a-menu-item key="/teacher/classes">
+                  <template #icon><ReadOutlined /></template>
+                  <span>Lớp học phần</span>
+                </a-menu-item>
 
-      <!-- User Profile & Logout (Fixed-rail alignment) -->
-      <div class="border-t border-[var(--color-graphite-border)] shrink-0 bg-[var(--color-graphite)] px-3 py-3 space-y-1.5">
-        <!-- Profile Link -->
-        <router-link 
-          to="/profile" 
-          class="flex items-center h-12 w-full pl-[6px] pr-2 rounded-xl hover:bg-[var(--color-graphite-2)] cursor-pointer transition-colors duration-150 group"
-          :title="`${auth.fullName} (${isStaff ? 'Giám thị' : 'Thí sinh'})`"
-        >
-          <!-- User Avatar with Online Indicator (36px: 12+6 = 18px centered in 72px) -->
-          <div class="relative shrink-0">
-            <div 
-              v-if="auth.avatarUrl"
-              class="w-9 h-9 rounded-xl overflow-hidden border border-[var(--color-graphite-border)] group-hover:border-[var(--color-accent)] transition-colors duration-150"
-            >
-              <img :src="resolveMediaUrl(auth.avatarUrl)" :alt="auth.fullName" class="w-full h-full object-cover" />
-            </div>
-            <div 
-              v-else 
-              class="w-9 h-9 rounded-xl bg-[var(--color-graphite-2)] border border-[var(--color-graphite-border)] flex items-center justify-center text-white font-bold text-sm group-hover:bg-[var(--color-accent)] transition-colors duration-150"
-            >
-              {{ auth.fullName?.charAt(0) || 'U' }}
-            </div>
-            <!-- Online status dot -->
-            <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-[var(--color-ok)] ring-2 ring-[var(--color-graphite)]"></span>
-          </div>
+                <a-menu-item key="/teacher/question-bank">
+                  <template #icon><DatabaseOutlined /></template>
+                  <span>Ngân hàng câu hỏi</span>
+                </a-menu-item>
 
-          <!-- Profile Details -->
-          <div class="sidebar-label flex-1 min-w-0 ml-2.5">
-            <p class="text-sm font-semibold text-[var(--color-graphite-ink)] truncate leading-snug">
-              {{ auth.fullName }}
-            </p>
-            <div class="flex items-center gap-1.5 mt-0.5">
-              <span class="text-xs font-medium text-[var(--color-graphite-muted)]">
-                {{ auth.role === 'Admin' ? 'Quản trị viên' : (auth.role === 'Teacher' ? 'Giám thị' : 'Thí sinh') }}
-              </span>
-            </div>
-          </div>
+                <a-menu-item key="/teacher/create-exam">
+                  <template #icon><PlusCircleOutlined /></template>
+                  <span>Tạo đề thi mới</span>
+                </a-menu-item>
 
-          <!-- Chevron when expanded -->
-          <svg aria-hidden="true" class="sidebar-label w-4 h-4 text-[var(--color-graphite-muted)] group-hover:text-white transition-colors duration-150 shrink-0 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-          </svg>
-        </router-link>
+                <a-menu-item key="picker:leaderboard">
+                  <template #icon><BarChartOutlined /></template>
+                  <span>Báo cáo &amp; Phổ điểm</span>
+                </a-menu-item>
+              </a-menu-item-group>
+            </template>
 
-        <!-- Logout Button -->
-        <button 
-          @click="logout" 
-          type="button"
-          class="flex items-center h-10 w-full pl-[14px] pr-3 rounded-lg hover:bg-[var(--color-graphite-2)] hover:text-[var(--color-bad-border)] active:bg-[var(--color-graphite-border)] transition-colors duration-150 text-[var(--color-graphite-muted)] text-xs font-medium cursor-pointer group"
-          title="Đăng xuất khỏi hệ thống"
-        >
-          <!-- LogOut Icon -->
-          <svg aria-hidden="true" class="w-5 h-5 shrink-0 group-hover:text-[var(--color-bad-border)] transition-colors duration-150" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-          </svg>
-          <span class="sidebar-label ml-3 truncate group-hover:text-[var(--color-bad-border)] transition-colors duration-150">Đăng xuất</span>
-        </button>
-      </div>
-      </div>
-    </aside>
+            <!-- STUDENT MENU -->
+            <template v-if="auth.role === 'Student'">
+              <a-menu-item-group title="Học tập">
+                <a-menu-item key="/student">
+                  <template #icon><BookOutlined /></template>
+                  <span>Kỳ thi của tôi</span>
+                </a-menu-item>
+              </a-menu-item-group>
+            </template>
 
-    <!-- Overlay for Mobile Sidebar -->
-    <div 
-      v-if="isMobileMenuOpen" 
-      @click="isMobileMenuOpen = false" 
-      class="md:hidden fixed inset-0 bg-black/60 z-30 transition-opacity duration-150"
-    ></div>
+            <!-- SYSTEM MENU -->
+            <a-menu-item-group title="Hệ thống">
+              <a-menu-item v-if="isAdmin" key="/admin/users">
+                <template #icon><TeamOutlined /></template>
+                <span>Quản trị tài khoản</span>
+              </a-menu-item>
 
-    <!-- Main Content Area (Lockstep margin-left transition matching sidebar width) -->
-    <main 
-      class="sidebar-main print:ml-0 flex-1 flex flex-col min-h-screen min-w-0 max-w-full w-full overflow-x-clip"
-      :class="isCollapsed ? 'md:ml-[72px]' : 'md:ml-[272px]'"
-    >
-      <!-- Mobile Header -->
-      <header class="print:hidden md:hidden h-16 bg-[var(--color-paper-card)] border-b border-[var(--color-rule)] flex items-center justify-between px-4 sticky top-0 z-20">
-        <router-link 
-          :to="dashboardRoute" 
-          class="flex items-center gap-2.5 font-bold text-[var(--color-ink)]"
-          :title="isStaff ? 'Về Bảng điều khiển Giám thị' : (auth.role === 'Student' ? 'Về Kỳ thi của tôi' : 'EduGuard AI Proctoring')"
-        >
-          <BrandMark :size="32" class="shrink-0" />
-          <span class="font-bold text-base">EduGuard</span>
-        </router-link>
+              <a-menu-item key="/">
+                <template #icon><GlobalOutlined /></template>
+                <span>Cổng thông tin</span>
+              </a-menu-item>
 
-        <button 
-          @click="isMobileMenuOpen = !isMobileMenuOpen" 
-          type="button"
-          class="p-2 rounded-xl text-[var(--color-ink)] hover:bg-[var(--color-paper-2)] active:scale-95 transition-colors duration-150 cursor-pointer"
-          aria-label="Chuyển đổi thanh điều hướng"
-        >
-          <svg aria-hidden="true" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path v-if="!isMobileMenuOpen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-            <path v-else stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </header>
-
-      <!-- Page Content Slot -->
-      <div class="flex-1 p-3 sm:p-5 md:p-6 lg:p-8 overflow-x-clip w-full max-w-full min-w-0">
-        <div class="max-w-7xl mx-auto space-y-6 sm:space-y-8 w-full min-w-0">
-          <slot><router-view /></slot>
+              <a-menu-item key="modal:guidelines">
+                <template #icon><InfoCircleOutlined /></template>
+                <span>Quy chế &amp; Hướng dẫn</span>
+              </a-menu-item>
+            </a-menu-item-group>
+          </a-menu>
         </div>
       </div>
-    </main>
+    </a-layout-sider>
 
-    <!-- QUICK EXAM SELECTOR MODAL (TELEPORT) -->
-    <Teleport to="body">
-      <div 
-        v-if="showExamPickerModal" 
-        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 transition-opacity duration-150"
-        @click.self="showExamPickerModal = false"
-      >
-        <div class="bg-[var(--color-paper-card)] border border-[var(--color-rule)] rounded-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden text-[var(--color-ink)]">
-          <!-- Modal Header -->
-          <div class="p-5 border-b border-[var(--color-rule)] flex items-center justify-between">
-            <div class="flex items-center gap-3">
-              <div 
-                class="w-10 h-10 rounded-lg flex items-center justify-center"
-                :class="pickerTarget === 'live' ? 'bg-[var(--color-ok-soft)] text-[var(--color-ok)] border border-[var(--color-ok-border)]' : 'bg-[var(--color-accent-soft)] text-[var(--color-accent)] border border-[var(--color-accent-border)]'"
-              >
-                <svg aria-hidden="true" v-if="pickerTarget === 'live'" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="m22 8-6 4 6 4V8Z"/>
-                  <rect width="14" height="12" x="2" y="6" rx="2" ry="2"/>
-                </svg>
-                <svg aria-hidden="true" v-else class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M3 3v18h18"/>
-                  <path d="M18 17V9"/>
-                  <path d="M13 17V5"/>
-                  <path d="M8 17v-3"/>
-                </svg>
-              </div>
-              <div>
-                <h3 class="text-base font-bold text-[var(--color-ink)]">
-                  {{ pickerTarget === 'live' ? 'Chọn phòng thi giám sát trực tiếp' : 'Chọn đề thi xem báo cáo & phổ điểm' }}
-                </h3>
-                <p class="text-xs text-[var(--color-muted)] mt-0.5">
-                  {{ pickerTarget === 'live' ? 'Theo dõi camera, màn hình và cảnh báo AI theo thời gian thực' : 'Xem bảng điểm, phổ điểm chuẩn và phân tích câu hỏi CTT' }}
-                </p>
-              </div>
+    <!-- Mobile Navigation Drawer -->
+    <a-drawer
+      :open="isMobileMenuOpen"
+      placement="left"
+      :width="264"
+      :closable="false"
+      :body-style="{ padding: 0, backgroundColor: '#001529' }"
+      class="md:hidden print:hidden"
+      @close="isMobileMenuOpen = false"
+    >
+      <div class="flex flex-col h-full bg-[#001529] text-white">
+        <div class="h-16 flex items-center justify-between px-4 border-b border-white/10 shrink-0">
+          <button
+            type="button"
+            class="flex items-center gap-2.5 bg-transparent border-0 p-0 cursor-pointer text-left"
+            @click="router.push(dashboardRoute); isMobileMenuOpen = false"
+          >
+            <div class="w-9 h-9 rounded-lg bg-[#1677ff] flex items-center justify-center shrink-0 overflow-hidden">
+              <BrandMark :size="36" class="w-full h-full" />
             </div>
+            <div class="flex flex-col">
+              <span class="text-white font-semibold text-base leading-tight">EduGuard</span>
+              <span class="text-white/65 text-[11px] leading-tight mt-0.5">Khảo thí trực tuyến</span>
+            </div>
+          </button>
+          <a-button
+            type="text"
+            size="small"
+            class="!text-white/75 hover:!text-white"
+            aria-label="Đóng thanh điều hướng"
+            @click="isMobileMenuOpen = false"
+          >
+            Đóng
+          </a-button>
+        </div>
 
-            <button 
-              @click="showExamPickerModal = false" 
-              class="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--color-muted)] hover:text-[var(--color-ink)] hover:bg-[var(--color-paper-2)] transition-colors duration-150 cursor-pointer"
-              aria-label="Đóng bảng chọn ca thi"
+        <div class="flex-1 overflow-y-auto py-2">
+          <a-menu
+            theme="dark"
+            mode="inline"
+            :selected-keys="selectedMenuKeys"
+            @click="handleMobileMenuClick"
+          >
+            <template v-if="isStaff">
+              <a-menu-item-group title="Tổng quan">
+                <a-menu-item key="/teacher">
+                  <template #icon><DashboardOutlined /></template>
+                  <span>Bảng điều khiển</span>
+                </a-menu-item>
+
+                <a-menu-item key="picker:live">
+                  <template #icon><VideoCameraOutlined /></template>
+                  <div class="flex items-center justify-between gap-2">
+                    <span>Giám sát trực tiếp</span>
+                    <a-badge status="processing" color="#52c41a" />
+                  </div>
+                </a-menu-item>
+
+                <a-menu-item key="/teacher/logs">
+                  <template #icon><AlertOutlined /></template>
+                  <div class="flex items-center justify-between gap-2">
+                    <span>Nhật ký vi phạm</span>
+                    <a-badge
+                      v-if="violationCount > 0"
+                      :count="violationCount"
+                      :overflow-count="99"
+                      :number-style="{ backgroundColor: '#ff4d4f', boxShadow: 'none' }"
+                    />
+                  </div>
+                </a-menu-item>
+              </a-menu-item-group>
+
+              <a-menu-item-group title="Quản lý thi cử">
+                <a-menu-item key="/teacher/classes">
+                  <template #icon><ReadOutlined /></template>
+                  <span>Lớp học phần</span>
+                </a-menu-item>
+
+                <a-menu-item key="/teacher/question-bank">
+                  <template #icon><DatabaseOutlined /></template>
+                  <span>Ngân hàng câu hỏi</span>
+                </a-menu-item>
+
+                <a-menu-item key="/teacher/create-exam">
+                  <template #icon><PlusCircleOutlined /></template>
+                  <span>Tạo đề thi mới</span>
+                </a-menu-item>
+
+                <a-menu-item key="picker:leaderboard">
+                  <template #icon><BarChartOutlined /></template>
+                  <span>Báo cáo &amp; Phổ điểm</span>
+                </a-menu-item>
+              </a-menu-item-group>
+            </template>
+
+            <template v-if="auth.role === 'Student'">
+              <a-menu-item-group title="Học tập">
+                <a-menu-item key="/student">
+                  <template #icon><BookOutlined /></template>
+                  <span>Kỳ thi của tôi</span>
+                </a-menu-item>
+              </a-menu-item-group>
+            </template>
+
+            <a-menu-item-group title="Hệ thống">
+              <a-menu-item v-if="isAdmin" key="/admin/users">
+                <template #icon><TeamOutlined /></template>
+                <span>Quản trị tài khoản</span>
+              </a-menu-item>
+
+              <a-menu-item key="/">
+                <template #icon><GlobalOutlined /></template>
+                <span>Cổng thông tin</span>
+              </a-menu-item>
+
+              <a-menu-item key="modal:guidelines">
+                <template #icon><InfoCircleOutlined /></template>
+                <span>Quy chế &amp; Hướng dẫn</span>
+              </a-menu-item>
+            </a-menu-item-group>
+          </a-menu>
+        </div>
+      </div>
+    </a-drawer>
+
+    <!-- Main Right Layout -->
+    <a-layout
+      class="eduguard-main-layout min-h-screen print:!ml-0"
+      :class="isCollapsed ? 'eduguard-main-collapsed' : 'eduguard-main-expanded'"
+    >
+      <!-- Ant Design Pro Clean White Header -->
+      <a-layout-header class="eduguard-header print:hidden">
+        <div class="flex items-center gap-3 min-w-0">
+          <!-- Desktop Collapse Trigger -->
+          <a-tooltip
+            :title="isCollapsed ? 'Mở rộng thanh điều hướng (Ctrl+B)' : 'Thu gọn thanh điều hướng (Ctrl+B)'"
+            placement="bottomLeft"
+          >
+            <a-button
+              type="text"
+              class="!hidden md:!inline-flex items-center justify-center !w-9 !h-9"
+              aria-label="Thu gọn hoặc mở rộng thanh điều hướng"
+              @click="toggleCollapse"
             >
-              <svg aria-hidden="true" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
-          </div>
+              <template #icon>
+                <MenuUnfoldOutlined v-if="isCollapsed" class="text-base" />
+                <MenuFoldOutlined v-else class="text-base" />
+              </template>
+            </a-button>
+          </a-tooltip>
 
-          <!-- Search & Quick Filter Bar in Modal -->
-          <div class="px-5 pt-3.5 pb-3 border-b border-zinc-100 bg-white space-y-2.5">
-            <div class="relative">
-              <svg aria-hidden="true" class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
-              <input 
-                v-model="examSearchQuery" 
-                type="text" 
-                placeholder="Tìm theo tên đề thi, mã lớp hoặc mã PIN…" 
-                class="w-full bg-zinc-50 border border-zinc-200 text-sm text-[var(--color-ink)] placeholder-zinc-400 rounded-xl pl-10 pr-9 py-2.5 focus:outline-none focus:bg-white focus:border-[var(--color-focus)] focus:ring-2 focus:ring-[var(--color-accent-soft)] transition-all duration-150"
+          <!-- Mobile Drawer Trigger -->
+          <a-button
+            type="text"
+            class="md:!hidden !inline-flex items-center justify-center !w-9 !h-9"
+            aria-label="Mở thanh điều hướng"
+            @click="isMobileMenuOpen = true"
+          >
+            <template #icon>
+              <MenuOutlined class="text-base" />
+            </template>
+          </a-button>
+
+          <!-- Breadcrumb / Current Page Title -->
+          <div class="flex items-center gap-2 min-w-0">
+            <a-breadcrumb class="hidden sm:block">
+              <a-breadcrumb-item>
+                <router-link :to="dashboardRoute">EduGuard</router-link>
+              </a-breadcrumb-item>
+              <a-breadcrumb-item v-if="pageBreadcrumb.section">
+                {{ pageBreadcrumb.section }}
+              </a-breadcrumb-item>
+              <a-breadcrumb-item>{{ pageBreadcrumb.title }}</a-breadcrumb-item>
+            </a-breadcrumb>
+            <span class="sm:hidden font-semibold text-sm text-[#1f1f1f] truncate">
+              {{ pageBreadcrumb.title }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Header Right Actions -->
+        <div class="flex items-center gap-3 shrink-0">
+          <a-tooltip v-if="isStaff" title="Nhật ký vi phạm">
+            <a-badge :count="violationCount" :overflow-count="99" size="small">
+              <a-button
+                type="text"
+                shape="circle"
+                aria-label="Xem nhật ký vi phạm"
+                @click="router.push('/teacher/logs')"
+              >
+                <template #icon><AlertOutlined /></template>
+              </a-button>
+            </a-badge>
+          </a-tooltip>
+
+          <a-dropdown placement="bottomRight" :trigger="['click']">
+            <button
+              type="button"
+              class="flex items-center gap-2.5 px-2 py-1 rounded-lg hover:bg-black/[0.04] transition-colors cursor-pointer bg-transparent border-0"
+              aria-label="Tài khoản người dùng"
+            >
+              <a-avatar
+                v-if="auth.avatarUrl"
+                :src="resolveMediaUrl(auth.avatarUrl)"
+                :size="32"
               />
-              <button
-                v-if="examSearchQuery"
-                @click="examSearchQuery = ''"
-                type="button"
-                aria-label="Xóa từ khóa"
-                class="absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100 flex items-center justify-center text-xs cursor-pointer"
+              <a-avatar
+                v-else
+                :size="32"
+                style="background-color: #1677ff"
               >
-                ×
-              </button>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-1.5">
-              <button
-                type="button"
-                @click="pickerStatusFilter = 'all'"
-                class="px-3 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
-                :class="pickerStatusFilter === 'all' ? 'bg-zinc-900 text-white' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'"
-              >
-                Tất cả ({{ examsList.length }})
-              </button>
-              <button
-                type="button"
-                @click="pickerStatusFilter = 'open'"
-                class="px-3 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
-                :class="pickerStatusFilter === 'open' ? 'bg-emerald-600 text-white' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'"
-              >
-                Đang mở ({{ openPickerExamsCount }})
-              </button>
-              <button
-                v-if="livePickerExamsCount > 0"
-                type="button"
-                @click="pickerStatusFilter = 'active'"
-                class="px-3 py-1 rounded-lg text-xs font-semibold transition-colors inline-flex items-center gap-1.5 cursor-pointer"
-                :class="pickerStatusFilter === 'active' ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'"
-              >
-                <span class="w-1.5 h-1.5 rounded-full" :class="pickerStatusFilter === 'active' ? 'bg-white' : 'bg-emerald-500 animate-pulse'"></span>
-                Có SV đang thi ({{ livePickerExamsCount }})
-              </button>
-            </div>
-          </div>
-
-          <!-- Exam List Body -->
-          <div class="flex-1 overflow-y-auto px-5 py-4 bg-zinc-50/70 custom-scrollbar min-h-[260px]">
-            <div v-if="isLoadingExams" class="flex flex-col items-center justify-center py-12 text-[var(--color-muted)] space-y-3">
-              <svg aria-hidden="true" class="w-7 h-7 animate-spin text-[var(--color-accent)]" fill="none" viewBox="0 0 24 24">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
-              </svg>
-              <span class="text-sm">Đang tải danh sách đề thi của bạn…</span>
-            </div>
-
-            <div v-else-if="filteredPickerExams.length === 0" class="text-center py-12 bg-white border border-zinc-200 rounded-2xl">
-              <div class="w-12 h-12 rounded-2xl bg-[var(--color-paper-2)] flex items-center justify-center text-[var(--color-muted)] mx-auto mb-3">
-                <svg aria-hidden="true" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
-              </div>
-              <p class="text-[var(--color-ink)] font-semibold text-sm">Không tìm thấy ca thi phù hợp</p>
-              <p class="text-[var(--color-muted)] text-xs mt-1">Thử đổi bộ lọc hoặc tạo một đề thi mới.</p>
-              <router-link 
-                to="/teacher/create-exam" 
-                @click="showExamPickerModal = false"
-                class="inline-flex items-center gap-2 mt-4 px-4 py-2 bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] active:scale-95 text-white text-xs font-semibold rounded-xl transition-colors duration-150 cursor-pointer"
-              >
-                + Tạo đề thi mới
-              </router-link>
-            </div>
-
-            <!-- Elevated White Exam Cards -->
-            <div v-else class="space-y-2.5">
-              <div
-                v-for="exam in filteredPickerExams"
-                :key="exam.id"
-                @click="navigateFromPicker(exam.id)"
-                class="group bg-white border border-zinc-200/90 hover:border-[var(--color-accent)] hover:shadow-md rounded-2xl p-3.5 cursor-pointer transition-all duration-150 flex items-center justify-between gap-3.5"
-              >
-                <div class="flex items-center gap-3.5 min-w-0 flex-1">
-                  <!-- Left Visual Anchor Tile -->
-                  <div
-                    class="w-11 h-11 rounded-xl shrink-0 flex flex-col items-center justify-center border transition-colors"
-                    :class="
-                      (exam.activeSessionsCount || 0) > 0
-                        ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
-                        : pickerTarget === 'live'
-                          ? 'bg-zinc-100 border-zinc-200 text-zinc-600 group-hover:bg-emerald-50 group-hover:border-emerald-200 group-hover:text-emerald-700'
-                          : 'bg-[var(--color-accent-soft)] border-[var(--color-accent-border)] text-[var(--color-accent)]'
-                    "
-                  >
-                    <template v-if="(exam.activeSessionsCount || 0) > 0">
-                      <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                      <span class="text-[9px] font-black uppercase tracking-wider mt-0.5">LIVE</span>
-                    </template>
-                    <svg v-else-if="pickerTarget === 'live'" aria-hidden="true" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <path d="m22 8-6 4 6 4V8Z"/>
-                      <rect width="14" height="12" x="2" y="6" rx="2" ry="2"/>
-                    </svg>
-                    <svg v-else aria-hidden="true" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <path d="M3 3v18h18"/>
-                      <path d="M18 17V9"/>
-                      <path d="M13 17V5"/>
-                      <path d="M8 17v-3"/>
-                    </svg>
-                  </div>
-
-                  <div class="min-w-0 flex-1">
-                    <div class="flex items-center gap-2 flex-wrap">
-                      <h4 class="text-[15px] font-bold text-zinc-900 group-hover:text-[var(--color-accent)] transition-colors truncate">
-                        {{ exam.title }}
-                      </h4>
-                      <span
-                        class="px-2 py-0.5 rounded-full text-[11px] font-semibold border shrink-0"
-                        :class="getExamTimeStatus(exam).badgeClass"
-                      >
-                        {{ getExamTimeStatus(exam).label }}
-                      </span>
-                      <span
-                        v-if="exam.courseClassCode"
-                        class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-zinc-100 text-zinc-700 shrink-0"
-                      >
-                        {{ exam.courseClassCode }}
-                      </span>
-                    </div>
-
-                    <div class="flex items-center gap-2 flex-wrap mt-1.5 text-xs text-zinc-500">
-                      <span class="font-mono text-[11px] font-bold text-zinc-800 bg-zinc-100 px-2 py-0.5 rounded-md">
-                        PIN: {{ exam.accessCode }}
-                      </span>
-                      <span class="text-zinc-300">•</span>
-                      <span class="num font-medium">{{ exam.durationMinutes }} phút</span>
-                      <span class="text-zinc-300">•</span>
-                      <span class="num font-medium">{{ exam.questions?.length ?? 0 }} câu hỏi</span>
-                      <span class="text-zinc-300">•</span>
-                      <span
-                        v-if="(exam.activeSessionsCount || 0) > 0"
-                        class="font-semibold text-emerald-700 num"
-                      >
-                        {{ exam.activeSessionsCount }} SV đang thi
-                      </span>
-                      <span v-else class="num">
-                        {{ exam.sessionsCount ?? 0 }} lượt thi
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Prominent Action Button -->
-                <span
-                  class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition-all duration-150 whitespace-nowrap shadow-2xs"
-                  :class="
-                    pickerTarget === 'live'
-                      ? 'bg-emerald-600 text-white group-hover:bg-emerald-700'
-                      : 'bg-zinc-900 text-white group-hover:bg-[var(--color-accent)]'
-                  "
-                >
-                  <span>{{ pickerTarget === 'live' ? 'Giám sát' : 'Mở báo cáo' }}</span>
-                  <svg aria-hidden="true" class="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform duration-150" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                  </svg>
+                {{ auth.fullName?.charAt(0)?.toUpperCase() || 'U' }}
+              </a-avatar>
+              <div class="hidden sm:flex flex-col text-left leading-tight">
+                <span class="text-sm font-medium text-[#1f1f1f] max-w-[160px] truncate">
+                  {{ auth.fullName }}
+                </span>
+                <span class="text-[11px] text-[#8c8c8c]">
+                  {{ roleLabel }}
                 </span>
               </div>
-            </div>
-          </div>
+            </button>
 
-          <!-- Modal Footer -->
-          <div class="px-5 py-3.5 bg-zinc-50/80 border-t border-zinc-100 flex items-center justify-between text-xs text-zinc-500">
-            <span>
-              Hiển thị <strong class="text-zinc-800 num">{{ filteredPickerExams.length }}</strong> / <span class="num">{{ examsList.length }}</span> đề thi
-            </span>
-            <div class="flex items-center gap-2">
-              <router-link
-                to="/teacher/create-exam"
-                @click="showExamPickerModal = false"
-                class="px-3 py-1.5 rounded-lg text-zinc-600 hover:text-zinc-900 hover:bg-zinc-200/60 font-medium transition-colors"
-              >
-                + Tạo đề mới
-              </router-link>
-              <button 
-                @click="showExamPickerModal = false" 
-                class="px-3.5 py-1.5 rounded-lg bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-100 font-semibold transition-colors cursor-pointer"
-              >
-                Đóng
-              </button>
+            <template #overlay>
+              <a-menu @click="handleUserMenuClick">
+                <a-menu-item key="profile">
+                  <template #icon><UserOutlined /></template>
+                  <span>Hồ sơ cá nhân</span>
+                </a-menu-item>
+                <a-menu-item key="guidelines">
+                  <template #icon><InfoCircleOutlined /></template>
+                  <span>Quy chế &amp; Hướng dẫn</span>
+                </a-menu-item>
+                <a-menu-divider />
+                <a-menu-item key="logout" danger>
+                  <template #icon><LogoutOutlined /></template>
+                  <span>Đăng xuất</span>
+                </a-menu-item>
+              </a-menu>
+            </template>
+          </a-dropdown>
+        </div>
+      </a-layout-header>
+
+      <!-- Main Page Content -->
+      <a-layout-content class="p-3 sm:p-5 md:p-6 bg-[#f5f5f5] min-w-0">
+        <div class="max-w-7xl mx-auto space-y-6 w-full min-w-0">
+          <slot><router-view /></slot>
+        </div>
+      </a-layout-content>
+    </a-layout>
+
+    <!-- QUICK EXAM PICKER MODAL -->
+    <a-modal
+      v-model:open="showExamPickerModal"
+      :width="680"
+      :footer="null"
+      destroy-on-close
+    >
+      <template #title>
+        <div class="flex items-center gap-3 pr-6">
+          <div
+            class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
+            :class="pickerTarget === 'live' ? 'bg-[#f6ffed] text-[#52c41a] border border-[#b7eb8f]' : 'bg-[#e6f4ff] text-[#1677ff] border border-[#91caff]'"
+          >
+            <VideoCameraOutlined v-if="pickerTarget === 'live'" class="text-base" />
+            <BarChartOutlined v-else class="text-base" />
+          </div>
+          <div>
+            <div class="text-base font-semibold text-[#1f1f1f] leading-snug">
+              {{ pickerTarget === 'live' ? 'Chọn phòng thi giám sát trực tiếp' : 'Chọn đề thi xem báo cáo & phổ điểm' }}
+            </div>
+            <div class="text-xs font-normal text-[#8c8c8c] mt-0.5">
+              {{ pickerTarget === 'live' ? 'Theo dõi máy quay, màn hình và cảnh báo theo thời gian thực' : 'Xem bảng điểm, phổ điểm chuẩn và phân tích câu hỏi' }}
             </div>
           </div>
         </div>
-      </div>
-    </Teleport>
+      </template>
 
-    <!-- AI PROCTORING GUIDELINES MODAL (TELEPORT) -->
-    <Teleport to="body">
-      <div 
-        v-if="showGuidelinesModal" 
-        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 transition-opacity duration-150"
-        @click.self="showGuidelinesModal = false"
-      >
-        <div class="bg-[var(--color-paper-card)] border border-[var(--color-rule)] rounded-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden text-[var(--color-ink)]">
-          <!-- Modal Header -->
-          <div class="p-5 border-b border-[var(--color-rule)] flex items-center justify-between">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-xl bg-[var(--color-accent-soft)] text-[var(--color-accent)] border border-[var(--color-accent-border)] flex items-center justify-center">
-                <!-- BookOpen Icon -->
-                <svg aria-hidden="true" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
-                  <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
-                </svg>
-              </div>
-              <div>
-                <h3 class="text-base font-bold text-[var(--color-ink)]">Quy chế phòng thi AI & Tiêu chuẩn EduGuard</h3>
-                <p class="text-xs text-[var(--color-muted)] mt-0.5">Hướng dẫn dành cho Cán bộ coi thi và Thí sinh tham gia kỳ thi trực tuyến</p>
-              </div>
-            </div>
+      <div class="space-y-4 pt-2">
+        <!-- Search & Filter Bar -->
+        <div class="space-y-3">
+          <a-input
+            v-model:value="examSearchQuery"
+            placeholder="Tìm theo tên đề thi, mã lớp hoặc mã vào thi..."
+            allow-clear
+          >
+            <template #prefix>
+              <SearchOutlined class="text-[#8c8c8c]" />
+            </template>
+          </a-input>
 
-            <button 
-              @click="showGuidelinesModal = false" 
-              class="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--color-muted)] hover:text-[var(--color-ink)] hover:bg-[var(--color-paper-2)] transition-colors duration-150 cursor-pointer"
-              aria-label="Đóng quy chế phòng thi"
-            >
-              <svg aria-hidden="true" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
+          <a-radio-group v-model:value="pickerStatusFilter" button-style="solid" size="small">
+            <a-radio-button value="all">
+              Tất cả ({{ examsList.length }})
+            </a-radio-button>
+            <a-radio-button value="open">
+              Đang mở ({{ openPickerExamsCount }})
+            </a-radio-button>
+            <a-radio-button v-if="livePickerExamsCount > 0" value="active">
+              Có sinh viên đang thi ({{ livePickerExamsCount }})
+            </a-radio-button>
+          </a-radio-group>
+        </div>
+
+        <!-- Exam List -->
+        <div class="max-h-[400px] overflow-y-auto pr-1">
+          <div v-if="isLoadingExams" class="py-12 flex flex-col items-center justify-center gap-3">
+            <a-spin />
+            <span class="text-sm text-[#8c8c8c]">Đang tải danh sách đề thi của bạn...</span>
           </div>
 
-          <!-- Guidelines Content (Scrollable) -->
-          <div class="flex-1 overflow-y-auto p-6 space-y-6 custom-scrollbar text-sm leading-relaxed">
-            
-            <!-- Section 1: Nhận diện khuôn mặt & Camera -->
-            <div class="bg-[var(--color-paper-2)] p-4 rounded-xl border border-[var(--color-rule)]">
-              <h4 class="text-sm font-bold text-[var(--color-ink)] flex items-center gap-2 mb-2">
-                <span class="w-6 h-6 rounded-lg bg-[var(--color-accent-soft)] text-[var(--color-accent)] flex items-center justify-center text-xs font-bold num">1</span>
-                Khuôn mặt & Góc đặt Camera
-              </h4>
-              <ul class="list-disc list-inside text-[var(--color-ink-2)] space-y-1.5 text-xs sm:text-sm pl-1">
-                <li>Thí sinh phải ngồi thẳng, giữ khuôn mặt ở chính giữa khung hình webcam suốt quá trình làm bài.</li>
-                <li>Không đeo kính đen, khẩu trang, nón hoặc che khuất các điểm đặc trưng mắt, mũi, miệng.</li>
-                <li>Hệ thống áp dụng mạng nơ-ron <strong>SSD Mobilenet V1 (Face-API)</strong> đối chiếu vector đặc trưng với ảnh thẻ gốc (dung sai Euclidean &lt; 0.50).</li>
-                <li>Đảm bảo đủ ánh sáng, tránh ngược sáng hoặc nguồn sáng chói sau lưng gây tối khuôn mặt.</li>
-              </ul>
-            </div>
-
-            <!-- Section 2: Hành vi bất thường bị AI cảnh báo -->
-            <div class="bg-[var(--color-paper-2)] p-4 rounded-xl border border-[var(--color-rule)]">
-              <h4 class="text-sm font-bold text-[var(--color-ink)] flex items-center gap-2 mb-2">
-                <span class="w-6 h-6 rounded-lg bg-[var(--color-bad-soft)] text-[var(--color-bad)] flex items-center justify-center text-xs font-bold num">2</span>
-                Hành vi gian lận bị AI ghi nhận tự động
-              </h4>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs mt-3">
-                <div class="p-3 bg-[var(--color-paper-card)] rounded-lg border border-[var(--color-rule)]">
-                  <p class="font-bold text-[var(--color-bad)] mb-1">Quay mặt đi hướng khác</p>
-                  <p class="text-[var(--color-muted)]">Ngoảnh mặt sang trái/phải hoặc cúi xuống quá 3 giây liên tục sẽ bị tính 1 lần cảnh báo.</p>
-                </div>
-                <div class="p-3 bg-[var(--color-paper-card)] rounded-lg border border-[var(--color-rule)]">
-                  <p class="font-bold text-[var(--color-bad)] mb-1">Rời khỏi khung hình</p>
-                  <p class="text-[var(--color-muted)]">Không phát hiện khuôn mặt trong camera quá 2 giây sẽ kích hoạt chụp bằng chứng tự động.</p>
-                </div>
-                <div class="p-3 bg-[var(--color-paper-card)] rounded-lg border border-[var(--color-rule)]">
-                  <p class="font-bold text-[var(--color-bad)] mb-1">Nhiều người trong phòng</p>
-                  <p class="text-[var(--color-muted)]">Phát hiện từ 2 khuôn mặt trở lên trong cùng khung hình lập tức báo cờ đỏ lên Giám thị.</p>
-                </div>
-                <div class="p-3 bg-[var(--color-paper-card)] rounded-lg border border-[var(--color-rule)]">
-                  <p class="font-bold text-[var(--color-bad)] mb-1">Thiết bị lạ & Điện thoại</p>
-                  <p class="text-[var(--color-muted)]">Phát hiện hành vi sử dụng điện thoại di động, tài liệu ghi chép hoặc tai nghe không phép.</p>
-                </div>
-              </div>
-            </div>
-
-            <!-- Section 3: Giám sát trình duyệt & Màn hình -->
-            <div class="bg-[var(--color-paper-2)] p-4 rounded-xl border border-[var(--color-rule)]">
-              <h4 class="text-sm font-bold text-[var(--color-ink)] flex items-center gap-2 mb-2">
-                <span class="w-6 h-6 rounded-lg bg-[var(--color-warn-soft)] text-[var(--color-warn)] flex items-center justify-center text-xs font-bold num">3</span>
-                Giám sát môi trường trình duyệt (Full-screen Guard)
-              </h4>
-              <ul class="list-disc list-inside text-[var(--color-ink-2)] space-y-1.5 text-xs sm:text-sm pl-1">
-                <li>Bắt buộc duy trì chế độ <strong>Toàn màn hình (Full-screen)</strong>. Khi bấm Esc hoặc thoát ra sẽ bị ghi nhật ký vi phạm.</li>
-                <li>Nghiêm cấm chuyển tab, chuyển cửa sổ hoặc mở phần mềm khác (Page Visibility API theo dõi liên tục).</li>
-                <li>Vô hiệu hóa thao tác sao chép, dán (Copy / Paste) và mở Developer Tools (F12).</li>
-              </ul>
-            </div>
-
-            <!-- Section 4: Đo lường tâm trắc học CTT -->
-            <div class="bg-[var(--color-paper-2)] p-4 rounded-xl border border-[var(--color-rule)]">
-              <h4 class="text-sm font-bold text-[var(--color-ink)] flex items-center gap-2 mb-2">
-                <span class="w-6 h-6 rounded-lg bg-[var(--color-ok-soft)] text-[var(--color-ok)] flex items-center justify-center text-xs font-bold num">4</span>
-                Hệ thống Đo lường CTT (Classical Test Theory)
-              </h4>
-              <p class="text-xs sm:text-sm text-[var(--color-ink-2)] mb-2">
-                Sau khi kết thúc ca thi, hệ thống tự động phân tích độ giá trị của đề thi theo chuẩn đo lường khảo thí:
-              </p>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-                <div class="p-2.5 bg-[var(--color-paper-card)] rounded-lg border border-[var(--color-rule)]">
-                  <span class="font-semibold text-[var(--color-ok)]">Độ khó (p-value)</span>
-                  <p class="text-[var(--color-muted)] text-[11px] mt-0.5">Tỷ lệ thí sinh trả lời đúng: [0.25 - 0.75] là câu hỏi đạt chuẩn phân hóa.</p>
-                </div>
-                <div class="p-2.5 bg-[var(--color-paper-card)] rounded-lg border border-[var(--color-rule)]">
-                  <span class="font-semibold text-[var(--color-accent)]">Độ phân biệt (D-index)</span>
-                  <p class="text-[var(--color-muted)] text-[11px] mt-0.5">D &ge; 0.40: Rất tốt; D &lt; 0.20: Cần chỉnh sửa hoặc loại bỏ câu hỏi.</p>
-                </div>
-                <div class="p-2.5 bg-[var(--color-paper-card)] rounded-lg border border-[var(--color-rule)]">
-                  <span class="font-semibold text-[var(--color-ink)]">Tương quan (r-pbis)</span>
-                  <p class="text-[var(--color-muted)] text-[11px] mt-0.5">Đo lường mức độ câu hỏi đóng góp vào tổng điểm toàn bài thi.</p>
-                </div>
-              </div>
-            </div>
-
-          </div>
-
-          <!-- Modal Footer -->
-          <div class="p-4 bg-[var(--color-paper-2)] border-t border-[var(--color-rule)] flex items-center justify-end">
-            <button 
-              @click="showGuidelinesModal = false" 
-              class="px-5 py-2 bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] active:scale-95 text-white text-xs font-semibold rounded-xl transition-colors duration-150 cursor-pointer"
+          <a-empty
+            v-else-if="filteredPickerExams.length === 0"
+            description="Không tìm thấy ca thi phù hợp"
+            class="py-8"
+          >
+            <a-button
+              type="primary"
+              @click="showExamPickerModal = false; router.push('/teacher/create-exam')"
             >
-              Tôi đã hiểu quy chế
-            </button>
+              Tạo đề thi mới
+            </a-button>
+          </a-empty>
+
+          <div v-else class="space-y-2.5">
+            <div
+              v-for="exam in filteredPickerExams"
+              :key="exam.id"
+              class="group bg-white border border-[#f0f0f0] hover:border-[#1677ff] rounded-lg p-3.5 cursor-pointer transition-all flex items-center justify-between gap-3"
+              @click="navigateFromPicker(exam.id)"
+            >
+              <div class="flex items-center gap-3 min-w-0 flex-1">
+                <div
+                  class="w-10 h-10 rounded-lg shrink-0 flex items-center justify-center border"
+                  :class="
+                    (exam.activeSessionsCount || 0) > 0
+                      ? 'bg-[#f6ffed] border-[#b7eb8f] text-[#52c41a]'
+                      : pickerTarget === 'live'
+                        ? 'bg-[#fafafa] border-[#f0f0f0] text-[#595959]'
+                        : 'bg-[#e6f4ff] border-[#91caff] text-[#1677ff]'
+                  "
+                >
+                  <VideoCameraOutlined v-if="pickerTarget === 'live'" class="text-base" />
+                  <BarChartOutlined v-else class="text-base" />
+                </div>
+
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-sm font-semibold text-[#1f1f1f] group-hover:text-[#1677ff] transition-colors truncate">
+                      {{ exam.title }}
+                    </span>
+                    <a-tag :color="getExamTimeStatus(exam).tagColor" class="!m-0">
+                      {{ getExamTimeStatus(exam).label }}
+                    </a-tag>
+                    <a-tag v-if="exam.courseClassCode" class="!m-0">
+                      {{ exam.courseClassCode }}
+                    </a-tag>
+                  </div>
+
+                  <div class="flex items-center gap-2 flex-wrap mt-1 text-xs text-[#8c8c8c]">
+                    <span class="font-medium text-[#1f1f1f] bg-[#fafafa] border border-[#f0f0f0] px-1.5 py-0.5 rounded">
+                      Mã: {{ exam.accessCode }}
+                    </span>
+                    <span>•</span>
+                    <span class="num">{{ exam.durationMinutes }} phút</span>
+                    <span>•</span>
+                    <span class="num">{{ exam.questions?.length ?? 0 }} câu hỏi</span>
+                    <span>•</span>
+                    <span v-if="(exam.activeSessionsCount || 0) > 0" class="font-semibold text-[#52c41a] num">
+                      {{ exam.activeSessionsCount }} sinh viên đang thi
+                    </span>
+                    <span v-else class="num">
+                      {{ exam.sessionsCount ?? 0 }} lượt thi
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <a-button type="primary" size="small" class="shrink-0">
+                {{ pickerTarget === 'live' ? 'Giám sát' : 'Mở báo cáo' }}
+                <RightOutlined />
+              </a-button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="pt-3 border-t border-[#f0f0f0] flex items-center justify-between text-xs text-[#8c8c8c]">
+          <span>
+            Hiển thị <strong class="text-[#1f1f1f] num">{{ filteredPickerExams.length }}</strong> / <span class="num">{{ examsList.length }}</span> đề thi
+          </span>
+          <div class="flex items-center gap-2">
+            <a-button
+              size="small"
+              @click="showExamPickerModal = false; router.push('/teacher/create-exam')"
+            >
+              Tạo đề mới
+            </a-button>
+            <a-button size="small" @click="showExamPickerModal = false">
+              Đóng
+            </a-button>
           </div>
         </div>
       </div>
-    </Teleport>
+    </a-modal>
 
-  </div>
+    <!-- GUIDELINES MODAL -->
+    <a-modal
+      v-model:open="showGuidelinesModal"
+      title="Quy chế phòng thi & Tiêu chuẩn EduGuard"
+      :width="760"
+    >
+      <div class="space-y-4 max-h-[65vh] overflow-y-auto pr-1 text-sm">
+        <a-alert
+          type="info"
+          show-icon
+          message="Hướng dẫn dành cho Cán bộ coi thi và Thí sinh tham gia kỳ thi trực tuyến"
+        />
+
+        <a-card size="small" title="1. Khuôn mặt và góc đặt máy quay">
+          <ul class="list-disc list-inside space-y-1.5 text-[#595959] m-0">
+            <li>Thí sinh cần ngồi thẳng, giữ khuôn mặt ở chính giữa khung hình suốt quá trình làm bài.</li>
+            <li>Không đeo kính đen, khẩu trang, nón hoặc che khuất các đặc trưng mắt, mũi, miệng.</li>
+            <li>Hệ thống đối chiếu đặc trưng khuôn mặt với ảnh thẻ gốc để xác thực danh tính thí sinh.</li>
+            <li>Đảm bảo đủ ánh sáng, tránh ngược sáng hoặc nguồn sáng chói phía sau gây tối khuôn mặt.</li>
+          </ul>
+        </a-card>
+
+        <a-card size="small" title="2. Hành vi bất thường được ghi nhận tự động">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="p-3 bg-[#fff2f0] border border-[#ffccc7] rounded-md">
+              <div class="font-semibold text-[#cf1322] mb-1">Quay mặt đi hướng khác</div>
+              <div class="text-[#595959]">Ngoảnh mặt sang trái, phải hoặc cúi xuống quá 3 giây liên tục sẽ ghi nhận 1 lần cảnh báo.</div>
+            </div>
+            <div class="p-3 bg-[#fff2f0] border border-[#ffccc7] rounded-md">
+              <div class="font-semibold text-[#cf1322] mb-1">Rời khỏi khung hình</div>
+              <div class="text-[#595959]">Không phát hiện khuôn mặt trong khung hình quá 2 giây sẽ tự động chụp ảnh bằng chứng.</div>
+            </div>
+            <div class="p-3 bg-[#fff2f0] border border-[#ffccc7] rounded-md">
+              <div class="font-semibold text-[#cf1322] mb-1">Nhiều người trong phòng</div>
+              <div class="text-[#595959]">Phát hiện từ 2 khuôn mặt trở lên trong cùng khung hình lập tức gửi cảnh báo tới Giám thị.</div>
+            </div>
+            <div class="p-3 bg-[#fff2f0] border border-[#ffccc7] rounded-md">
+              <div class="font-semibold text-[#cf1322] mb-1">Thiết bị lạ và điện thoại</div>
+              <div class="text-[#595959]">Phát hiện hành vi sử dụng điện thoại di động, tài liệu ghi chép hoặc tai nghe không được phép.</div>
+            </div>
+          </div>
+        </a-card>
+
+        <a-card size="small" title="3. Giám sát môi trường trình duyệt">
+          <ul class="list-disc list-inside space-y-1.5 text-[#595959] m-0">
+            <li>Bắt buộc duy trì chế độ toàn màn hình; thoát toàn màn hình sẽ bị ghi vào nhật ký vi phạm.</li>
+            <li>Nghiêm cấm chuyển thẻ trình duyệt, chuyển cửa sổ hoặc mở ứng dụng khác trong lúc làm bài.</li>
+            <li>Vô hiệu hóa thao tác sao chép, dán nội dung và mở công cụ kiểm tra trình duyệt.</li>
+          </ul>
+        </a-card>
+
+        <a-card size="small" title="4. Hệ thống đo lường chất lượng đề thi">
+          <p class="text-[#595959] mb-2">
+            Sau khi kết thúc ca thi, hệ thống tự động phân tích độ tin cậy và độ giá trị của từng câu hỏi:
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+            <div class="p-2.5 bg-[#fafafa] rounded-md border border-[#f0f0f0]">
+              <div class="font-semibold text-[#52c41a]">Độ khó câu hỏi</div>
+              <div class="text-[#8c8c8c] mt-0.5">Tỷ lệ thí sinh trả lời đúng từ 0,25 đến 0,75 là câu hỏi đạt chuẩn phân hóa.</div>
+            </div>
+            <div class="p-2.5 bg-[#fafafa] rounded-md border border-[#f0f0f0]">
+              <div class="font-semibold text-[#1677ff]">Độ phân biệt</div>
+              <div class="text-[#8c8c8c] mt-0.5">Chỉ số từ 0,40 trở lên là rất tốt; dưới 0,20 cần xem xét chỉnh sửa câu hỏi.</div>
+            </div>
+            <div class="p-2.5 bg-[#fafafa] rounded-md border border-[#f0f0f0]">
+              <div class="font-semibold text-[#1f1f1f]">Độ tương quan</div>
+              <div class="text-[#8c8c8c] mt-0.5">Đo lường mức độ mỗi câu hỏi đóng góp vào tổng điểm bài thi.</div>
+            </div>
+          </div>
+        </a-card>
+      </div>
+
+      <template #footer>
+        <a-button type="primary" @click="showGuidelinesModal = false">
+          Tôi đã hiểu quy chế
+        </a-button>
+      </template>
+    </a-modal>
+  </a-layout>
 </template>
 
 <script setup lang="ts">
@@ -815,15 +629,40 @@ import { useAuthStore } from '../stores/auth'
 import { useToast } from 'vue-toastification'
 import api, { resolveMediaUrl } from '../api/axios'
 import BrandMark from './BrandMark.vue'
+import {
+  DashboardOutlined,
+  VideoCameraOutlined,
+  AlertOutlined,
+  ReadOutlined,
+  DatabaseOutlined,
+  PlusCircleOutlined,
+  BarChartOutlined,
+  BookOutlined,
+  TeamOutlined,
+  GlobalOutlined,
+  InfoCircleOutlined,
+  MenuFoldOutlined,
+  MenuUnfoldOutlined,
+  MenuOutlined,
+  UserOutlined,
+  LogoutOutlined,
+  SearchOutlined,
+  RightOutlined,
+} from '@ant-design/icons-vue'
 
 const auth = useAuthStore()
 const router = useRouter()
 const route = useRoute()
 const toast = useToast()
 
-// Điều hướng thông minh về Bảng điều khiển chính theo Role
 const isStaff = computed(() => auth.role === 'Teacher' || auth.role === 'Admin')
 const isAdmin = computed(() => auth.role === 'Admin')
+
+const roleLabel = computed(() => {
+  if (auth.role === 'Admin') return 'Quản trị viên'
+  if (auth.role === 'Teacher') return 'Giám thị'
+  return 'Thí sinh'
+})
 
 const dashboardRoute = computed(() => {
   if (isStaff.value) return '/teacher'
@@ -831,7 +670,6 @@ const dashboardRoute = computed(() => {
   return '/'
 })
 
-// Sidebar State: Mobile open + Desktop collapse
 const isMobileMenuOpen = ref(false)
 const isCollapsed = ref(localStorage.getItem('edu_sidebar_collapsed') === 'true')
 
@@ -848,7 +686,6 @@ const handleBrandClick = () => {
   router.push(dashboardRoute.value)
 }
 
-// Global Keyboard Shortcut: Ctrl + B or Cmd + B to toggle sidebar
 const handleGlobalKeydown = (e: KeyboardEvent) => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') {
     e.preventDefault()
@@ -856,18 +693,49 @@ const handleGlobalKeydown = (e: KeyboardEvent) => {
   }
 }
 
-// Check active routes for dynamic sub-links
-const isLiveRoute = computed(() => {
-  return route.path.includes('/teacher/exam/') && route.path.includes('/live')
+const isLiveRoute = computed(() => route.path.includes('/teacher/exam/') && route.path.includes('/live'))
+const isLeaderboardRoute = computed(() => route.path.includes('/teacher/exam/') && route.path.includes('/leaderboard'))
+
+const selectedMenuKeys = computed<string[]>(() => {
+  if (isLiveRoute.value) return ['picker:live']
+  if (isLeaderboardRoute.value) return ['picker:leaderboard']
+  return [route.path]
 })
 
-const isLeaderboardRoute = computed(() => {
-  return route.path.includes('/teacher/exam/') && route.path.includes('/leaderboard')
+const pageBreadcrumb = computed<{ section?: string; title: string }>(() => {
+  switch (route.name) {
+    case 'TeacherDashboard':
+      return { section: 'Tổng quan', title: 'Bảng điều khiển' }
+    case 'TeacherCheatingLogs':
+      return { section: 'Tổng quan', title: 'Nhật ký vi phạm' }
+    case 'TeacherClasses':
+      return { section: 'Quản lý thi cử', title: 'Lớp học phần' }
+    case 'TeacherQuestionBank':
+      return { section: 'Quản lý thi cử', title: 'Ngân hàng câu hỏi' }
+    case 'ExamBuilder':
+      return { section: 'Quản lý thi cử', title: 'Tạo đề thi mới' }
+    case 'TeacherLiveMonitoring':
+      return { section: 'Tổng quan', title: 'Giám sát trực tiếp' }
+    case 'TeacherLeaderboard':
+      return { section: 'Quản lý thi cử', title: 'Báo cáo & Phổ điểm' }
+    case 'TeacherIncidentReport':
+      return { section: 'Tổng quan', title: 'Biên bản vi phạm' }
+    case 'StudentDashboard':
+      return { section: 'Học tập', title: 'Kỳ thi của tôi' }
+    case 'ExamResult':
+      return { section: 'Học tập', title: 'Kết quả bài thi' }
+    case 'AdminUsers':
+      return { section: 'Hệ thống', title: 'Quản trị tài khoản' }
+    case 'Profile':
+      return { section: 'Tài khoản', title: 'Hồ sơ cá nhân' }
+    default:
+      return { title: 'Khảo thí trực tuyến' }
+  }
 })
 
 // Violation Badges Counter (Auto sync every 30s)
 const violationCount = ref<number>(0)
-let violationTimer: any = null
+let violationTimer: ReturnType<typeof setInterval> | null = null
 
 const fetchViolationCount = async () => {
   if (!isStaff.value) return
@@ -885,7 +753,7 @@ const fetchViolationCount = async () => {
   }
 }
 
-// Quick Exam Picker Modal (for Live Proctoring & CTT Reports)
+// Quick Exam Picker Modal
 const showExamPickerModal = ref(false)
 const pickerTarget = ref<'live' | 'leaderboard'>('live')
 const examsList = ref<any[]>([])
@@ -898,12 +766,12 @@ const getExamTimeStatus = (exam: any) => {
   const start = exam.startTime ? new Date(exam.startTime).getTime() : 0
   const end = exam.endTime ? new Date(exam.endTime).getTime() : 0
   if (start && now < start) {
-    return { key: 'upcoming', label: 'Sắp mở', badgeClass: 'bg-amber-50 text-amber-700 border-amber-200' }
+    return { key: 'upcoming', label: 'Sắp mở', tagColor: 'warning' }
   }
   if (end && now > end) {
-    return { key: 'closed', label: 'Đã đóng', badgeClass: 'bg-zinc-100 text-zinc-600 border-zinc-200' }
+    return { key: 'closed', label: 'Đã đóng', tagColor: 'default' }
   }
-  return { key: 'open', label: 'Đang mở', badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200' }
+  return { key: 'open', label: 'Đang mở', tagColor: 'success' }
 }
 
 const openPickerExamsCount = computed(() =>
@@ -924,8 +792,7 @@ const openExamPicker = async (target: 'live' | 'leaderboard') => {
   try {
     const res = await api.get('/Exam')
     examsList.value = res.data || []
-    
-    // Nếu chỉ có duy nhất 1 đề thi và không cần lựa chọn, nhảy thẳng vào
+
     if (examsList.value.length === 1) {
       const examId = examsList.value[0].id
       showExamPickerModal.value = false
@@ -951,10 +818,11 @@ const filteredPickerExams = computed(() => {
   }
   if (!examSearchQuery.value.trim()) return list
   const q = examSearchQuery.value.toLowerCase().trim()
-  return list.filter(e => 
-    (e.title && e.title.toLowerCase().includes(q)) || 
-    (e.accessCode && String(e.accessCode).toLowerCase().includes(q)) ||
-    (e.courseClassCode && e.courseClassCode.toLowerCase().includes(q))
+  return list.filter(
+    e =>
+      (e.title && e.title.toLowerCase().includes(q)) ||
+      (e.accessCode && String(e.accessCode).toLowerCase().includes(q)) ||
+      (e.courseClassCode && e.courseClassCode.toLowerCase().includes(q))
   )
 })
 
@@ -967,13 +835,53 @@ const navigateFromPicker = (examId: number) => {
   }
 }
 
-// AI Guidelines Modal State
+// Guidelines Modal
 const showGuidelinesModal = ref(false)
 
-// Close mobile menu on route change
-watch(() => route.path, () => {
+const handleMenuAction = (key: string) => {
+  if (key === 'picker:live') {
+    openExamPicker('live')
+    return
+  }
+  if (key === 'picker:leaderboard') {
+    openExamPicker('leaderboard')
+    return
+  }
+  if (key === 'modal:guidelines') {
+    showGuidelinesModal.value = true
+    return
+  }
+  if (key.startsWith('/')) {
+    router.push(key)
+  }
+}
+
+const handleMenuClick = ({ key }: { key: string | number }) => {
+  handleMenuAction(String(key))
+}
+
+const handleMobileMenuClick = ({ key }: { key: string | number }) => {
   isMobileMenuOpen.value = false
-})
+  handleMenuAction(String(key))
+}
+
+const handleUserMenuClick = ({ key }: { key: string | number }) => {
+  const action = String(key)
+  if (action === 'profile') {
+    router.push('/profile')
+  } else if (action === 'guidelines') {
+    showGuidelinesModal.value = true
+  } else if (action === 'logout') {
+    logout()
+  }
+}
+
+watch(
+  () => route.path,
+  () => {
+    isMobileMenuOpen.value = false
+  }
+)
 
 onMounted(() => {
   window.addEventListener('keydown', handleGlobalKeydown)
@@ -994,161 +902,55 @@ const logout = () => {
 </script>
 
 <style scoped>
-/* Synchronized Butter-Smooth Sidebar Collapse / Expand System */
-.sidebar-shell {
-  transition:
-    width 300ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: width, transform;
+.eduguard-sider {
+  position: fixed !important;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  height: 100vh;
+  z-index: 30;
+  background: #001529 !important;
+  box-shadow: 2px 0 8px 0 rgba(0, 21, 41, 0.12);
 }
 
-.sidebar-main {
-  transition: margin-left 300ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: margin-left;
+.eduguard-main-layout {
+  transition: margin-left 0.2s cubic-bezier(0.2, 0, 0, 1);
+  min-width: 0;
 }
 
-.sidebar-collapse-btn {
-  opacity: 1;
-  transform: scale(1);
-  overflow: hidden;
-  transition:
-    opacity 180ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    width 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 150ms ease,
-    color 150ms ease;
-}
-
-.sidebar-logo-shield,
-.sidebar-logo-expand {
-  transition:
-    opacity 180ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.sidebar-logo-expand {
-  opacity: 0;
-  transform: scale(0.75);
-}
-
-.sidebar-label {
-  white-space: nowrap;
-  overflow: hidden;
-  max-width: 190px;
-  opacity: 1;
-  transform: translateX(0);
-  transition:
-    opacity 180ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    max-width 280ms cubic-bezier(0.22, 1, 0.36, 1),
-    margin-left 280ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.sidebar-section-title {
-  opacity: 1;
-  transform: translateX(0);
-  transition:
-    opacity 180ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.sidebar-section-rule {
-  opacity: 0;
-  transform: scaleX(0.4);
-  transition:
-    opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.sidebar-collapsed-badge {
-  opacity: 0;
-  transform: scale(0.6);
-  pointer-events: none;
-  transition:
-    opacity 180ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-/* Collapse visuals apply ONLY on desktop (>=768px); mobile drawer always stays expanded */
 @media (min-width: 768px) {
-  .sidebar-collapsed .sidebar-label {
-    opacity: 0;
-    transform: translateX(-6px);
-    max-width: 0;
-    margin-left: 0;
-    padding-left: 0;
-    padding-right: 0;
-    border-width: 0;
-    pointer-events: none;
+  .eduguard-main-expanded {
+    margin-left: 256px;
   }
 
-  .sidebar-collapsed .sidebar-collapse-btn {
-    opacity: 0;
-    width: 0;
-    min-width: 0;
-    padding: 0;
-    margin: 0;
-    transform: scale(0.75);
-    pointer-events: none;
-  }
-
-  .sidebar-collapsed .group:hover .sidebar-logo-shield {
-    opacity: 0;
-    transform: scale(0.8);
-  }
-
-  .sidebar-collapsed .group:hover .sidebar-logo-expand {
-    opacity: 1;
-    transform: scale(1);
-  }
-
-  .sidebar-collapsed .sidebar-section-title {
-    opacity: 0;
-    transform: translateX(-6px);
-    pointer-events: none;
-  }
-
-  .sidebar-collapsed .sidebar-section-rule {
-    opacity: 1;
-    transform: scaleX(1);
-  }
-
-  .sidebar-collapsed .sidebar-collapsed-badge {
-    opacity: 1;
-    transform: scale(1);
+  .eduguard-main-collapsed {
+    margin-left: 80px;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .sidebar-shell,
-  .sidebar-main,
-  .sidebar-collapse-btn,
-  .sidebar-logo-shield,
-  .sidebar-logo-expand,
-  .sidebar-label,
-  .sidebar-section-title,
-  .sidebar-section-rule,
-  .sidebar-collapsed-badge {
-    transition: none !important;
-  }
+.eduguard-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: 64px;
+  line-height: 64px;
+  padding: 0 20px;
+  background: #ffffff !important;
+  border-bottom: 1px solid #f0f0f0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
-.sidebar-nav-scroll {
+.eduguard-sider-scroll {
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
-.sidebar-nav-scroll::-webkit-scrollbar {
+
+.eduguard-sider-scroll::-webkit-scrollbar {
   display: none;
   width: 0;
   height: 0;
 }
-
-.custom-scrollbar {
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-graphite-border) transparent;
-}
-.custom-scrollbar::-webkit-scrollbar { width: 5px; height: 0px; }
-.custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
-.custom-scrollbar::-webkit-scrollbar-thumb { background-color: var(--color-graphite-border); border-radius: 10px; }
-.custom-scrollbar::-webkit-scrollbar-thumb:hover { background-color: var(--color-graphite-2); }
 </style>

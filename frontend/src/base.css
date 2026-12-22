@@ -10,24 +10,19 @@
     background: var(--color-paper);
     color: var(--color-ink);
     font-family: var(--font-body);
-    font-size: var(--text-md);
-    line-height: 1.55;
+    font-size: 14px;
+    line-height: 1.5715;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     caret-color: var(--color-accent);
   }
   ::selection {
-    background: color-mix(in oklab, var(--color-accent) 18%, transparent);
+    background: rgba(22, 119, 255, 0.18);
     color: var(--color-ink);
   }
   :focus-visible {
     outline: 2px solid var(--color-focus);
     outline-offset: 2px;
-  }
-  a {
-    color: inherit;
-    text-decoration-thickness: 1.5px;
-    text-underline-offset: 0.2em;
   }
   h1, h2, h3 {
     font-family: var(--font-body);
@@ -36,13 +31,9 @@
     letter-spacing: -0.015em;
     overflow-wrap: break-word;
     min-width: 0;
-    text-wrap: balance;
   }
-  p { text-wrap: pretty; }
-  img, video { max-width: 100%; height: auto; display: block; }
-  svg { display: block; }
+  img, video { max-width: 100%; height: auto; }
   [hidden] { display: none !important; }
-  button, input, select, textarea { font: inherit; }
 }
 
 .font-editorial {
@@ -62,46 +53,44 @@
   white-space: nowrap;
 }
 
-/* Archival Exam Packet & Registry Print Surface Primitives */
+/* Harmonized Legacy Surface & Action Primitives (Ant Design Style) */
 .dossier-sheet {
   background-color: var(--color-paper-card);
   border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
 }
 .dossier-groove {
   background-color: var(--color-paper-2);
   border: 1px solid var(--color-rule);
-  box-shadow: var(--press-groove);
+  border-radius: var(--radius-control);
 }
 .dossier-btn-primary {
   background-color: var(--color-accent);
   color: var(--color-accent-ink);
   border: 1px solid var(--color-accent);
+  border-radius: var(--radius-control);
   box-shadow: var(--cast-stock);
-  transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+  transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
 }
 .dossier-btn-primary:hover {
   background-color: var(--color-accent-hover);
   border-color: var(--color-accent-hover);
 }
-.dossier-btn-primary:active {
-  transform: translateY(1px);
-}
 .dossier-btn-secondary {
   background-color: var(--color-paper-card);
   color: var(--color-ink);
   border: 1px solid var(--color-rule-2);
-  transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+  border-radius: var(--radius-control);
+  transition: color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
 }
 .dossier-btn-secondary:hover {
-  background-color: var(--color-paper-2);
-  border-color: var(--color-ink);
-}
-.dossier-btn-secondary:active {
-  transform: translateY(1px);
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+  background-color: var(--color-paper-card);
 }
 
-/* Official Tilted Rubber Stamp Seal (Exam Packet Signature Detail) */
+/* Legacy Stamp Seal (kept for unmigrated views) */
 .registry-stamp {
   display: inline-flex;
   align-items: center;
@@ -109,7 +98,7 @@
   padding: 0.25rem 0.75rem;
   border-width: 2px;
   border-style: double;
-  border-radius: 2px;
+  border-radius: 4px;
   font-family: var(--font-body);
   font-weight: 700;
   font-size: 0.75rem;
