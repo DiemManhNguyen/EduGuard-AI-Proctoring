@@ -23,40 +23,76 @@
       </a-space>
     </div>
 
-    <!-- 2. 4 Thẻ chỉ số KPI -->
+    <!-- 2. 4 Thẻ chỉ số KPI (icon có màu phân biệt chuẩn Ant Design) -->
     <a-row :gutter="[16, 16]">
       <a-col :xs="24" :sm="12" :lg="6">
-        <a-card :bordered="false" class="shadow-xs">
-          <a-statistic title="Tổng câu hỏi" :value="stats.total">
-            <template #prefix><DatabaseOutlined class="text-[#1677ff]" /></template>
-          </a-statistic>
+        <a-card :bordered="true" :body-style="{ padding: '14px 18px' }" class="rounded-lg shadow-xs h-full">
+          <div class="flex items-center gap-3.5">
+            <div
+              class="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 text-lg"
+              style="background-color: #e6f4ff; color: #1677ff"
+            >
+              <DatabaseOutlined />
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs text-[#8c8c8c]">Tổng câu hỏi</div>
+              <div class="text-xl font-bold text-[#1f1f1f] leading-tight mt-0.5 num">{{ stats.total }}</div>
+            </div>
+          </div>
         </a-card>
       </a-col>
       <a-col :xs="24" :sm="12" :lg="6">
-        <a-card :bordered="false" class="shadow-xs">
-          <a-statistic title="Dễ" :value="stats.easy" :value-style="{ color: '#52c41a' }">
-            <template #prefix><CheckCircleOutlined class="text-[#52c41a]" /></template>
-          </a-statistic>
+        <a-card :bordered="true" :body-style="{ padding: '14px 18px' }" class="rounded-lg shadow-xs h-full">
+          <div class="flex items-center gap-3.5">
+            <div
+              class="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 text-lg"
+              style="background-color: #f6ffed; color: #52c41a"
+            >
+              <CheckCircleOutlined />
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs text-[#8c8c8c]">Mức độ Dễ</div>
+              <div class="text-xl font-bold leading-tight mt-0.5 num" style="color: #389e0d">{{ stats.easy }}</div>
+            </div>
+          </div>
         </a-card>
       </a-col>
       <a-col :xs="24" :sm="12" :lg="6">
-        <a-card :bordered="false" class="shadow-xs">
-          <a-statistic title="Trung bình" :value="stats.medium" :value-style="{ color: '#faad14' }">
-            <template #prefix><ExclamationCircleOutlined class="text-[#faad14]" /></template>
-          </a-statistic>
+        <a-card :bordered="true" :body-style="{ padding: '14px 18px' }" class="rounded-lg shadow-xs h-full">
+          <div class="flex items-center gap-3.5">
+            <div
+              class="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 text-lg"
+              style="background-color: #fff7e6; color: #fa8c16"
+            >
+              <ExclamationCircleOutlined />
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs text-[#8c8c8c]">Mức độ Trung bình</div>
+              <div class="text-xl font-bold leading-tight mt-0.5 num" style="color: #d46b08">{{ stats.medium }}</div>
+            </div>
+          </div>
         </a-card>
       </a-col>
       <a-col :xs="24" :sm="12" :lg="6">
-        <a-card :bordered="false" class="shadow-xs">
-          <a-statistic title="Khó" :value="stats.hard" :value-style="{ color: '#ff4d4f' }">
-            <template #prefix><FireOutlined class="text-[#ff4d4f]" /></template>
-          </a-statistic>
+        <a-card :bordered="true" :body-style="{ padding: '14px 18px' }" class="rounded-lg shadow-xs h-full">
+          <div class="flex items-center gap-3.5">
+            <div
+              class="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 text-lg"
+              style="background-color: #fff1f0; color: #ff4d4f"
+            >
+              <FireOutlined />
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs text-[#8c8c8c]">Mức độ Khó</div>
+              <div class="text-xl font-bold leading-tight mt-0.5 num" style="color: #cf1322">{{ stats.hard }}</div>
+            </div>
+          </div>
         </a-card>
       </a-col>
     </a-row>
 
     <!-- 3. Thanh bộ lọc -->
-    <a-card :bordered="false" class="shadow-xs">
+    <a-card :bordered="true" :body-style="{ padding: '14px 16px' }" class="rounded-lg shadow-xs">
       <a-row :gutter="[12, 12]" align="middle">
         <a-col :xs="24" :lg="11">
           <a-input-search
@@ -94,7 +130,7 @@
     </a-card>
 
     <!-- 4. Bảng danh sách câu hỏi -->
-    <a-card :bordered="false" class="shadow-xs">
+    <a-card :bordered="true" :body-style="{ padding: '0px' }" class="rounded-lg shadow-xs overflow-hidden">
       <a-table
         :columns="questionColumns"
         :data-source="items"
@@ -164,29 +200,36 @@
           </template>
 
           <template v-else-if="column.key === 'meta'">
-            <a-space direction="vertical" :size="4">
-              <a-tag color="blue" class="m-0">{{ record.subject || 'Chưa phân môn' }}</a-tag>
-              <a-tag v-if="record.topic" class="m-0">{{ record.topic }}</a-tag>
-            </a-space>
+            <div class="flex flex-col items-center gap-1.5">
+              <a-tag color="blue" class="!m-0 font-medium">{{ record.subject || 'Chưa phân môn' }}</a-tag>
+              <span v-if="record.topic" class="text-xs text-[#595959] text-center leading-snug">
+                {{ record.topic }}
+              </span>
+            </div>
           </template>
 
           <template v-else-if="column.key === 'difficulty'">
-            <a-tag :color="difficultyTagColor(record.difficulty)">
+            <a-tag
+              :color="difficultyTagColor(record.difficulty)"
+              class="!m-0 font-semibold min-w-[84px] text-center"
+            >
               {{ difficultyLabel(record.difficulty) }}
             </a-tag>
           </template>
 
           <template v-else-if="column.key === 'actions'">
-            <a-space>
+            <div class="flex items-center justify-end gap-2 whitespace-nowrap">
               <a-button size="small" @click="openEditModal(record as QuestionBankItem)">
                 <template #icon><EditOutlined /></template>
                 Sửa
               </a-button>
               <a-popconfirm
+                placement="topRight"
+                :overlay-style="{ width: '280px' }"
                 title="Bạn có chắc muốn xóa câu hỏi này khỏi ngân hàng?"
                 ok-text="Xóa"
                 cancel-text="Hủy"
-                ok-type="danger"
+                :ok-button-props="{ danger: true, type: 'primary' }"
                 @confirm="handleDelete(record as QuestionBankItem)"
               >
                 <a-button size="small" danger :loading="deletingId === record.id">
@@ -194,7 +237,7 @@
                   Xóa
                 </a-button>
               </a-popconfirm>
-            </a-space>
+            </div>
           </template>
         </template>
       </a-table>
@@ -472,9 +515,9 @@ const stats = ref<QuestionBankStats>({ total: 0, easy: 0, medium: 0, hard: 0 })
 const questionColumns: TableColumnsType = [
   { title: 'STT', key: 'index', width: 64, align: 'center' },
   { title: 'Nội dung & Đáp án', key: 'content', dataIndex: 'content' },
-  { title: 'Môn học / Chủ đề', key: 'meta', width: 170 },
+  { title: 'Môn học / Chủ đề', key: 'meta', width: 170, align: 'center' },
   { title: 'Độ khó', key: 'difficulty', width: 120, align: 'center' },
-  { title: 'Thao tác', key: 'actions', width: 160, align: 'right' }
+  { title: 'Thao tác', key: 'actions', width: 165, align: 'right' }
 ]
 
 const searchQuery = ref('')
