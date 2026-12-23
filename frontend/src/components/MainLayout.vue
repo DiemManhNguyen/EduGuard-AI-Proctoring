@@ -345,29 +345,32 @@
           <a-dropdown placement="bottomRight" :trigger="['click']">
             <button
               type="button"
-              class="flex items-center gap-2.5 px-2 py-1 rounded-lg hover:bg-black/[0.04] transition-colors cursor-pointer bg-transparent border-0"
+              class="flex items-center gap-2.5 pl-1.5 pr-3 sm:pr-3.5 py-1 rounded-full bg-white border border-[#e5e7eb] hover:border-[#1677ff]/50 hover:bg-[#fafafa] shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-all cursor-pointer"
               aria-label="Tài khoản người dùng"
             >
               <a-avatar
                 v-if="auth.avatarUrl"
                 :src="resolveMediaUrl(auth.avatarUrl)"
                 :size="32"
+                class="shrink-0"
               />
               <a-avatar
                 v-else
                 :size="32"
-                style="background-color: #1677ff"
+                class="shrink-0 font-semibold"
+                style="background: linear-gradient(135deg, #0b3c5d 0%, #1677ff 100%); color: #ffffff"
               >
                 {{ auth.fullName?.charAt(0)?.toUpperCase() || 'U' }}
               </a-avatar>
               <div class="hidden sm:flex flex-col text-left leading-tight">
-                <span class="text-sm font-medium text-[#1f1f1f] max-w-[160px] truncate">
+                <span class="text-[13px] font-semibold text-[#1f1f1f] max-w-[160px] truncate">
                   {{ auth.fullName }}
                 </span>
                 <span class="text-[11px] text-[#8c8c8c]">
                   {{ roleLabel }}
                 </span>
               </div>
+              <DownOutlined class="hidden sm:inline-flex text-[11px] text-[#8c8c8c] ml-0.5 shrink-0" />
             </button>
 
             <template #overlay>
@@ -658,6 +661,7 @@ import {
   LogoutOutlined,
   SearchOutlined,
   RightOutlined,
+  DownOutlined,
 } from '@ant-design/icons-vue'
 
 const auth = useAuthStore()
