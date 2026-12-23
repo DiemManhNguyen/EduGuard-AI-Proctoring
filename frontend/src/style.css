@@ -44,6 +44,16 @@
   color: #ffffff;
 }
 
+.ant-btn-primary.ant-btn-dangerous:not(:disabled):not(.ant-btn-disabled):not(.ant-btn-background-ghost) {
+  background-color: #ff4d4f;
+  color: #ffffff;
+}
+
+.ant-btn-primary.ant-btn-dangerous:not(:disabled):not(.ant-btn-disabled):not(.ant-btn-background-ghost):hover {
+  background-color: #ff7875;
+  color: #ffffff;
+}
+
 /* ==========================================================================
    EduGuard Toast Notification System (Ant Design Notification Harmonized)
    ========================================================================== */

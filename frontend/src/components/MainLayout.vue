@@ -12,21 +12,41 @@
     >
       <div class="flex flex-col h-full">
         <!-- Brand Header -->
-        <div class="h-16 flex items-center px-4 border-b border-white/10 shrink-0 overflow-hidden">
+        <div
+          class="h-16 flex items-center border-b border-white/10 shrink-0 overflow-hidden"
+          :class="isCollapsed ? 'justify-center px-2' : 'justify-between px-4'"
+        >
           <button
             type="button"
-            class="flex items-center gap-2.5 min-w-0 w-full text-left cursor-pointer bg-transparent border-0 p-0"
-            :class="isCollapsed ? 'justify-center' : ''"
+            class="eduguard-brand-btn flex items-center gap-2.5 min-w-0 text-left cursor-pointer bg-transparent border-0 p-0 group"
+            :class="isCollapsed ? 'justify-center' : 'flex-1'"
             :title="isCollapsed ? 'Mở rộng thanh điều hướng (Ctrl+B)' : 'Về trang chính EduGuard'"
             :aria-label="isCollapsed ? 'Mở rộng thanh điều hướng' : 'Về trang chính EduGuard'"
             @click="handleBrandClick"
           >
-            <BrandMark :size="32" class="shrink-0" />
+            <div class="relative w-9 h-9 flex items-center justify-center shrink-0 rounded-lg transition-colors duration-150" :class="isCollapsed ? 'group-hover:bg-white/10' : ''">
+              <BrandMark :size="32" class="shrink-0 sider-logo-mark" :class="isCollapsed ? 'sider-logo-mark-collapsed' : ''" />
+              <DoubleRightOutlined
+                v-if="isCollapsed"
+                class="sider-logo-expand text-white text-base absolute inset-0 m-auto flex items-center justify-center"
+              />
+            </div>
             <div v-if="!isCollapsed" class="flex flex-col min-w-0">
               <span class="text-white font-semibold text-base leading-tight truncate">EduGuard</span>
               <span class="text-white/65 text-[11px] leading-tight mt-0.5 truncate">Khảo thí trực tuyến</span>
             </div>
           </button>
+
+          <a-tooltip v-if="!isCollapsed" title="Thu gọn thanh điều hướng (Ctrl+B)" placement="right">
+            <button
+              type="button"
+              class="hidden md:inline-flex items-center justify-center w-7 h-7 rounded-md text-white/60 hover:text-white hover:bg-white/10 transition-colors duration-150 cursor-pointer border-0 bg-transparent shrink-0"
+              aria-label="Thu gọn thanh điều hướng"
+              @click="toggleCollapse"
+            >
+              <DoubleLeftOutlined class="text-xs" />
+            </button>
+          </a-tooltip>
         </div>
 
         <!-- Navigation Menu -->
@@ -34,19 +54,25 @@
           <a-menu
             theme="dark"
             mode="inline"
+            class="eduguard-sider-menu"
             :selected-keys="selectedMenuKeys"
             @click="handleMenuClick"
           >
             <!-- TEACHER / ADMIN MENU -->
             <template v-if="isStaff">
-              <a-menu-item-group title="Tổng quan">
+              <a-menu-item-group :title="isCollapsed ? '' : 'Tổng quan'">
                 <a-menu-item key="/teacher">
                   <template #icon><DashboardOutlined /></template>
                   <span>Bảng điều khiển</span>
                 </a-menu-item>
 
                 <a-menu-item key="picker:live">
-                  <template #icon><VideoCameraOutlined /></template>
+                  <template #icon>
+                    <a-badge v-if="isCollapsed" dot color="#52c41a" :offset="[2, 2]">
+                      <VideoCameraOutlined />
+                    </a-badge>
+                    <VideoCameraOutlined v-else />
+                  </template>
                   <div class="flex items-center justify-between gap-2">
                     <span class="truncate">Giám sát trực tiếp</span>
                     <a-badge v-if="!isCollapsed" status="processing" color="#52c41a" />
@@ -60,6 +86,7 @@
                       :count="violationCount"
                       :overflow-count="99"
                       size="small"
+                      :offset="[4, -2]"
                     >
                       <AlertOutlined />
                     </a-badge>
@@ -77,7 +104,7 @@
                 </a-menu-item>
               </a-menu-item-group>
 
-              <a-menu-item-group title="Quản lý thi cử">
+              <a-menu-item-group :title="isCollapsed ? '' : 'Quản lý thi cử'">
                 <a-menu-item key="/teacher/classes">
                   <template #icon><ReadOutlined /></template>
                   <span>Lớp học phần</span>
@@ -102,7 +129,7 @@
 
             <!-- STUDENT MENU -->
             <template v-if="auth.role === 'Student'">
-              <a-menu-item-group title="Học tập">
+              <a-menu-item-group :title="isCollapsed ? '' : 'Học tập'">
                 <a-menu-item key="/student">
                   <template #icon><BookOutlined /></template>
                   <span>Kỳ thi của tôi</span>
@@ -111,7 +138,7 @@
             </template>
 
             <!-- SYSTEM MENU -->
-            <a-menu-item-group title="Hệ thống">
+            <a-menu-item-group :title="isCollapsed ? '' : 'Hệ thống'">
               <a-menu-item v-if="isAdmin" key="/admin/users">
                 <template #icon><TeamOutlined /></template>
                 <span>Quản trị tài khoản</span>
@@ -627,6 +654,8 @@ import api, { resolveMediaUrl } from '../api/axios'
 import BrandMark from './BrandMark.vue'
 import {
   DashboardOutlined,
+  DoubleLeftOutlined,
+  DoubleRightOutlined,
   VideoCameraOutlined,
   AlertOutlined,
   ReadOutlined,
@@ -948,5 +977,63 @@ const logout = () => {
   display: none;
   width: 0;
   height: 0;
+}
+
+/* Smooth hover swap: BrandMark <-> Expand Chevron when collapsed */
+.sider-logo-mark,
+.sider-logo-expand {
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+.sider-logo-expand {
+  opacity: 0;
+  transform: scale(0.85);
+}
+
+.eduguard-brand-btn:hover .sider-logo-mark-collapsed {
+  opacity: 0;
+  transform: scale(0.85);
+}
+
+.eduguard-brand-btn:hover .sider-logo-expand {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Clean Ant Design menu group styling (hide truncated group titles when collapsed, show crisp 1px divider instead) */
+.eduguard-sider-menu :deep(.ant-menu-item-group-title) {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.45);
+  padding: 12px 16px 6px;
+  transition: all 0.2s ease;
+}
+
+.eduguard-sider-menu.ant-menu-inline-collapsed :deep(.ant-menu-item-group-title) {
+  height: 1px !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  margin: 10px 22px !important;
+  background: rgba(255, 255, 255, 0.12);
+  font-size: 0 !important;
+  line-height: 0 !important;
+  overflow: hidden !important;
+}
+
+.eduguard-sider-menu.ant-menu-inline-collapsed :deep(.ant-menu-item-group:first-child .ant-menu-item-group-title) {
+  display: none !important;
+}
+
+.eduguard-sider-menu.ant-menu-inline-collapsed :deep(.ant-menu-item) {
+  padding-inline: 0 !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.eduguard-sider-menu.ant-menu-inline-collapsed :deep(.ant-menu-item .ant-menu-title-content) {
+  display: none !important;
 }
 </style>
