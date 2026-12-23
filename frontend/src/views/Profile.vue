@@ -10,12 +10,12 @@
       @change="handleFileUpload"
     />
 
-    <!-- 1. KHỐI ĐẦU HỒ SƠ (Ảnh bìa + Avatar tròn nổi + Tên & Vai trò) -->
+    <!-- 1. KHỐI ĐẦU HỒ SƠ (Ảnh bìa dịu + Avatar tròn nổi riêng + Tên trên nền trắng) -->
     <a-card :bordered="true" :body-style="{ padding: '0px' }" class="rounded-xl shadow-xs overflow-hidden">
-      <!-- Dải ảnh bìa thương hiệu EduGuard -->
+      <!-- Dải ảnh bìa xanh dịu chuyên nghiệp -->
       <div
-        class="h-28 sm:h-36 w-full relative"
-        style="background: linear-gradient(125deg, #001529 0%, #0958d9 58%, #1677ff 100%)"
+        class="h-24 sm:h-28 w-full relative"
+        style="background: linear-gradient(120deg, #0b3c5d 0%, #155e8a 52%, #1d7ab3 100%)"
       >
         <div class="absolute top-3 right-4">
           <a-button
@@ -29,17 +29,17 @@
         </div>
       </div>
 
-      <!-- Thông tin định danh & nút chỉnh sửa -->
+      <!-- Thông tin định danh nằm gọn trên nền trắng bên dưới ảnh bìa -->
       <div class="px-5 sm:px-7 pb-6">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 -mt-12 sm:-mt-14 relative z-10">
-          <div class="flex flex-col sm:flex-row sm:items-end gap-4 min-w-0">
-            <!-- Avatar tròn nổi + nút máy ảnh ở góc dưới -->
-            <div class="relative shrink-0 w-24 h-24 sm:w-28 sm:h-28">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-start sm:items-center gap-4 min-w-0">
+            <!-- Chỉ riêng Avatar nổi lên mép ảnh bìa -->
+            <div class="relative shrink-0 w-24 h-24 sm:w-28 sm:h-28 -mt-12 sm:-mt-14 z-10">
               <a-avatar
                 :size="108"
                 :src="formData.avatarUrl ? resolveMediaUrl(formData.avatarUrl) : undefined"
                 class="!w-full !h-full !border-4 !border-white shadow-md !text-3xl !font-bold"
-                style="background: linear-gradient(135deg, #0958d9 0%, #1677ff 100%); color: #ffffff"
+                style="background: linear-gradient(135deg, #0b3c5d 0%, #1d7ab3 100%); color: #ffffff"
               >
                 {{ avatarInitials }}
               </a-avatar>
@@ -81,8 +81,8 @@
               </a-tooltip>
             </div>
 
-            <!-- Tên, vai trò, trạng thái & mã định danh -->
-            <div class="min-w-0 sm:pb-1">
+            <!-- Tên & trạng thái nằm hoàn toàn trên nền trắng -->
+            <div class="min-w-0 pt-3">
               <h1 class="text-xl sm:text-2xl font-bold text-[#1f2937] tracking-tight !m-0 leading-tight truncate">
                 {{ formData.fullName || formData.username || 'Người dùng' }}
               </h1>
@@ -90,22 +90,12 @@
               <div class="flex items-center gap-2 flex-wrap mt-2">
                 <a-tag :color="roleTagColor" class="!m-0 font-medium">{{ roleName }}</a-tag>
                 <a-tag color="success" class="!m-0">Đang hoạt động</a-tag>
-                <a-tag v-if="formData.avatarUrl" color="blue" class="!m-0">
-                  <template #icon><CheckCircleOutlined /></template>
-                  Đã định danh AI
-                </a-tag>
-              </div>
-
-              <div class="mt-2 flex items-center gap-2 text-xs sm:text-sm text-[#595959]">
-                <IdcardOutlined class="text-[#8c8c8c]" />
-                <span>{{ isTeacher ? 'Tên đăng nhập:' : 'Mã sinh viên (MSSV):' }}</span>
-                <strong class="font-mono text-[#1f2937]">{{ formData.username || '—' }}</strong>
               </div>
             </div>
           </div>
 
           <!-- Nút chuyển nhanh sang tab chỉnh sửa -->
-          <div class="shrink-0 sm:pb-1">
+          <div class="shrink-0 sm:pt-3">
             <a-button
               v-if="activeTab !== 'personal'"
               @click="activeTab = 'personal'"
@@ -130,37 +120,26 @@
     <!-- 2. KHỐI TAB THÔNG TIN & CÀI ĐẶT -->
     <a-card :bordered="true" :body-style="{ padding: '12px 24px 24px' }" class="rounded-xl shadow-xs">
       <a-tabs v-model:activeKey="activeTab">
-        <!-- TAB 1: TỔNG QUAN -->
+        <!-- TAB 1: TỔNG QUAN (Chỉ hiển thị thông tin bổ sung, không lặp lại phần đầu) -->
         <a-tab-pane key="overview" tab="Tổng quan">
           <div class="flex flex-col gap-4 pt-2">
-            <!-- Khung thông tin tài khoản 4 cột chuẩn Ảnh 2 -->
             <div class="rounded-xl border border-[#f0f0f0] p-5 bg-white">
-              <div class="flex items-center justify-between gap-2 mb-4">
-                <h2 class="text-base font-semibold text-[#1f2937] !m-0">
-                  {{ isTeacher ? 'Thông tin tài khoản giảng dạy' : 'Thông tin học tập & định danh' }}
-                </h2>
-                <a-tag :color="roleTagColor" class="!m-0">{{ roleName }}</a-tag>
-              </div>
+              <h2 class="text-base font-semibold text-[#1f2937] !m-0 mb-4">
+                {{ isTeacher ? 'Chi tiết tài khoản' : 'Thông tin học tập & định danh' }}
+              </h2>
 
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
                 <div class="sm:border-r sm:border-[#f0f0f0] sm:pr-4">
-                  <div class="text-xs text-[#8c8c8c]">{{ isTeacher ? 'Tên đăng nhập' : 'Mã sinh viên' }}</div>
+                  <div class="text-xs text-[#8c8c8c]">{{ isTeacher ? 'Tên đăng nhập' : 'Mã sinh viên (MSSV)' }}</div>
                   <div class="text-sm font-semibold text-[#1f2937] font-mono mt-1.5">
                     {{ formData.username || '—' }}
                   </div>
                 </div>
 
-                <div class="lg:border-r lg:border-[#f0f0f0] lg:pr-4">
-                  <div class="text-xs text-[#8c8c8c]">Họ và tên hiển thị</div>
-                  <div class="text-sm font-semibold text-[#1f2937] mt-1.5">
-                    {{ formData.fullName || '—' }}
-                  </div>
-                </div>
-
                 <div class="sm:border-r sm:border-[#f0f0f0] sm:pr-4">
-                  <div class="text-xs text-[#8c8c8c]">Vai trò hệ thống</div>
-                  <div class="text-sm font-semibold text-[#1f2937] mt-1.5">
-                    {{ roleName }}
+                  <div class="text-xs text-[#8c8c8c]">Phạm vi sử dụng</div>
+                  <div class="text-sm font-medium text-[#1f2937] mt-1.5">
+                    {{ roleScopeLabel }}
                   </div>
                 </div>
 
@@ -168,7 +147,8 @@
                   <div class="text-xs text-[#8c8c8c]">Ảnh chân dung định danh AI</div>
                   <div class="mt-1.5">
                     <a-tag :color="formData.avatarUrl ? 'success' : 'warning'" class="!m-0 font-medium">
-                      {{ formData.avatarUrl ? 'Đã cập nhật' : 'Chưa cập nhật' }}
+                      <template #icon><CheckCircleOutlined v-if="formData.avatarUrl" /></template>
+                      {{ formData.avatarUrl ? 'Đã xác thực' : 'Chưa cập nhật' }}
                     </a-tag>
                   </div>
                 </div>
@@ -416,8 +396,7 @@ import {
   LockOutlined,
   SaveOutlined,
   CheckCircleOutlined,
-  EditOutlined,
-  IdcardOutlined
+  EditOutlined
 } from '@ant-design/icons-vue'
 import api, { resolveMediaUrl } from '../api/axios'
 import { useToast } from 'vue-toastification'
@@ -485,6 +464,12 @@ const roleTagColor = computed(() => {
   if (authStore.role === 'Admin') return 'purple'
   if (authStore.role === 'Teacher') return 'gold'
   return 'blue'
+})
+
+const roleScopeLabel = computed(() => {
+  if (authStore.role === 'Admin') return 'Quản trị toàn hệ thống & tài khoản'
+  if (authStore.role === 'Teacher') return 'Tổ chức ca thi, giám sát AI & báo cáo'
+  return 'Tham gia dự thi trực tuyến & xem điểm'
 })
 
 const avatarInitials = computed(() => {
