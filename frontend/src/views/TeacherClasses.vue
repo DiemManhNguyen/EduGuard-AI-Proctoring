@@ -88,6 +88,7 @@
             :columns="classListColumns"
             :data-source="filteredClasses"
             :loading="loading && classes.length === 0"
+            :show-header="false"
             row-key="id"
             size="small"
             :pagination="filteredClasses.length > 8 ? { pageSize: 8, simple: true } : false"
@@ -100,26 +101,21 @@
 
             <template #bodyCell="{ column, record }">
               <template v-if="column.key === 'info'">
-                <div class="min-w-0 py-0.5">
-                  <div class="flex items-center gap-1.5 flex-wrap">
-                    <a-tag color="blue" class="m-0 font-mono">{{ record.code }}</a-tag>
-                    <a-tag v-if="record.isArchived" color="orange" class="m-0">Lưu trữ</a-tag>
+                <div class="min-w-0 py-1">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <a-tag color="blue" class="!m-0 font-mono font-semibold shrink-0">{{ record.code }}</a-tag>
+                    <span class="font-semibold text-[#1f2937] text-sm truncate flex-1">
+                      {{ record.name }}
+                    </span>
+                    <a-tag v-if="record.isArchived" color="orange" class="!m-0 shrink-0">Lưu trữ</a-tag>
                   </div>
-                  <div class="font-semibold text-[#1f2937] text-sm mt-1 truncate">
-                    {{ record.name }}
-                  </div>
-                  <div class="text-xs text-[#8c8c8c] mt-0.5 flex items-center justify-between gap-2">
-                    <span>{{ record.membersCount }} SV • {{ record.examsCount }} đề</span>
-                    <span v-if="record.semester" class="truncate">{{ record.semester }}</span>
-                  </div>
-                  <div v-if="isAdmin && record.teacherName" class="text-[11px] text-[#595959] mt-0.5 truncate">
-                    GV: <strong>{{ record.teacherName }}</strong> ({{ record.teacherUsername }})
+                  <div class="text-xs text-[#8c8c8c] mt-1 flex items-center justify-between gap-2">
+                    <span>{{ record.membersCount }} SV · {{ record.examsCount }} đề</span>
+                    <span v-if="isAdmin && record.teacherName" class="text-[11px] text-[#595959] truncate">
+                      GV: {{ record.teacherName }}
+                    </span>
                   </div>
                 </div>
-              </template>
-
-              <template v-else-if="column.key === 'joinCode'">
-                <a-tag color="processing" class="font-mono m-0">{{ record.joinCode }}</a-tag>
               </template>
             </template>
           </a-table>
@@ -174,21 +170,11 @@
                 </a-space>
               </div>
 
-              <!-- 2. Dải thông tin lớp tách khung nền nhẹ, có khoảng thở rõ ràng -->
-              <div class="mt-4 mb-5 px-4 py-3 rounded-lg bg-[#fafafa] border border-[#f0f0f0] flex flex-wrap items-center justify-between gap-3 text-xs">
-                <div class="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[#595959]">
-                  <span>
-                    Giảng viên: <strong class="text-[#1f2937]">{{ classDetail.teacherName }}</strong>
-                  </span>
-                  <span class="text-[#d9d9d9] hidden sm:inline">|</span>
-                  <span>
-                    Sĩ số: <strong class="text-[#1f2937] num">{{ classDetail.members?.length || 0 }}</strong> sinh viên
-                  </span>
-                  <span class="text-[#d9d9d9] hidden sm:inline">|</span>
-                  <span>
-                    Đề thi: <strong class="text-[#1f2937] num">{{ classDetail.exams?.length || 0 }}</strong> đề
-                  </span>
-                </div>
+              <!-- 2. Dải thông tin lớp tách khung nền nhẹ, gọn không lặp số liệu tab -->
+              <div class="mt-4 mb-5 px-4 py-2.5 rounded-lg bg-[#fafafa] border border-[#f0f0f0] flex flex-wrap items-center justify-between gap-3 text-xs">
+                <span class="text-[#595959]">
+                  Giảng viên phụ trách: <strong class="text-[#1f2937]">{{ classDetail.teacherName }}</strong>
+                </span>
 
                 <a-tooltip title="Nhấn để sao chép mã tham gia lớp cho sinh viên">
                   <a-button size="small" @click="copyJoinCode(classDetail.joinCode)">
@@ -487,8 +473,7 @@ const totalClassExamsCount = computed(() =>
 )
 
 const classListColumns: TableColumnsType = [
-  { title: 'Lớp học phần', key: 'info' },
-  { title: 'Mã lớp', key: 'joinCode', width: 96, align: 'right' }
+  { title: 'Lớp học phần', key: 'info' }
 ]
 
 const memberColumns: TableColumnsType = [
