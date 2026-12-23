@@ -440,7 +440,7 @@
               <a-form-item label="Chủ đề / Chương (tùy chọn)">
                 <a-input
                   v-model:value="matrixForm.topic"
-                  placeholder="VD: Chương 1, OSI... (trống = tất cả)"
+                  placeholder="VD: Chương 1, OSI..."
                 />
               </a-form-item>
             </a-col>
