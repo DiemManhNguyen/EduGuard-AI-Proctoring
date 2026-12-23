@@ -128,7 +128,10 @@
 
             <!-- Tên & trạng thái nằm hoàn toàn trên nền trắng -->
             <div class="min-w-0 pt-3">
-              <h1 class="text-xl sm:text-2xl font-bold text-[#1f2937] tracking-tight !m-0 leading-tight truncate">
+              <h1
+                class="text-2xl sm:text-[26px] !font-bold text-[#0f172a] tracking-tight !m-0 leading-tight truncate"
+                style="font-weight: 700"
+              >
                 {{ formData.fullName || formData.username || 'Người dùng' }}
               </h1>
 
@@ -158,7 +161,10 @@
           <div class="flex flex-col gap-4 pt-3">
             <div class="rounded-xl border border-[#f0f0f0] p-6 bg-white">
               <div class="pb-4 mb-5 border-b border-[#f0f0f0] flex items-center justify-between gap-3">
-                <h2 class="text-base sm:text-lg font-bold text-[#1f2937] !m-0 tracking-tight">
+                <h2
+                  class="text-base sm:text-lg !font-bold text-[#0f172a] !m-0 tracking-tight"
+                  style="font-weight: 700"
+                >
                   {{ isTeacher ? 'Chi tiết tài khoản' : 'Thông tin học tập & định danh' }}
                 </h2>
               </div>
