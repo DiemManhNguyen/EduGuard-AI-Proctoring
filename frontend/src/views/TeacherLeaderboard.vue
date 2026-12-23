@@ -314,6 +314,8 @@
 
                     <a-popconfirm
                       v-if="record.studentId"
+                      placement="topRight"
+                      :overlay-style="{ width: '320px' }"
                       :title="`Đặt lại phiên làm bài của ${record.studentName || record.studentCode || 'thí sinh này'} sẽ xóa điểm số, câu trả lời và nhật ký vi phạm cũ để sinh viên làm bài lại từ đầu. Tiếp tục?`"
                       ok-text="Cho phép thi lại"
                       cancel-text="Hủy"
@@ -608,10 +610,12 @@
 
                 <a-popconfirm
                   v-if="whitelistStudents.length > 0"
+                  placement="topRight"
+                  :overlay-style="{ width: '300px' }"
                   title="Bạn có chắc chắn muốn xóa toàn bộ danh sách lớp của ca thi này?"
                   ok-text="Xóa toàn bộ"
                   cancel-text="Hủy"
-                  ok-type="danger"
+                  :ok-button-props="{ danger: true, type: 'primary' }"
                   @confirm="clearWhitelistConfirm"
                 >
                   <a-button danger>
@@ -771,10 +775,12 @@
 
                 <template v-else-if="column.key === 'actions'">
                   <a-popconfirm
+                    placement="topRight"
+                    :overlay-style="{ width: '290px' }"
                     title="Bạn có chắc chắn muốn xóa sinh viên này khỏi danh sách lớp ca thi?"
                     ok-text="Xóa"
                     cancel-text="Hủy"
-                    ok-type="danger"
+                    :ok-button-props="{ danger: true, type: 'primary' }"
                     @confirm="removeWhitelistStudent(record.id)"
                   >
                     <a-button danger type="text" size="small">
