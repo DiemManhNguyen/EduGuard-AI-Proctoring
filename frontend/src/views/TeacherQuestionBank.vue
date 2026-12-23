@@ -1,5 +1,5 @@
 <template>
-  <div class="max-w-7xl mx-auto space-y-5 pb-10">
+  <div class="max-w-7xl mx-auto flex flex-col gap-4 pb-10">
     <!-- 1. Tiêu đề trang -->
     <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
       <div class="min-w-0">
@@ -133,25 +133,29 @@
                   class="max-h-28 rounded border border-[#f0f0f0] object-contain"
                 />
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <div
                   v-for="opt in parseOptionsList(record.optionsJSON)"
                   :key="opt.letter"
-                  class="flex items-start gap-2 px-2.5 py-1.5 rounded border text-xs"
+                  class="flex items-center gap-2.5 px-3 py-2 rounded-md border text-[13px] transition-colors"
                   :class="isCorrectOption(record.correctAnswer, opt.letter)
-                    ? 'bg-[#f6ffed] border-[#b7eb8f] text-[#1f2937] font-medium'
-                    : 'bg-[#fafafa] border-[#f0f0f0] text-[#595959]'"
+                    ? 'bg-[#e6f7ec] border-[#389e0d] text-[#135200] font-semibold'
+                    : 'bg-[#f5f7fa] border-[#cbd5e1] text-[#1e293b] font-medium'"
                 >
                   <span
                     class="inline-flex items-center justify-center w-5 h-5 rounded text-[11px] font-mono font-bold shrink-0"
                     :class="isCorrectOption(record.correctAnswer, opt.letter)
-                      ? 'bg-[#52c41a] text-white'
-                      : 'bg-white text-[#8c8c8c] border border-[#d9d9d9]'"
+                      ? 'bg-[#237804] text-white'
+                      : 'bg-[#e2e8f0] text-[#1e293b] border border-[#cbd5e1]'"
                   >
                     {{ opt.letter }}
                   </span>
-                  <span class="min-w-0 break-words flex-1">{{ opt.text || '—' }}</span>
-                  <a-tag v-if="isCorrectOption(record.correctAnswer, opt.letter)" color="success" class="m-0 shrink-0">
+                  <span class="min-w-0 break-words flex-1 leading-snug">{{ opt.text || '—' }}</span>
+                  <a-tag
+                    v-if="isCorrectOption(record.correctAnswer, opt.letter)"
+                    color="#389e0d"
+                    class="!m-0 shrink-0 font-semibold"
+                  >
                     Đúng
                   </a-tag>
                 </div>
@@ -201,12 +205,13 @@
       v-model:open="showEditModal"
       :title="editingId ? 'Chỉnh sửa câu hỏi' : 'Thêm câu hỏi mới'"
       width="700px"
+      centered
       :ok-text="editingId ? 'Cập nhật' : 'Lưu câu hỏi'"
       cancel-text="Hủy"
       :confirm-loading="savingForm"
       @ok="submitQuestionForm"
     >
-      <a-form layout="vertical" class="mt-3">
+      <a-form layout="vertical" :required-mark="false" class="mt-3">
         <a-row :gutter="12">
           <a-col :xs="24" :sm="8">
             <a-form-item label="Môn học" required>
@@ -302,13 +307,14 @@
       v-model:open="showBulkModal"
       title="Nhập hàng loạt từ Word / Excel"
       width="760px"
+      centered
       :ok-text="`Nhập ${bulkPreview.length} câu hỏi`"
       cancel-text="Hủy"
       :confirm-loading="savingBulk"
       :ok-button-props="{ disabled: bulkPreview.length === 0 }"
       @ok="submitBulkImport"
     >
-      <div class="space-y-4 mt-2">
+      <div class="flex flex-col gap-4 mt-2">
         <a-card size="small" title="Thông tin phân loại chung">
           <a-row :gutter="12">
             <a-col :xs="24" :sm="8">
