@@ -17,11 +17,11 @@
       @change="handleCoverUpload"
     />
 
-    <!-- 1. KHỐI ĐẦU HỒ SƠ (Ảnh bìa tùy chỉnh + Avatar tròn nổi + Tên trên nền trắng) -->
+    <!-- 1. KHỐI ĐẦU HỒ SƠ (Ảnh bìa rộng rãi tùy chỉnh + Avatar tròn nổi + Tên trên nền trắng) -->
     <a-card :bordered="true" :body-style="{ padding: '0px' }" class="rounded-xl shadow-xs overflow-hidden">
       <!-- Dải ảnh bìa có thể đổi ảnh nền / màu nền -->
       <div
-        class="h-28 sm:h-32 w-full relative bg-cover bg-center transition-all duration-300"
+        class="h-36 sm:h-48 w-full relative bg-cover bg-center transition-all duration-300"
         :style="coverBannerStyle"
       >
         <div
@@ -408,6 +408,66 @@
         </a-col>
       </a-row>
     </a-modal>
+
+    <!-- Modal Căn Chỉnh & Cắt Vùng Ảnh Nền Bìa -->
+    <a-modal
+      v-model:open="showCoverCropModal"
+      title="Căn chỉnh vùng hiển thị ảnh nền"
+      :width="760"
+      centered
+      ok-text="Áp dụng ảnh nền"
+      cancel-text="Hủy"
+      @ok="applyCroppedCover"
+      @cancel="closeCoverCropModal"
+    >
+      <div class="flex flex-col gap-4 pt-2">
+        <p class="text-xs sm:text-sm text-[#595959] m-0">
+          Kéo ảnh trực tiếp trong khung bên dưới để chọn vùng hiển thị mong muốn và dùng thanh trượt để phóng to / thu nhỏ.
+        </p>
+
+        <!-- Khung xem trước đúng tỷ lệ ảnh bìa (~5:1) -->
+        <div
+          ref="coverCropBoxRef"
+          class="relative w-full h-36 sm:h-44 rounded-xl overflow-hidden bg-[#0b1929] border-2 border-[#1677ff]/60 select-none touch-none"
+          :class="isDraggingCover ? 'cursor-grabbing' : 'cursor-grab'"
+          @pointerdown="startCoverDrag"
+          @pointermove="onCoverDrag"
+          @pointerup="endCoverDrag"
+          @pointercancel="endCoverDrag"
+        >
+          <img
+            v-if="pendingCoverSrc"
+            :src="pendingCoverSrc"
+            alt="Xem trước ảnh bìa"
+            draggable="false"
+            class="absolute left-1/2 top-1/2 max-w-none pointer-events-none select-none"
+            :style="cropPreviewImgStyle"
+          />
+          <!-- Lưới căn tỷ lệ 1/3 mảnh giúp căn khung dễ hơn -->
+          <div class="absolute inset-0 pointer-events-none grid grid-cols-3 grid-rows-3 opacity-35">
+            <div v-for="n in 9" :key="n" class="border border-white/30" />
+          </div>
+        </div>
+
+        <!-- Thanh phóng to / thu nhỏ + đặt lại -->
+        <div class="flex flex-col sm:flex-row sm:items-center gap-3 px-3.5 py-2.5 rounded-lg bg-[#fafafa] border border-[#f0f0f0]">
+          <span class="text-xs font-medium text-[#595959] shrink-0">
+            Thu phóng ({{ Math.round(coverZoom * 100) }}%):
+          </span>
+          <a-slider
+            v-model:value="coverZoom"
+            :min="1"
+            :max="2.5"
+            :step="0.05"
+            class="flex-1 !my-0"
+          />
+          <a-button size="small" class="shrink-0" @click="resetCoverCropPosition">
+            <template #icon><UndoOutlined /></template>
+            Đặt lại
+          </a-button>
+        </div>
+      </div>
+    </a-modal>
   </div>
 </template>
 
@@ -515,6 +575,122 @@ const handleCoverMenuClick = (key: string) => {
   }
 }
 
+// ==================== CĂN CHỈNH & CẮT VÙNG ẢNH BÌA ====================
+const showCoverCropModal = ref(false)
+const coverCropBoxRef = ref<HTMLElement | null>(null)
+const pendingCoverSrc = ref('')
+const pendingCoverDims = ref({ width: 1, height: 1 })
+const cropBoxDims = ref({ width: 712, height: 176 })
+const coverZoom = ref(1)
+const coverPanX = ref(0)
+const coverPanY = ref(0)
+const isDraggingCover = ref(false)
+let dragStartX = 0
+let dragStartY = 0
+let dragOriginPanX = 0
+let dragOriginPanY = 0
+
+const measureCropBox = () => {
+  if (!coverCropBoxRef.value) return
+  const rect = coverCropBoxRef.value.getBoundingClientRect()
+  if (rect.width > 0 && rect.height > 0) {
+    cropBoxDims.value = { width: rect.width, height: rect.height }
+  }
+}
+
+const resetCoverCropPosition = () => {
+  coverZoom.value = 1
+  coverPanX.value = 0
+  coverPanY.value = 0
+}
+
+const cropMetrics = computed(() => {
+  const { width: boxW, height: boxH } = cropBoxDims.value
+  const { width: imgW, height: imgH } = pendingCoverDims.value
+  const baseScale = Math.max(boxW / imgW, boxH / imgH)
+  const dispW = imgW * baseScale * coverZoom.value
+  const dispH = imgH * baseScale * coverZoom.value
+  const maxOffsetX = Math.max(0, (dispW - boxW) / 2)
+  const maxOffsetY = Math.max(0, (dispH - boxH) / 2)
+  return { dispW, dispH, maxOffsetX, maxOffsetY }
+})
+
+const cropPreviewImgStyle = computed(() => {
+  const { dispW, dispH, maxOffsetX, maxOffsetY } = cropMetrics.value
+  const offsetX = coverPanX.value * maxOffsetX
+  const offsetY = coverPanY.value * maxOffsetY
+  return {
+    width: `${dispW}px`,
+    height: `${dispH}px`,
+    transform: `translate(calc(-50% + ${offsetX}px), calc(-50% + ${offsetY}px))`
+  }
+})
+
+const startCoverDrag = (e: PointerEvent) => {
+  measureCropBox()
+  isDraggingCover.value = true
+  dragStartX = e.clientX
+  dragStartY = e.clientY
+  dragOriginPanX = coverPanX.value
+  dragOriginPanY = coverPanY.value
+  ;(e.currentTarget as HTMLElement)?.setPointerCapture?.(e.pointerId)
+}
+
+const onCoverDrag = (e: PointerEvent) => {
+  if (!isDraggingCover.value) return
+  const dx = e.clientX - dragStartX
+  const dy = e.clientY - dragStartY
+  const { maxOffsetX, maxOffsetY } = cropMetrics.value
+  if (maxOffsetX > 0) {
+    coverPanX.value = Math.max(-1, Math.min(1, dragOriginPanX + dx / maxOffsetX))
+  }
+  if (maxOffsetY > 0) {
+    coverPanY.value = Math.max(-1, Math.min(1, dragOriginPanY + dy / maxOffsetY))
+  }
+}
+
+const endCoverDrag = (e: PointerEvent) => {
+  if (!isDraggingCover.value) return
+  isDraggingCover.value = false
+  ;(e.currentTarget as HTMLElement)?.releasePointerCapture?.(e.pointerId)
+}
+
+const closeCoverCropModal = () => {
+  showCoverCropModal.value = false
+  pendingCoverSrc.value = ''
+}
+
+const applyCroppedCover = () => {
+  if (!pendingCoverSrc.value) return
+  const img = new Image()
+  img.onload = () => {
+    const { width: boxW, height: boxH } = cropBoxDims.value
+    const outW = 1280
+    const outH = Math.max(220, Math.round(outW * (boxH / Math.max(1, boxW))))
+    const canvas = document.createElement('canvas')
+    canvas.width = outW
+    canvas.height = outH
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+
+    const outBaseScale = Math.max(outW / img.width, outH / img.height)
+    const drawW = img.width * outBaseScale * coverZoom.value
+    const drawH = img.height * outBaseScale * coverZoom.value
+    const outMaxX = Math.max(0, (drawW - outW) / 2)
+    const outMaxY = Math.max(0, (drawH - outH) / 2)
+    const drawX = (outW - drawW) / 2 + coverPanX.value * outMaxX
+    const drawY = (outH - drawH) / 2 + coverPanY.value * outMaxY
+
+    ctx.drawImage(img, drawX, drawY, drawW, drawH)
+    customCoverImage.value = canvas.toDataURL('image/jpeg', 0.85)
+    persistCover()
+    showCoverCropModal.value = false
+    pendingCoverSrc.value = ''
+    toast.success('Đã lưu vùng ảnh nền bìa thành công!')
+  }
+  img.src = pendingCoverSrc.value
+}
+
 const handleCoverUpload = (event: Event) => {
   const input = event.target as HTMLInputElement
   const file = input.files?.[0]
@@ -525,21 +701,17 @@ const handleCoverUpload = (event: Event) => {
   }
   const reader = new FileReader()
   reader.onload = () => {
+    const dataUrl = String(reader.result || '')
     const img = new Image()
-    img.onload = () => {
-      const canvas = document.createElement('canvas')
-      const maxW = 1280
-      const scale = img.width > maxW ? maxW / img.width : 1
-      canvas.width = Math.round(img.width * scale)
-      canvas.height = Math.round(img.height * scale)
-      const ctx = canvas.getContext('2d')
-      if (!ctx) return
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
-      customCoverImage.value = canvas.toDataURL('image/jpeg', 0.82)
-      persistCover()
-      toast.success('Đã cập nhật ảnh nền bìa thành công!')
+    img.onload = async () => {
+      pendingCoverDims.value = { width: img.width || 1, height: img.height || 1 }
+      pendingCoverSrc.value = dataUrl
+      resetCoverCropPosition()
+      showCoverCropModal.value = true
+      await nextTick()
+      setTimeout(measureCropBox, 50)
     }
-    img.src = String(reader.result || '')
+    img.src = dataUrl
   }
   reader.readAsDataURL(file)
   input.value = ''
