@@ -6,7 +6,7 @@
     </p>
   </div>
 
-  <div v-else class="max-w-6xl mx-auto w-full space-y-5 pb-12">
+  <div v-else class="max-w-6xl mx-auto w-full flex flex-col gap-4 pb-12">
     <!-- Đầu trang & Điều hướng -->
     <a-card :bordered="true" :body-style="{ padding: '18px 22px' }" class="rounded-xl shadow-xs">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -69,9 +69,9 @@
           </span>
         </template>
 
-        <div class="space-y-5 pt-1">
+        <div class="flex flex-col gap-5 pt-1">
           <!-- 4 Thẻ chỉ số KPI -->
-          <a-row :gutter="[14, 14]">
+          <a-row :gutter="[16, 16]">
             <a-col :xs="12" :lg="6">
               <a-card size="small" :bordered="true" class="rounded-xl shadow-xs h-full">
                 <a-statistic
@@ -347,9 +347,9 @@
           </span>
         </template>
 
-        <div class="space-y-5 pt-1">
+        <div class="flex flex-col gap-5 pt-1">
           <!-- 4 Thẻ KPI Phân tích câu hỏi -->
-          <a-row :gutter="[14, 14]">
+          <a-row :gutter="[16, 16]">
             <a-col :xs="12" :lg="6">
               <a-card size="small" :bordered="true" class="rounded-xl shadow-xs h-full">
                 <a-statistic
@@ -448,7 +448,7 @@
             </a-empty>
           </a-card>
 
-          <div v-else class="space-y-3.5">
+          <div v-else class="flex flex-col gap-4">
             <a-card
               v-for="q in filteredItemQuestions"
               :key="q.id"
@@ -457,7 +457,7 @@
               class="rounded-xl shadow-xs"
               :class="q.discriminationD < 0 ? 'border-rose-300 bg-rose-50/10' : ''"
             >
-              <div class="space-y-3.5">
+              <div class="flex flex-col gap-3.5">
                 <!-- Dòng đầu: Thông tin câu hỏi + Chỉ số P & D -->
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                   <a-space wrap :size="6">
@@ -576,7 +576,7 @@
           </span>
         </template>
 
-        <div class="space-y-5 pt-1">
+        <div class="flex flex-col gap-5 pt-1">
           <!-- Thẻ điều khiển chế độ khóa danh sách MSSV -->
           <a-card :bordered="true" :body-style="{ padding: '18px 20px' }" class="rounded-xl shadow-xs">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -794,13 +794,14 @@
       v-model:open="showImportModal"
       title="Nhập danh sách lớp tín chỉ theo MSSV"
       :width="620"
+      centered
       :ok-text="`Lưu ${parsedImportPreview.length} sinh viên vào lớp`"
       cancel-text="Hủy"
       :confirm-loading="importSubmitting"
       :ok-button-props="{ disabled: parsedImportPreview.length === 0 }"
       @ok="submitImportWhitelist"
     >
-      <div class="space-y-3.5 pt-1">
+      <div class="flex flex-col gap-3.5 pt-1">
         <div class="flex items-center justify-between flex-wrap gap-2">
           <span class="text-xs font-bold text-zinc-700 uppercase tracking-wider">
             Dán danh sách sinh viên:
