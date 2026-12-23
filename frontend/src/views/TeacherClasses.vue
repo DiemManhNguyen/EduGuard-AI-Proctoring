@@ -137,73 +137,69 @@
             <a-card
               v-if="classDetail"
               :bordered="true"
-              :body-style="{ padding: '18px 20px' }"
+              :body-style="{ padding: '22px 24px' }"
               class="rounded-lg shadow-xs w-full h-full"
             >
-              <!-- Phần đầu: Thông tin lớp & nút thao tác -->
-              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+              <!-- 1. Phần đầu: Tên lớp + mã lớp gọn trên 1 hàng, nút quản trị nhẹ bên phải -->
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="min-w-0">
                   <div class="flex items-center gap-2 flex-wrap">
+                    <h2 class="text-lg font-semibold text-[#1f2937] m-0 break-words">{{ classDetail.name }}</h2>
                     <a-tag color="blue" class="font-mono font-semibold !m-0">{{ classDetail.code }}</a-tag>
                     <a-tag v-if="classDetail.semester" class="!m-0">{{ classDetail.semester }}</a-tag>
                     <a-tag v-if="classDetail.isArchived" color="orange" class="!m-0">Đã lưu trữ</a-tag>
                   </div>
-                  <h2 class="text-lg font-semibold text-[#1f2937] mt-1.5 mb-0 break-words">{{ classDetail.name }}</h2>
-                  <p v-if="classDetail.description" class="text-xs text-[#6b7280] mt-1 mb-0 break-words">{{ classDetail.description }}</p>
+                  <p v-if="classDetail.description" class="text-xs text-[#6b7280] mt-1.5 mb-0 break-words">{{ classDetail.description }}</p>
                 </div>
 
-                <a-space wrap class="shrink-0">
-                  <a-button
-                    type="primary"
-                    size="small"
-                    @click="router.push(`/teacher/create-exam?classId=${classDetail.id}`)"
-                  >
-                    <template #icon><PlusOutlined /></template>
-                    Tạo đề cho lớp
-                  </a-button>
+                <a-space :size="8" class="shrink-0">
                   <a-button size="small" @click="openEditModal(classDetail)">
                     <template #icon><EditOutlined /></template>
                     Sửa lớp
                   </a-button>
                   <a-popconfirm
+                    placement="topRight"
+                    :overlay-style="{ width: '280px' }"
                     :title="`Xác nhận xóa lớp &quot;${classDetail.code} - ${classDetail.name}&quot;?`"
                     ok-text="Xóa lớp"
                     cancel-text="Hủy"
-                    ok-type="danger"
+                    :ok-button-props="{ danger: true, type: 'primary' }"
                     @confirm="deleteSelectedClass"
                   >
                     <a-button size="small" danger>
                       <template #icon><DeleteOutlined /></template>
-                      Xóa lớp
+                      Xóa
                     </a-button>
                   </a-popconfirm>
                 </a-space>
               </div>
 
-              <!-- Dải thông tin tóm tắt gọn gàng -->
-              <div class="mt-3 pt-3 border-t border-[#f0f0f0] flex flex-wrap items-center justify-between gap-2 text-xs">
-                <a-space :size="16" wrap>
-                  <span class="text-[#6b7280]">
-                    Giảng viên phụ trách: <strong class="text-[#1f2937]">{{ classDetail.teacherName }}</strong>
+              <!-- 2. Dải thông tin lớp tách khung nền nhẹ, có khoảng thở rõ ràng -->
+              <div class="mt-4 mb-5 px-4 py-3 rounded-lg bg-[#fafafa] border border-[#f0f0f0] flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div class="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[#595959]">
+                  <span>
+                    Giảng viên: <strong class="text-[#1f2937]">{{ classDetail.teacherName }}</strong>
                   </span>
-                  <span class="text-[#6b7280]">
+                  <span class="text-[#d9d9d9] hidden sm:inline">|</span>
+                  <span>
                     Sĩ số: <strong class="text-[#1f2937] num">{{ classDetail.members?.length || 0 }}</strong> sinh viên
                   </span>
-                  <span class="text-[#6b7280]">
+                  <span class="text-[#d9d9d9] hidden sm:inline">|</span>
+                  <span>
                     Đề thi: <strong class="text-[#1f2937] num">{{ classDetail.exams?.length || 0 }}</strong> đề
                   </span>
-                </a-space>
+                </div>
 
                 <a-tooltip title="Nhấn để sao chép mã tham gia lớp cho sinh viên">
                   <a-button size="small" @click="copyJoinCode(classDetail.joinCode)">
-                    <span>Mã tham gia: <strong class="font-mono">{{ classDetail.joinCode }}</strong></span>
+                    <span>Mã tham gia: <strong class="font-mono text-[#1677ff]">{{ classDetail.joinCode }}</strong></span>
                     <template #icon><CopyOutlined /></template>
                   </a-button>
                 </a-tooltip>
               </div>
 
-              <!-- Tabs: Danh sách sinh viên & Đề thi thuộc lớp -->
-              <a-tabs v-model:activeKey="activeDetailTab" class="mt-3">
+              <!-- 3. Tabs: Danh sách sinh viên & Đề thi thuộc lớp (chỉ 1 nút CTA chính theo từng tab) -->
+              <a-tabs v-model:activeKey="activeDetailTab">
                 <template #rightExtra>
                   <a-button
                     v-if="activeDetailTab === 'students'"
@@ -221,12 +217,12 @@
                     @click="router.push(`/teacher/create-exam?classId=${classDetail.id}`)"
                   >
                     <template #icon><PlusOutlined /></template>
-                    Tạo đề mới
+                    Tạo đề cho lớp
                   </a-button>
                 </template>
 
                 <a-tab-pane key="students" :tab="`Danh sách sinh viên (${classDetail.members?.length || 0})`">
-                  <p class="text-xs text-[#6b7280] mb-3 mt-0">
+                  <p v-if="(classDetail.members?.length || 0) > 0" class="text-xs text-[#8c8c8c] mb-3 mt-0">
                     Chỉ sinh viên có trong danh sách này mới nhìn thấy và được dự thi các đề thi gán cho lớp.
                   </p>
 
