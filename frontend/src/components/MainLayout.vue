@@ -24,7 +24,7 @@
             :aria-label="isCollapsed ? 'Mở rộng thanh điều hướng' : 'Về trang chính EduGuard'"
             @click="handleBrandClick"
           >
-            <div class="relative w-9 h-9 flex items-center justify-center shrink-0 rounded-lg transition-colors duration-150" :class="isCollapsed ? 'group-hover:bg-white/10' : ''">
+            <div class="relative w-9 h-9 flex items-center justify-center shrink-0 rounded-lg transition-colors duration-150" :class="isCollapsed ? 'group-hover:bg-[#1677ff] group-hover:shadow-sm' : ''">
               <BrandMark :size="32" class="shrink-0 sider-logo-mark" :class="isCollapsed ? 'sider-logo-mark-collapsed' : ''" />
               <DoubleRightOutlined
                 v-if="isCollapsed"
@@ -33,14 +33,14 @@
             </div>
             <div v-if="!isCollapsed" class="flex flex-col min-w-0">
               <span class="text-white font-semibold text-base leading-tight truncate">EduGuard</span>
-              <span class="text-white/65 text-[11px] leading-tight mt-0.5 truncate">Khảo thí trực tuyến</span>
+              <span class="text-white/75 text-[11px] leading-tight mt-0.5 truncate">Khảo thí trực tuyến</span>
             </div>
           </button>
 
           <a-tooltip v-if="!isCollapsed" title="Thu gọn thanh điều hướng (Ctrl+B)" placement="right">
             <button
               type="button"
-              class="hidden md:inline-flex items-center justify-center w-7 h-7 rounded-md text-white/60 hover:text-white hover:bg-white/10 transition-colors duration-150 cursor-pointer border-0 bg-transparent shrink-0"
+              class="hidden md:inline-flex items-center justify-center w-8 h-8 rounded-lg text-white bg-white/12 border border-white/20 hover:bg-[#1677ff] hover:border-[#1677ff] transition-colors duration-150 cursor-pointer shrink-0"
               aria-label="Thu gọn thanh điều hướng"
               @click="toggleCollapse"
             >
@@ -296,8 +296,8 @@
             placement="bottomLeft"
           >
             <a-button
-              type="text"
-              class="!hidden md:!inline-flex items-center justify-center !w-9 !h-9"
+              type="default"
+              class="!hidden md:!inline-flex items-center justify-center !w-9 !h-9 !border-[#d9d9d9] !bg-[#fafafa] !text-[#1f1f1f] hover:!border-[#1677ff] hover:!text-[#1677ff] hover:!bg-[#e6f4ff]"
               aria-label="Thu gọn hoặc mở rộng thanh điều hướng"
               @click="toggleCollapse"
             >
@@ -1000,13 +1000,28 @@ const logout = () => {
   transform: scale(1);
 }
 
+/* High-contrast crisp Ant Design dark menu items & collapsed icon rail */
+.eduguard-sider-menu :deep(.ant-menu-item) {
+  color: rgba(255, 255, 255, 0.88) !important;
+}
+
+.eduguard-sider-menu :deep(.ant-menu-item:hover) {
+  color: #ffffff !important;
+  background-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+.eduguard-sider-menu :deep(.ant-menu-item-selected) {
+  color: #ffffff !important;
+  background-color: #1677ff !important;
+}
+
 /* Clean Ant Design menu group styling (hide truncated group titles when collapsed, show crisp 1px divider instead) */
 .eduguard-sider-menu :deep(.ant-menu-item-group-title) {
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.03em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.45);
+  color: rgba(255, 255, 255, 0.6);
   padding: 12px 16px 6px;
   transition: all 0.2s ease;
 }
@@ -1015,8 +1030,8 @@ const logout = () => {
   height: 1px !important;
   min-height: 0 !important;
   padding: 0 !important;
-  margin: 10px 22px !important;
-  background: rgba(255, 255, 255, 0.12);
+  margin: 10px 18px !important;
+  background: rgba(255, 255, 255, 0.22);
   font-size: 0 !important;
   line-height: 0 !important;
   overflow: hidden !important;
@@ -1031,6 +1046,16 @@ const logout = () => {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.eduguard-sider-menu.ant-menu-inline-collapsed :deep(.ant-menu-item .anticon) {
+  font-size: 18px !important;
+  color: rgba(255, 255, 255, 0.9) !important;
+}
+
+.eduguard-sider-menu.ant-menu-inline-collapsed :deep(.ant-menu-item-selected .anticon),
+.eduguard-sider-menu.ant-menu-inline-collapsed :deep(.ant-menu-item:hover .anticon) {
+  color: #ffffff !important;
 }
 
 .eduguard-sider-menu.ant-menu-inline-collapsed :deep(.ant-menu-item .ant-menu-title-content) {
