@@ -1,5 +1,5 @@
 <template>
-  <div class="max-w-5xl mx-auto space-y-5 pb-10">
+  <div class="max-w-5xl mx-auto flex flex-col gap-5 pb-10">
     <!-- 1. Tiêu đề trang -->
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
       <div class="min-w-0">
@@ -27,16 +27,16 @@
 
     <template v-else>
       <!-- PHẦN 01: CẤU HÌNH CA THI -->
-      <a-card :bordered="false" class="shadow-xs">
+      <a-card :bordered="true" class="rounded-lg shadow-xs">
         <template #title>
           <a-space>
-            <a-tag color="blue">01</a-tag>
+            <a-tag color="blue" class="!m-0">01</a-tag>
             <span>Cấu hình ca thi, khung giờ và xáo trộn đề</span>
           </a-space>
         </template>
 
-        <a-form layout="vertical">
-          <a-row :gutter="[16, 0]">
+        <a-form layout="vertical" :required-mark="false" class="exam-builder-form">
+          <a-row :gutter="[16, 4]">
             <a-col :xs="24" :md="16">
               <a-form-item label="Tên kỳ thi / Học phần" required>
                 <a-input
@@ -51,15 +51,15 @@
                   v-model:value="exam.durationMinutes"
                   :min="1"
                   :max="300"
-                  class="w-full"
+                  style="width: 100%"
                 />
               </a-form-item>
             </a-col>
           </a-row>
 
-          <a-divider class="my-3" />
+          <a-divider class="!my-4" />
 
-          <a-row :gutter="[16, 0]">
+          <a-row :gutter="[16, 4]">
             <a-col :xs="24" :md="8">
               <a-form-item
                 label="Giờ mở ca thi"
@@ -87,20 +87,20 @@
                   v-model:value="exam.lateToleranceMinutes"
                   :min="0"
                   :max="120"
-                  class="w-full"
+                  style="width: 100%"
                 />
               </a-form-item>
             </a-col>
           </a-row>
 
-          <a-divider class="my-3" />
+          <a-divider class="!my-4" />
 
           <a-row :gutter="[16, 16]">
             <a-col :xs="24" :md="12">
-              <div class="p-3.5 rounded-lg border border-[#f0f0f0] bg-[#fafafa] flex items-start justify-between gap-3 h-full">
+              <div class="p-3.5 rounded-lg border border-[#e5e7eb] bg-[#fafafa] flex items-start justify-between gap-3 h-full">
                 <div>
                   <div class="text-sm font-medium text-[#1f2937]">Xáo trộn thứ tự câu hỏi ngẫu nhiên</div>
-                  <div class="text-xs text-[#6b7280] mt-0.5">
+                  <div class="text-xs text-[#6b7280] mt-1 leading-relaxed">
                     Mỗi sinh viên nhận một mã đề với thứ tự câu hỏi khác nhau hoàn toàn.
                   </div>
                 </div>
@@ -109,10 +109,10 @@
             </a-col>
 
             <a-col :xs="24" :md="12">
-              <div class="p-3.5 rounded-lg border border-[#f0f0f0] bg-[#fafafa] flex items-start justify-between gap-3 h-full">
+              <div class="p-3.5 rounded-lg border border-[#e5e7eb] bg-[#fafafa] flex items-start justify-between gap-3 h-full">
                 <div>
                   <div class="text-sm font-medium text-[#1f2937]">Xáo trộn các đáp án A, B, C, D</div>
-                  <div class="text-xs text-[#6b7280] mt-0.5">
+                  <div class="text-xs text-[#6b7280] mt-1 leading-relaxed">
                     Thứ tự các lựa chọn trong mỗi câu được hoán vị để chống nhìn trộm bài.
                   </div>
                 </div>
@@ -124,23 +124,23 @@
               <a-form-item
                 label="Lớp học phần áp dụng (tùy chọn)"
                 extra="Nếu chọn lớp, mọi sinh viên thuộc lớp đó tự động thấy đề thi."
-                class="mb-0"
+                class="!mb-0"
               >
                 <a-select
                   v-model:value="exam.courseClassId"
                   :options="courseClassOptions"
                   show-search
                   option-filter-prop="label"
-                  class="w-full"
+                  style="width: 100%"
                 />
               </a-form-item>
             </a-col>
 
             <a-col :xs="24" :md="12">
-              <div class="p-3.5 rounded-lg border border-[#f0f0f0] bg-[#fafafa] flex items-start justify-between gap-3 h-full">
+              <div class="p-3.5 rounded-lg border border-[#e5e7eb] bg-[#fafafa] flex items-start justify-between gap-3 h-full">
                 <div>
                   <div class="text-sm font-medium text-[#1f2937]">Khóa phòng theo danh sách lớp tín chỉ</div>
-                  <div class="text-xs text-[#6b7280] mt-0.5">
+                  <div class="text-xs text-[#6b7280] mt-1 leading-relaxed">
                     Chỉ sinh viên có trong danh sách MSSV được cấp phép mới được vào thi.
                   </div>
                 </div>
@@ -149,10 +149,10 @@
             </a-col>
 
             <a-col :xs="24" :md="12">
-              <div class="p-3.5 rounded-lg border border-[#f0f0f0] bg-[#fafafa] flex items-start justify-between gap-3 h-full">
+              <div class="p-3.5 rounded-lg border border-[#e5e7eb] bg-[#fafafa] flex items-start justify-between gap-3 h-full">
                 <div>
                   <div class="text-sm font-medium text-[#1f2937]">Giám sát AI (Camera, Toàn màn hình, Âm thanh)</div>
-                  <div class="text-xs text-[#6b7280] mt-0.5">
+                  <div class="text-xs text-[#6b7280] mt-1 leading-relaxed">
                     Tắt nếu là bài ôn tập / tự luyện không cần bật camera và khóa màn hình.
                   </div>
                 </div>
@@ -164,14 +164,14 @@
               <a-form-item
                 label="Ngưỡng vi phạm tối đa trước khi tự thu bài"
                 extra="0 = Chỉ ghi nhận (không tự thu bài), từ 1 đến 20 lần."
-                class="mb-0"
+                class="!mb-0"
               >
                 <a-input-number
                   v-model:value="exam.maxViolations"
                   :min="0"
                   :max="20"
                   :disabled="!exam.requireAiProctoring"
-                  class="w-full"
+                  style="width: 100%"
                 />
               </a-form-item>
             </a-col>
@@ -180,16 +180,30 @@
       </a-card>
 
       <!-- PHẦN 02: DANH SÁCH CÂU HỎI -->
-      <a-card :bordered="false" class="shadow-xs">
+      <a-card :bordered="true" class="rounded-lg shadow-xs">
         <template #title>
           <a-space>
-            <a-tag color="blue">02</a-tag>
+            <a-tag color="blue" class="!m-0">02</a-tag>
             <span>Danh sách câu hỏi ({{ questions.length }})</span>
           </a-space>
         </template>
 
         <template v-if="!isQuestionsLocked" #extra>
-          <a-space wrap>
+          <a-button size="small" type="primary" @click="addEmptyQuestion">
+            <template #icon><PlusOutlined /></template>
+            Thêm 1 câu
+          </a-button>
+        </template>
+
+        <!-- Thanh công cụ nhập câu hỏi nhanh (tách riêng để không đè lên tiêu đề thẻ) -->
+        <div
+          v-if="!isQuestionsLocked"
+          class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-[#f0f0f0]"
+        >
+          <span class="text-xs text-[#8c8c8c]">
+            Nhập nhanh từ tệp hoặc lấy từ ngân hàng câu hỏi:
+          </span>
+          <a-space wrap :size="8">
             <input
               ref="excelInputRef"
               type="file"
@@ -213,12 +227,8 @@
               <template #icon><AppstoreOutlined /></template>
               Sinh đề theo ma trận
             </a-button>
-            <a-button size="small" type="primary" @click="addEmptyQuestion">
-              <template #icon><PlusOutlined /></template>
-              Thêm 1 câu
-            </a-button>
           </a-space>
-        </template>
+        </div>
 
         <a-alert
           v-if="isQuestionsLocked"
@@ -229,12 +239,13 @@
           description="Bạn vẫn có thể chỉnh sửa tên kỳ thi, thời lượng, khung giờ và chế độ khóa danh sách lớp."
         />
 
-        <div class="space-y-4">
+        <div class="flex flex-col gap-4">
           <a-card
             v-for="(q, index) in questions"
             :key="index"
             size="small"
             :title="`Câu hỏi ${index + 1}`"
+            class="rounded-lg border-[#e5e7eb]"
           >
             <template v-if="!isQuestionsLocked" #extra>
               <a-button size="small" danger type="text" @click="removeQuestion(index)">
@@ -243,7 +254,7 @@
               </a-button>
             </template>
 
-            <div class="space-y-3">
+            <div class="flex flex-col gap-3">
               <a-textarea
                 v-model:value="q.content"
                 :disabled="isQuestionsLocked"
@@ -252,7 +263,7 @@
               />
 
               <!-- Ảnh minh họa câu hỏi -->
-              <div class="space-y-2">
+              <div class="flex flex-col gap-2">
                 <div v-if="!isQuestionsLocked" class="flex flex-wrap items-center gap-2">
                   <a-button
                     size="small"
@@ -278,23 +289,23 @@
                   <img
                     :src="resolveMediaUrl(q.imageUrl)"
                     alt="Ảnh minh họa câu hỏi"
-                    class="max-h-48 rounded-lg border border-[#f0f0f0] object-contain p-1"
+                    class="max-h-48 rounded-lg border border-[#e5e7eb] object-contain p-1"
                   />
                 </div>
               </div>
 
               <!-- 4 Đáp án A/B/C/D -->
               <a-radio-group v-model:value="q.correctAnswer" :disabled="isQuestionsLocked" class="w-full">
-                <a-row :gutter="[10, 10]">
+                <a-row :gutter="[12, 12]">
                   <a-col v-for="opt in (['A', 'B', 'C', 'D'] as const)" :key="opt" :xs="24" :md="12">
                     <div
-                      class="flex items-center gap-2 p-2 rounded-lg border transition-colors"
+                      class="flex items-center gap-1.5 px-2.5 py-2 rounded-lg border transition-colors"
                       :class="q.correctAnswer === opt
                         ? 'border-[#1677ff] bg-[#e6f4ff]'
-                        : 'border-[#f0f0f0] bg-[#fafafa]'"
+                        : 'border-[#d9d9d9] bg-[#f8fafc]'"
                     >
-                      <a-radio :value="opt">
-                        <a-tag :color="q.correctAnswer === opt ? 'blue' : 'default'" class="m-0 font-mono">
+                      <a-radio :value="opt" class="!mr-0 shrink-0">
+                        <a-tag :color="q.correctAnswer === opt ? 'blue' : 'default'" class="!m-0 font-mono font-semibold">
                           {{ opt }}
                         </a-tag>
                       </a-radio>
@@ -303,6 +314,7 @@
                         :disabled="isQuestionsLocked"
                         :bordered="false"
                         size="small"
+                        class="flex-1 !px-1"
                         :placeholder="`Nội dung đáp án ${opt}`"
                       />
                     </div>
@@ -341,6 +353,7 @@
       v-model:open="showWordModal"
       title="Bóc tách đề thi từ Word / Văn bản"
       width="740px"
+      centered
       :ok-text="`Chèn ${parsedQuestionsPreview.length} câu hỏi vào đề`"
       cancel-text="Hủy"
       :ok-button-props="{ disabled: parsedQuestionsPreview.length === 0 }"
@@ -402,6 +415,7 @@
       v-model:open="showMatrixModal"
       title="Sinh đề theo ma trận từ ngân hàng câu hỏi"
       width="620px"
+      centered
       :ok-text="`Sinh ${totalMatrixRequested} câu vào đề`"
       cancel-text="Hủy"
       :confirm-loading="isGeneratingMatrix"
@@ -409,7 +423,7 @@
       @ok="generateFromMatrix"
     >
       <a-spin :spinning="isLoadingBank" tip="Đang tải dữ liệu ngân hàng câu hỏi...">
-        <a-form layout="vertical" class="mt-3">
+        <a-form layout="vertical" :required-mark="false" class="mt-3">
           <a-row :gutter="12">
             <a-col :xs="24" :sm="12">
               <a-form-item label="Môn học / Học phần (tùy chọn)">
@@ -1035,3 +1049,17 @@ const saveExam = async () => {
   }
 }
 </script>
+
+<style scoped>
+.exam-builder-form :deep(.ant-form-item-extra) {
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #6b7280;
+}
+
+.exam-builder-form :deep(.ant-form-item-label > label) {
+  font-weight: 500;
+  color: #1f2937;
+}
+</style>
