@@ -475,13 +475,13 @@ const memberColumns: TableColumnsType = [
   { title: 'MSSV', key: 'studentCode', dataIndex: 'studentCode', width: 135 },
   { title: 'Họ và tên', key: 'fullName', dataIndex: 'fullName' },
   { title: 'Trạng thái', key: 'hasAccount', align: 'center', width: 155 },
-  { title: 'Thao tác', key: 'actions', align: 'right', width: 80 }
+  { title: 'Thao tác', key: 'actions', align: 'left', width: 80 }
 ]
 
 const assignedExamColumns: TableColumnsType = [
   { title: 'Tên đề thi', key: 'title', dataIndex: 'title' },
   { title: 'Mã phòng / Thời lượng', key: 'meta', width: 200 },
-  { title: 'Thao tác', key: 'actions', align: 'right', width: 180 }
+  { title: 'Thao tác', key: 'actions', align: 'left', width: 180 }
 ]
 
 const classRowProps = (record: any) => ({

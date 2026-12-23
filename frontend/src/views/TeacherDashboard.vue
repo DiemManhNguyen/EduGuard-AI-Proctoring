@@ -265,7 +265,7 @@
           </template>
 
           <template v-else-if="column.key === 'actions'">
-            <div class="flex items-center justify-end gap-2 whitespace-nowrap">
+            <div class="flex items-center justify-start gap-2 whitespace-nowrap">
               <a-tooltip title="Vào phòng giám sát trực tiếp thí sinh">
                 <a-button size="small" type="primary" ghost @click="router.push('/teacher/exam/' + record.id + '/live')">
                   <template #icon><VideoCameraOutlined /></template>
@@ -491,7 +491,7 @@ const examColumns: TableColumnsType = [
   { title: 'Trạng thái', key: 'status', width: 135 },
   { title: 'Thông số', key: 'specs', width: 210 },
   { title: 'Mã phòng', key: 'accessCode', dataIndex: 'accessCode', width: 125 },
-  { title: 'Thao tác', key: 'actions', align: 'right', width: 250 }
+  { title: 'Thao tác', key: 'actions', align: 'left', width: 250 }
 ]
 
 const handleExamActionMenu = (key: string, record: any) => {

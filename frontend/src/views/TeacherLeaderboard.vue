@@ -916,7 +916,7 @@ const leaderboardColumns = [
   { title: 'Xếp loại & GPA', key: 'grade', align: 'center' as const, width: 180 },
   { title: 'Kết quả', key: 'status', align: 'center' as const, width: 130 },
   { title: 'Thời gian', key: 'duration', align: 'center' as const, width: 110 },
-  { title: 'Thao tác', key: 'actions', align: 'right' as const, width: 180 }
+  { title: 'Thao tác', key: 'actions', align: 'left' as const, width: 180 }
 ]
 
 const whitelistColumns = [
@@ -928,7 +928,7 @@ const whitelistColumns = [
   { title: 'Điểm hệ 10', key: 'score10', align: 'center' as const, width: 100 },
   { title: 'Điểm chữ', key: 'letterGrade', align: 'center' as const, width: 90 },
   { title: 'Ảnh điểm danh', key: 'checkin', align: 'center' as const, width: 110 },
-  { title: 'Thao tác', key: 'actions', align: 'right' as const, width: 80 }
+  { title: 'Thao tác', key: 'actions', align: 'left' as const, width: 80 }
 ]
 
 // Tab 2: Phân tích câu hỏi CTT Kelley 27%

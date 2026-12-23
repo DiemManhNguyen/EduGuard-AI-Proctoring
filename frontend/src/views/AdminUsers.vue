@@ -422,7 +422,7 @@ const userColumns: TableColumnsType = [
   { title: 'Vai trò', key: 'role', dataIndex: 'role', width: 170 },
   { title: 'Hoạt động', key: 'activity', align: 'center', width: 170 },
   { title: 'Trạng thái', key: 'status', align: 'center', width: 130 },
-  { title: 'Thao tác', key: 'actions', align: 'right', width: 240 }
+  { title: 'Thao tác', key: 'actions', align: 'left', width: 240 }
 ]
 
 interface StorageSummary {
