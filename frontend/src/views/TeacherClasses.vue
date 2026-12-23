@@ -1,9 +1,9 @@
 <template>
-  <div class="max-w-7xl mx-auto space-y-5 pb-10">
+  <div class="max-w-7xl mx-auto flex flex-col gap-4 pb-8">
     <!-- 1. Tiêu đề trang -->
-    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
       <div class="min-w-0">
-        <h1 class="text-2xl font-semibold text-[#1f2937] tracking-tight leading-tight m-0">
+        <h1 class="text-xl sm:text-2xl font-semibold text-[#1f2937] tracking-tight leading-tight m-0">
           Quản lý lớp học phần
         </h1>
         <p class="text-sm text-[#6b7280] mt-1 mb-0">
@@ -23,36 +23,59 @@
       </a-space>
     </div>
 
-    <!-- 2. Thống kê tổng quan lớp học phần -->
-    <a-row :gutter="[16, 16]">
+    <!-- 2. Thống kê tổng quan lớp học phần (gọn, chuẩn Ant Design) -->
+    <a-row :gutter="[16, 12]">
       <a-col :xs="24" :sm="8">
-        <a-card :bordered="false" class="shadow-xs">
-          <a-statistic title="Tổng số lớp học phần" :value="classes.length">
-            <template #prefix><BankOutlined class="text-[#1677ff]" /></template>
-          </a-statistic>
+        <a-card :bordered="true" :body-style="{ padding: '14px 18px' }" class="rounded-lg shadow-xs">
+          <div class="flex items-center gap-3.5">
+            <div class="w-10 h-10 rounded-lg bg-[#e6f4ff] text-[#1677ff] flex items-center justify-center shrink-0 text-lg">
+              <BankOutlined />
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs text-[#8c8c8c]">Tổng số lớp học phần</div>
+              <div class="text-xl font-bold text-[#1f1f1f] leading-tight mt-0.5 num">{{ classes.length }}</div>
+            </div>
+          </div>
         </a-card>
       </a-col>
       <a-col :xs="24" :sm="8">
-        <a-card :bordered="false" class="shadow-xs">
-          <a-statistic title="Tổng số sinh viên" :value="totalStudentsCount">
-            <template #prefix><TeamOutlined class="text-[#52c41a]" /></template>
-          </a-statistic>
+        <a-card :bordered="true" :body-style="{ padding: '14px 18px' }" class="rounded-lg shadow-xs">
+          <div class="flex items-center gap-3.5">
+            <div class="w-10 h-10 rounded-lg bg-[#f6ffed] text-[#52c41a] flex items-center justify-center shrink-0 text-lg">
+              <TeamOutlined />
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs text-[#8c8c8c]">Tổng số sinh viên</div>
+              <div class="text-xl font-bold text-[#1f1f1f] leading-tight mt-0.5 num">{{ totalStudentsCount }}</div>
+            </div>
+          </div>
         </a-card>
       </a-col>
       <a-col :xs="24" :sm="8">
-        <a-card :bordered="false" class="shadow-xs">
-          <a-statistic title="Đề thi đã gán lớp" :value="totalClassExamsCount">
-            <template #prefix><FileTextOutlined class="text-[#faad14]" /></template>
-          </a-statistic>
+        <a-card :bordered="true" :body-style="{ padding: '14px 18px' }" class="rounded-lg shadow-xs">
+          <div class="flex items-center gap-3.5">
+            <div class="w-10 h-10 rounded-lg bg-[#fffbe6] text-[#faad14] flex items-center justify-center shrink-0 text-lg">
+              <FileTextOutlined />
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs text-[#8c8c8c]">Đề thi đã gán lớp</div>
+              <div class="text-xl font-bold text-[#1f1f1f] leading-tight mt-0.5 num">{{ totalClassExamsCount }}</div>
+            </div>
+          </div>
         </a-card>
       </a-col>
     </a-row>
 
-    <!-- 3. Bố cục chính 2 cột -->
-    <a-row :gutter="[16, 16]" align="top">
+    <!-- 3. Bố cục Master-Detail 2 cột cân bằng chiều cao -->
+    <a-row :gutter="[16, 16]" align="stretch">
       <!-- Cột trái: Danh sách lớp -->
-      <a-col :xs="24" :lg="9">
-        <a-card :bordered="false" class="shadow-xs" :title="`Danh sách lớp (${filteredClasses.length})`">
+      <a-col :xs="24" :lg="8" class="flex">
+        <a-card
+          :bordered="true"
+          :body-style="{ padding: '14px 16px' }"
+          class="rounded-lg shadow-xs w-full h-full flex flex-col"
+          :title="`Danh sách lớp (${filteredClasses.length})`"
+        >
           <div class="mb-3">
             <a-input-search
               v-model:value="searchQuery"
@@ -67,7 +90,7 @@
             :loading="loading && classes.length === 0"
             row-key="id"
             size="small"
-            :pagination="{ pageSize: 8, simple: true }"
+            :pagination="filteredClasses.length > 8 ? { pageSize: 8, simple: true } : false"
             :custom-row="classRowProps"
             :row-class-name="classRowClassName"
           >
@@ -103,25 +126,30 @@
         </a-card>
       </a-col>
 
-      <!-- Cột phải: Chi tiết lớp đang chọn -->
-      <a-col :xs="24" :lg="15">
-        <a-card v-if="!selectedClassId" :bordered="false" class="shadow-xs">
-          <a-empty description="Chọn một lớp học phần để quản lý danh sách sinh viên và đề thi" />
+      <!-- Cột phải: Chi tiết lớp đang chọn (Header + Tabs gọn trong 1 khối thống nhất) -->
+      <a-col :xs="24" :lg="16" class="flex">
+        <a-card v-if="!selectedClassId" :bordered="true" class="rounded-lg shadow-xs w-full flex items-center justify-center min-h-[320px]">
+          <a-empty description="Chọn một lớp học phần bên trái để quản lý danh sách sinh viên và đề thi" />
         </a-card>
 
-        <a-spin v-else :spinning="loadingDetail" tip="Đang tải chi tiết lớp học phần...">
-          <div v-if="classDetail" class="space-y-4">
-            <!-- Thông tin tóm tắt lớp -->
-            <a-card :bordered="false" class="shadow-xs">
-              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-                <div class="space-y-1.5 min-w-0">
+        <div v-else class="w-full">
+          <a-spin :spinning="loadingDetail" tip="Đang tải chi tiết lớp học phần...">
+            <a-card
+              v-if="classDetail"
+              :bordered="true"
+              :body-style="{ padding: '18px 20px' }"
+              class="rounded-lg shadow-xs w-full h-full"
+            >
+              <!-- Phần đầu: Thông tin lớp & nút thao tác -->
+              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                <div class="min-w-0">
                   <div class="flex items-center gap-2 flex-wrap">
-                    <a-tag color="blue" class="font-mono font-semibold">{{ classDetail.code }}</a-tag>
-                    <a-tag v-if="classDetail.semester">{{ classDetail.semester }}</a-tag>
-                    <a-tag v-if="classDetail.isArchived" color="orange">Đã lưu trữ</a-tag>
+                    <a-tag color="blue" class="font-mono font-semibold !m-0">{{ classDetail.code }}</a-tag>
+                    <a-tag v-if="classDetail.semester" class="!m-0">{{ classDetail.semester }}</a-tag>
+                    <a-tag v-if="classDetail.isArchived" color="orange" class="!m-0">Đã lưu trữ</a-tag>
                   </div>
-                  <h2 class="text-lg font-semibold text-[#1f2937] m-0 break-words">{{ classDetail.name }}</h2>
-                  <p v-if="classDetail.description" class="text-xs text-[#6b7280] m-0 break-words">{{ classDetail.description }}</p>
+                  <h2 class="text-lg font-semibold text-[#1f2937] mt-1.5 mb-0 break-words">{{ classDetail.name }}</h2>
+                  <p v-if="classDetail.description" class="text-xs text-[#6b7280] mt-1 mb-0 break-words">{{ classDetail.description }}</p>
                 </div>
 
                 <a-space wrap class="shrink-0">
@@ -152,15 +180,17 @@
                 </a-space>
               </div>
 
-              <a-divider class="my-3" />
-
-              <div class="flex flex-wrap items-center justify-between gap-3 text-xs">
+              <!-- Dải thông tin tóm tắt gọn gàng -->
+              <div class="mt-3 pt-3 border-t border-[#f0f0f0] flex flex-wrap items-center justify-between gap-2 text-xs">
                 <a-space :size="16" wrap>
                   <span class="text-[#6b7280]">
                     Giảng viên phụ trách: <strong class="text-[#1f2937]">{{ classDetail.teacherName }}</strong>
                   </span>
                   <span class="text-[#6b7280]">
-                    Sĩ số: <strong class="text-[#1f2937]">{{ classDetail.members?.length || 0 }}</strong> sinh viên
+                    Sĩ số: <strong class="text-[#1f2937] num">{{ classDetail.members?.length || 0 }}</strong> sinh viên
+                  </span>
+                  <span class="text-[#6b7280]">
+                    Đề thi: <strong class="text-[#1f2937] num">{{ classDetail.exams?.length || 0 }}</strong> đề
                   </span>
                 </a-space>
 
@@ -171,121 +201,132 @@
                   </a-button>
                 </a-tooltip>
               </div>
-            </a-card>
 
-            <!-- Danh sách sinh viên lớp -->
-            <a-card :bordered="false" class="shadow-xs">
-              <template #title>
-                <span>Danh sách sinh viên lớp ({{ classDetail.members?.length || 0 }})</span>
-              </template>
-              <template #extra>
-                <a-button type="primary" size="small" @click="openImportModal">
-                  <template #icon><UserAddOutlined /></template>
-                  Thêm / Nhập danh sách SV
-                </a-button>
-              </template>
-
-              <p class="text-xs text-[#6b7280] mb-3 mt-0">
-                Chỉ sinh viên có trong danh sách này mới nhìn thấy và được dự thi các đề thi gán cho lớp.
-              </p>
-
-              <a-table
-                :columns="memberColumns"
-                :data-source="classDetail.members || []"
-                row-key="id"
-                size="small"
-                :pagination="{ pageSize: 10, showTotal: (total: number) => `Tổng ${total} sinh viên` }"
-                :scroll="{ x: 560 }"
-              >
-                <template #emptyText>
-                  <a-empty :description="`Lớp chưa có sinh viên. Nhập danh sách MSSV hoặc gửi mã ${classDetail.joinCode} cho sinh viên tham gia.`" />
+              <!-- Tabs: Danh sách sinh viên & Đề thi thuộc lớp -->
+              <a-tabs v-model:activeKey="activeDetailTab" class="mt-3">
+                <template #rightExtra>
+                  <a-button
+                    v-if="activeDetailTab === 'students'"
+                    type="primary"
+                    size="small"
+                    @click="openImportModal"
+                  >
+                    <template #icon><UserAddOutlined /></template>
+                    Thêm / Nhập danh sách SV
+                  </a-button>
+                  <a-button
+                    v-else
+                    type="primary"
+                    size="small"
+                    @click="router.push(`/teacher/create-exam?classId=${classDetail.id}`)"
+                  >
+                    <template #icon><PlusOutlined /></template>
+                    Tạo đề mới
+                  </a-button>
                 </template>
 
-                <template #bodyCell="{ column, record, index }">
-                  <template v-if="column.key === 'index'">
-                    {{ index + 1 }}
-                  </template>
+                <a-tab-pane key="students" :tab="`Danh sách sinh viên (${classDetail.members?.length || 0})`">
+                  <p class="text-xs text-[#6b7280] mb-3 mt-0">
+                    Chỉ sinh viên có trong danh sách này mới nhìn thấy và được dự thi các đề thi gán cho lớp.
+                  </p>
 
-                  <template v-else-if="column.key === 'studentCode'">
-                    <span class="font-mono font-semibold text-[#1f2937]">{{ record.studentCode }}</span>
-                  </template>
+                  <a-table
+                    :columns="memberColumns"
+                    :data-source="classDetail.members || []"
+                    row-key="id"
+                    size="small"
+                    :pagination="(classDetail.members?.length || 0) > 10 ? { pageSize: 10, showTotal: (total: number) => `Tổng ${total} sinh viên` } : false"
+                  >
+                    <template #emptyText>
+                      <a-empty :description="`Lớp chưa có sinh viên. Nhập danh sách MSSV hoặc gửi mã ${classDetail.joinCode} cho sinh viên tham gia.`" />
+                    </template>
 
-                  <template v-else-if="column.key === 'hasAccount'">
-                    <a-tag v-if="record.hasAccount" color="success">Đã liên kết tài khoản</a-tag>
-                    <a-tooltip
-                      v-else
-                      title="Sinh viên chưa tạo tài khoản với MSSV này; khi đăng ký đúng MSSV sẽ tự liên kết"
-                    >
-                      <a-tag color="warning">Chờ đăng ký tài khoản</a-tag>
-                    </a-tooltip>
-                  </template>
+                    <template #bodyCell="{ column, record, index }">
+                      <template v-if="column.key === 'index'">
+                        {{ index + 1 }}
+                      </template>
 
-                  <template v-else-if="column.key === 'actions'">
-                    <a-popconfirm
-                      :title="`Xóa sinh viên &quot;${record.studentCode} - ${record.fullName}&quot; khỏi lớp?`"
-                      ok-text="Xóa"
-                      cancel-text="Hủy"
-                      ok-type="danger"
-                      @confirm="removeMember(record)"
-                    >
-                      <a-button size="small" danger type="text">
-                        <template #icon><DeleteOutlined /></template>
-                        Xóa
-                      </a-button>
-                    </a-popconfirm>
-                  </template>
-                </template>
-              </a-table>
+                      <template v-else-if="column.key === 'studentCode'">
+                        <span class="font-mono font-semibold text-[#1f2937]">{{ record.studentCode }}</span>
+                      </template>
+
+                      <template v-else-if="column.key === 'hasAccount'">
+                        <a-tag v-if="record.hasAccount" color="success">Đã liên kết tài khoản</a-tag>
+                        <a-tooltip
+                          v-else
+                          title="Sinh viên chưa tạo tài khoản với MSSV này; khi đăng ký đúng MSSV sẽ tự liên kết"
+                        >
+                          <a-tag color="warning">Chờ đăng ký tài khoản</a-tag>
+                        </a-tooltip>
+                      </template>
+
+                      <template v-else-if="column.key === 'actions'">
+                        <a-popconfirm
+                          :title="`Xóa sinh viên &quot;${record.studentCode} - ${record.fullName}&quot; khỏi lớp?`"
+                          ok-text="Xóa"
+                          cancel-text="Hủy"
+                          ok-type="danger"
+                          @confirm="removeMember(record)"
+                        >
+                          <a-button size="small" danger type="text">
+                            <template #icon><DeleteOutlined /></template>
+                            Xóa
+                          </a-button>
+                        </a-popconfirm>
+                      </template>
+                    </template>
+                  </a-table>
+                </a-tab-pane>
+
+                <a-tab-pane key="exams" :tab="`Đề thi thuộc lớp (${classDetail.exams?.length || 0})`">
+                  <a-empty
+                    v-if="!classDetail.exams || classDetail.exams.length === 0"
+                    description="Chưa có đề thi nào được gán cho lớp học phần này."
+                  />
+
+                  <a-table
+                    v-else
+                    :columns="assignedExamColumns"
+                    :data-source="classDetail.exams"
+                    row-key="id"
+                    size="small"
+                    :pagination="false"
+                  >
+                    <template #bodyCell="{ column, record }">
+                      <template v-if="column.key === 'title'">
+                        <span class="font-medium text-[#1f2937]">{{ record.title }}</span>
+                      </template>
+                      <template v-else-if="column.key === 'meta'">
+                        <a-space :size="6">
+                          <a-tag color="blue" class="font-mono m-0">{{ record.accessCode }}</a-tag>
+                          <span class="text-xs text-[#6b7280]">{{ record.durationMinutes }} phút</span>
+                        </a-space>
+                      </template>
+                      <template v-else-if="column.key === 'actions'">
+                        <a-space>
+                          <a-button
+                            size="small"
+                            type="primary"
+                            ghost
+                            @click="router.push(`/teacher/exam/${record.id}/live`)"
+                          >
+                            Giám sát
+                          </a-button>
+                          <a-button
+                            size="small"
+                            @click="router.push(`/teacher/exam/${record.id}/leaderboard`)"
+                          >
+                            Bảng điểm
+                          </a-button>
+                        </a-space>
+                      </template>
+                    </template>
+                  </a-table>
+                </a-tab-pane>
+              </a-tabs>
             </a-card>
-
-            <!-- Đề thi thuộc lớp -->
-            <a-card :bordered="false" class="shadow-xs" :title="`Đề thi thuộc lớp này (${classDetail.exams?.length || 0})`">
-              <a-empty
-                v-if="!classDetail.exams || classDetail.exams.length === 0"
-                description="Chưa có đề thi nào được gán cho lớp học phần này."
-              />
-
-              <a-table
-                v-else
-                :columns="assignedExamColumns"
-                :data-source="classDetail.exams"
-                row-key="id"
-                size="small"
-                :pagination="false"
-              >
-                <template #bodyCell="{ column, record }">
-                  <template v-if="column.key === 'title'">
-                    <span class="font-medium text-[#1f2937]">{{ record.title }}</span>
-                  </template>
-                  <template v-else-if="column.key === 'meta'">
-                    <a-space :size="6">
-                      <a-tag color="blue" class="font-mono m-0">{{ record.accessCode }}</a-tag>
-                      <span class="text-xs text-[#6b7280]">{{ record.durationMinutes }} phút</span>
-                    </a-space>
-                  </template>
-                  <template v-else-if="column.key === 'actions'">
-                    <a-space>
-                      <a-button
-                        size="small"
-                        type="primary"
-                        ghost
-                        @click="router.push(`/teacher/exam/${record.id}/live`)"
-                      >
-                        Giám sát
-                      </a-button>
-                      <a-button
-                        size="small"
-                        @click="router.push(`/teacher/exam/${record.id}/leaderboard`)"
-                      >
-                        Bảng điểm
-                      </a-button>
-                    </a-space>
-                  </template>
-                </template>
-              </a-table>
-            </a-card>
-          </div>
-        </a-spin>
+          </a-spin>
+        </div>
       </a-col>
     </a-row>
 
@@ -295,10 +336,11 @@
       :title="editingClassId ? 'Chỉnh sửa lớp học phần' : 'Tạo lớp học phần mới'"
       :ok-text="editingClassId ? 'Lưu thay đổi' : 'Tạo lớp học phần'"
       cancel-text="Hủy"
+      centered
       :confirm-loading="savingClass"
       @ok="submitClassForm"
     >
-      <a-form layout="vertical" class="mt-3">
+      <a-form layout="vertical" :required-mark="false" class="mt-3">
         <a-row :gutter="12">
           <a-col :xs="24" :sm="12">
             <a-form-item label="Mã lớp học phần" required>
@@ -347,13 +389,14 @@
       v-model:open="showImportModal"
       title="Thêm / Nhập danh sách sinh viên"
       width="640px"
+      centered
       :ok-text="`Lưu ${parsedStudentsPreview.length} sinh viên vào lớp`"
       cancel-text="Hủy"
       :confirm-loading="importingMembers"
       :ok-button-props="{ disabled: parsedStudentsPreview.length === 0 }"
       @ok="submitImportMembers"
     >
-      <div class="space-y-4 mt-2">
+      <div class="flex flex-col gap-4 mt-2">
         <a-alert
           type="info"
           show-icon
@@ -438,6 +481,7 @@ const classes = ref<any[]>([])
 const selectedClassId = ref<number | null>(null)
 const classDetail = ref<any>(null)
 const searchQuery = ref('')
+const activeDetailTab = ref<'students' | 'exams'>('students')
 
 const totalStudentsCount = computed(() =>
   classes.value.reduce((sum, cls) => sum + (Number(cls.membersCount) || 0), 0)
@@ -452,11 +496,11 @@ const classListColumns: TableColumnsType = [
 ]
 
 const memberColumns: TableColumnsType = [
-  { title: 'STT', key: 'index', width: 60, align: 'center' },
-  { title: 'MSSV / Tên đăng nhập', key: 'studentCode', dataIndex: 'studentCode', width: 170 },
+  { title: 'STT', key: 'index', width: 54, align: 'center' },
+  { title: 'MSSV', key: 'studentCode', dataIndex: 'studentCode', width: 135 },
   { title: 'Họ và tên', key: 'fullName', dataIndex: 'fullName' },
-  { title: 'Trạng thái tài khoản', key: 'hasAccount', align: 'center', width: 170 },
-  { title: 'Thao tác', key: 'actions', align: 'right', width: 90 }
+  { title: 'Trạng thái', key: 'hasAccount', align: 'center', width: 155 },
+  { title: 'Thao tác', key: 'actions', align: 'right', width: 80 }
 ]
 
 const assignedExamColumns: TableColumnsType = [
