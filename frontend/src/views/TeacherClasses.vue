@@ -143,11 +143,11 @@
               <!-- 1. Phần đầu: Tên lớp + mã lớp gọn trên 1 hàng, nút quản trị nhẹ bên phải -->
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="min-w-0">
-                  <div class="flex items-center gap-2 flex-wrap">
-                    <h2 class="text-lg font-semibold text-[#1f2937] m-0 break-words">{{ classDetail.name }}</h2>
-                    <a-tag color="blue" class="font-mono font-semibold !m-0">{{ classDetail.code }}</a-tag>
-                    <a-tag v-if="classDetail.semester" class="!m-0">{{ classDetail.semester }}</a-tag>
-                    <a-tag v-if="classDetail.isArchived" color="orange" class="!m-0">Đã lưu trữ</a-tag>
+                  <div class="flex items-center gap-2.5 flex-wrap">
+                    <h2 class="text-lg font-semibold text-[#1f2937] !m-0 leading-tight break-words">{{ classDetail.name }}</h2>
+                    <a-tag color="blue" class="font-mono font-semibold !m-0 inline-flex items-center">{{ classDetail.code }}</a-tag>
+                    <a-tag v-if="classDetail.semester" class="!m-0 inline-flex items-center">{{ classDetail.semester }}</a-tag>
+                    <a-tag v-if="classDetail.isArchived" color="orange" class="!m-0 inline-flex items-center">Đã lưu trữ</a-tag>
                   </div>
                   <p v-if="classDetail.description" class="text-xs text-[#6b7280] mt-1.5 mb-0 break-words">{{ classDetail.description }}</p>
                 </div>
