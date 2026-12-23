@@ -1,6 +1,6 @@
 <template>
   <div class="max-w-5xl mx-auto w-full flex flex-col gap-5 pb-10">
-    <!-- Hidden file input for Teacher/Admin avatar upload -->
+    <!-- Hidden file inputs for avatar & cover upload -->
     <input
       v-if="isTeacher"
       type="file"
@@ -9,23 +9,68 @@
       style="display: none"
       @change="handleFileUpload"
     />
+    <input
+      type="file"
+      ref="coverInputRef"
+      accept="image/*"
+      style="display: none"
+      @change="handleCoverUpload"
+    />
 
-    <!-- 1. KHỐI ĐẦU HỒ SƠ (Ảnh bìa dịu + Avatar tròn nổi riêng + Tên trên nền trắng) -->
+    <!-- 1. KHỐI ĐẦU HỒ SƠ (Ảnh bìa tùy chỉnh + Avatar tròn nổi + Tên trên nền trắng) -->
     <a-card :bordered="true" :body-style="{ padding: '0px' }" class="rounded-xl shadow-xs overflow-hidden">
-      <!-- Dải ảnh bìa xanh dịu chuyên nghiệp -->
+      <!-- Dải ảnh bìa có thể đổi ảnh nền / màu nền -->
       <div
-        class="h-24 sm:h-28 w-full relative"
-        style="background: linear-gradient(120deg, #0b3c5d 0%, #155e8a 52%, #1d7ab3 100%)"
+        class="h-28 sm:h-32 w-full relative bg-cover bg-center transition-all duration-300"
+        :style="coverBannerStyle"
       >
-        <div class="absolute top-3 right-4">
-          <a-button
-            size="small"
-            class="!bg-white/15 !border-white/30 !text-white hover:!bg-white/25"
-            @click="$router.back()"
-          >
-            <template #icon><ArrowLeftOutlined /></template>
-            Quay lại
-          </a-button>
+        <div
+          v-if="customCoverImage"
+          class="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/15 pointer-events-none"
+        />
+
+        <!-- Nút 3 chấm góc trên phải (đổi ảnh nền bìa) -->
+        <div class="absolute top-3 right-3 z-10">
+          <a-dropdown placement="bottomRight" :trigger="['click']">
+            <a-tooltip title="Tùy chọn ảnh bìa">
+              <button
+                type="button"
+                class="w-8 h-8 rounded-full bg-black/20 hover:bg-black/35 text-white border-0 flex items-center justify-center transition-colors cursor-pointer"
+                aria-label="Tùy chọn ảnh bìa"
+              >
+                <MoreOutlined class="text-lg" style="color: #ffffff" />
+              </button>
+            </a-tooltip>
+            <template #overlay>
+              <a-menu @click="({ key }: any) => handleCoverMenuClick(String(key))">
+                <a-menu-item key="upload-cover">
+                  <template #icon><PictureOutlined /></template>
+                  <span>Đổi ảnh nền từ máy tính</span>
+                </a-menu-item>
+                <a-sub-menu key="preset-cover" title="Chọn màu nền có sẵn">
+                  <template #icon><BgColorsOutlined /></template>
+                  <a-menu-item v-for="preset in coverPresets" :key="`preset:${preset.key}`">
+                    <span class="inline-flex items-center gap-2">
+                      <span
+                        class="w-3.5 h-3.5 rounded-full inline-block border border-black/15"
+                        :style="{ background: preset.gradient }"
+                      />
+                      <span>{{ preset.label }}</span>
+                    </span>
+                  </a-menu-item>
+                </a-sub-menu>
+                <a-menu-item v-if="customCoverImage || selectedCoverPreset !== 'ocean'" key="reset-cover">
+                  <template #icon><UndoOutlined /></template>
+                  <span>Khôi phục ảnh bìa mặc định</span>
+                </a-menu-item>
+                <a-menu-divider />
+                <a-menu-item key="go-back">
+                  <template #icon><ArrowLeftOutlined /></template>
+                  <span>Quay lại trang trước</span>
+                </a-menu-item>
+              </a-menu>
+            </template>
+          </a-dropdown>
         </div>
       </div>
 
@@ -108,33 +153,40 @@
     <!-- 2. KHỐI TAB THÔNG TIN & CÀI ĐẶT -->
     <a-card :bordered="true" :body-style="{ padding: '12px 24px 24px' }" class="rounded-xl shadow-xs">
       <a-tabs v-model:activeKey="activeTab">
-        <!-- TAB 1: TỔNG QUAN (Chỉ hiển thị thông tin bổ sung, không lặp lại phần đầu) -->
+        <!-- TAB 1: TỔNG QUAN (Tiêu đề nổi bật + đường kẻ ngang + thông tin to rõ chuẩn Ảnh 2) -->
         <a-tab-pane key="overview" tab="Tổng quan">
-          <div class="flex flex-col gap-4 pt-2">
-            <div class="rounded-xl border border-[#f0f0f0] p-5 bg-white">
-              <h2 class="text-base font-semibold text-[#1f2937] !mt-0 !mb-4">
-                {{ isTeacher ? 'Chi tiết tài khoản' : 'Thông tin học tập & định danh' }}
-              </h2>
+          <div class="flex flex-col gap-4 pt-3">
+            <div class="rounded-xl border border-[#f0f0f0] p-6 bg-white">
+              <div class="pb-4 mb-5 border-b border-[#f0f0f0] flex items-center justify-between gap-3">
+                <h2 class="text-base sm:text-lg font-bold text-[#1f2937] !m-0 tracking-tight">
+                  {{ isTeacher ? 'Chi tiết tài khoản' : 'Thông tin học tập & định danh' }}
+                </h2>
+              </div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
-                <div class="sm:border-r sm:border-[#f0f0f0] sm:pr-4">
-                  <div class="text-xs text-[#8c8c8c]">{{ isTeacher ? 'Tên đăng nhập' : 'Mã sinh viên (MSSV)' }}</div>
-                  <div class="text-sm font-semibold text-[#1f2937] font-mono mt-1.5">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                <div class="sm:border-r sm:border-[#f0f0f0] sm:pr-5">
+                  <div class="text-xs sm:text-[13px] text-[#8c8c8c]">
+                    {{ isTeacher ? 'Tên đăng nhập' : 'Mã sinh viên (MSSV)' }}
+                  </div>
+                  <div class="text-base font-bold text-[#1f2937] font-mono mt-2">
                     {{ formData.username || '—' }}
                   </div>
                 </div>
 
-                <div class="sm:border-r sm:border-[#f0f0f0] sm:pr-4">
-                  <div class="text-xs text-[#8c8c8c]">Phạm vi sử dụng</div>
-                  <div class="text-sm font-medium text-[#1f2937] mt-1.5">
+                <div class="sm:border-r sm:border-[#f0f0f0] sm:pr-5">
+                  <div class="text-xs sm:text-[13px] text-[#8c8c8c]">Phạm vi sử dụng</div>
+                  <div class="text-[15px] sm:text-base font-bold text-[#1f2937] mt-2 leading-snug">
                     {{ roleScopeLabel }}
                   </div>
                 </div>
 
                 <div>
-                  <div class="text-xs text-[#8c8c8c]">Ảnh chân dung định danh AI</div>
-                  <div class="mt-1.5">
-                    <a-tag :color="formData.avatarUrl ? 'success' : 'warning'" class="!m-0 font-medium">
+                  <div class="text-xs sm:text-[13px] text-[#8c8c8c]">Ảnh chân dung định danh AI</div>
+                  <div class="mt-2">
+                    <a-tag
+                      :color="formData.avatarUrl ? 'success' : 'warning'"
+                      class="!m-0 !text-sm !px-3 !py-1 font-semibold inline-flex items-center gap-1"
+                    >
                       <template #icon><CheckCircleOutlined v-if="formData.avatarUrl" /></template>
                       {{ formData.avatarUrl ? 'Đã xác thực' : 'Chưa cập nhật' }}
                     </a-tag>
@@ -361,6 +413,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted, computed, onUnmounted, nextTick } from 'vue'
+import { useRouter } from 'vue-router'
 import {
   ArrowLeftOutlined,
   UploadOutlined,
@@ -369,7 +422,11 @@ import {
   LockOutlined,
   SaveOutlined,
   CheckCircleOutlined,
-  EditOutlined
+  EditOutlined,
+  MoreOutlined,
+  PictureOutlined,
+  BgColorsOutlined,
+  UndoOutlined
 } from '@ant-design/icons-vue'
 import api, { resolveMediaUrl } from '../api/axios'
 import { useToast } from 'vue-toastification'
@@ -387,6 +444,7 @@ const getFaceApi = (): Promise<FaceApiModule> => {
   return faceapiPromise
 }
 
+const router = useRouter()
 const toast = useToast()
 const authStore = useAuthStore()
 const isSaving = ref(false)
@@ -395,6 +453,97 @@ const isValidatingAvatar = ref(false)
 let isFaceModelsLoaded = false
 
 const fileInputRef = ref<HTMLInputElement | null>(null)
+const coverInputRef = ref<HTMLInputElement | null>(null)
+
+const coverPresets = [
+  { key: 'ocean', label: 'Xanh đại dương (Mặc định)', gradient: 'linear-gradient(120deg, #0b3c5d 0%, #155e8a 52%, #1d7ab3 100%)' },
+  { key: 'antd', label: 'Xanh Ant Design', gradient: 'linear-gradient(120deg, #002140 0%, #0958d9 60%, #1677ff 100%)' },
+  { key: 'emerald', label: 'Xanh lục bảo', gradient: 'linear-gradient(120deg, #064e3b 0%, #047857 55%, #10b981 100%)' },
+  { key: 'slate', label: 'Xám than hiện đại', gradient: 'linear-gradient(120deg, #1e293b 0%, #334155 55%, #475569 100%)' }
+]
+
+const coverStorageKey = computed(() => `eduguard_profile_cover_${authStore.userId || formData.value.username || 'default'}`)
+const selectedCoverPreset = ref('ocean')
+const customCoverImage = ref('')
+
+const loadSavedCover = () => {
+  try {
+    const raw = localStorage.getItem(coverStorageKey.value)
+    if (!raw) return
+    const parsed = JSON.parse(raw)
+    if (parsed.image) customCoverImage.value = parsed.image
+    if (parsed.preset) selectedCoverPreset.value = parsed.preset
+  } catch {
+    // ignore corrupted storage
+  }
+}
+
+const persistCover = () => {
+  try {
+    localStorage.setItem(
+      coverStorageKey.value,
+      JSON.stringify({ preset: selectedCoverPreset.value, image: customCoverImage.value })
+    )
+  } catch {
+    toast.warning('Ảnh bìa quá lớn để lưu cục bộ, vui lòng chọn ảnh nhẹ hơn.')
+  }
+}
+
+const coverBannerStyle = computed(() => {
+  if (customCoverImage.value) {
+    return { backgroundImage: `url(${customCoverImage.value})` }
+  }
+  const preset = coverPresets.find(p => p.key === selectedCoverPreset.value) || coverPresets[0]
+  return { background: preset.gradient }
+})
+
+const handleCoverMenuClick = (key: string) => {
+  if (key === 'upload-cover') {
+    coverInputRef.value?.click()
+  } else if (key.startsWith('preset:')) {
+    selectedCoverPreset.value = key.replace('preset:', '')
+    customCoverImage.value = ''
+    persistCover()
+    toast.success('Đã đổi màu ảnh bìa!')
+  } else if (key === 'reset-cover') {
+    selectedCoverPreset.value = 'ocean'
+    customCoverImage.value = ''
+    localStorage.removeItem(coverStorageKey.value)
+    toast.success('Đã khôi phục ảnh bìa mặc định!')
+  } else if (key === 'go-back') {
+    router.back()
+  }
+}
+
+const handleCoverUpload = (event: Event) => {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  if (!file) return
+  if (!file.type.startsWith('image/')) {
+    toast.error('Vui lòng chọn tệp hình ảnh hợp lệ.')
+    return
+  }
+  const reader = new FileReader()
+  reader.onload = () => {
+    const img = new Image()
+    img.onload = () => {
+      const canvas = document.createElement('canvas')
+      const maxW = 1280
+      const scale = img.width > maxW ? maxW / img.width : 1
+      canvas.width = Math.round(img.width * scale)
+      canvas.height = Math.round(img.height * scale)
+      const ctx = canvas.getContext('2d')
+      if (!ctx) return
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+      customCoverImage.value = canvas.toDataURL('image/jpeg', 0.82)
+      persistCover()
+      toast.success('Đã cập nhật ảnh nền bìa thành công!')
+    }
+    img.src = String(reader.result || '')
+  }
+  reader.readAsDataURL(file)
+  input.value = ''
+}
 const showWebcamModal = ref(false)
 const webcamVideoRef = ref<HTMLVideoElement | null>(null)
 let webcamStream: MediaStream | null = null
@@ -486,6 +635,7 @@ const ensureFaceModelsLoaded = async () => {
 }
 
 onMounted(async () => {
+  loadSavedCover()
   try {
     const res = await api.get('/Auth/profile')
     formData.value.username = res.data.username
