@@ -21,9 +21,7 @@
             :aria-label="isCollapsed ? 'Mở rộng thanh điều hướng' : 'Về trang chính EduGuard'"
             @click="handleBrandClick"
           >
-            <div class="w-9 h-9 rounded-lg bg-[#1677ff] flex items-center justify-center shrink-0 overflow-hidden shadow-xs">
-              <BrandMark :size="36" class="w-full h-full" />
-            </div>
+            <BrandMark :size="32" class="shrink-0" />
             <div v-if="!isCollapsed" class="flex flex-col min-w-0">
               <span class="text-white font-semibold text-base leading-tight truncate">EduGuard</span>
               <span class="text-white/65 text-[11px] leading-tight mt-0.5 truncate">Khảo thí trực tuyến</span>
@@ -151,9 +149,7 @@
             class="flex items-center gap-2.5 bg-transparent border-0 p-0 cursor-pointer text-left"
             @click="router.push(dashboardRoute); isMobileMenuOpen = false"
           >
-            <div class="w-9 h-9 rounded-lg bg-[#1677ff] flex items-center justify-center shrink-0 overflow-hidden">
-              <BrandMark :size="36" class="w-full h-full" />
-            </div>
+            <BrandMark :size="32" class="shrink-0" />
             <div class="flex flex-col">
               <span class="text-white font-semibold text-base leading-tight">EduGuard</span>
               <span class="text-white/65 text-[11px] leading-tight mt-0.5">Khảo thí trực tuyến</span>

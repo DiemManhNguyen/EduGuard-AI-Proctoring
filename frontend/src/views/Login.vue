@@ -14,7 +14,7 @@
       ></div>
 
       <router-link to="/" class="relative z-10 flex items-center gap-3 font-semibold text-xl tracking-tight text-white hover:text-white w-fit">
-        <BrandMark :size="38" class="shrink-0 shadow-md shadow-black/25 rounded-[10px]" />
+        <BrandMark :size="36" class="shrink-0" />
         <span>EduGuard</span>
       </router-link>
 

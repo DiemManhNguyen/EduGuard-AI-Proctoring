@@ -13,7 +13,7 @@
           type="button"
           class="flex items-center gap-2.5 shrink-0 cursor-pointer text-left bg-transparent border-0 p-0 focus-visible:outline-white"
         >
-          <BrandMark :size="34" class="shrink-0 shadow-sm shadow-black/25 rounded-[9px]" />
+          <BrandMark :size="32" class="shrink-0" />
           <span class="font-semibold text-[17px] tracking-tight text-white whitespace-nowrap">EduGuard</span>
         </button>
 
