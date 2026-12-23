@@ -416,6 +416,7 @@
       v-model:open="showExamPickerModal"
       :width="680"
       :footer="null"
+      centered
       destroy-on-close
     >
       <template #title>
@@ -465,7 +466,7 @@
         </div>
 
         <!-- Exam List -->
-        <div class="max-h-[400px] overflow-y-auto pr-1">
+        <div class="max-h-[min(360px,48vh)] overflow-y-auto pr-1">
           <div v-if="isLoadingExams" class="py-12 flex flex-col items-center justify-center gap-3">
             <a-spin />
             <span class="text-sm text-[#8c8c8c]">Đang tải danh sách đề thi của bạn...</span>
@@ -571,6 +572,7 @@
       v-model:open="showGuidelinesModal"
       title="Quy chế phòng thi & Tiêu chuẩn EduGuard"
       :width="760"
+      centered
     >
       <div class="space-y-4 max-h-[65vh] overflow-y-auto pr-1 text-sm">
         <a-alert

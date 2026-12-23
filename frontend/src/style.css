@@ -54,6 +54,11 @@
   color: #ffffff;
 }
 
+/* Keep centered Ant Design modals comfortably padded from viewport edges on laptop screens */
+.ant-modal-wrap.ant-modal-centered .ant-modal {
+  margin: 16px auto;
+}
+
 /* ==========================================================================
    EduGuard Toast Notification System (Ant Design Notification Harmonized)
    ========================================================================== */
