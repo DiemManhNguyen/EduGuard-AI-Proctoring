@@ -265,21 +265,7 @@
           </template>
 
           <template v-else-if="column.key === 'actions'">
-            <a-space :size="6" wrap>
-              <a-tooltip title="Xem trước nội dung đề thi và đáp án">
-                <a-button size="small" @click="openExamPreview(record.id)">
-                  <template #icon><EyeOutlined /></template>
-                  Xem trước
-                </a-button>
-              </a-tooltip>
-
-              <a-tooltip title="Chỉnh sửa cấu hình ca thi và câu hỏi">
-                <a-button size="small" @click="router.push('/teacher/create-exam?edit=' + record.id)">
-                  <template #icon><EditOutlined /></template>
-                  Sửa
-                </a-button>
-              </a-tooltip>
-
+            <div class="flex items-center justify-end gap-2 whitespace-nowrap">
               <a-tooltip title="Vào phòng giám sát trực tiếp thí sinh">
                 <a-button size="small" type="primary" ghost @click="router.push('/teacher/exam/' + record.id + '/live')">
                   <template #icon><VideoCameraOutlined /></template>
@@ -294,44 +280,44 @@
                 </a-button>
               </a-tooltip>
 
-              <a-popconfirm
-                v-if="record.isArchived"
-                title="Khôi phục ca thi về danh sách hoạt động?"
-                ok-text="Khôi phục"
-                cancel-text="Hủy"
-                @confirm="handleToggleArchive(record)"
-              >
-                <a-button size="small">
-                  <template #icon><UndoOutlined /></template>
-                  Khôi phục
-                </a-button>
-              </a-popconfirm>
-
-              <a-tooltip
-                v-else-if="record.sessionsCount > 0"
-                :title="`Lưu trữ ca thi (${record.sessionsCount} lượt thi, bảo tồn bằng chứng AI)`"
-              >
-                <a-button size="small" @click="confirmArchiveExam(record)">
-                  <template #icon><InboxOutlined /></template>
-                </a-button>
-              </a-tooltip>
-
-              <a-popconfirm
-                v-else
-                :title="`Xóa vĩnh viễn đề thi nháp &quot;${record.title}&quot;?`"
-                description="Toàn bộ câu hỏi và lịch sử liên kết với đề thi nháp này sẽ bị xóa."
-                ok-text="Xóa vĩnh viễn"
-                cancel-text="Hủy bỏ"
-                ok-type="danger"
-                @confirm="handleDeleteExamDirect(record)"
-              >
-                <a-tooltip title="Xóa vĩnh viễn đề thi nháp (chưa có thí sinh dự thi)">
-                  <a-button size="small" danger :loading="deletingExamId === record.id">
-                    <template #icon><DeleteOutlined /></template>
+              <a-dropdown placement="bottomRight" :trigger="['click']">
+                <a-tooltip title="Thêm thao tác">
+                  <a-button
+                    size="small"
+                    :loading="deletingExamId === record.id"
+                    aria-label="Thêm thao tác cho đề thi"
+                  >
+                    <template #icon><MoreOutlined /></template>
                   </a-button>
                 </a-tooltip>
-              </a-popconfirm>
-            </a-space>
+
+                <template #overlay>
+                  <a-menu @click="({ key }: any) => handleExamActionMenu(String(key), record)">
+                    <a-menu-item key="preview">
+                      <template #icon><EyeOutlined /></template>
+                      <span>Xem trước đề thi</span>
+                    </a-menu-item>
+                    <a-menu-item key="edit">
+                      <template #icon><EditOutlined /></template>
+                      <span>Chỉnh sửa đề thi</span>
+                    </a-menu-item>
+                    <a-menu-divider />
+                    <a-menu-item v-if="record.isArchived" key="restore">
+                      <template #icon><UndoOutlined /></template>
+                      <span>Khôi phục ca thi</span>
+                    </a-menu-item>
+                    <a-menu-item v-else-if="record.sessionsCount > 0" key="archive">
+                      <template #icon><InboxOutlined /></template>
+                      <span>Lưu trữ ca thi</span>
+                    </a-menu-item>
+                    <a-menu-item v-else key="delete" danger>
+                      <template #icon><DeleteOutlined /></template>
+                      <span>Xóa đề thi nháp</span>
+                    </a-menu-item>
+                  </a-menu>
+                </template>
+              </a-dropdown>
+            </div>
           </template>
         </template>
       </a-table>
@@ -452,7 +438,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import type { TableColumnsType } from 'ant-design-vue'
+import { Modal, type TableColumnsType } from 'ant-design-vue'
 import {
   DownloadOutlined,
   PlusOutlined,
@@ -468,7 +454,8 @@ import {
   BarChartOutlined,
   UndoOutlined,
   InboxOutlined,
-  DeleteOutlined
+  DeleteOutlined,
+  MoreOutlined
 } from '@ant-design/icons-vue'
 import { useAuthStore } from '../stores/auth'
 import api from '../api/axios'
@@ -501,11 +488,40 @@ const filterSegmentOptions = computed(() => [
 
 const examColumns: TableColumnsType = [
   { title: 'Đề thi', key: 'title', dataIndex: 'title', width: 320 },
-  { title: 'Trạng thái', key: 'status', width: 140 },
-  { title: 'Thông số', key: 'specs', width: 220 },
-  { title: 'Mã phòng', key: 'accessCode', dataIndex: 'accessCode', width: 130 },
-  { title: 'Thao tác', key: 'actions', align: 'right', width: 360 }
+  { title: 'Trạng thái', key: 'status', width: 135 },
+  { title: 'Thông số', key: 'specs', width: 210 },
+  { title: 'Mã phòng', key: 'accessCode', dataIndex: 'accessCode', width: 125 },
+  { title: 'Thao tác', key: 'actions', align: 'right', width: 250 }
 ]
+
+const handleExamActionMenu = (key: string, record: any) => {
+  if (key === 'preview') {
+    openExamPreview(record.id)
+  } else if (key === 'edit') {
+    router.push('/teacher/create-exam?edit=' + record.id)
+  } else if (key === 'archive') {
+    confirmArchiveExam(record)
+  } else if (key === 'restore') {
+    Modal.confirm({
+      title: 'Khôi phục ca thi',
+      content: `Khôi phục ca thi "${record.title}" về danh sách hoạt động?`,
+      okText: 'Khôi phục',
+      cancelText: 'Hủy',
+      centered: true,
+      onOk: () => handleToggleArchive(record)
+    })
+  } else if (key === 'delete') {
+    Modal.confirm({
+      title: `Xóa vĩnh viễn đề thi nháp "${record.title}"?`,
+      content: 'Toàn bộ câu hỏi và lịch sử liên kết với đề thi nháp này sẽ bị xóa.',
+      okText: 'Xóa vĩnh viễn',
+      cancelText: 'Hủy bỏ',
+      okButtonProps: { danger: true, type: 'primary' },
+      centered: true,
+      onOk: () => handleDeleteExamDirect(record)
+    })
+  }
+}
 
 const resetExamFilters = () => {
   examSearchQuery.value = ''
