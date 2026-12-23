@@ -254,35 +254,36 @@
       :confirm-loading="savingForm"
       @ok="submitQuestionForm"
     >
-      <a-form layout="vertical" :required-mark="false" class="mt-3">
-        <a-row :gutter="12">
+      <a-form layout="vertical" :required-mark="false" class="mt-4">
+        <a-row :gutter="14">
           <a-col :xs="24" :sm="8">
-            <a-form-item label="Môn học" required>
+            <a-form-item label="Môn học" required class="!mb-3.5">
               <a-auto-complete
                 v-model:value="form.subject"
                 :options="subjectAutoOptions"
                 placeholder="VD: Toán rời rạc"
                 allow-clear
+                style="width: 100%"
               />
             </a-form-item>
           </a-col>
           <a-col :xs="24" :sm="8">
-            <a-form-item label="Chủ đề / Chương">
+            <a-form-item label="Chủ đề / Chương" class="!mb-3.5">
               <a-input v-model:value="form.topic" placeholder="VD: Đồ thị" />
             </a-form-item>
           </a-col>
           <a-col :xs="24" :sm="8">
-            <a-form-item label="Độ khó">
+            <a-form-item label="Độ khó" class="!mb-3.5">
               <a-select
                 v-model:value="form.difficulty"
                 :options="difficultyFormOptions"
-                class="w-full"
+                style="width: 100%"
               />
             </a-form-item>
           </a-col>
         </a-row>
 
-        <a-form-item label="Nội dung câu hỏi" required>
+        <a-form-item label="Nội dung câu hỏi" required class="!mb-3.5">
           <a-textarea
             v-model:value="form.content"
             :rows="3"
@@ -290,9 +291,9 @@
           />
         </a-form-item>
 
-        <a-row :gutter="12">
+        <a-row :gutter="14">
           <a-col v-for="letter in (['A', 'B', 'C', 'D'] as const)" :key="letter" :xs="24" :sm="12">
-            <a-form-item :label="`Đáp án ${letter}`" :required="letter === 'A' || letter === 'B'">
+            <a-form-item :label="`Đáp án ${letter}`" :required="letter === 'A' || letter === 'B'" class="!mb-3.5">
               <a-input
                 v-model:value="form[`opt${letter}`]"
                 :placeholder="`Nhập lựa chọn ${letter}...`"
@@ -301,9 +302,9 @@
           </a-col>
         </a-row>
 
-        <a-row :gutter="12">
+        <a-row :gutter="14">
           <a-col :xs="24" :sm="10">
-            <a-form-item label="Đáp án đúng">
+            <a-form-item label="Đáp án đúng" class="!mb-1">
               <a-segmented
                 v-model:value="form.correctAnswer"
                 :options="['A', 'B', 'C', 'D']"
@@ -312,8 +313,8 @@
             </a-form-item>
           </a-col>
           <a-col :xs="24" :sm="14">
-            <a-form-item label="Hình ảnh minh họa (tùy chọn)">
-              <div class="flex items-center gap-2">
+            <a-form-item label="Hình ảnh minh họa (tùy chọn)" class="!mb-1">
+              <div class="grid grid-cols-[1fr_auto] items-center gap-2">
                 <a-input
                   v-model:value="form.imageUrl"
                   placeholder="Đường dẫn ảnh hoặc tải ảnh lên..."
@@ -323,19 +324,19 @@
                   <template #icon><PictureOutlined /></template>
                   Tải ảnh
                 </a-button>
-                <input
-                  ref="imageInputRef"
-                  type="file"
-                  accept="image/*"
-                  class="hidden"
-                  @change="handleQuestionImageUpload"
-                />
               </div>
+              <input
+                ref="imageInputRef"
+                type="file"
+                accept="image/*"
+                style="display: none"
+                @change="handleQuestionImageUpload"
+              />
             </a-form-item>
           </a-col>
         </a-row>
 
-        <div v-if="form.imageUrl" class="mb-2">
+        <div v-if="form.imageUrl" class="mt-3">
           <img
             :src="resolveMediaUrl(form.imageUrl)"
             alt="Xem trước ảnh câu hỏi"
@@ -421,7 +422,7 @@
                   ref="excelInputRef"
                   type="file"
                   accept=".xlsx,.xls,.csv"
-                  class="hidden"
+                  style="display: none"
                   @change="handleExcelUpload"
                 />
               </a-space>
