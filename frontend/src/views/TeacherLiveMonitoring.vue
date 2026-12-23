@@ -1,5 +1,5 @@
 <template>
-  <div class="space-y-5 max-w-7xl mx-auto">
+  <div class="flex flex-col gap-5 max-w-7xl mx-auto pb-8">
     <!-- Đầu trang & Điều hướng trực tiếp -->
     <a-card :bordered="true" :body-style="{ padding: '18px 22px' }" class="rounded-xl shadow-xs">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -57,7 +57,7 @@
     </a-card>
 
     <!-- Dải thẻ KPI thống kê -->
-    <a-row :gutter="[12, 12]">
+    <a-row :gutter="[16, 16]">
       <a-col :xs="12" :sm="8" :lg="4" class="lg:flex-1">
         <a-card size="small" :bordered="true" class="rounded-xl shadow-xs h-full">
           <a-statistic
@@ -124,7 +124,7 @@
     </a-row>
 
     <!-- Thanh bộ lọc & Tìm kiếm -->
-    <a-card :bordered="true" :body-style="{ padding: '12px 16px' }" class="rounded-xl shadow-xs">
+    <a-card :bordered="true" :body-style="{ padding: '14px 18px' }" class="rounded-xl shadow-xs">
       <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
         <div class="overflow-x-auto pb-0.5">
           <a-segmented
@@ -133,17 +133,18 @@
           />
         </div>
 
-        <div class="flex flex-wrap items-center gap-2.5">
+        <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5 shrink-0">
           <a-segmented
             v-model:value="viewMode"
             :options="viewModeOptions"
+            class="shrink-0"
           />
 
           <a-input-search
             v-model:value="searchQuery"
             placeholder="Tìm theo tên hoặc MSSV..."
             allow-clear
-            class="w-full sm:w-64"
+            style="width: 230px"
           />
         </div>
       </div>
@@ -544,6 +545,7 @@
       title="Gửi nhắc nhở giám thị"
       ok-text="Gửi cảnh báo ngay"
       cancel-text="Hủy"
+      centered
       :confirm-loading="isSubmittingWarn"
       :ok-button-props="{ disabled: !customWarningMessage.trim() }"
       @ok="submitWarn"
@@ -584,6 +586,7 @@
       title="Gia hạn thời gian làm bài"
       :ok-text="`Cộng +${extendMinutes || 0} phút`"
       cancel-text="Hủy"
+      centered
       :confirm-loading="isSubmittingExtend"
       :ok-button-props="{ disabled: !extendMinutes || extendMinutes < 1 || extendMinutes > 120 }"
       @ok="submitExtendTime"
@@ -621,7 +624,7 @@
             :min="1"
             :max="120"
             addon-after="phút"
-            class="w-full"
+            style="width: 100%"
           />
         </div>
       </div>
@@ -632,6 +635,7 @@
       :open="Boolean(selectedStudentDetails)"
       :width="760"
       :footer="null"
+      centered
       @cancel="selectedStudentDetails = null"
     >
       <template #title>
