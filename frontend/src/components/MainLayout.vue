@@ -458,25 +458,26 @@
           />
         </div>
 
-        <!-- Exam List -->
-        <div class="max-h-[min(360px,48vh)] overflow-y-auto pr-1">
-          <div v-if="isLoadingExams" class="py-12 flex flex-col items-center justify-center gap-3">
+        <!-- Exam List (fixed height so switching tabs/searching never jumps the modal) -->
+        <div class="h-[min(360px,48vh)] overflow-y-auto pr-1">
+          <div v-if="isLoadingExams" class="h-full flex flex-col items-center justify-center gap-3">
             <a-spin />
             <span class="text-sm text-[#8c8c8c]">Đang tải danh sách đề thi của bạn...</span>
           </div>
 
-          <a-empty
+          <div
             v-else-if="filteredPickerExams.length === 0"
-            description="Không tìm thấy ca thi phù hợp"
-            class="py-8"
+            class="h-full flex items-center justify-center"
           >
-            <a-button
-              type="primary"
-              @click="showExamPickerModal = false; router.push('/teacher/create-exam')"
-            >
-              Tạo đề thi mới
-            </a-button>
-          </a-empty>
+            <a-empty description="Không tìm thấy ca thi phù hợp">
+              <a-button
+                type="primary"
+                @click="showExamPickerModal = false; router.push('/teacher/create-exam')"
+              >
+                Tạo đề thi mới
+              </a-button>
+            </a-empty>
+          </div>
 
           <div v-else class="space-y-2.5">
             <div
