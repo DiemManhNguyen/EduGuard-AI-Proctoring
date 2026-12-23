@@ -423,8 +423,8 @@
       @ok="generateFromMatrix"
     >
       <a-spin :spinning="isLoadingBank" tip="Đang tải dữ liệu ngân hàng câu hỏi...">
-        <a-form layout="vertical" :required-mark="false" class="mt-3">
-          <a-row :gutter="12">
+        <a-form layout="vertical" :required-mark="false" class="exam-builder-form mt-4">
+          <a-row :gutter="16">
             <a-col :xs="24" :sm="12">
               <a-form-item label="Môn học / Học phần (tùy chọn)">
                 <a-select
@@ -432,7 +432,7 @@
                   :options="matrixSubjectOptions"
                   show-search
                   option-filter-prop="label"
-                  class="w-full"
+                  style="width: 100%"
                 />
               </a-form-item>
             </a-col>
@@ -446,54 +446,57 @@
             </a-col>
           </a-row>
 
-          <a-alert type="info" show-icon class="mb-4">
+          <a-alert type="info" show-icon style="margin-bottom: 18px">
             <template #message>
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <span>Kho câu hỏi phù hợp ({{ availableMatrixStats.total }} câu):</span>
-                <a-space :size="4">
-                  <a-tag color="green">Dễ: {{ availableMatrixStats.easy }}</a-tag>
-                  <a-tag color="orange">Trung bình: {{ availableMatrixStats.medium }}</a-tag>
-                  <a-tag color="red">Khó: {{ availableMatrixStats.hard }}</a-tag>
+                <span class="font-medium">Kho câu hỏi phù hợp ({{ availableMatrixStats.total }} câu):</span>
+                <a-space :size="6">
+                  <a-tag color="green" class="!m-0">Dễ: {{ availableMatrixStats.easy }}</a-tag>
+                  <a-tag color="orange" class="!m-0">Trung bình: {{ availableMatrixStats.medium }}</a-tag>
+                  <a-tag color="red" class="!m-0">Khó: {{ availableMatrixStats.hard }}</a-tag>
                 </a-space>
               </div>
             </template>
           </a-alert>
 
-          <a-row :gutter="12">
+          <a-row :gutter="16">
             <a-col :xs="24" :sm="8">
-              <a-form-item label="Số câu Dễ" :extra="`Tối đa ${availableMatrixStats.easy} câu`">
+              <a-form-item label="Số câu Dễ" :extra="`Tối đa ${availableMatrixStats.easy} câu`" class="!mb-4">
                 <a-input-number
                   v-model:value="matrixForm.easyCount"
                   :min="0"
                   :max="availableMatrixStats.easy"
-                  class="w-full"
+                  style="width: 100%"
                 />
               </a-form-item>
             </a-col>
             <a-col :xs="24" :sm="8">
-              <a-form-item label="Số câu Trung bình" :extra="`Tối đa ${availableMatrixStats.medium} câu`">
+              <a-form-item label="Số câu Trung bình" :extra="`Tối đa ${availableMatrixStats.medium} câu`" class="!mb-4">
                 <a-input-number
                   v-model:value="matrixForm.mediumCount"
                   :min="0"
                   :max="availableMatrixStats.medium"
-                  class="w-full"
+                  style="width: 100%"
                 />
               </a-form-item>
             </a-col>
             <a-col :xs="24" :sm="8">
-              <a-form-item label="Số câu Khó" :extra="`Tối đa ${availableMatrixStats.hard} câu`">
+              <a-form-item label="Số câu Khó" :extra="`Tối đa ${availableMatrixStats.hard} câu`" class="!mb-4">
                 <a-input-number
                   v-model:value="matrixForm.hardCount"
                   :min="0"
                   :max="availableMatrixStats.hard"
-                  class="w-full"
+                  style="width: 100%"
                 />
               </a-form-item>
             </a-col>
           </a-row>
 
-          <div class="text-xs text-[#6b7280]">
-            Tổng số câu sẽ thêm vào đề: <a-tag color="blue">{{ totalMatrixRequested }} câu</a-tag>
+          <div class="px-3.5 py-2.5 rounded-lg bg-[#fafafa] border border-[#f0f0f0] flex items-center justify-between text-xs sm:text-sm text-[#595959]">
+            <span>Tổng số câu sẽ thêm vào đề thi:</span>
+            <a-tag color="blue" class="!m-0 font-semibold text-sm px-2.5 py-0.5 num">
+              {{ totalMatrixRequested }} câu
+            </a-tag>
           </div>
         </a-form>
       </a-spin>
