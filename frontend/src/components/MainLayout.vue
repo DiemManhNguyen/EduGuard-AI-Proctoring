@@ -28,7 +28,8 @@
               <BrandMark :size="32" class="shrink-0 sider-logo-mark" :class="isCollapsed ? 'sider-logo-mark-collapsed' : ''" />
               <DoubleRightOutlined
                 v-if="isCollapsed"
-                class="sider-logo-expand text-white text-base absolute inset-0 m-auto flex items-center justify-center"
+                class="sider-logo-expand !text-white text-base absolute inset-0 m-auto flex items-center justify-center"
+                style="color: #ffffff"
               />
             </div>
             <div v-if="!isCollapsed" class="flex flex-col min-w-0">
@@ -40,11 +41,12 @@
           <a-tooltip v-if="!isCollapsed" title="Thu gọn thanh điều hướng (Ctrl+B)" placement="right">
             <button
               type="button"
-              class="hidden md:inline-flex items-center justify-center w-8 h-8 rounded-lg text-white bg-white/12 border border-white/20 hover:bg-[#1677ff] hover:border-[#1677ff] transition-colors duration-150 cursor-pointer shrink-0"
+              class="hidden md:inline-flex items-center justify-center w-8 h-8 rounded-lg !text-white bg-white/20 border border-white/45 hover:bg-[#1677ff] hover:border-[#1677ff] transition-colors duration-150 cursor-pointer shrink-0"
+              style="color: #ffffff"
               aria-label="Thu gọn thanh điều hướng"
               @click="toggleCollapse"
             >
-              <DoubleLeftOutlined class="text-xs" />
+              <DoubleLeftOutlined class="text-sm !text-white" style="color: #ffffff" />
             </button>
           </a-tooltip>
         </div>
