@@ -211,14 +211,14 @@
           <template v-else-if="column.key === 'difficulty'">
             <a-tag
               :color="difficultyTagColor(record.difficulty)"
-              class="!m-0 font-semibold min-w-[84px] text-center"
+              class="!m-0 font-semibold min-w-[84px] inline-flex items-center justify-center !text-center"
             >
               {{ difficultyLabel(record.difficulty) }}
             </a-tag>
           </template>
 
           <template v-else-if="column.key === 'actions'">
-            <div class="flex items-center justify-end gap-2 whitespace-nowrap">
+            <div class="flex items-center justify-start gap-2 whitespace-nowrap">
               <a-button size="small" @click="openEditModal(record as QuestionBankItem)">
                 <template #icon><EditOutlined /></template>
                 Sửa
@@ -517,7 +517,7 @@ const questionColumns: TableColumnsType = [
   { title: 'Nội dung & Đáp án', key: 'content', dataIndex: 'content' },
   { title: 'Môn học / Chủ đề', key: 'meta', width: 170, align: 'center' },
   { title: 'Độ khó', key: 'difficulty', width: 120, align: 'center' },
-  { title: 'Thao tác', key: 'actions', width: 165, align: 'right' }
+  { title: 'Thao tác', key: 'actions', width: 165, align: 'left' }
 ]
 
 const searchQuery = ref('')
