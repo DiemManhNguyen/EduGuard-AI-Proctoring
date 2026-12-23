@@ -387,18 +387,16 @@
 
         <!-- Thêm nhanh 1 sinh viên -->
         <a-card size="small" title="Thêm nhanh 1 sinh viên">
-          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+          <div class="grid grid-cols-1 sm:grid-cols-[175px_1fr_auto] gap-2 items-center">
             <a-input
               v-model:value="singleStudent.studentCode"
               placeholder="MSSV / Tên đăng nhập"
-              class="sm:w-[190px] shrink-0"
             />
             <a-input
               v-model:value="singleStudent.fullName"
               placeholder="Họ và tên sinh viên"
-              class="flex-1 min-w-0"
             />
-            <a-button class="shrink-0" @click="appendSingleStudent">
+            <a-button @click="appendSingleStudent">
               <template #icon><PlusOutlined /></template>
               Chèn dòng
             </a-button>
