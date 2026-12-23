@@ -1,188 +1,343 @@
 <template>
-  <div class="max-w-3xl mx-auto w-full pt-2 sm:pt-4 space-y-5">
-    <!-- Page Header -->
-    <div class="flex flex-wrap items-start justify-between gap-3">
-      <div class="min-w-0">
-        <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-slate-900 m-0">Hồ sơ cá nhân</h1>
-        <p class="text-xs sm:text-sm text-slate-500 mt-1 mb-0">
-          {{ isTeacher ? 'Quản lý thông tin cá nhân, ảnh đại diện và mật khẩu tài khoản.' : 'Quản lý thông tin, ảnh thẻ sinh viên định danh và mật khẩu.' }}
-        </p>
+  <div class="max-w-5xl mx-auto w-full flex flex-col gap-5 pb-10">
+    <!-- Hidden file input for Teacher/Admin avatar upload -->
+    <input
+      v-if="isTeacher"
+      type="file"
+      ref="fileInputRef"
+      accept="image/*"
+      style="display: none"
+      @change="handleFileUpload"
+    />
+
+    <!-- 1. KHỐI ĐẦU HỒ SƠ (Ảnh bìa + Avatar tròn nổi + Tên & Vai trò) -->
+    <a-card :bordered="true" :body-style="{ padding: '0px' }" class="rounded-xl shadow-xs overflow-hidden">
+      <!-- Dải ảnh bìa thương hiệu EduGuard -->
+      <div
+        class="h-28 sm:h-36 w-full relative"
+        style="background: linear-gradient(125deg, #001529 0%, #0958d9 58%, #1677ff 100%)"
+      >
+        <div class="absolute top-3 right-4">
+          <a-button
+            size="small"
+            class="!bg-white/15 !border-white/30 !text-white hover:!bg-white/25"
+            @click="$router.back()"
+          >
+            <template #icon><ArrowLeftOutlined /></template>
+            Quay lại
+          </a-button>
+        </div>
       </div>
-      <a-button @click="$router.back()">
-        <template #icon><ArrowLeftOutlined /></template>
-        Quay lại
-      </a-button>
-    </div>
 
-    <!-- Main Profile Card -->
-    <a-card class="shadow-sm" :bordered="true">
-      <!-- Profile Identity & Avatar Actions -->
-      <a-row :gutter="[20, 16]" align="middle" justify="space-between">
-        <a-col :xs="24" :md="14">
-          <div class="flex items-center gap-4 min-w-0">
-            <a-avatar
-              :size="76"
-              shape="square"
-              :src="formData.avatarUrl ? resolveMediaUrl(formData.avatarUrl) : undefined"
-              class="!rounded-xl !bg-[#1677ff]/10 !text-[#1677ff] !font-semibold !text-2xl shrink-0 border border-slate-200"
-            >
-              {{ formData.fullName ? formData.fullName.charAt(0).toUpperCase() : (formData.username ? formData.username.charAt(0).toUpperCase() : 'U') }}
-            </a-avatar>
+      <!-- Thông tin định danh & nút chỉnh sửa -->
+      <div class="px-5 sm:px-7 pb-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 -mt-12 sm:-mt-14 relative z-10">
+          <div class="flex flex-col sm:flex-row sm:items-end gap-4 min-w-0">
+            <!-- Avatar tròn nổi + nút máy ảnh ở góc dưới -->
+            <div class="relative shrink-0 w-24 h-24 sm:w-28 sm:h-28">
+              <a-avatar
+                :size="108"
+                :src="formData.avatarUrl ? resolveMediaUrl(formData.avatarUrl) : undefined"
+                class="!w-full !h-full !border-4 !border-white shadow-md !text-3xl !font-bold"
+                style="background: linear-gradient(135deg, #0958d9 0%, #1677ff 100%); color: #ffffff"
+              >
+                {{ avatarInitials }}
+              </a-avatar>
 
-            <div class="min-w-0 flex-1 space-y-1">
-              <a-space :size="6" wrap>
-                <a-tag :color="isTeacher ? 'gold' : 'blue'">{{ roleName }}</a-tag>
-                <a-tag v-if="!isTeacher && formData.avatarUrl" color="success">
+              <!-- Nút đổi ảnh đại diện -->
+              <a-dropdown v-if="isTeacher" placement="bottomLeft" :trigger="['click']">
+                <a-tooltip title="Đổi ảnh đại diện">
+                  <button
+                    type="button"
+                    class="absolute bottom-0.5 right-0.5 w-8 h-8 rounded-full bg-white border border-[#d9d9d9] shadow-sm flex items-center justify-center text-[#1f2937] hover:text-[#1677ff] hover:border-[#1677ff] transition-colors cursor-pointer"
+                    aria-label="Đổi ảnh đại diện"
+                  >
+                    <CameraOutlined class="text-sm" />
+                  </button>
+                </a-tooltip>
+                <template #overlay>
+                  <a-menu>
+                    <a-menu-item key="webcam" @click="openWebcamModal">
+                      <template #icon><CameraOutlined /></template>
+                      <span>Chụp từ máy ảnh</span>
+                    </a-menu-item>
+                    <a-menu-item key="upload" @click="fileInputRef?.click()">
+                      <template #icon><UploadOutlined /></template>
+                      <span>Tải ảnh từ máy tính</span>
+                    </a-menu-item>
+                  </a-menu>
+                </template>
+              </a-dropdown>
+
+              <a-tooltip v-else title="Chụp ảnh thẻ sinh viên định danh">
+                <button
+                  type="button"
+                  class="absolute bottom-0.5 right-0.5 w-8 h-8 rounded-full bg-white border border-[#d9d9d9] shadow-sm flex items-center justify-center text-[#1f2937] hover:text-[#1677ff] hover:border-[#1677ff] transition-colors cursor-pointer"
+                  aria-label="Chụp ảnh định danh"
+                  @click="openWebcamModal"
+                >
+                  <CameraOutlined class="text-sm" />
+                </button>
+              </a-tooltip>
+            </div>
+
+            <!-- Tên, vai trò, trạng thái & mã định danh -->
+            <div class="min-w-0 sm:pb-1">
+              <h1 class="text-xl sm:text-2xl font-bold text-[#1f2937] tracking-tight !m-0 leading-tight truncate">
+                {{ formData.fullName || formData.username || 'Người dùng' }}
+              </h1>
+
+              <div class="flex items-center gap-2 flex-wrap mt-2">
+                <a-tag :color="roleTagColor" class="!m-0 font-medium">{{ roleName }}</a-tag>
+                <a-tag color="success" class="!m-0">Đang hoạt động</a-tag>
+                <a-tag v-if="formData.avatarUrl" color="blue" class="!m-0">
                   <template #icon><CheckCircleOutlined /></template>
-                  Đã định danh
+                  Đã định danh AI
                 </a-tag>
-              </a-space>
-              <h2 class="text-lg sm:text-xl font-semibold text-slate-900 leading-tight truncate m-0">
-                {{ formData.fullName || formData.username }}
-              </h2>
-              <p class="text-xs text-slate-500 num truncate m-0">@{{ formData.username }}</p>
+              </div>
+
+              <div class="mt-2 flex items-center gap-2 text-xs sm:text-sm text-[#595959]">
+                <IdcardOutlined class="text-[#8c8c8c]" />
+                <span>{{ isTeacher ? 'Tên đăng nhập:' : 'Mã sinh viên (MSSV):' }}</span>
+                <strong class="font-mono text-[#1f2937]">{{ formData.username || '—' }}</strong>
+              </div>
             </div>
           </div>
-        </a-col>
 
-        <a-col :xs="24" :md="10" class="md:text-right">
-          <input
-            v-if="isTeacher"
-            type="file"
-            ref="fileInputRef"
-            accept="image/*"
-            @change="handleFileUpload"
-            class="hidden"
-          />
-          <a-space wrap>
+          <!-- Nút chuyển nhanh sang tab chỉnh sửa -->
+          <div class="shrink-0 sm:pb-1">
             <a-button
-              v-if="isTeacher"
-              :loading="isUploadingAvatar"
-              @click="fileInputRef?.click()"
+              v-if="activeTab !== 'personal'"
+              @click="activeTab = 'personal'"
             >
-              <template #icon><UploadOutlined /></template>
-              {{ isUploadingAvatar ? 'Đang tải…' : 'Tải ảnh mới' }}
+              <template #icon><EditOutlined /></template>
+              Chỉnh sửa hồ sơ
             </a-button>
-
             <a-button
+              v-else
               type="primary"
               :loading="isUploadingAvatar || isValidatingAvatar"
               @click="openWebcamModal"
             >
               <template #icon><CameraOutlined /></template>
-              {{ isTeacher ? 'Chụp từ máy ảnh' : 'Chụp ảnh định danh' }}
+              {{ isTeacher ? 'Chụp ảnh đại diện' : 'Chụp ảnh định danh' }}
             </a-button>
-          </a-space>
-        </a-col>
-      </a-row>
-
-      <!-- Account Summary Descriptions -->
-      <a-descriptions
-        :column="{ xs: 1, sm: 2 }"
-        bordered
-        size="small"
-        class="mt-6"
-      >
-        <a-descriptions-item label="Tên đăng nhập">
-          <span class="num font-medium">{{ formData.username || '—' }}</span>
-        </a-descriptions-item>
-        <a-descriptions-item label="Vai trò tài khoản">
-          <a-tag :color="isTeacher ? 'gold' : 'blue'" class="!m-0">{{ roleName }}</a-tag>
-        </a-descriptions-item>
-        <a-descriptions-item label="Họ và tên hiển thị">
-          {{ formData.fullName || '—' }}
-        </a-descriptions-item>
-        <a-descriptions-item label="Ảnh chân dung định danh">
-          <a-tag :color="formData.avatarUrl ? 'success' : 'warning'" class="!m-0">
-            {{ formData.avatarUrl ? 'Đã cập nhật' : 'Chưa cập nhật' }}
-          </a-tag>
-        </a-descriptions-item>
-      </a-descriptions>
-
-      <!-- Student Biometric Notice -->
-      <a-alert
-        v-if="!isTeacher"
-        type="info"
-        show-icon
-        class="mt-5"
-        message="Yêu cầu chụp ảnh chân dung định danh"
-        description="Để đảm bảo hệ thống đối soát sinh trắc học chính xác và chống thi hộ, thí sinh bắt buộc chụp ảnh chân dung trực tiếp qua máy ảnh (hệ thống tự căn chỉnh và cắt ảnh thẻ 3:4)."
-      />
-
-      <a-divider class="!my-6" />
-
-      <!-- Profile & Password Update Form -->
-      <a-form
-        layout="vertical"
-        :model="formData"
-        @finish="updateProfile"
-        :required-mark="false"
-      >
-        <a-form-item
-          :label="isTeacher ? 'Họ và tên Giảng viên / Giám thị' : 'Họ và tên Thí sinh'"
-          name="fullName"
-          :rules="[{ required: true, message: 'Vui lòng nhập họ và tên' }]"
-        >
-          <a-input
-            v-model:value="formData.fullName"
-            size="large"
-            placeholder="Nhập họ và tên…"
-          >
-            <template #prefix>
-              <UserOutlined class="text-slate-400" />
-            </template>
-          </a-input>
-        </a-form-item>
-
-        <div class="pt-2 mb-3">
-          <h3 class="text-sm font-semibold text-slate-900 m-0">Đổi mật khẩu tài khoản</h3>
-          <p class="text-xs text-slate-500 mt-0.5 mb-0">Bỏ trống nếu không muốn thay đổi mật khẩu.</p>
+          </div>
         </div>
+      </div>
+    </a-card>
 
-        <a-row :gutter="16">
-          <a-col :xs="24" :sm="12">
-            <a-form-item label="Mật khẩu hiện tại" name="currentPassword">
-              <a-input-password
-                v-model:value="formData.currentPassword"
-                size="large"
-                placeholder="••••••••"
-                autocomplete="current-password"
+    <!-- 2. KHỐI TAB THÔNG TIN & CÀI ĐẶT -->
+    <a-card :bordered="true" :body-style="{ padding: '12px 24px 24px' }" class="rounded-xl shadow-xs">
+      <a-tabs v-model:activeKey="activeTab">
+        <!-- TAB 1: TỔNG QUAN -->
+        <a-tab-pane key="overview" tab="Tổng quan">
+          <div class="flex flex-col gap-4 pt-2">
+            <!-- Khung thông tin tài khoản 4 cột chuẩn Ảnh 2 -->
+            <div class="rounded-xl border border-[#f0f0f0] p-5 bg-white">
+              <div class="flex items-center justify-between gap-2 mb-4">
+                <h2 class="text-base font-semibold text-[#1f2937] !m-0">
+                  {{ isTeacher ? 'Thông tin tài khoản giảng dạy' : 'Thông tin học tập & định danh' }}
+                </h2>
+                <a-tag :color="roleTagColor" class="!m-0">{{ roleName }}</a-tag>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <div class="sm:border-r sm:border-[#f0f0f0] sm:pr-4">
+                  <div class="text-xs text-[#8c8c8c]">{{ isTeacher ? 'Tên đăng nhập' : 'Mã sinh viên' }}</div>
+                  <div class="text-sm font-semibold text-[#1f2937] font-mono mt-1.5">
+                    {{ formData.username || '—' }}
+                  </div>
+                </div>
+
+                <div class="lg:border-r lg:border-[#f0f0f0] lg:pr-4">
+                  <div class="text-xs text-[#8c8c8c]">Họ và tên hiển thị</div>
+                  <div class="text-sm font-semibold text-[#1f2937] mt-1.5">
+                    {{ formData.fullName || '—' }}
+                  </div>
+                </div>
+
+                <div class="sm:border-r sm:border-[#f0f0f0] sm:pr-4">
+                  <div class="text-xs text-[#8c8c8c]">Vai trò hệ thống</div>
+                  <div class="text-sm font-semibold text-[#1f2937] mt-1.5">
+                    {{ roleName }}
+                  </div>
+                </div>
+
+                <div>
+                  <div class="text-xs text-[#8c8c8c]">Ảnh chân dung định danh AI</div>
+                  <div class="mt-1.5">
+                    <a-tag :color="formData.avatarUrl ? 'success' : 'warning'" class="!m-0 font-medium">
+                      {{ formData.avatarUrl ? 'Đã cập nhật' : 'Chưa cập nhật' }}
+                    </a-tag>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Lưu ý sinh trắc học dành cho Sinh viên -->
+            <a-alert
+              v-if="!isTeacher"
+              type="info"
+              show-icon
+              message="Yêu cầu chụp ảnh chân dung định danh"
+              description="Để đảm bảo hệ thống đối soát sinh trắc học chính xác và chống thi hộ, thí sinh bắt buộc chụp ảnh chân dung trực tiếp qua máy ảnh (hệ thống tự căn chỉnh và cắt ảnh thẻ 3:4)."
+            >
+              <template #action>
+                <a-button size="small" type="primary" @click="openWebcamModal">
+                  Chụp ngay
+                </a-button>
+              </template>
+            </a-alert>
+          </div>
+        </a-tab-pane>
+
+        <!-- TAB 2: THÔNG TIN CÁ NHÂN -->
+        <a-tab-pane key="personal" tab="Thông tin cá nhân">
+          <div class="pt-2">
+            <div class="rounded-xl border border-[#f0f0f0] p-5 bg-white">
+              <h2 class="text-base font-semibold text-[#1f2937] !m-0 mb-4">Thông tin cá nhân</h2>
+
+              <a-form
+                layout="vertical"
+                :model="formData"
+                :required-mark="false"
+                @finish="savePersonalInfo"
               >
-                <template #prefix>
-                  <LockOutlined class="text-slate-400" />
-                </template>
-              </a-input-password>
-            </a-form-item>
-          </a-col>
+                <a-form-item
+                  :label="isTeacher ? 'Họ và tên Giảng viên / Giám thị' : 'Họ và tên Thí sinh'"
+                  name="fullName"
+                  :rules="[{ required: true, message: 'Vui lòng nhập họ và tên' }]"
+                  class="!mb-4"
+                >
+                  <a-input
+                    v-model:value="formData.fullName"
+                    size="large"
+                    placeholder="Nhập họ và tên..."
+                    style="max-width: 480px"
+                  >
+                    <template #prefix>
+                      <UserOutlined class="text-slate-400" />
+                    </template>
+                  </a-input>
+                </a-form-item>
 
-          <a-col :xs="24" :sm="12">
-            <a-form-item label="Mật khẩu mới" name="newPassword">
-              <a-input-password
-                v-model:value="formData.newPassword"
-                size="large"
-                placeholder="••••••••"
-                autocomplete="new-password"
+                <!-- Các trường định danh cố định (khóa chỉnh sửa) giống Ảnh 3 -->
+                <div class="pt-4 pb-5 border-t border-b border-[#f0f0f0] flex flex-wrap items-center gap-x-8 gap-y-2 text-xs sm:text-sm text-[#595959]">
+                  <span class="inline-flex items-center gap-1.5">
+                    <span>{{ isTeacher ? 'Tên đăng nhập:' : 'Mã định danh (MSSV):' }}</span>
+                    <strong class="font-mono text-[#1f2937]">{{ formData.username || '—' }}</strong>
+                    <LockOutlined class="text-[#8c8c8c] text-xs" />
+                  </span>
+
+                  <span class="inline-flex items-center gap-1.5">
+                    <span>Vai trò tài khoản:</span>
+                    <strong class="text-[#1f2937]">{{ roleName }}</strong>
+                    <LockOutlined class="text-[#8c8c8c] text-xs" />
+                  </span>
+                </div>
+
+                <!-- Nút Hủy / Lưu thay đổi căn phải giống Ảnh 3 -->
+                <div class="pt-5 flex items-center justify-between flex-wrap gap-3">
+                  <a-space wrap>
+                    <a-button
+                      v-if="isTeacher"
+                      :loading="isUploadingAvatar"
+                      @click="fileInputRef?.click()"
+                    >
+                      <template #icon><UploadOutlined /></template>
+                      Tải ảnh mới
+                    </a-button>
+                    <a-button
+                      :loading="isUploadingAvatar || isValidatingAvatar"
+                      @click="openWebcamModal"
+                    >
+                      <template #icon><CameraOutlined /></template>
+                      {{ isTeacher ? 'Chụp từ máy ảnh' : 'Chụp ảnh thẻ định danh' }}
+                    </a-button>
+                  </a-space>
+
+                  <a-space>
+                    <a-button @click="cancelPersonalEdit">Hủy</a-button>
+                    <a-button type="primary" html-type="submit" :loading="isSaving">
+                      <template #icon><SaveOutlined /></template>
+                      {{ isSaving ? 'Đang lưu...' : 'Lưu thay đổi' }}
+                    </a-button>
+                  </a-space>
+                </div>
+              </a-form>
+            </div>
+          </div>
+        </a-tab-pane>
+
+        <!-- TAB 3: ĐỔI MẬT KHẨU -->
+        <a-tab-pane key="security" tab="Đổi mật khẩu">
+          <div class="pt-2">
+            <div class="rounded-xl border border-[#f0f0f0] p-5 bg-white">
+              <div class="mb-4">
+                <h2 class="text-base font-semibold text-[#1f2937] !m-0">Bảo mật &amp; Đổi mật khẩu</h2>
+                <p class="text-xs text-[#8c8c8c] mt-1 mb-0">
+                  Nhập mật khẩu hiện tại và mật khẩu mới (tối thiểu 6 ký tự) để bảo vệ tài khoản của bạn.
+                </p>
+              </div>
+
+              <a-form
+                layout="vertical"
+                :model="formData"
+                :required-mark="false"
+                @finish="savePasswordChange"
               >
-                <template #prefix>
-                  <LockOutlined class="text-slate-400" />
-                </template>
-              </a-input-password>
-            </a-form-item>
-          </a-col>
-        </a-row>
+                <a-row :gutter="16">
+                  <a-col :xs="24" :sm="12">
+                    <a-form-item label="Mật khẩu hiện tại" name="currentPassword">
+                      <a-input-password
+                        v-model:value="formData.currentPassword"
+                        size="large"
+                        placeholder="Nhập mật khẩu hiện tại..."
+                        autocomplete="current-password"
+                      >
+                        <template #prefix>
+                          <LockOutlined class="text-slate-400" />
+                        </template>
+                      </a-input-password>
+                    </a-form-item>
+                  </a-col>
 
-        <a-form-item class="!mb-0 pt-2">
-          <a-button
-            type="primary"
-            html-type="submit"
-            size="large"
-            :loading="isSaving"
-          >
-            <template #icon><SaveOutlined /></template>
-            {{ isSaving ? 'Đang lưu…' : 'Lưu thông tin hồ sơ' }}
-          </a-button>
-        </a-form-item>
-      </a-form>
+                  <a-col :xs="24" :sm="12">
+                    <a-form-item label="Mật khẩu mới" name="newPassword">
+                      <a-input-password
+                        v-model:value="formData.newPassword"
+                        size="large"
+                        placeholder="Nhập mật khẩu mới..."
+                        autocomplete="new-password"
+                      >
+                        <template #prefix>
+                          <LockOutlined class="text-slate-400" />
+                        </template>
+                      </a-input-password>
+                    </a-form-item>
+                  </a-col>
+                </a-row>
+
+                <div class="pt-3 border-t border-[#f0f0f0] flex items-center justify-end gap-2">
+                  <a-button @click="formData.currentPassword = ''; formData.newPassword = ''">
+                    Hủy
+                  </a-button>
+                  <a-button
+                    type="primary"
+                    html-type="submit"
+                    :loading="isSaving"
+                    :disabled="!formData.currentPassword || !formData.newPassword"
+                  >
+                    <template #icon><SaveOutlined /></template>
+                    Cập nhật mật khẩu
+                  </a-button>
+                </div>
+              </a-form>
+            </div>
+          </div>
+        </a-tab-pane>
+      </a-tabs>
     </a-card>
 
     <!-- Modal Chụp Ảnh Thẻ / Ảnh Đại Diện Bằng Máy Ảnh -->
@@ -260,7 +415,9 @@ import {
   UserOutlined,
   LockOutlined,
   SaveOutlined,
-  CheckCircleOutlined
+  CheckCircleOutlined,
+  EditOutlined,
+  IdcardOutlined
 } from '@ant-design/icons-vue'
 import api, { resolveMediaUrl } from '../api/axios'
 import { useToast } from 'vue-toastification'
@@ -304,6 +461,8 @@ const webcamGuideAlertType = computed<'success' | 'error' | 'warning' | 'info'>(
   return 'warning'
 })
 
+const activeTab = ref<'overview' | 'personal' | 'security'>('overview')
+
 const formData = ref({
   username: '',
   fullName: '',
@@ -317,8 +476,44 @@ const isTeacher = computed(() => {
 })
 
 const roleName = computed(() => {
-  return isTeacher.value ? 'Giáo viên' : 'Thí sinh'
+  if (authStore.role === 'Admin') return 'Quản trị viên'
+  if (authStore.role === 'Teacher') return 'Giảng viên'
+  return 'Sinh viên'
 })
+
+const roleTagColor = computed(() => {
+  if (authStore.role === 'Admin') return 'purple'
+  if (authStore.role === 'Teacher') return 'gold'
+  return 'blue'
+})
+
+const avatarInitials = computed(() => {
+  const name = (formData.value.fullName || formData.value.username || 'U').trim()
+  const parts = name.split(/\s+/).filter(Boolean)
+  if (parts.length >= 2) {
+    return `${parts[parts.length - 2].charAt(0)}${parts[parts.length - 1].charAt(0)}`.toUpperCase()
+  }
+  return name.charAt(0).toUpperCase()
+})
+
+const cancelPersonalEdit = () => {
+  formData.value.fullName = authStore.fullName || formData.value.fullName
+  activeTab.value = 'overview'
+}
+
+const savePersonalInfo = async () => {
+  formData.value.currentPassword = ''
+  formData.value.newPassword = ''
+  await updateProfile()
+}
+
+const savePasswordChange = async () => {
+  if (!formData.value.currentPassword || !formData.value.newPassword) {
+    toast.warning('Vui lòng nhập đầy đủ mật khẩu hiện tại và mật khẩu mới.')
+    return
+  }
+  await updateProfile()
+}
 
 const ensureFaceModelsLoaded = async () => {
   const faceapi = await getFaceApi()
