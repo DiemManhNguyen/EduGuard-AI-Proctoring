@@ -94,23 +94,11 @@
             </div>
           </div>
 
-          <!-- Nút chuyển nhanh sang tab chỉnh sửa -->
-          <div class="shrink-0 sm:pt-3">
-            <a-button
-              v-if="activeTab !== 'personal'"
-              @click="activeTab = 'personal'"
-            >
+          <!-- Nút chuyển nhanh sang tab chỉnh sửa (chỉ hiện khi đang ở tab khác) -->
+          <div v-if="activeTab !== 'personal'" class="shrink-0 sm:pt-3">
+            <a-button @click="activeTab = 'personal'">
               <template #icon><EditOutlined /></template>
               Chỉnh sửa hồ sơ
-            </a-button>
-            <a-button
-              v-else
-              type="primary"
-              :loading="isUploadingAvatar || isValidatingAvatar"
-              @click="openWebcamModal"
-            >
-              <template #icon><CameraOutlined /></template>
-              {{ isTeacher ? 'Chụp ảnh đại diện' : 'Chụp ảnh định danh' }}
             </a-button>
           </div>
         </div>
@@ -124,7 +112,7 @@
         <a-tab-pane key="overview" tab="Tổng quan">
           <div class="flex flex-col gap-4 pt-2">
             <div class="rounded-xl border border-[#f0f0f0] p-5 bg-white">
-              <h2 class="text-base font-semibold text-[#1f2937] !m-0 mb-4">
+              <h2 class="text-base font-semibold text-[#1f2937] !mt-0 !mb-4">
                 {{ isTeacher ? 'Chi tiết tài khoản' : 'Thông tin học tập & định danh' }}
               </h2>
 
@@ -175,8 +163,13 @@
         <!-- TAB 2: THÔNG TIN CÁ NHÂN -->
         <a-tab-pane key="personal" tab="Thông tin cá nhân">
           <div class="pt-2">
-            <div class="rounded-xl border border-[#f0f0f0] p-5 bg-white">
-              <h2 class="text-base font-semibold text-[#1f2937] !m-0 mb-4">Thông tin cá nhân</h2>
+            <div class="rounded-xl border border-[#f0f0f0] p-5 sm:p-6 bg-white">
+              <div class="mb-5">
+                <h2 class="text-base font-semibold text-[#1f2937] !m-0">Thông tin cá nhân</h2>
+                <p class="text-xs text-[#8c8c8c] mt-1 mb-0">
+                  Cập nhật tên hiển thị của tài khoản. Nhấn vào biểu tượng máy ảnh trên ảnh đại diện để đổi ảnh.
+                </p>
+              </div>
 
               <a-form
                 layout="vertical"
@@ -188,7 +181,7 @@
                   :label="isTeacher ? 'Họ và tên Giảng viên / Giám thị' : 'Họ và tên Thí sinh'"
                   name="fullName"
                   :rules="[{ required: true, message: 'Vui lòng nhập họ và tên' }]"
-                  class="!mb-4"
+                  class="!mb-5"
                 >
                   <a-input
                     v-model:value="formData.fullName"
@@ -217,33 +210,13 @@
                   </span>
                 </div>
 
-                <!-- Nút Hủy / Lưu thay đổi căn phải giống Ảnh 3 -->
-                <div class="pt-5 flex items-center justify-between flex-wrap gap-3">
-                  <a-space wrap>
-                    <a-button
-                      v-if="isTeacher"
-                      :loading="isUploadingAvatar"
-                      @click="fileInputRef?.click()"
-                    >
-                      <template #icon><UploadOutlined /></template>
-                      Tải ảnh mới
-                    </a-button>
-                    <a-button
-                      :loading="isUploadingAvatar || isValidatingAvatar"
-                      @click="openWebcamModal"
-                    >
-                      <template #icon><CameraOutlined /></template>
-                      {{ isTeacher ? 'Chụp từ máy ảnh' : 'Chụp ảnh thẻ định danh' }}
-                    </a-button>
-                  </a-space>
-
-                  <a-space>
-                    <a-button @click="cancelPersonalEdit">Hủy</a-button>
-                    <a-button type="primary" html-type="submit" :loading="isSaving">
-                      <template #icon><SaveOutlined /></template>
-                      {{ isSaving ? 'Đang lưu...' : 'Lưu thay đổi' }}
-                    </a-button>
-                  </a-space>
+                <!-- Nút Hủy / Lưu thay đổi căn phải gọn gàng giống Ảnh 3 -->
+                <div class="pt-5 flex items-center justify-end gap-2">
+                  <a-button @click="cancelPersonalEdit">Hủy</a-button>
+                  <a-button type="primary" html-type="submit" :loading="isSaving">
+                    <template #icon><SaveOutlined /></template>
+                    {{ isSaving ? 'Đang lưu...' : 'Lưu thay đổi' }}
+                  </a-button>
                 </div>
               </a-form>
             </div>
