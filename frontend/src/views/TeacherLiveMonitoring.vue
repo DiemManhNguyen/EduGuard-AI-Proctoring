@@ -249,10 +249,11 @@
                   </a-tooltip>
                   <a-popconfirm
                     v-if="s.sessionId"
+                    placement="topRight"
                     :title="`Xác nhận đình chỉ phiên thi của ${s.fullName}?`"
                     ok-text="Đình chỉ ngay"
                     cancel-text="Hủy"
-                    ok-type="danger"
+                    :ok-button-props="{ danger: true, type: 'primary' }"
                     @confirm="disqualify(s)"
                   >
                     <a-button danger size="small">Đình chỉ</a-button>
@@ -506,10 +507,11 @@
 
               <a-popconfirm
                 v-if="s.sessionId && s.status === 'InProgress'"
+                placement="topLeft"
                 :title="`Xác nhận đình chỉ thi thí sinh ${s.fullName}? Thí sinh sẽ bị dừng làm bài ngay lập tức.`"
                 ok-text="Đình chỉ ngay"
                 cancel-text="Hủy"
-                ok-type="danger"
+                :ok-button-props="{ danger: true, type: 'primary' }"
                 @confirm="disqualify(s)"
               >
                 <a-button danger size="small">
@@ -520,6 +522,7 @@
 
               <a-popconfirm
                 v-if="s.sessionId && (s.status === 'Banned' || s.status === 'Submitted')"
+                placement="topLeft"
                 :title="`Đặt lại phiên thi của ${s.fullName} sẽ xóa toàn bộ bài làm, điểm số và nhật ký vi phạm cũ. Tiếp tục?`"
                 ok-text="Cho phép thi lại"
                 cancel-text="Hủy"
@@ -721,10 +724,11 @@
               </p>
               <a-popconfirm
                 v-if="selectedStudentDetails.sessionId && selectedStudentDetails.status === 'InProgress'"
+                placement="topRight"
                 :title="`Xác nhận thí sinh ${selectedStudentDetails.fullName} không khớp ảnh thẻ và đình chỉ thi ngay lập tức?`"
                 ok-text="Đình chỉ ngay"
                 cancel-text="Hủy"
-                ok-type="danger"
+                :ok-button-props="{ danger: true, type: 'primary' }"
                 @confirm="disqualifyForImpersonation(selectedStudentDetails)"
               >
                 <a-button danger type="primary" size="small" block>

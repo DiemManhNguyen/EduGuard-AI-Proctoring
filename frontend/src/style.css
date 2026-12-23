@@ -125,6 +125,16 @@
   transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), width 0.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
+/* Keep all Ant Design Popconfirm overlays compact, wrapped cleanly, and never overflowing */
+.ant-popconfirm .ant-popover-inner {
+  max-width: 320px;
+}
+
+.ant-popconfirm .ant-popconfirm-message-title {
+  white-space: normal;
+  line-height: 1.5;
+}
+
 /* ==========================================================================
    EduGuard Toast Notification System (Ant Design Notification Harmonized)
    ========================================================================== */
