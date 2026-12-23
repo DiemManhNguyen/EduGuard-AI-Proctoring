@@ -1,5 +1,5 @@
 <template>
-  <div class="max-w-7xl mx-auto space-y-5">
+  <div class="max-w-7xl mx-auto flex flex-col gap-5 pb-8">
     <!-- 1. Tiêu đề trang -->
     <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
       <div class="min-w-0">
@@ -23,49 +23,80 @@
       </a-space>
     </div>
 
-    <!-- 2. Thẻ chỉ số KPI -->
+    <!-- 2. Thẻ chỉ số KPI (icon có màu phân biệt chuẩn Ant Design) -->
     <a-row :gutter="[16, 16]">
       <a-col :xs="24" :sm="12" :lg="6">
-        <a-card :bordered="false" class="shadow-xs">
-          <a-statistic title="Tổng đề thi" :value="exams.length">
-            <template #prefix>
-              <BookOutlined class="text-[#1677ff]" />
-            </template>
-          </a-statistic>
+        <a-card :bordered="true" :body-style="{ padding: '16px 20px' }" class="rounded-lg shadow-xs h-full">
+          <div class="flex items-center gap-4">
+            <div
+              class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 text-xl"
+              style="background-color: #e6f4ff; color: #1677ff"
+            >
+              <BookOutlined />
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs text-[#8c8c8c]">Tổng đề thi</div>
+              <div class="text-2xl font-bold text-[#1f1f1f] leading-tight mt-0.5 num">{{ exams.length }}</div>
+            </div>
+          </div>
         </a-card>
       </a-col>
 
       <a-col :xs="24" :sm="12" :lg="6">
-        <a-card :bordered="false" class="shadow-xs">
-          <a-statistic title="Lượt làm bài" :value="totalSessionsCount">
-            <template #prefix>
-              <TeamOutlined class="text-[#52c41a]" />
-            </template>
-          </a-statistic>
+        <a-card :bordered="true" :body-style="{ padding: '16px 20px' }" class="rounded-lg shadow-xs h-full">
+          <div class="flex items-center gap-4">
+            <div
+              class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 text-xl"
+              style="background-color: #f6ffed; color: #52c41a"
+            >
+              <TeamOutlined />
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs text-[#8c8c8c]">Lượt làm bài</div>
+              <div class="text-2xl font-bold text-[#1f1f1f] leading-tight mt-0.5 num">{{ totalSessionsCount }}</div>
+            </div>
+          </div>
         </a-card>
       </a-col>
 
       <a-col :xs="24" :sm="12" :lg="6">
-        <a-card :bordered="false" class="shadow-xs">
-          <a-statistic
-            title="Cảnh báo AI"
-            :value="logs.length"
-            :value-style="logs.length > 0 ? { color: '#ff4d4f' } : undefined"
-          >
-            <template #prefix>
-              <AlertOutlined :class="logs.length > 0 ? 'text-[#ff4d4f]' : 'text-[#8c8c8c]'" />
-            </template>
-          </a-statistic>
+        <a-card :bordered="true" :body-style="{ padding: '16px 20px' }" class="rounded-lg shadow-xs h-full">
+          <div class="flex items-center gap-4">
+            <div
+              class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 text-xl"
+              style="background-color: #fff1f0; color: #ff4d4f"
+            >
+              <AlertOutlined />
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs text-[#8c8c8c]">Cảnh báo AI</div>
+              <div
+                class="text-2xl font-bold leading-tight mt-0.5 num"
+                :style="{ color: logs.length > 0 ? '#ff4d4f' : '#1f1f1f' }"
+              >
+                {{ logs.length }}
+              </div>
+            </div>
+          </div>
         </a-card>
       </a-col>
 
       <a-col :xs="24" :sm="12" :lg="6">
-        <a-card :bordered="false" class="shadow-xs">
-          <a-statistic title="Tỷ lệ vi phạm" :value="safeViolationRateNumber" suffix="%">
-            <template #prefix>
-              <RiseOutlined class="text-[#faad14]" />
-            </template>
-          </a-statistic>
+        <a-card :bordered="true" :body-style="{ padding: '16px 20px' }" class="rounded-lg shadow-xs h-full">
+          <div class="flex items-center gap-4">
+            <div
+              class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 text-xl"
+              style="background-color: #fff7e6; color: #fa8c16"
+            >
+              <RiseOutlined />
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs text-[#8c8c8c]">Tỷ lệ vi phạm</div>
+              <div class="text-2xl font-bold text-[#1f1f1f] leading-tight mt-0.5 num">
+                {{ safeViolationRateNumber }}<span class="text-base font-semibold ml-0.5">%</span>
+              </div>
+            </div>
+          </div>
         </a-card>
       </a-col>
     </a-row>
@@ -311,6 +342,7 @@
       v-model:open="showPreviewModal"
       :title="previewExamData?.title || 'Xem trước đề thi'"
       width="780px"
+      centered
       :footer="null"
     >
       <a-spin :spinning="isPreviewLoading" tip="Đang tải chi tiết đề thi...">
@@ -332,7 +364,7 @@
             description="Đề thi này hiện chưa có câu hỏi nào."
           />
 
-          <div v-else class="max-h-[55vh] overflow-y-auto space-y-3 pr-1">
+          <div v-else class="max-h-[55vh] overflow-y-auto flex flex-col gap-3 pr-1">
             <a-card
               v-for="(q, idx) in previewExamData.questions"
               :key="q.id || idx"
@@ -398,6 +430,7 @@
       title="Lưu trữ ca thi"
       ok-text="Xác nhận lưu trữ"
       cancel-text="Hủy bỏ"
+      centered
       :confirm-loading="isArchiving"
       @ok="handleExecuteArchive"
     >
