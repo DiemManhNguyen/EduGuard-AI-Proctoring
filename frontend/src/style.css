@@ -59,6 +59,48 @@
   margin: 16px auto;
 }
 
+/* Harmonize Ant Design Table pagination alignment, spacing, and balanced left/right layout */
+.ant-table-wrapper .ant-table-pagination.ant-pagination {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  row-gap: 8px;
+  margin: 0 !important;
+  padding: 14px 20px;
+  border-top: 1px solid #f0f0f0;
+}
+
+.ant-table-wrapper .ant-table-pagination .ant-pagination-total-text {
+  margin-inline-end: auto;
+  font-size: 13px;
+  color: #8c8c8c;
+  height: auto;
+  line-height: 1.5;
+}
+
+.ant-pagination:not(.ant-pagination-mini) .ant-pagination-item,
+.ant-pagination:not(.ant-pagination-mini) .ant-pagination-prev,
+.ant-pagination:not(.ant-pagination-mini) .ant-pagination-next {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  min-width: 32px;
+  line-height: 30px;
+}
+
+.ant-pagination .ant-pagination-prev .ant-pagination-item-link,
+.ant-pagination .ant-pagination-next .ant-pagination-item-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ant-pagination .ant-pagination-options {
+  display: inline-flex;
+  align-items: center;
+}
+
 /* ==========================================================================
    EduGuard Toast Notification System (Ant Design Notification Harmonized)
    ========================================================================== */
