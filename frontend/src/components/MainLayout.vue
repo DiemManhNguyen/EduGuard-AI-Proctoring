@@ -37,18 +37,6 @@
               <span class="text-white/75 text-[11px] leading-tight mt-0.5 truncate">Khảo thí trực tuyến</span>
             </div>
           </button>
-
-          <a-tooltip v-if="!isCollapsed" title="Thu gọn thanh điều hướng (Ctrl+B)" placement="right">
-            <button
-              type="button"
-              class="hidden md:inline-flex items-center justify-center w-8 h-8 rounded-lg !text-white bg-white/20 border border-white/45 hover:bg-[#1677ff] hover:border-[#1677ff] transition-colors duration-150 cursor-pointer shrink-0"
-              style="color: #ffffff"
-              aria-label="Thu gọn thanh điều hướng"
-              @click="toggleCollapse"
-            >
-              <DoubleLeftOutlined class="text-sm !text-white" style="color: #ffffff" />
-            </button>
-          </a-tooltip>
         </div>
 
         <!-- Navigation Menu -->
@@ -652,7 +640,6 @@ import api, { resolveMediaUrl } from '../api/axios'
 import BrandMark from './BrandMark.vue'
 import {
   DashboardOutlined,
-  DoubleLeftOutlined,
   DoubleRightOutlined,
   VideoCameraOutlined,
   AlertOutlined,
