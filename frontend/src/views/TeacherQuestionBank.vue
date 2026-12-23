@@ -261,11 +261,11 @@
         <a-row :gutter="12">
           <a-col :xs="24" :sm="10">
             <a-form-item label="Đáp án đúng">
-              <a-radio-group v-model:value="form.correctAnswer" button-style="solid">
-                <a-radio-button v-for="letter in (['A', 'B', 'C', 'D'] as const)" :key="letter" :value="letter">
-                  {{ letter }}
-                </a-radio-button>
-              </a-radio-group>
+              <a-segmented
+                v-model:value="form.correctAnswer"
+                :options="['A', 'B', 'C', 'D']"
+                block
+              />
             </a-form-item>
           </a-col>
           <a-col :xs="24" :sm="14">

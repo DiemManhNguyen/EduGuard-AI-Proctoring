@@ -452,17 +452,10 @@
             </template>
           </a-input>
 
-          <a-radio-group v-model:value="pickerStatusFilter" button-style="solid" size="small">
-            <a-radio-button value="all">
-              Tất cả ({{ examsList.length }})
-            </a-radio-button>
-            <a-radio-button value="open">
-              Đang mở ({{ openPickerExamsCount }})
-            </a-radio-button>
-            <a-radio-button v-if="livePickerExamsCount > 0" value="active">
-              Có sinh viên đang thi ({{ livePickerExamsCount }})
-            </a-radio-button>
-          </a-radio-group>
+          <a-segmented
+            v-model:value="pickerStatusFilter"
+            :options="pickerFilterOptions"
+          />
         </div>
 
         <!-- Exam List -->
@@ -810,6 +803,17 @@ const openPickerExamsCount = computed(() =>
 const livePickerExamsCount = computed(() =>
   examsList.value.filter(e => (e.activeSessionsCount || 0) > 0).length
 )
+
+const pickerFilterOptions = computed(() => {
+  const opts = [
+    { value: 'all', label: `Tất cả (${examsList.value.length})` },
+    { value: 'open', label: `Đang mở (${openPickerExamsCount.value})` }
+  ]
+  if (livePickerExamsCount.value > 0) {
+    opts.push({ value: 'active', label: `Có sinh viên đang thi (${livePickerExamsCount.value})` })
+  }
+  return opts
+})
 
 const openExamPicker = async (target: 'live' | 'leaderboard') => {
   pickerTarget.value = target

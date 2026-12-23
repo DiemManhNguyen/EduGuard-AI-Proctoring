@@ -101,6 +101,25 @@
   align-items: center;
 }
 
+/* Unified sleek Ant Design Segmented control across all filters & switches */
+.ant-segmented {
+  background-color: #f0f2f5;
+  padding: 3px;
+  border-radius: 8px;
+}
+
+.ant-segmented .ant-segmented-item {
+  border-radius: 6px;
+  color: #595959;
+  font-weight: 500;
+}
+
+.ant-segmented .ant-segmented-item-selected {
+  color: #1677ff;
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
 /* ==========================================================================
    EduGuard Toast Notification System (Ant Design Notification Harmonized)
    ========================================================================== */
