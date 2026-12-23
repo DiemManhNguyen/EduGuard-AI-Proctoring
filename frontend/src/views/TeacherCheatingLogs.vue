@@ -1,5 +1,5 @@
 <template>
-  <div class="w-full max-w-full space-y-5 pb-12 min-w-0">
+  <div class="w-full max-w-full flex flex-col gap-5 pb-12 min-w-0">
     <!-- 1. Tiêu đề trang & Các nút thao tác chính -->
     <a-card :bordered="true" :body-style="{ padding: '18px 22px' }" class="rounded-xl shadow-xs">
       <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
@@ -36,7 +36,7 @@
     </a-card>
 
     <!-- 2. 4 Thẻ Thống kê KPI & Lọc nhanh -->
-    <a-row :gutter="[14, 14]">
+    <a-row :gutter="[16, 16]">
       <a-col :xs="24" :sm="12" :xl="6">
         <a-card
           hoverable
@@ -165,7 +165,7 @@
     </a-card>
 
     <!-- 4A. CHẾ ĐỘ XEM 1: THEO THÍ SINH -->
-    <div v-if="viewMode === 'grouped'" class="space-y-4">
+    <div v-if="viewMode === 'grouped'" class="flex flex-col gap-4">
       <a-card v-if="displayedGroupedCandidates.length === 0" :bordered="true" class="rounded-xl">
         <a-empty
           :description="hideReviewed && groupedCandidates.length > 0 ? 'Đã rà soát xong các ca hiện tại' : 'Không có dữ liệu thí sinh vi phạm'"
@@ -181,7 +181,7 @@
         </a-empty>
       </a-card>
 
-      <div v-else class="space-y-3.5">
+      <div v-else class="flex flex-col gap-4">
         <!-- Thanh công cụ chọn hàng loạt -->
         <a-card :bordered="true" :body-style="{ padding: '12px 16px' }" class="rounded-xl shadow-xs">
           <div class="flex flex-wrap items-center justify-between gap-3">
@@ -571,6 +571,7 @@
       :open="Boolean(selectedLog)"
       :width="920"
       :footer="null"
+      centered
       @cancel="selectedLog = null"
     >
       <template #title>
@@ -595,7 +596,7 @@
         </div>
       </template>
 
-      <div v-if="selectedLog" class="space-y-5 pt-2">
+      <div v-if="selectedLog" class="flex flex-col gap-5 pt-2">
         <!-- Đối chiếu 3 ảnh -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <!-- 1. Bằng chứng lúc ghi nhận -->
@@ -730,6 +731,7 @@
       title="Gửi nhắc nhở hàng loạt"
       ok-text="Gửi nhắc nhở"
       cancel-text="Hủy"
+      centered
       :confirm-loading="bulkActionLoading"
       :ok-button-props="{ disabled: !bulkWarnMessage.trim() }"
       @ok="submitBulkWarn"
