@@ -211,20 +211,36 @@
               class="hidden"
               @change="handleExcelUpload"
             />
-            <a-button size="small" @click="downloadTemplate">
-              <template #icon><DownloadOutlined /></template>
+            <a-button
+              size="small"
+              class="!border-[#b7eb8f] !text-[#217346] !bg-[#f6ffed]/60 hover:!bg-[#f6ffed] hover:!border-[#52c41a]"
+              @click="downloadTemplate"
+            >
+              <template #icon><FileExcelOutlined style="color: #217346" /></template>
               Mẫu Excel
             </a-button>
-            <a-button size="small" @click="triggerExcelUpload">
-              <template #icon><UploadOutlined /></template>
+            <a-button
+              size="small"
+              class="!border-[#52c41a] !text-[#135200] !bg-[#f6ffed] hover:!bg-[#d9f7be]/75 font-medium"
+              @click="triggerExcelUpload"
+            >
+              <template #icon><FileExcelFilled style="color: #1d6f42" /></template>
               Nhập Excel
             </a-button>
-            <a-button size="small" @click="openWordImportModal">
-              <template #icon><FileTextOutlined /></template>
+            <a-button
+              size="small"
+              class="!border-[#91caff] !text-[#0958d9] !bg-[#e6f4ff]/70 hover:!bg-[#e6f4ff] hover:!border-[#1677ff] font-medium"
+              @click="openWordImportModal"
+            >
+              <template #icon><FileWordFilled style="color: #185abd" /></template>
               Nhập từ Word / Dán văn bản
             </a-button>
-            <a-button size="small" type="primary" ghost @click="openMatrixModal">
-              <template #icon><AppstoreOutlined /></template>
+            <a-button
+              size="small"
+              class="!border-[#d3adf7] !text-[#531dab] !bg-[#f9f0ff] hover:!bg-[#efdbff]/70 hover:!border-[#722ed1] font-medium"
+              @click="openMatrixModal"
+            >
+              <template #icon><AppstoreOutlined style="color: #722ed1" /></template>
               Sinh đề theo ma trận
             </a-button>
           </a-space>
@@ -509,9 +525,9 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import {
   ArrowLeftOutlined,
-  DownloadOutlined,
-  UploadOutlined,
-  FileTextOutlined,
+  FileExcelOutlined,
+  FileExcelFilled,
+  FileWordFilled,
   AppstoreOutlined,
   PlusOutlined,
   DeleteOutlined,
