@@ -220,10 +220,15 @@
 
         <!-- TAB 2: THÔNG TIN CÁ NHÂN -->
         <a-tab-pane key="personal" tab="Thông tin cá nhân">
-          <div class="pt-2">
+          <div class="pt-3">
             <div class="rounded-xl border border-[#f0f0f0] p-5 sm:p-6 bg-white">
-              <div class="mb-5">
-                <h2 class="text-base font-semibold text-[#1f2937] !m-0">Thông tin cá nhân</h2>
+              <div class="pb-4 mb-5 border-b border-[#f0f0f0]">
+                <h2
+                  class="text-base sm:text-lg !font-bold text-[#0f172a] !m-0 tracking-tight"
+                  style="font-weight: 700"
+                >
+                  Thông tin cá nhân
+                </h2>
                 <p class="text-xs text-[#8c8c8c] mt-1 mb-0">
                   Cập nhật tên hiển thị của tài khoản. Nhấn vào biểu tượng máy ảnh trên ảnh đại diện để đổi ảnh.
                 </p>
@@ -233,6 +238,7 @@
                 layout="vertical"
                 :model="formData"
                 :required-mark="false"
+                class="profile-form"
                 @finish="savePersonalInfo"
               >
                 <a-form-item
@@ -283,10 +289,15 @@
 
         <!-- TAB 3: ĐỔI MẬT KHẨU -->
         <a-tab-pane key="security" tab="Đổi mật khẩu">
-          <div class="pt-2">
-            <div class="rounded-xl border border-[#f0f0f0] p-5 bg-white">
-              <div class="mb-4">
-                <h2 class="text-base font-semibold text-[#1f2937] !m-0">Bảo mật &amp; Đổi mật khẩu</h2>
+          <div class="pt-3">
+            <div class="rounded-xl border border-[#f0f0f0] p-5 sm:p-6 bg-white">
+              <div class="pb-4 mb-5 border-b border-[#f0f0f0]">
+                <h2
+                  class="text-base sm:text-lg !font-bold text-[#0f172a] !m-0 tracking-tight"
+                  style="font-weight: 700"
+                >
+                  Bảo mật &amp; Đổi mật khẩu
+                </h2>
                 <p class="text-xs text-[#8c8c8c] mt-1 mb-0">
                   Nhập mật khẩu hiện tại và mật khẩu mới (tối thiểu 6 ký tự) để bảo vệ tài khoản của bạn.
                 </p>
@@ -296,6 +307,7 @@
                 layout="vertical"
                 :model="formData"
                 :required-mark="false"
+                class="profile-form"
                 @finish="savePasswordChange"
               >
                 <a-row :gutter="16">
@@ -1102,3 +1114,10 @@ onUnmounted(() => {
   closeWebcamModal()
 })
 </script>
+
+<style scoped>
+.profile-form :deep(.ant-form-item-label > label) {
+  font-weight: 600;
+  color: #1f2937;
+}
+</style>
