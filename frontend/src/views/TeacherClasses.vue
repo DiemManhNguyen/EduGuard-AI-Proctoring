@@ -112,7 +112,7 @@
                   <div class="text-xs text-[#8c8c8c] mt-1 flex items-center justify-between gap-2">
                     <span>{{ record.membersCount }} SV · {{ record.examsCount }} đề</span>
                     <span v-if="isAdmin && record.teacherName" class="text-[11px] text-[#595959] truncate">
-                      GV: {{ record.teacherName }}
+                      GV: {{ record.teacherName }}<span v-if="record.teacherUsername" class="text-[#8c8c8c]"> (@{{ record.teacherUsername }})</span>
                     </span>
                   </div>
                 </div>
@@ -174,6 +174,7 @@
               <div class="mt-4 mb-5 px-4 py-2.5 rounded-lg bg-[#fafafa] border border-[#f0f0f0] flex flex-wrap items-center justify-between gap-3 text-xs">
                 <span class="text-[#595959]">
                   Giảng viên phụ trách: <strong class="text-[#1f2937]">{{ classDetail.teacherName }}</strong>
+                  <span v-if="classDetail.teacherUsername" class="text-[#8c8c8c] ml-1">(@{{ classDetail.teacherUsername }})</span>
                 </span>
 
                 <a-tooltip title="Nhấn để sao chép mã tham gia lớp cho sinh viên">
@@ -496,7 +497,7 @@ const assignableTeachers = ref<any[]>([])
 const assignableTeacherOptions = computed(() =>
   assignableTeachers.value.map(t => ({
     value: t.id,
-    label: `${t.fullName} (${t.username}) — ${t.role}`
+    label: `${t.fullName} (@${t.username}) — ${t.role === 'Admin' ? 'Quản trị viên' : 'Giảng viên'}`
   }))
 )
 
@@ -535,7 +536,8 @@ const filteredClasses = computed(() => {
     (c.code || '').toLowerCase().includes(q) ||
     (c.name || '').toLowerCase().includes(q) ||
     (c.semester || '').toLowerCase().includes(q) ||
-    (c.teacherName || '').toLowerCase().includes(q)
+    (c.teacherName || '').toLowerCase().includes(q) ||
+    (c.teacherUsername || '').toLowerCase().includes(q)
   )
 })
 

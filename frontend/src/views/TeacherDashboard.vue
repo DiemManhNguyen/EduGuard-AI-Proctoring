@@ -236,7 +236,7 @@
               </div>
               <div v-if="(isAdmin && record.createdByName) || record.description" class="flex items-center gap-2 text-xs text-[#8c8c8c] mt-0.5 min-w-0">
                 <span v-if="isAdmin && record.createdByName" class="text-[#595959] font-medium shrink-0">
-                  GV: {{ record.createdByName }}
+                  GV: {{ record.createdByName }}<span v-if="record.createdByUsername" class="text-[#8c8c8c] font-normal"> (@{{ record.createdByUsername }})</span>
                 </span>
                 <span v-if="isAdmin && record.createdByName && record.description" class="text-[#d9d9d9] shrink-0">•</span>
                 <span v-if="record.description" class="truncate max-w-md">

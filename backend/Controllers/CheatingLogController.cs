@@ -147,7 +147,11 @@ namespace ProctoringApp.API.Controllers
 
             if (role != "Admin")
             {
-                query = query.Where(l => l.ExamSession != null && l.ExamSession.Exam != null && l.ExamSession.Exam.CreatedById == callerId);
+                query = query.Where(l =>
+                    l.ExamSession != null &&
+                    l.ExamSession.Exam != null &&
+                    (l.ExamSession.Exam.CreatedById == callerId ||
+                     (l.ExamSession.Exam.CourseClass != null && l.ExamSession.Exam.CourseClass.TeacherId == callerId)));
             }
 
             // Includes ExamSession -> User and Exam to give frontend rich context
@@ -217,7 +221,11 @@ namespace ProctoringApp.API.Controllers
             var query = _context.CheatingLogs.AsQueryable();
             if (role != "Admin")
             {
-                query = query.Where(l => l.ExamSession != null && l.ExamSession.Exam != null && l.ExamSession.Exam.CreatedById == callerId);
+                query = query.Where(l =>
+                    l.ExamSession != null &&
+                    l.ExamSession.Exam != null &&
+                    (l.ExamSession.Exam.CreatedById == callerId ||
+                     (l.ExamSession.Exam.CourseClass != null && l.ExamSession.Exam.CourseClass.TeacherId == callerId)));
             }
 
             var totalCheating = await query.CountAsync();
@@ -236,11 +244,12 @@ namespace ProctoringApp.API.Controllers
             var session = await _context.ExamSessions
                 .Include(s => s.User)
                 .Include(s => s.Exam)
+                    .ThenInclude(e => e!.CourseClass)
                 .Include(s => s.CheatingLogs)
                 .FirstOrDefaultAsync(s => s.Id == sessionId);
 
             if (session == null) return NotFound("Không tìm thấy ca thi yêu cầu.");
-            if (role != "Admin" && session.Exam?.CreatedById != callerId) return Forbid();
+            if (role != "Admin" && session.Exam?.CreatedById != callerId && session.Exam?.CourseClass?.TeacherId != callerId) return Forbid();
 
             var durationMinutes = session.Exam?.DurationMinutes ?? 45;
             var startTime = session.StartTime;
@@ -434,9 +443,10 @@ namespace ProctoringApp.API.Controllers
             var log = await _context.CheatingLogs
                 .Include(l => l.ExamSession)
                     .ThenInclude(es => es!.Exam)
+                        .ThenInclude(e => e!.CourseClass)
                 .FirstOrDefaultAsync(l => l.Id == id);
             if (log == null) return NotFound("Sự vụ vi phạm không tồn tại.");
-            if (role != "Admin" && log.ExamSession?.Exam?.CreatedById != callerId) return Forbid();
+            if (role != "Admin" && log.ExamSession?.Exam?.CreatedById != callerId && log.ExamSession?.Exam?.CourseClass?.TeacherId != callerId) return Forbid();
 
             _context.CheatingLogs.Remove(log);
             await _context.SaveChangesAsync();
@@ -469,7 +479,11 @@ namespace ProctoringApp.API.Controllers
 
             if (role != "Admin")
             {
-                query = query.Where(l => l.ExamSession != null && l.ExamSession.Exam != null && l.ExamSession.Exam.CreatedById == callerId);
+                query = query.Where(l =>
+                    l.ExamSession != null &&
+                    l.ExamSession.Exam != null &&
+                    (l.ExamSession.Exam.CreatedById == callerId ||
+                     (l.ExamSession.Exam.CourseClass != null && l.ExamSession.Exam.CourseClass.TeacherId == callerId)));
             }
 
             var candidateLogs = await query.ToListAsync();

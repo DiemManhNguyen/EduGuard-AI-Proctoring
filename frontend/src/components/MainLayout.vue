@@ -511,7 +511,9 @@
                     </span>
                     <template v-if="isAdmin && exam.createdByName">
                       <span>•</span>
-                      <span class="text-[#595959] font-medium">GV: {{ exam.createdByName }}</span>
+                      <span class="text-[#595959] font-medium">
+                        GV: {{ exam.createdByName }}<span v-if="exam.createdByUsername" class="text-[#8c8c8c] font-normal"> (@{{ exam.createdByUsername }})</span>
+                      </span>
                     </template>
                     <span>•</span>
                     <span class="num">{{ exam.durationMinutes }} phút</span>

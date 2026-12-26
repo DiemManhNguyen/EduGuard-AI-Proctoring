@@ -444,7 +444,8 @@ namespace ProctoringApp.API.Controllers
                     s.Id == sessionId &&
                     (role == "Admin" ||
                      s.UserId == userId ||
-                     (role == "Teacher" && s.Exam != null && s.Exam.CreatedById == userId)));
+                     (role == "Teacher" && s.Exam != null &&
+                      (s.Exam.CreatedById == userId || (s.Exam.CourseClass != null && s.Exam.CourseClass.TeacherId == userId)))));
 
             if (session == null) return NotFound("Không tìm thấy kết quả hoặc không có quyền truy cập.");
             if (session.Status != "Submitted") return BadRequest("Bài thi chưa hoàn thành.");
@@ -490,10 +491,12 @@ namespace ProctoringApp.API.Controllers
             if (!studentId.HasValue || studentId.Value <= 0)
                 return BadRequest("Vui lòng chỉ định mã thí sinh (studentId) cần đặt lại phiên thi.");
 
-            var exam = await _context.Exams.FirstOrDefaultAsync(e => e.Id == examId);
+            var exam = await _context.Exams
+                .Include(e => e.CourseClass)
+                .FirstOrDefaultAsync(e => e.Id == examId);
             if (exam == null) return NotFound("Đề thi không tồn tại.");
 
-            if (callerRole != "Admin" && exam.CreatedById != callerId)
+            if (callerRole != "Admin" && exam.CreatedById != callerId && exam.CourseClass?.TeacherId != callerId)
                 return Forbid();
 
             var session = await _context.ExamSessions
@@ -536,9 +539,10 @@ namespace ProctoringApp.API.Controllers
             var session = await _context.ExamSessions
                 .Include(s => s.User)
                 .Include(s => s.Exam)
+                    .ThenInclude(e => e!.CourseClass)
                 .FirstOrDefaultAsync(s => s.Id == sessionId);
             if (session == null) return NotFound("Phiên thi không tồn tại.");
-            if (role != "Admin" && session.Exam?.CreatedById != callerId) return Forbid();
+            if (role != "Admin" && session.Exam?.CreatedById != callerId && session.Exam?.CourseClass?.TeacherId != callerId) return Forbid();
 
             var cleanMsg = string.IsNullOrWhiteSpace(dto.Message) ? "Vui lòng tập trung nhìn thẳng camera và tuân thủ quy chế thi!" : dto.Message.Trim();
             ProctorWarnings[sessionId] = cleanMsg;
@@ -567,9 +571,10 @@ namespace ProctoringApp.API.Controllers
             var session = await _context.ExamSessions
                 .Include(s => s.User)
                 .Include(s => s.Exam)
+                    .ThenInclude(e => e!.CourseClass)
                 .FirstOrDefaultAsync(s => s.Id == sessionId);
             if (session == null) return NotFound(new { Message = "Phiên thi không tồn tại." });
-            if (role != "Admin" && session.Exam?.CreatedById != callerId) return Forbid();
+            if (role != "Admin" && session.Exam?.CreatedById != callerId && session.Exam?.CourseClass?.TeacherId != callerId) return Forbid();
             if (session.Status != "InProgress")
                 return BadRequest(new { Message = "Chỉ có thể gia hạn thời gian cho thí sinh đang làm bài." });
 
@@ -599,9 +604,10 @@ namespace ProctoringApp.API.Controllers
             var session = await _context.ExamSessions
                 .Include(s => s.User)
                 .Include(s => s.Exam)
+                    .ThenInclude(e => e!.CourseClass)
                 .FirstOrDefaultAsync(s => s.Id == sessionId);
             if (session == null) return NotFound("Phiên thi không tồn tại.");
-            if (role != "Admin" && session.Exam?.CreatedById != callerId) return Forbid();
+            if (role != "Admin" && session.Exam?.CreatedById != callerId && session.Exam?.CourseClass?.TeacherId != callerId) return Forbid();
 
             session.Status = "Banned";
             session.TotalScore = 0;
@@ -627,12 +633,14 @@ namespace ProctoringApp.API.Controllers
                     .ThenInclude(e => e!.CreatedBy)
                 .Include(s => s.Exam)
                     .ThenInclude(e => e!.Questions)
+                .Include(s => s.Exam)
+                    .ThenInclude(e => e!.CourseClass)
                 .Include(s => s.User)
                 .Include(s => s.CheatingLogs)
                 .FirstOrDefaultAsync(s => s.Id == sessionId);
 
             if (session == null) return NotFound("Phiên thi không tồn tại.");
-            if (role != "Admin" && session.Exam?.CreatedById != callerId) return Forbid();
+            if (role != "Admin" && session.Exam?.CreatedById != callerId && session.Exam?.CourseClass?.TeacherId != callerId) return Forbid();
 
             var result = new
             {
@@ -740,7 +748,10 @@ namespace ProctoringApp.API.Controllers
 
             if (role != "Admin")
             {
-                query = query.Where(s => s.Exam != null && s.Exam.CreatedById == callerId);
+                query = query.Where(s =>
+                    s.Exam != null &&
+                    (s.Exam.CreatedById == callerId ||
+                     (s.Exam.CourseClass != null && s.Exam.CourseClass.TeacherId == callerId)));
             }
 
             var sessions = await query.ToListAsync();
@@ -778,7 +789,10 @@ namespace ProctoringApp.API.Controllers
 
             if (role != "Admin")
             {
-                query = query.Where(s => s.Exam != null && s.Exam.CreatedById == callerId);
+                query = query.Where(s =>
+                    s.Exam != null &&
+                    (s.Exam.CreatedById == callerId ||
+                     (s.Exam.CourseClass != null && s.Exam.CourseClass.TeacherId == callerId)));
             }
 
             var sessions = await query.ToListAsync();
@@ -814,9 +828,10 @@ namespace ProctoringApp.API.Controllers
 
             var session = await _context.ExamSessions
                 .Include(s => s.Exam)
+                    .ThenInclude(e => e!.CourseClass)
                 .FirstOrDefaultAsync(s => s.Id == sessionId);
             if (session == null) return NotFound("Phiên thi không tồn tại.");
-            if (role != "Admin" && session.Exam?.CreatedById != callerId) return Forbid();
+            if (role != "Admin" && session.Exam?.CreatedById != callerId && session.Exam?.CourseClass?.TeacherId != callerId) return Forbid();
 
             session.IsReviewed = !session.IsReviewed;
             await _context.SaveChangesAsync();
@@ -850,11 +865,12 @@ namespace ProctoringApp.API.Controllers
 
             var session = await _context.ExamSessions
                 .Include(s => s.Exam)
+                    .ThenInclude(e => e!.CourseClass)
                 .Include(s => s.StudentAnswers)
                     .ThenInclude(sa => sa.Question)
                 .FirstOrDefaultAsync(s => s.Id == sessionId);
             if (session == null) return NotFound("Phiên thi không tồn tại.");
-            if (role != "Admin" && session.Exam?.CreatedById != callerId) return Forbid();
+            if (role != "Admin" && session.Exam?.CreatedById != callerId && session.Exam?.CourseClass?.TeacherId != callerId) return Forbid();
             if (session.Status != "Submitted")
             {
                 return BadRequest(new { Message = "Chỉ có thể áp dụng trừ % điểm sau khi thí sinh đã nộp bài." });
