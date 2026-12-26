@@ -52,16 +52,16 @@
             <template v-if="isStaff">
               <a-menu-item-group :title="isCollapsed ? '' : 'Tổng quan'">
                 <a-menu-item key="/teacher">
-                  <template #icon><DashboardOutlined /></template>
+                  <template #icon><AppstoreOutlined /></template>
                   <span>Bảng điều khiển</span>
                 </a-menu-item>
 
                 <a-menu-item key="picker:live">
                   <template #icon>
                     <a-badge v-if="isCollapsed" dot color="#52c41a" :offset="[2, 2]">
-                      <VideoCameraOutlined />
+                      <DesktopOutlined />
                     </a-badge>
-                    <VideoCameraOutlined v-else />
+                    <DesktopOutlined v-else />
                   </template>
                   <div class="flex items-center justify-between gap-2">
                     <span class="truncate">Giám sát trực tiếp</span>
@@ -78,9 +78,9 @@
                       size="small"
                       :offset="[4, -2]"
                     >
-                      <AlertOutlined />
+                      <AuditOutlined />
                     </a-badge>
-                    <AlertOutlined v-else />
+                    <AuditOutlined v-else />
                   </template>
                   <div class="flex items-center justify-between gap-2">
                     <span class="truncate">Nhật ký vi phạm</span>
@@ -96,22 +96,22 @@
 
               <a-menu-item-group :title="isCollapsed ? '' : 'Quản lý thi cử'">
                 <a-menu-item key="/teacher/classes">
-                  <template #icon><ReadOutlined /></template>
+                  <template #icon><SolutionOutlined /></template>
                   <span>Lớp học phần</span>
                 </a-menu-item>
 
                 <a-menu-item key="/teacher/question-bank">
-                  <template #icon><DatabaseOutlined /></template>
+                  <template #icon><FolderOpenOutlined /></template>
                   <span>Ngân hàng câu hỏi</span>
                 </a-menu-item>
 
                 <a-menu-item key="/teacher/create-exam">
-                  <template #icon><PlusCircleOutlined /></template>
+                  <template #icon><FormOutlined /></template>
                   <span>Tạo đề thi mới</span>
                 </a-menu-item>
 
                 <a-menu-item key="picker:leaderboard">
-                  <template #icon><BarChartOutlined /></template>
+                  <template #icon><PieChartOutlined /></template>
                   <span>Báo cáo &amp; Phổ điểm</span>
                 </a-menu-item>
               </a-menu-item-group>
@@ -121,7 +121,7 @@
             <template v-if="auth.role === 'Student'">
               <a-menu-item-group :title="isCollapsed ? '' : 'Học tập'">
                 <a-menu-item key="/student">
-                  <template #icon><BookOutlined /></template>
+                  <template #icon><ScheduleOutlined /></template>
                   <span>Kỳ thi của tôi</span>
                 </a-menu-item>
               </a-menu-item-group>
@@ -135,12 +135,12 @@
               </a-menu-item>
 
               <a-menu-item key="/">
-                <template #icon><GlobalOutlined /></template>
+                <template #icon><HomeOutlined /></template>
                 <span>Cổng thông tin</span>
               </a-menu-item>
 
               <a-menu-item key="modal:guidelines">
-                <template #icon><InfoCircleOutlined /></template>
+                <template #icon><FileProtectOutlined /></template>
                 <span>Quy chế &amp; Hướng dẫn</span>
               </a-menu-item>
             </a-menu-item-group>
@@ -193,12 +193,12 @@
             <template v-if="isStaff">
               <a-menu-item-group title="Tổng quan">
                 <a-menu-item key="/teacher">
-                  <template #icon><DashboardOutlined /></template>
+                  <template #icon><AppstoreOutlined /></template>
                   <span>Bảng điều khiển</span>
                 </a-menu-item>
 
                 <a-menu-item key="picker:live">
-                  <template #icon><VideoCameraOutlined /></template>
+                  <template #icon><DesktopOutlined /></template>
                   <div class="flex items-center justify-between gap-2">
                     <span>Giám sát trực tiếp</span>
                     <a-badge status="processing" color="#52c41a" />
@@ -206,7 +206,7 @@
                 </a-menu-item>
 
                 <a-menu-item key="/teacher/logs">
-                  <template #icon><AlertOutlined /></template>
+                  <template #icon><AuditOutlined /></template>
                   <div class="flex items-center justify-between gap-2">
                     <span>Nhật ký vi phạm</span>
                     <a-badge
@@ -221,22 +221,22 @@
 
               <a-menu-item-group title="Quản lý thi cử">
                 <a-menu-item key="/teacher/classes">
-                  <template #icon><ReadOutlined /></template>
+                  <template #icon><SolutionOutlined /></template>
                   <span>Lớp học phần</span>
                 </a-menu-item>
 
                 <a-menu-item key="/teacher/question-bank">
-                  <template #icon><DatabaseOutlined /></template>
+                  <template #icon><FolderOpenOutlined /></template>
                   <span>Ngân hàng câu hỏi</span>
                 </a-menu-item>
 
                 <a-menu-item key="/teacher/create-exam">
-                  <template #icon><PlusCircleOutlined /></template>
+                  <template #icon><FormOutlined /></template>
                   <span>Tạo đề thi mới</span>
                 </a-menu-item>
 
                 <a-menu-item key="picker:leaderboard">
-                  <template #icon><BarChartOutlined /></template>
+                  <template #icon><PieChartOutlined /></template>
                   <span>Báo cáo &amp; Phổ điểm</span>
                 </a-menu-item>
               </a-menu-item-group>
@@ -245,7 +245,7 @@
             <template v-if="auth.role === 'Student'">
               <a-menu-item-group title="Học tập">
                 <a-menu-item key="/student">
-                  <template #icon><BookOutlined /></template>
+                  <template #icon><ScheduleOutlined /></template>
                   <span>Kỳ thi của tôi</span>
                 </a-menu-item>
               </a-menu-item-group>
@@ -258,12 +258,12 @@
               </a-menu-item>
 
               <a-menu-item key="/">
-                <template #icon><GlobalOutlined /></template>
+                <template #icon><HomeOutlined /></template>
                 <span>Cổng thông tin</span>
               </a-menu-item>
 
               <a-menu-item key="modal:guidelines">
-                <template #icon><InfoCircleOutlined /></template>
+                <template #icon><FileProtectOutlined /></template>
                 <span>Quy chế &amp; Hướng dẫn</span>
               </a-menu-item>
             </a-menu-item-group>
@@ -337,7 +337,7 @@
                 aria-label="Xem nhật ký vi phạm"
                 @click="router.push('/teacher/logs')"
               >
-                <template #icon><AlertOutlined /></template>
+                <template #icon><BellOutlined /></template>
               </a-button>
             </a-badge>
           </a-tooltip>
@@ -380,7 +380,7 @@
                   <span>Hồ sơ cá nhân</span>
                 </a-menu-item>
                 <a-menu-item key="guidelines">
-                  <template #icon><InfoCircleOutlined /></template>
+                  <template #icon><FileProtectOutlined /></template>
                   <span>Quy chế &amp; Hướng dẫn</span>
                 </a-menu-item>
                 <a-menu-divider />
@@ -416,8 +416,8 @@
             class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
             :class="pickerTarget === 'live' ? 'bg-[#f6ffed] text-[#52c41a] border border-[#b7eb8f]' : 'bg-[#e6f4ff] text-[#1677ff] border border-[#91caff]'"
           >
-            <VideoCameraOutlined v-if="pickerTarget === 'live'" class="text-base" />
-            <BarChartOutlined v-else class="text-base" />
+            <DesktopOutlined v-if="pickerTarget === 'live'" class="text-base" />
+            <PieChartOutlined v-else class="text-base" />
           </div>
           <div>
             <div class="text-base font-semibold text-[#1f1f1f] leading-snug">
@@ -488,8 +488,8 @@
                         : 'bg-[#e6f4ff] border-[#91caff] text-[#1677ff]'
                   "
                 >
-                  <VideoCameraOutlined v-if="pickerTarget === 'live'" class="text-base" />
-                  <BarChartOutlined v-else class="text-base" />
+                  <DesktopOutlined v-if="pickerTarget === 'live'" class="text-base" />
+                  <PieChartOutlined v-else class="text-base" />
                 </div>
 
                 <div class="min-w-0 flex-1">
@@ -642,18 +642,19 @@ import { useToast } from 'vue-toastification'
 import api, { resolveMediaUrl } from '../api/axios'
 import BrandMark from './BrandMark.vue'
 import {
-  DashboardOutlined,
+  AppstoreOutlined,
   DoubleRightOutlined,
-  VideoCameraOutlined,
-  AlertOutlined,
-  ReadOutlined,
-  DatabaseOutlined,
-  PlusCircleOutlined,
-  BarChartOutlined,
-  BookOutlined,
+  DesktopOutlined,
+  AuditOutlined,
+  BellOutlined,
+  SolutionOutlined,
+  FolderOpenOutlined,
+  FormOutlined,
+  PieChartOutlined,
+  ScheduleOutlined,
   TeamOutlined,
-  GlobalOutlined,
-  InfoCircleOutlined,
+  HomeOutlined,
+  FileProtectOutlined,
   MenuFoldOutlined,
   MenuUnfoldOutlined,
   MenuOutlined,
