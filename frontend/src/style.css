@@ -1,3 +1,4 @@
+@import "ant-design-vue/dist/reset.css" layer(base);
 @import "tailwindcss";
 @import "./tokens.css";
 @import "./base.css";

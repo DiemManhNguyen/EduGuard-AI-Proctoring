@@ -8,10 +8,10 @@
 
   <div v-else class="max-w-6xl mx-auto w-full flex flex-col gap-4 pb-12">
     <!-- Đầu trang & Điều hướng -->
-    <a-card :bordered="true" :body-style="{ padding: '18px 22px' }" class="rounded-xl shadow-xs">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+    <a-card :bordered="true" :body-style="{ padding: '20px 24px' }" class="rounded-xl shadow-xs">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div class="min-w-0">
-          <div class="flex items-center gap-2.5 mb-2 flex-wrap">
+          <div class="flex items-center gap-2.5 mb-2.5 flex-wrap">
             <router-link to="/teacher" class="text-xs font-semibold text-zinc-500 hover:text-blue-600 transition-colors inline-flex items-center gap-1">
               <ArrowLeftOutlined />
               <span>Bảng điều khiển</span>
@@ -24,22 +24,22 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-2.5">
-            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900 m-0">
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-[#0f172a] m-0 leading-tight">
               {{ examTitle || 'Báo cáo kết quả thi' }}
             </h1>
-            <a-tag color="blue" class="m-0 font-mono font-bold">
+            <a-tag color="blue" class="!m-0 font-mono font-semibold inline-flex items-center">
               Mã phòng: {{ accessCode || '------' }}
             </a-tag>
-            <a-tag v-if="requireWhitelist" color="warning" class="m-0 font-semibold">
+            <a-tag v-if="requireWhitelist" color="warning" class="!m-0 font-semibold inline-flex items-center">
               Khóa danh sách MSSV
             </a-tag>
-            <a-tag v-else color="success" class="m-0 font-semibold">
+            <a-tag v-else color="success" class="!m-0 font-semibold inline-flex items-center">
               Phòng mở tự do
             </a-tag>
           </div>
         </div>
 
-        <a-space wrap :size="8">
+        <a-space wrap :size="8" class="shrink-0">
           <a-tooltip title="Tải lại dữ liệu mới nhất">
             <a-button :loading="refreshing" @click="refreshData">
               <template #icon><SyncOutlined /></template>

@@ -1,36 +1,36 @@
 <template>
   <div class="flex flex-col gap-5 max-w-7xl mx-auto pb-8">
     <!-- Đầu trang & Điều hướng trực tiếp -->
-    <a-card :bordered="true" :body-style="{ padding: '18px 22px' }" class="rounded-xl shadow-xs">
+    <a-card :bordered="true" :body-style="{ padding: '20px 24px' }" class="rounded-xl shadow-xs">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div class="min-w-0">
-          <div class="flex items-center gap-2.5 mb-2 flex-wrap">
+          <div class="flex items-center gap-2.5 mb-2.5 flex-wrap">
             <router-link to="/teacher" class="text-xs font-semibold text-zinc-500 hover:text-blue-600 transition-colors inline-flex items-center gap-1">
               <ArrowLeftOutlined />
               <span>Bảng điều khiển</span>
             </router-link>
             <span class="text-zinc-300">•</span>
-            <a-tag color="error" class="m-0 font-semibold inline-flex items-center gap-1.5">
+            <a-tag color="error" class="!m-0 font-semibold inline-flex items-center gap-1.5">
               <a-badge status="processing" color="#ff4d4f" />
               <span>Phòng giám sát trực tiếp</span>
             </a-tag>
           </div>
 
           <div class="flex flex-wrap items-center gap-2.5">
-            <h1 class="text-xl sm:text-2xl font-bold text-zinc-900 tracking-tight m-0">
+            <h1 class="text-xl sm:text-2xl font-bold text-[#0f172a] tracking-tight m-0 leading-tight">
               {{ examData?.title || 'Đang tải thông tin phòng thi...' }}
             </h1>
-            <a-tag v-if="examData?.accessCode" color="blue" class="m-0 font-mono font-bold text-xs">
+            <a-tag v-if="examData?.accessCode" color="blue" class="!m-0 font-mono font-semibold text-xs inline-flex items-center">
               Mã phòng: {{ examData.accessCode }}
             </a-tag>
           </div>
 
-          <p class="text-xs sm:text-sm text-zinc-500 mt-1 mb-0">
+          <p class="text-xs sm:text-sm text-[#6b7280] mt-2 mb-0">
             Thời lượng: {{ examData?.durationMinutes || 0 }} phút · {{ examData?.totalQuestions || 0 }} câu hỏi · Tự động cập nhật dữ liệu mỗi 4 giây.
           </p>
         </div>
 
-        <a-space wrap :size="8">
+        <a-space wrap :size="8" class="shrink-0">
           <a-button
             :type="autoRefresh ? 'default' : 'dashed'"
             @click="toggleAutoRefresh"
