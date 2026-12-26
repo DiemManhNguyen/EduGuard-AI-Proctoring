@@ -211,22 +211,28 @@
               class="hidden"
               @change="handleExcelUpload"
             />
-            <a-button
-              size="small"
-              class="!border-[#b7eb8f] !text-[#217346] !bg-[#f6ffed]/60 hover:!bg-[#f6ffed] hover:!border-[#52c41a]"
-              @click="downloadTemplate"
-            >
-              <template #icon><FileExcelOutlined style="color: #217346" /></template>
-              Mẫu Excel
-            </a-button>
-            <a-button
-              size="small"
-              class="!border-[#52c41a] !text-[#135200] !bg-[#f6ffed] hover:!bg-[#d9f7be]/75 font-medium"
-              @click="triggerExcelUpload"
-            >
-              <template #icon><FileExcelFilled style="color: #1d6f42" /></template>
-              Nhập Excel
-            </a-button>
+            <a-dropdown placement="bottomLeft" :trigger="['click']">
+              <a-button
+                size="small"
+                class="!border-[#52c41a] !text-[#135200] !bg-[#f6ffed] hover:!bg-[#d9f7be]/75 font-medium"
+              >
+                <template #icon><FileExcelFilled style="color: #1d6f42" /></template>
+                Nhập Excel
+                <DownOutlined class="text-[10px] ml-1" />
+              </a-button>
+              <template #overlay>
+                <a-menu>
+                  <a-menu-item key="upload-excel" @click="triggerExcelUpload">
+                    <template #icon><UploadOutlined style="color: #1d6f42" /></template>
+                    <span>Chọn tệp Excel tải lên (.xlsx, .csv)</span>
+                  </a-menu-item>
+                  <a-menu-item key="download-template" @click="downloadTemplate">
+                    <template #icon><DownloadOutlined style="color: #595959" /></template>
+                    <span>Tải tệp Excel mẫu</span>
+                  </a-menu-item>
+                </a-menu>
+              </template>
+            </a-dropdown>
             <a-button
               size="small"
               class="!border-[#91caff] !text-[#0958d9] !bg-[#e6f4ff]/70 hover:!bg-[#e6f4ff] hover:!border-[#1677ff] font-medium"
@@ -525,9 +531,11 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import {
   ArrowLeftOutlined,
-  FileExcelOutlined,
   FileExcelFilled,
   FileWordFilled,
+  UploadOutlined,
+  DownloadOutlined,
+  DownOutlined,
   AppstoreOutlined,
   PlusOutlined,
   DeleteOutlined,
