@@ -138,37 +138,17 @@
       </div>
     </a-card>
 
-    <!-- Danh sách ca thi theo Tabs + Tìm kiếm -->
-    <a-card :bordered="true" :body-style="{ padding: '16px 20px 20px' }" class="rounded-xl shadow-xs">
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-[#f0f0f0] mb-4">
-        <a-tabs v-model:activeKey="activeFilter" class="student-exam-tabs min-w-0 flex-1">
-          <a-tab-pane key="all">
-            <template #tab>
-              <span class="inline-flex items-center gap-1.5">
-                <span>Tất cả ca thi</span>
-                <a-badge :count="exams.length" :number-style="{ backgroundColor: '#64748b' }" show-zero />
-              </span>
-            </template>
-          </a-tab-pane>
-          <a-tab-pane key="pending">
-            <template #tab>
-              <span class="inline-flex items-center gap-1.5">
-                <span>Ca thi cần làm</span>
-                <a-badge :count="pendingCount" :number-style="{ backgroundColor: '#1677ff' }" show-zero />
-              </span>
-            </template>
-          </a-tab-pane>
-          <a-tab-pane key="submitted">
-            <template #tab>
-              <span class="inline-flex items-center gap-1.5">
-                <span>Lịch sử đã thi</span>
-                <a-badge :count="submittedCount" :number-style="{ backgroundColor: '#16a34a' }" show-zero />
-              </span>
-            </template>
-          </a-tab-pane>
-        </a-tabs>
+    <!-- Danh sách ca thi theo bộ lọc Segmented + Tìm kiếm -->
+    <a-card :bordered="true" :body-style="{ padding: '18px 20px 20px' }" class="rounded-xl shadow-xs">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 mb-4 border-b border-[#f0f0f0]">
+        <div class="overflow-x-auto pb-0.5">
+          <a-segmented
+            v-model:value="activeFilter"
+            :options="examFilterOptions"
+          />
+        </div>
 
-        <div class="pb-3 lg:pb-2 shrink-0 w-full lg:w-[270px]">
+        <div class="shrink-0 w-full lg:w-[270px]">
           <a-input
             v-model:value="searchQuery"
             allow-clear
@@ -541,6 +521,12 @@ const submittedCount = computed(() => {
   return exams.value.filter(e => e.session?.status === 'Submitted').length
 })
 
+const examFilterOptions = computed(() => [
+  { value: 'all', label: `Tất cả ca thi (${exams.value.length})` },
+  { value: 'pending', label: `Ca thi cần làm (${pendingCount.value})` },
+  { value: 'submitted', label: `Lịch sử đã thi (${submittedCount.value})` }
+])
+
 const filteredExams = computed(() => {
   return exams.value.filter(e => {
     if (activeFilter.value === 'pending') {
@@ -564,13 +550,3 @@ onMounted(() => {
   fetchExams()
 })
 </script>
-
-<style scoped>
-.student-exam-tabs :deep(.ant-tabs-nav) {
-  margin-bottom: 0;
-}
-
-.student-exam-tabs :deep(.ant-tabs-nav::before) {
-  display: none;
-}
-</style>
