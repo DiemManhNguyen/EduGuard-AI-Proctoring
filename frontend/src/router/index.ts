@@ -3,8 +3,14 @@ import { useAuthStore, normalizeRole } from '../stores/auth';
 
 const routes = [
     { path: '/', name: 'Landing', component: () => import('../views/Landing.vue'), meta: { requiresAuth: false } },
-    { path: '/login', name: 'Login', component: () => import('../views/Login.vue') },
-    { path: '/register', name: 'Register', component: () => import('../views/Register.vue') },
+    {
+        path: '/',
+        component: () => import('../components/AuthLayout.vue'),
+        children: [
+            { path: 'login', name: 'Login', component: () => import('../views/Login.vue') },
+            { path: 'register', name: 'Register', component: () => import('../views/Register.vue') }
+        ]
+    },
     {
         path: '/',
         component: () => import('../components/MainLayout.vue'),
@@ -29,7 +35,11 @@ const routes = [
 
 const router = createRouter({
     history: createWebHistory(),
-    routes
+    routes,
+    scrollBehavior(_to, _from, savedPosition) {
+        if (savedPosition) return savedPosition;
+        return { top: 0 };
+    }
 });
 
 // Chặn truy cập nếu chưa đăng nhập hoặc sai Role
