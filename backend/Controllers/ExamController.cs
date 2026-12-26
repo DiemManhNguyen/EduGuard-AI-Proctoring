@@ -29,12 +29,23 @@ namespace ProctoringApp.API.Controllers
 
             if (role == "Teacher" || role == "Admin")
             {
-                // Giáo viên thấy các bài do mình tạo
-                var exams = await _context.Exams
-                    .Where(e => e.CreatedById == userId)
+                // Quản trị viên thấy toàn bộ đề thi hệ thống; Giảng viên chỉ thấy đề do chính mình tạo
+                var examsQuery = _context.Exams
                     .Include(e => e.Questions)
                     .Include(e => e.Enrollments)
                     .Include(e => e.CourseClass)
+                    .Include(e => e.CreatedBy)
+                    .AsQueryable();
+
+                if (role != "Admin")
+                {
+                    examsQuery = examsQuery.Where(e =>
+                        e.CreatedById == userId ||
+                        (e.CourseClass != null && e.CourseClass.TeacherId == userId));
+                }
+
+                var exams = await examsQuery
+                    .OrderByDescending(e => e.Id)
                     .ToListAsync();
 
                 var examIds = exams.Select(e => e.Id).ToList();
@@ -69,6 +80,8 @@ namespace ProctoringApp.API.Controllers
                     CourseClassName = e.CourseClass != null ? e.CourseClass.Name : null,
                     e.IsArchived,
                     e.CreatedById,
+                    CreatedByName = e.CreatedBy != null ? e.CreatedBy.FullName : null,
+                    CreatedByUsername = e.CreatedBy != null ? e.CreatedBy.Username : null,
                     e.Questions,
                     EnrollmentsCount = e.Enrollments.Count,
                     SessionsCount = sessionStats.ContainsKey(e.Id) ? sessionStats[e.Id].TotalSessions : 0,
@@ -217,7 +230,8 @@ namespace ProctoringApp.API.Controllers
             }
 
             var callerIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (role != "Admin" && (!int.TryParse(callerIdStr, out int teacherCallerId) || exam.CreatedById != teacherCallerId))
+            if (role != "Admin" && (!int.TryParse(callerIdStr, out int teacherCallerId) ||
+                (exam.CreatedById != teacherCallerId && exam.CourseClass?.TeacherId != teacherCallerId)))
             {
                 return Forbid();
             }
@@ -430,11 +444,12 @@ namespace ProctoringApp.API.Controllers
 
             var exam = await _context.Exams
                 .Include(e => e.Questions)
+                .Include(e => e.CourseClass)
                 .FirstOrDefaultAsync(e => e.Id == id);
 
             if (exam == null) return NotFound(new { Message = "Đề thi không tồn tại!" });
 
-            if (role != "Admin" && exam.CreatedById != userId)
+            if (role != "Admin" && exam.CreatedById != userId && exam.CourseClass?.TeacherId != userId)
             {
                 return Forbid();
             }
@@ -512,11 +527,12 @@ namespace ProctoringApp.API.Controllers
                 .Include(e => e.Questions)
                 .Include(e => e.Enrollments)
                 .Include(e => e.Whitelists)
+                .Include(e => e.CourseClass)
                 .FirstOrDefaultAsync(e => e.Id == id);
 
             if (exam == null) return NotFound(new { Message = "Đề thi không tồn tại!" });
 
-            if (role != "Admin" && exam.CreatedById != userId)
+            if (role != "Admin" && exam.CreatedById != userId && exam.CourseClass?.TeacherId != userId)
             {
                 return Forbid();
             }
@@ -554,10 +570,12 @@ namespace ProctoringApp.API.Controllers
             var role = User.FindFirstValue(ClaimTypes.Role);
             if (!int.TryParse(userIdStr, out int userId)) return Unauthorized();
 
-            var exam = await _context.Exams.FirstOrDefaultAsync(e => e.Id == id);
+            var exam = await _context.Exams
+                .Include(e => e.CourseClass)
+                .FirstOrDefaultAsync(e => e.Id == id);
             if (exam == null) return NotFound(new { Message = "Đề thi không tồn tại!" });
 
-            if (role != "Admin" && exam.CreatedById != userId)
+            if (role != "Admin" && exam.CreatedById != userId && exam.CourseClass?.TeacherId != userId)
             {
                 return Forbid();
             }
@@ -585,7 +603,9 @@ namespace ProctoringApp.API.Controllers
             var role = User.FindFirstValue(ClaimTypes.Role);
             if (!int.TryParse(userIdStr, out int userId)) return Unauthorized();
 
-            var exam = await _context.Exams.Include(e => e.Questions).FirstOrDefaultAsync(e => e.Id == id && (role == "Admin" || e.CreatedById == userId));
+            var exam = await _context.Exams
+                .Include(e => e.Questions)
+                .FirstOrDefaultAsync(e => e.Id == id && (role == "Admin" || e.CreatedById == userId || (e.CourseClass != null && e.CourseClass.TeacherId == userId)));
             if (exam == null) return NotFound(new { Message = "Kỳ thi không tồn tại hoặc bạn không có quyền xem." });
 
             var rawSessions = await _context.ExamSessions
@@ -664,7 +684,7 @@ namespace ProctoringApp.API.Controllers
             var exam = await _context.Exams
                 .Include(e => e.Questions)
                 .Include(e => e.CourseClass)
-                .FirstOrDefaultAsync(e => e.Id == id && (role == "Admin" || e.CreatedById == userId));
+                .FirstOrDefaultAsync(e => e.Id == id && (role == "Admin" || e.CreatedById == userId || (e.CourseClass != null && e.CourseClass.TeacherId == userId)));
             if (exam == null) return NotFound(new { Message = "Kỳ thi không tồn tại hoặc bạn không có quyền xem." });
 
             var enrollments = await _context.ExamEnrollments
@@ -811,7 +831,7 @@ namespace ProctoringApp.API.Controllers
 
             var exam = await _context.Exams
                 .Include(e => e.Questions)
-                .FirstOrDefaultAsync(e => e.Id == id && (role == "Admin" || e.CreatedById == userId));
+                .FirstOrDefaultAsync(e => e.Id == id && (role == "Admin" || e.CreatedById == userId || (e.CourseClass != null && e.CourseClass.TeacherId == userId)));
             if (exam == null) return NotFound(new { Message = "Kỳ thi không tồn tại hoặc bạn không có quyền xem." });
 
             var submittedSessions = await _context.ExamSessions
@@ -1059,9 +1079,12 @@ namespace ProctoringApp.API.Controllers
         public async Task<IActionResult> GetWhitelist(int id)
         {
             var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var role = User.FindFirstValue(ClaimTypes.Role) ?? string.Empty;
             if (!int.TryParse(userIdStr, out int userId)) return Unauthorized();
 
-            var exam = await _context.Exams.FirstOrDefaultAsync(e => e.Id == id && e.CreatedById == userId);
+            var exam = await _context.Exams.FirstOrDefaultAsync(e =>
+                e.Id == id &&
+                (role == "Admin" || e.CreatedById == userId || (e.CourseClass != null && e.CourseClass.TeacherId == userId)));
             if (exam == null) return NotFound(new { Message = "Kỳ thi không tồn tại hoặc bạn không có quyền xem." });
 
             var whitelist = await _context.ExamWhitelists
@@ -1145,9 +1168,12 @@ namespace ProctoringApp.API.Controllers
         public async Task<IActionResult> ImportWhitelist(int id, [FromBody] ImportWhitelistDto dto)
         {
             var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var role = User.FindFirstValue(ClaimTypes.Role) ?? string.Empty;
             if (!int.TryParse(userIdStr, out int userId)) return Unauthorized();
 
-            var exam = await _context.Exams.FirstOrDefaultAsync(e => e.Id == id && e.CreatedById == userId);
+            var exam = await _context.Exams.FirstOrDefaultAsync(e =>
+                e.Id == id &&
+                (role == "Admin" || e.CreatedById == userId || (e.CourseClass != null && e.CourseClass.TeacherId == userId)));
             if (exam == null) return NotFound(new { Message = "Kỳ thi không tồn tại hoặc bạn không có quyền chỉnh sửa." });
 
             if (dto.Students == null || !dto.Students.Any())
@@ -1202,9 +1228,12 @@ namespace ProctoringApp.API.Controllers
         public async Task<IActionResult> ToggleWhitelistMode(int id)
         {
             var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var role = User.FindFirstValue(ClaimTypes.Role) ?? string.Empty;
             if (!int.TryParse(userIdStr, out int userId)) return Unauthorized();
 
-            var exam = await _context.Exams.FirstOrDefaultAsync(e => e.Id == id && e.CreatedById == userId);
+            var exam = await _context.Exams.FirstOrDefaultAsync(e =>
+                e.Id == id &&
+                (role == "Admin" || e.CreatedById == userId || (e.CourseClass != null && e.CourseClass.TeacherId == userId)));
             if (exam == null) return NotFound(new { Message = "Kỳ thi không tồn tại hoặc bạn không có quyền chỉnh sửa." });
 
             exam.RequireWhitelist = !exam.RequireWhitelist;
@@ -1224,9 +1253,12 @@ namespace ProctoringApp.API.Controllers
         public async Task<IActionResult> RemoveFromWhitelist(int id, int studentId)
         {
             var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var role = User.FindFirstValue(ClaimTypes.Role) ?? string.Empty;
             if (!int.TryParse(userIdStr, out int userId)) return Unauthorized();
 
-            var exam = await _context.Exams.FirstOrDefaultAsync(e => e.Id == id && e.CreatedById == userId);
+            var exam = await _context.Exams.FirstOrDefaultAsync(e =>
+                e.Id == id &&
+                (role == "Admin" || e.CreatedById == userId || (e.CourseClass != null && e.CourseClass.TeacherId == userId)));
             if (exam == null) return NotFound(new { Message = "Kỳ thi không tồn tại hoặc bạn không có quyền chỉnh sửa." });
 
             var item = await _context.ExamWhitelists.FirstOrDefaultAsync(w => w.Id == studentId && w.ExamId == id);
@@ -1243,9 +1275,12 @@ namespace ProctoringApp.API.Controllers
         public async Task<IActionResult> ClearWhitelist(int id)
         {
             var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var role = User.FindFirstValue(ClaimTypes.Role) ?? string.Empty;
             if (!int.TryParse(userIdStr, out int userId)) return Unauthorized();
 
-            var exam = await _context.Exams.FirstOrDefaultAsync(e => e.Id == id && e.CreatedById == userId);
+            var exam = await _context.Exams.FirstOrDefaultAsync(e =>
+                e.Id == id &&
+                (role == "Admin" || e.CreatedById == userId || (e.CourseClass != null && e.CourseClass.TeacherId == userId)));
             if (exam == null) return NotFound(new { Message = "Kỳ thi không tồn tại hoặc bạn không có quyền chỉnh sửa." });
 
             var list = await _context.ExamWhitelists.Where(w => w.ExamId == id).ToListAsync();

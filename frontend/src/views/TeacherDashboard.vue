@@ -234,8 +234,14 @@
                   {{ record.activeSessionsCount }} đang thi
                 </a-tag>
               </div>
-              <div v-if="record.description" class="text-xs text-[#8c8c8c] truncate max-w-md mt-0.5">
-                {{ record.description }}
+              <div v-if="(isAdmin && record.createdByName) || record.description" class="flex items-center gap-2 text-xs text-[#8c8c8c] mt-0.5 min-w-0">
+                <span v-if="isAdmin && record.createdByName" class="text-[#595959] font-medium shrink-0">
+                  GV: {{ record.createdByName }}<span v-if="record.createdByUsername" class="text-[#8c8c8c] font-normal"> (@{{ record.createdByUsername }})</span>
+                </span>
+                <span v-if="isAdmin && record.createdByName && record.description" class="text-[#d9d9d9] shrink-0">•</span>
+                <span v-if="record.description" class="truncate max-w-md">
+                  {{ record.description }}
+                </span>
               </div>
             </div>
           </template>
@@ -468,6 +474,7 @@ ChartJS.register(ArcElement, Tooltip, Legend)
 const router = useRouter()
 const toast = useToast()
 const auth = useAuthStore()
+const isAdmin = computed(() => auth.role === 'Admin')
 
 const loading = ref(false)
 const logs = ref<any[]>([])
@@ -689,7 +696,9 @@ const filteredExams = computed(() => {
     const q = examSearchQuery.value.toLowerCase().trim()
     list = list.filter(e =>
       (e.title && e.title.toLowerCase().includes(q)) ||
-      (e.accessCode && e.accessCode.toLowerCase().includes(q))
+      (e.accessCode && e.accessCode.toLowerCase().includes(q)) ||
+      (e.createdByName && e.createdByName.toLowerCase().includes(q)) ||
+      (e.createdByUsername && e.createdByUsername.toLowerCase().includes(q))
     )
   }
 

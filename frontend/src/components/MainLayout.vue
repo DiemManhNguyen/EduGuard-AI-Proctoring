@@ -509,6 +509,12 @@
                     <span class="font-medium text-[#1f1f1f] bg-[#fafafa] border border-[#f0f0f0] px-1.5 py-0.5 rounded">
                       Mã: {{ exam.accessCode }}
                     </span>
+                    <template v-if="isAdmin && exam.createdByName">
+                      <span>•</span>
+                      <span class="text-[#595959] font-medium">
+                        GV: {{ exam.createdByName }}<span v-if="exam.createdByUsername" class="text-[#8c8c8c] font-normal"> (@{{ exam.createdByUsername }})</span>
+                      </span>
+                    </template>
                     <span>•</span>
                     <span class="num">{{ exam.durationMinutes }} phút</span>
                     <span>•</span>
@@ -838,7 +844,9 @@ const filteredPickerExams = computed(() => {
     e =>
       (e.title && e.title.toLowerCase().includes(q)) ||
       (e.accessCode && String(e.accessCode).toLowerCase().includes(q)) ||
-      (e.courseClassCode && e.courseClassCode.toLowerCase().includes(q))
+      (e.courseClassCode && e.courseClassCode.toLowerCase().includes(q)) ||
+      (e.createdByName && e.createdByName.toLowerCase().includes(q)) ||
+      (e.createdByUsername && e.createdByUsername.toLowerCase().includes(q))
   )
 })
 

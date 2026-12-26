@@ -30,9 +30,11 @@ namespace ProctoringApp.API.Controllers
             if (!int.TryParse(callerIdStr, out int callerId)) return Unauthorized();
             var role = User.FindFirstValue(ClaimTypes.Role) ?? string.Empty;
 
-            var exam = await _context.Exams.FindAsync(dto.ExamId);
+            var exam = await _context.Exams
+                .Include(e => e.CourseClass)
+                .FirstOrDefaultAsync(e => e.Id == dto.ExamId);
             if (exam == null) return NotFound(new { Message = "Không tìm thấy kỳ thi." });
-            if (role != "Admin" && exam.CreatedById != callerId) return Forbid();
+            if (role != "Admin" && exam.CreatedById != callerId && exam.CourseClass?.TeacherId != callerId) return Forbid();
 
             if (await _context.ExamSessions.AnyAsync(s => s.ExamId == dto.ExamId))
             {
@@ -66,9 +68,11 @@ namespace ProctoringApp.API.Controllers
             if (!int.TryParse(callerIdStr, out int callerId)) return Unauthorized();
             var role = User.FindFirstValue(ClaimTypes.Role) ?? string.Empty;
 
-            var exam = await _context.Exams.FindAsync(dto.ExamId);
+            var exam = await _context.Exams
+                .Include(e => e.CourseClass)
+                .FirstOrDefaultAsync(e => e.Id == dto.ExamId);
             if (exam == null) return NotFound(new { Message = "Không tìm thấy kỳ thi." });
-            if (role != "Admin" && exam.CreatedById != callerId) return Forbid();
+            if (role != "Admin" && exam.CreatedById != callerId && exam.CourseClass?.TeacherId != callerId) return Forbid();
 
             if (await _context.ExamSessions.AnyAsync(s => s.ExamId == dto.ExamId))
             {
