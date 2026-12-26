@@ -58,7 +58,7 @@
 
                 <a-menu-item key="picker:live">
                   <template #icon>
-                    <a-badge v-if="isCollapsed" dot color="#52c41a" :offset="[2, 2]">
+                    <a-badge v-if="isCollapsed" dot color="#52c41a" :offset="[2, -1]">
                       <DesktopOutlined />
                     </a-badge>
                     <DesktopOutlined v-else />
@@ -1045,6 +1045,15 @@ const logout = () => {
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: visible !important;
+}
+
+.eduguard-sider-menu.ant-menu-inline-collapsed :deep(.ant-menu-item .ant-badge) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1 !important;
+  vertical-align: middle;
 }
 
 .eduguard-sider-menu.ant-menu-inline-collapsed :deep(.ant-menu-item .anticon) {
