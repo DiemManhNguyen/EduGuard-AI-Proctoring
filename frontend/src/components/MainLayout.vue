@@ -58,9 +58,17 @@
 
                 <a-menu-item key="picker:live">
                   <template #icon>
-                    <a-badge v-if="isCollapsed" dot color="#52c41a" :offset="[2, 2]">
+                    <span
+                      v-if="isCollapsed"
+                      class="relative inline-flex items-center justify-center"
+                      style="width: 18px; height: 18px; line-height: 1"
+                    >
                       <DesktopOutlined />
-                    </a-badge>
+                      <span
+                        class="absolute rounded-full bg-[#52c41a]"
+                        style="top: -2px; right: -3px; width: 7px; height: 7px; box-shadow: 0 0 0 1.5px #001529"
+                      />
+                    </span>
                     <DesktopOutlined v-else />
                   </template>
                   <div class="flex items-center justify-between gap-2">
@@ -71,15 +79,19 @@
 
                 <a-menu-item key="/teacher/logs">
                   <template #icon>
-                    <a-badge
+                    <span
                       v-if="isCollapsed && violationCount > 0"
-                      :count="violationCount"
-                      :overflow-count="99"
-                      size="small"
-                      :offset="[4, -2]"
+                      class="relative inline-flex items-center justify-center"
+                      style="width: 18px; height: 18px; line-height: 1"
                     >
                       <AuditOutlined />
-                    </a-badge>
+                      <span
+                        class="absolute rounded-full bg-[#ff4d4f] text-white font-semibold flex items-center justify-center leading-none"
+                        style="top: -5px; right: -7px; min-width: 15px; height: 15px; padding: 0 3px; font-size: 10px; box-shadow: 0 0 0 1.5px #001529"
+                      >
+                        {{ violationCount > 99 ? '99+' : violationCount }}
+                      </span>
+                    </span>
                     <AuditOutlined v-else />
                   </template>
                   <div class="flex items-center justify-between gap-2">
@@ -1045,6 +1057,7 @@ const logout = () => {
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: visible !important;
 }
 
 .eduguard-sider-menu.ant-menu-inline-collapsed :deep(.ant-menu-item .anticon) {
