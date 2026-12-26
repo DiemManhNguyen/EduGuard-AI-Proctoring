@@ -1,21 +1,21 @@
 <template>
-  <div class="space-y-5">
+  <div class="flex flex-col gap-5 pb-10">
     <!-- Page Header -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div class="min-w-0">
-        <h1 class="text-2xl font-semibold tracking-tight text-slate-900 m-0">Kỳ thi của bạn</h1>
-        <p class="text-sm text-slate-500 mt-1 mb-0">
-          Xin chào <span class="font-medium text-slate-800">{{ auth.fullName || 'Thí sinh' }}</span>, hãy kiểm tra sẵn sàng camera, micro và đường truyền trước khi vào thi.
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-[#0f172a] m-0 leading-tight">Kỳ thi của bạn</h1>
+        <p class="text-sm text-[#6b7280] mt-1.5 mb-0">
+          Xin chào <span class="font-semibold text-[#1f2937]">{{ auth.fullName || 'Thí sinh' }}</span>, hãy kiểm tra sẵn sàng camera, micro và đường truyền trước khi vào thi.
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-2 sm:shrink-0">
-        <a-button @click="showJoinClassModal = true">
-          <template #icon><PlusOutlined /></template>
-          Tham gia lớp học phần
-        </a-button>
         <a-button :loading="isFetching" @click="fetchExams">
           <template #icon><ReloadOutlined /></template>
           Làm mới
+        </a-button>
+        <a-button type="primary" @click="showJoinClassModal = true">
+          <template #icon><PlusOutlined /></template>
+          Tham gia lớp học phần
         </a-button>
       </div>
     </div>
@@ -36,23 +36,26 @@
     </a-alert>
 
     <!-- Tham gia phòng thi bằng mã PIN 6 chữ số -->
-    <a-card :bordered="true" class="shadow-xs">
-      <a-row :gutter="[24, 16]" align="middle">
+    <a-card :bordered="true" :body-style="{ padding: '18px 22px' }" class="rounded-xl shadow-xs">
+      <a-row :gutter="[20, 16]" align="middle">
         <a-col :xs="24" :lg="11">
-          <div class="flex items-start gap-3">
-            <div class="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 text-lg">
+          <div class="flex items-center gap-3.5">
+            <div
+              class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 text-xl"
+              style="background-color: #e6f4ff; color: #1677ff"
+            >
               <KeyOutlined />
             </div>
-            <div>
-              <h2 class="text-base font-semibold text-slate-900 m-0">Vào phòng thi nhanh theo mã PIN</h2>
-              <p class="text-xs text-slate-500 mt-1 mb-0">
+            <div class="min-w-0">
+              <h2 class="text-base font-bold text-[#0f172a] m-0 leading-snug">Vào phòng thi nhanh theo mã PIN</h2>
+              <p class="text-xs text-[#6b7280] mt-1 mb-0">
                 Nhập mã phòng 6 chữ số do Giám thị cung cấp để vào thẳng ca thi tương ứng.
               </p>
             </div>
           </div>
         </a-col>
         <a-col :xs="24" :lg="13">
-          <form @submit.prevent="joinExam" class="flex flex-col sm:flex-row gap-2.5">
+          <form @submit.prevent="joinExam" class="grid grid-cols-1 sm:grid-cols-[1fr_auto] items-center gap-2.5">
             <a-input
               v-model:value="accessCode"
               size="large"
@@ -60,7 +63,7 @@
               allow-clear
               placeholder="Nhập mã phòng thi (Ví dụ: 955128)"
               aria-label="Mã phòng thi"
-              class="flex-1 font-mono font-semibold"
+              class="font-mono font-semibold"
             >
               <template #prefix>
                 <KeyOutlined class="text-slate-400" />
@@ -81,54 +84,64 @@
     </a-card>
 
     <!-- Lớp học phần của tôi -->
-    <a-card :bordered="true" size="small">
+    <a-card :bordered="true" size="small" :body-style="{ padding: '14px 18px' }" class="rounded-xl shadow-xs">
       <template #title>
         <div class="flex items-center gap-2">
-          <BookOutlined class="text-blue-600" />
-          <span>Lớp học phần của tôi</span>
+          <BookOutlined style="color: #1677ff" />
+          <span class="font-semibold text-[#0f172a]">Lớp học phần của tôi</span>
           <a-badge :count="myClasses.length" :number-style="{ backgroundColor: '#1677ff' }" show-zero />
         </div>
       </template>
-      <template #extra>
+      <template v-if="myClasses.length > 0" #extra>
         <a-button type="link" size="small" @click="showJoinClassModal = true">
           <template #icon><PlusOutlined /></template>
           Nhập mã lớp
         </a-button>
       </template>
 
-      <a-row v-if="myClasses.length > 0" :gutter="[12, 12]">
+      <a-row v-if="myClasses.length > 0" :gutter="[14, 14]">
         <a-col v-for="cls in myClasses" :key="cls.id" :xs="24" :sm="12" :lg="8">
-          <a-card size="small" hoverable class="h-full bg-slate-50/50">
+          <a-card size="small" hoverable class="h-full bg-[#fafafa] rounded-lg border-[#f0f0f0]">
             <div class="flex items-center justify-between gap-2 mb-1.5">
-              <a-tag color="blue" class="m-0 font-mono font-semibold">{{ cls.code }}</a-tag>
-              <span class="text-xs text-slate-500 shrink-0">{{ cls.examsCount }} đề thi</span>
+              <a-tag color="blue" class="!m-0 font-mono font-semibold">{{ cls.code }}</a-tag>
+              <span class="text-xs text-[#6b7280] shrink-0">{{ cls.examsCount }} đề thi</span>
             </div>
-            <div class="text-sm font-semibold text-slate-900 truncate" :title="cls.name">
+            <div class="text-sm font-semibold text-[#0f172a] truncate" :title="cls.name">
               {{ cls.name }}
             </div>
-            <div class="text-xs text-slate-500 truncate mt-0.5">
+            <div class="text-xs text-[#6b7280] truncate mt-0.5">
               Giảng viên: {{ cls.teacherName || 'Giảng viên phụ trách' }}
             </div>
           </a-card>
         </a-col>
       </a-row>
 
-      <a-empty
+      <div
         v-else
-        :image="Empty.PRESENTED_IMAGE_SIMPLE"
-        description="Bạn chưa tham gia lớp học phần nào. Hãy nhập mã lớp do giảng viên cung cấp để tự động nhận các đề thi của lớp."
+        class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3 rounded-lg bg-[#fafafa] border border-dashed border-[#d9d9d9]"
       >
-        <a-button type="primary" size="small" @click="showJoinClassModal = true">
+        <div class="flex items-center gap-3 min-w-0">
+          <div
+            class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 text-base"
+            style="background-color: #f0f5ff; color: #1677ff"
+          >
+            <BookOutlined />
+          </div>
+          <p class="text-xs sm:text-sm text-[#595959] m-0">
+            Bạn chưa tham gia lớp học phần nào. Nhập mã lớp do giảng viên cung cấp để tự động nhận các đề thi của lớp.
+          </p>
+        </div>
+        <a-button size="small" class="shrink-0" @click="showJoinClassModal = true">
           <template #icon><PlusOutlined /></template>
-          Tham gia lớp học phần
+          Nhập mã lớp
         </a-button>
-      </a-empty>
+      </div>
     </a-card>
 
     <!-- Danh sách ca thi theo Tabs + Tìm kiếm -->
-    <a-card :bordered="true">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-2">
-        <a-tabs v-model:activeKey="activeFilter" class="flex-1 mb-0 student-exam-tabs">
+    <a-card :bordered="true" :body-style="{ padding: '16px 20px 20px' }" class="rounded-xl shadow-xs">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-[#f0f0f0] mb-4">
+        <a-tabs v-model:activeKey="activeFilter" class="student-exam-tabs min-w-0 flex-1">
           <a-tab-pane key="all">
             <template #tab>
               <span class="inline-flex items-center gap-1.5">
@@ -155,17 +168,19 @@
           </a-tab-pane>
         </a-tabs>
 
-        <a-input
-          v-model:value="searchQuery"
-          allow-clear
-          placeholder="Tìm theo tên hoặc mã phòng..."
-          aria-label="Tìm theo tên hoặc mã phòng"
-          class="w-full md:w-72 shrink-0"
-        >
-          <template #prefix>
-            <SearchOutlined class="text-slate-400" />
-          </template>
-        </a-input>
+        <div class="pb-3 lg:pb-2 shrink-0 w-full lg:w-[270px]">
+          <a-input
+            v-model:value="searchQuery"
+            allow-clear
+            placeholder="Tìm theo tên hoặc mã phòng..."
+            aria-label="Tìm theo tên hoặc mã phòng"
+            style="width: 100%"
+          >
+            <template #prefix>
+              <SearchOutlined class="text-slate-400" />
+            </template>
+          </a-input>
+        </div>
       </div>
 
       <a-spin :spinning="isFetching">
@@ -359,7 +374,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { Empty, Modal } from 'ant-design-vue'
+import { Modal } from 'ant-design-vue'
 import {
   ReloadOutlined,
   KeyOutlined,
@@ -553,5 +568,9 @@ onMounted(() => {
 <style scoped>
 .student-exam-tabs :deep(.ant-tabs-nav) {
   margin-bottom: 0;
+}
+
+.student-exam-tabs :deep(.ant-tabs-nav::before) {
+  display: none;
 }
 </style>
