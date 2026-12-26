@@ -299,7 +299,7 @@
                   Bảo mật &amp; Đổi mật khẩu
                 </h2>
                 <p class="text-xs text-[#8c8c8c] mt-1 mb-0">
-                  Nhập mật khẩu hiện tại và mật khẩu mới (tối thiểu 6 ký tự) để bảo vệ tài khoản của bạn.
+                  Mật khẩu mới cần tối thiểu 8 ký tự, gồm chữ hoa, chữ thường, chữ số và ký tự đặc biệt.
                 </p>
               </div>
 
@@ -338,6 +338,7 @@
                           <LockOutlined class="text-slate-400" />
                         </template>
                       </a-input-password>
+                      <PasswordStrengthMeter :password="formData.newPassword" />
                     </a-form-item>
                   </a-col>
                 </a-row>
@@ -509,6 +510,8 @@ import {
 import api, { resolveMediaUrl } from '../api/axios'
 import { useToast } from 'vue-toastification'
 import { useAuthStore } from '../stores/auth'
+import PasswordStrengthMeter from '../components/PasswordStrengthMeter.vue'
+import { getPasswordErrorMessage } from '../utils/passwordPolicy'
 
 type FaceApiModule = typeof import('face-api.js')
 let faceapiPromise: Promise<FaceApiModule> | null = null
@@ -807,6 +810,11 @@ const savePersonalInfo = async () => {
 const savePasswordChange = async () => {
   if (!formData.value.currentPassword || !formData.value.newPassword) {
     toast.warning('Vui lòng nhập đầy đủ mật khẩu hiện tại và mật khẩu mới.')
+    return
+  }
+  const passwordError = getPasswordErrorMessage(formData.value.newPassword)
+  if (passwordError) {
+    toast.error(passwordError)
     return
   }
   await updateProfile()

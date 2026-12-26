@@ -31,10 +31,14 @@ namespace ProctoringApp.API.Controllers
         {
             var username = dto.Username?.Trim() ?? string.Empty;
             var fullName = dto.FullName?.Trim() ?? string.Empty;
-            var password = dto.Password?.Trim() ?? string.Empty;
+            var password = dto.Password ?? string.Empty;
 
-            if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(fullName) || password.Length < 6)
-                return BadRequest("Thông tin đăng ký không hợp lệ (mật khẩu tối thiểu 6 ký tự).");
+            if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(fullName))
+                return BadRequest("Vui lòng nhập đầy đủ họ tên và tên đăng nhập.");
+
+            var (isStrongPassword, passwordError) = PasswordPolicy.Validate(password);
+            if (!isStrongPassword)
+                return BadRequest(passwordError);
 
             if (await _context.Users.AnyAsync(u => u.Username == username))
                 return BadRequest("Tài khoản đã tồn tại.");
@@ -193,12 +197,19 @@ namespace ProctoringApp.API.Controllers
             if (!string.IsNullOrWhiteSpace(dto.NewPassword))
             {
                 var currentPw = dto.CurrentPassword?.Trim();
-                var newPw = dto.NewPassword?.Trim();
-                
+                var newPw = dto.NewPassword;
+
                 if (string.IsNullOrWhiteSpace(currentPw) || !BCrypt.Net.BCrypt.Verify(currentPw, user.PasswordHash))
                 {
                     return BadRequest(new { Message = "Mật khẩu hiện tại không đúng." });
                 }
+
+                var (isStrongPassword, passwordError) = PasswordPolicy.Validate(newPw);
+                if (!isStrongPassword)
+                {
+                    return BadRequest(new { Message = passwordError });
+                }
+
                 user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(newPw);
             }
 

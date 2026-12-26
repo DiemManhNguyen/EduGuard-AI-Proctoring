@@ -299,7 +299,7 @@
       :confirm-loading="creatingUser"
       @ok="submitCreateUser"
     >
-      <a-form layout="vertical" class="mt-3">
+      <a-form layout="vertical" :required-mark="false" class="mt-3">
         <a-form-item label="Họ và tên" required>
           <a-input v-model:value="createForm.fullName" placeholder="VD: Nguyễn Văn A" />
         </a-form-item>
@@ -312,8 +312,9 @@
           <a-select v-model:value="createForm.role" :options="createRoleOptions" class="w-full" />
         </a-form-item>
 
-        <a-form-item label="Mật khẩu khởi tạo (tối thiểu 6 ký tự)" required class="mb-0">
-          <a-input-password v-model:value="createForm.password" placeholder="Nhập mật khẩu..." />
+        <a-form-item label="Mật khẩu khởi tạo" required class="mb-0">
+          <a-input-password v-model:value="createForm.password" placeholder="VD: EduGuard@2026" />
+          <PasswordStrengthMeter :password="createForm.password" />
         </a-form-item>
       </a-form>
     </a-modal>
@@ -335,9 +336,10 @@
           show-icon
           :message="`Tài khoản: ${resetTargetUser.fullName} (${resetTargetUser.username})`"
         />
-        <a-form layout="vertical">
-          <a-form-item label="Mật khẩu mới (tối thiểu 6 ký tự)" required>
-            <a-input-password v-model:value="resetPasswordForm.newPassword" placeholder="Nhập mật khẩu mới..." />
+        <a-form layout="vertical" :required-mark="false">
+          <a-form-item label="Mật khẩu mới" required>
+            <a-input-password v-model:value="resetPasswordForm.newPassword" placeholder="VD: EduGuard@2026" />
+            <PasswordStrengthMeter :password="resetPasswordForm.newPassword" />
           </a-form-item>
 
           <a-form-item label="Xác nhận mật khẩu mới" required class="mb-0">
@@ -392,6 +394,8 @@ import {
 import api, { resolveMediaUrl } from '../api/axios'
 import { useAuthStore } from '../stores/auth'
 import { useToast } from 'vue-toastification'
+import PasswordStrengthMeter from '../components/PasswordStrengthMeter.vue'
+import { getPasswordErrorMessage } from '../utils/passwordPolicy'
 
 const roleFilterOptions = [
   { value: 'all', label: 'Tất cả vai trò' },
@@ -569,8 +573,9 @@ const submitCreateUser = async () => {
   if (!createForm.value.fullName.trim() || !createForm.value.username.trim()) {
     return toast.warning('Vui lòng nhập đầy đủ họ tên và tên đăng nhập.')
   }
-  if (createForm.value.password.trim().length < 6) {
-    return toast.error('Mật khẩu phải có tối thiểu 6 ký tự.')
+  const passwordError = getPasswordErrorMessage(createForm.value.password)
+  if (passwordError) {
+    return toast.error(passwordError)
   }
 
   creatingUser.value = true
@@ -579,7 +584,7 @@ const submitCreateUser = async () => {
       fullName: createForm.value.fullName.trim(),
       username: createForm.value.username.trim(),
       role: createForm.value.role,
-      password: createForm.value.password.trim()
+      password: createForm.value.password
     })
     toast.success(res.data?.message || 'Tạo tài khoản thành công!')
     showCreateModal.value = false
@@ -643,11 +648,12 @@ const openResetModal = (user: AdminUserRow) => {
 
 const submitResetPassword = async () => {
   if (!resetTargetUser.value) return
-  const pwd = resetPasswordForm.value.newPassword.trim()
-  const confirmPwd = resetPasswordForm.value.confirmPassword.trim()
+  const pwd = resetPasswordForm.value.newPassword
+  const confirmPwd = resetPasswordForm.value.confirmPassword
 
-  if (pwd.length < 6) {
-    return toast.error('Mật khẩu mới phải có tối thiểu 6 ký tự.')
+  const passwordError = getPasswordErrorMessage(pwd)
+  if (passwordError) {
+    return toast.error(passwordError)
   }
   if (pwd !== confirmPwd) {
     return toast.error('Mật khẩu xác nhận không khớp!')

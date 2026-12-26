@@ -139,7 +139,7 @@ namespace ProctoringApp.API.Controllers
         {
             var username = (dto.Username ?? string.Empty).Trim();
             var fullName = (dto.FullName ?? string.Empty).Trim();
-            var password = (dto.Password ?? string.Empty).Trim();
+            var password = dto.Password ?? string.Empty;
             var normalizedRole = NormalizeRole(dto.Role);
 
             if (string.IsNullOrWhiteSpace(username) || username.Length > 50 ||
@@ -148,9 +148,10 @@ namespace ProctoringApp.API.Controllers
                 return BadRequest(new { Message = "Tên đăng nhập (tối đa 50 ký tự) và họ tên (tối đa 100 ký tự) không được để trống." });
             }
 
-            if (password.Length < 6)
+            var (isStrongPassword, passwordError) = PasswordPolicy.Validate(password);
+            if (!isStrongPassword)
             {
-                return BadRequest(new { Message = "Mật khẩu phải có tối thiểu 6 ký tự." });
+                return BadRequest(new { Message = passwordError });
             }
 
             if (normalizedRole == null)
@@ -267,10 +268,11 @@ namespace ProctoringApp.API.Controllers
         [HttpPut("users/{id}/reset-password")]
         public async Task<IActionResult> ResetPassword(int id, [FromBody] ResetPasswordByAdminDto dto)
         {
-            var newPassword = (dto.NewPassword ?? string.Empty).Trim();
-            if (newPassword.Length < 6)
+            var newPassword = dto.NewPassword ?? string.Empty;
+            var (isStrongPassword, passwordError) = PasswordPolicy.Validate(newPassword);
+            if (!isStrongPassword)
             {
-                return BadRequest(new { Message = "Mật khẩu mới phải có tối thiểu 6 ký tự." });
+                return BadRequest(new { Message = passwordError });
             }
 
             var user = await _context.Users.FindAsync(id);
