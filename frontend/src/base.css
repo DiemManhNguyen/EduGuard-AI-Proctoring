@@ -1,6 +1,6 @@
 @layer base {
   *, *::before, *::after { box-sizing: border-box; }
-  html { overflow-x: clip; }
+  #app { overflow-x: clip; }
   html {
     scrollbar-color: var(--color-rule-2) var(--color-paper);
     scroll-padding-top: var(--space-3xl);

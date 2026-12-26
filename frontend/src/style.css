@@ -22,11 +22,18 @@
    Ant Design Vue v4 + Tailwind CSS v4 Compatibility Safeguards
    ========================================================================== */
 
-/* Prevent Ant Design reset.css height:100% from snapping window.scrollY to 0 when opening modals */
-html,
-body {
+/* Prevent Ant Design reset.css height:100% and useScrollLocker width:calc(100%-17px)
+   from snapping scrollY to 0 or shifting background tables horizontally when opening modals */
+html {
+  scrollbar-gutter: stable;
   height: auto !important;
   min-height: 100%;
+}
+
+html body {
+  height: auto !important;
+  min-height: 100%;
+  width: 100% !important;
 }
 
 /* Ensure Ant Design icons stay inline-block (prevent Tailwind preflight block override) */
@@ -61,9 +68,23 @@ body {
   color: #ffffff;
 }
 
-/* Keep centered Ant Design modals comfortably padded from viewport edges on laptop screens */
+/* Center Ant Design modals dead-center in the viewport cleanly via Flexbox (never !important so display:none still hides closed modals) */
+.ant-modal-wrap.ant-modal-centered {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 16px;
+}
+
+.ant-modal-wrap.ant-modal-centered::before {
+  display: none;
+}
+
 .ant-modal-wrap.ant-modal-centered .ant-modal {
-  margin: 16px auto;
+  top: 0;
+  margin: auto;
+  padding-bottom: 0;
+  max-width: calc(100vw - 32px);
 }
 
 /* Harmonize Ant Design Table pagination alignment, spacing, and balanced left/right layout */

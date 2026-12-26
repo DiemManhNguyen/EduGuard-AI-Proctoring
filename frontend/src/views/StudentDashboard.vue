@@ -332,6 +332,7 @@
       title="Tham gia lớp học phần"
       ok-text="Tham gia lớp"
       cancel-text="Hủy"
+      centered
       :confirm-loading="isJoiningClass"
       :ok-button-props="{ disabled: !joinClassCode.trim() }"
       @ok="joinClassByCode"

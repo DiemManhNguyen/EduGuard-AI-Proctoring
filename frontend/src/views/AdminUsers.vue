@@ -295,6 +295,7 @@
       title="Tạo tài khoản mới"
       ok-text="Xác nhận tạo"
       cancel-text="Hủy"
+      centered
       :confirm-loading="creatingUser"
       @ok="submitCreateUser"
     >
@@ -323,6 +324,7 @@
       title="Đặt lại mật khẩu"
       ok-text="Đặt lại mật khẩu"
       cancel-text="Hủy"
+      centered
       :confirm-loading="resettingPassword"
       @ok="submitResetPassword"
       @cancel="resetTargetUser = null"
@@ -351,6 +353,7 @@
       title="Thay đổi vai trò tài khoản"
       ok-text="Lưu vai trò"
       cancel-text="Hủy"
+      centered
       :confirm-loading="updatingRole"
       @ok="submitRoleChange"
       @cancel="roleTargetUser = null"
