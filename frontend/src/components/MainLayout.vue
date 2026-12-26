@@ -818,16 +818,6 @@ const openExamPicker = async (target: 'live' | 'leaderboard') => {
   try {
     const res = await api.get('/Exam')
     examsList.value = res.data || []
-
-    if (examsList.value.length === 1) {
-      const examId = examsList.value[0].id
-      showExamPickerModal.value = false
-      if (target === 'live') {
-        router.push(`/teacher/exam/${examId}/live`)
-      } else {
-        router.push(`/teacher/exam/${examId}/leaderboard`)
-      }
-    }
   } catch (err) {
     console.error('Không thể tải danh sách đề thi:', err)
   } finally {
