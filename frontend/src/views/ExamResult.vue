@@ -1,12 +1,12 @@
 <template>
-  <div class="max-w-4xl mx-auto w-full space-y-5">
+  <div class="max-w-4xl mx-auto w-full flex flex-col gap-5 pb-10">
     <!-- Loading State -->
-    <a-card v-if="loading" :bordered="true" class="py-16 text-center">
+    <a-card v-if="loading" :bordered="true" class="rounded-xl py-16 text-center shadow-xs">
       <a-spin size="large" tip="Đang tải phiếu kết quả bài thi..." />
     </a-card>
 
     <!-- Error / Not Found State -->
-    <a-card v-else-if="!result" :bordered="true">
+    <a-card v-else-if="!result" :bordered="true" class="rounded-xl shadow-xs">
       <a-result
         status="error"
         title="Không thể tải kết quả bài thi"
@@ -23,91 +23,92 @@
 
     <!-- Result Content -->
     <template v-else>
-      <!-- Top Action Bar -->
-      <div class="flex items-center justify-between gap-3 flex-wrap">
-        <a-button @click="router.back()">
-          <template #icon><ArrowLeftOutlined /></template>
-          Quay lại
-        </a-button>
-        <a-tag color="processing" class="m-0">
-          Nộp bài lúc: {{ formatDateTime(result.submitTime) }}
-        </a-tag>
-      </div>
-
-      <!-- Summary Result Card -->
-      <a-card :bordered="true">
-        <a-result
-          status="success"
-          :title="result.examTitle || 'Kết quả bài thi'"
-          sub-title="Phiếu xác nhận kết quả làm bài trắc nghiệm trực tuyến"
-          class="pb-2 pt-4"
-        >
-          <template #extra>
-            <a-button type="primary" @click="router.push('/student')">
-              <template #icon><HomeOutlined /></template>
-              Trở về danh sách kỳ thi
-            </a-button>
-          </template>
-        </a-result>
-
-        <a-row :gutter="[16, 16]" class="mt-2">
-          <a-col :xs="24" :sm="hasPenaltyInfo ? 8 : 8">
-            <a-card size="small" class="text-center bg-blue-50/50 border-blue-200">
-              <a-statistic
-                title="Tổng điểm đạt được"
-                :value="result.totalScore"
-                :value-style="{ color: '#1677ff', fontWeight: 700, fontSize: '32px' }"
-              />
-              <div v-if="hasPenaltyInfo" class="text-xs text-rose-600 mt-1">
-                Điểm gốc: <strong>{{ result.rawScore }}</strong>
-                <span v-if="result.penaltyPercent"> (-{{ result.penaltyPercent }}% phạt vi phạm)</span>
+      <!-- Summary Result Card (gọn trọn trong 1 khung phiếu kết quả chuẩn) -->
+      <a-card :bordered="true" :body-style="{ padding: '0px' }" class="rounded-xl shadow-xs overflow-hidden">
+        <!-- Dải tiêu đề xác nhận nộp bài -->
+        <div class="px-5 sm:px-6 py-5 bg-[#f6ffed] border-b border-[#b7eb8f] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <div
+              class="w-12 h-12 rounded-full flex items-center justify-center shrink-0 text-2xl shadow-xs"
+              style="background-color: #52c41a; color: #ffffff"
+            >
+              <CheckCircleOutlined />
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <a-tag color="success" class="!m-0 font-semibold">Đã nộp bài thành công</a-tag>
+                <span class="text-xs text-[#595959] num">{{ formatDateTime(result.submitTime) }}</span>
               </div>
-            </a-card>
-          </a-col>
+              <h1 class="text-xl sm:text-2xl font-bold text-[#0f172a] tracking-tight m-0 mt-1 leading-tight truncate">
+                {{ result.examTitle || 'Kết quả bài thi' }}
+              </h1>
+              <p class="text-xs sm:text-sm text-[#595959] mt-0.5 mb-0">
+                Phiếu xác nhận kết quả làm bài trắc nghiệm trực tuyến
+              </p>
+            </div>
+          </div>
 
-          <a-col :xs="24" :sm="8">
-            <a-card size="small" class="text-center bg-emerald-50/50 border-emerald-200">
-              <a-statistic
-                title="Số câu trả lời đúng"
-                :value="correctCount"
-                :suffix="`/ ${totalQuestions}`"
-                :value-style="{ color: '#16a34a', fontWeight: 700, fontSize: '32px' }"
-              />
-            </a-card>
-          </a-col>
+          <a-button type="primary" class="shrink-0" @click="router.push('/student')">
+            <template #icon><HomeOutlined /></template>
+            Trở về danh sách kỳ thi
+          </a-button>
+        </div>
 
-          <a-col :xs="24" :sm="8">
-            <a-card size="small" class="text-center bg-slate-50 border-slate-200">
-              <a-statistic
-                title="Tỷ lệ chính xác"
-                :value="accuracyPercent"
-                suffix="%"
-                :value-style="{ color: '#334155', fontWeight: 700, fontSize: '32px' }"
-              />
-            </a-card>
-          </a-col>
-        </a-row>
+        <!-- Nội dung điểm số & thông tin phiên thi -->
+        <div class="p-5 sm:p-6 flex flex-col gap-5">
+          <a-row :gutter="[16, 16]">
+            <a-col :xs="24" :sm="8">
+              <div class="rounded-xl p-4 text-center border border-[#bae0ff] bg-[#f0f7ff] h-full flex flex-col justify-center">
+                <div class="text-xs font-medium text-[#595959]">Tổng điểm đạt được</div>
+                <div class="text-3xl sm:text-4xl font-bold mt-1.5 num" style="color: #1677ff">
+                  {{ result.totalScore }}
+                </div>
+                <div v-if="hasPenaltyInfo" class="text-xs text-rose-600 mt-1.5">
+                  Điểm gốc: <strong>{{ result.rawScore }}</strong>
+                  <span v-if="result.penaltyPercent"> (-{{ result.penaltyPercent }}% phạt vi phạm)</span>
+                </div>
+              </div>
+            </a-col>
 
-        <a-descriptions
-          bordered
-          size="small"
-          :column="{ xs: 1, sm: 2 }"
-          class="mt-5"
-        >
-          <a-descriptions-item label="Mã phiên thi">
-            <span class="font-mono font-semibold">#{{ result.sessionId }}</span>
-          </a-descriptions-item>
-          <a-descriptions-item label="Thời điểm nộp bài">
-            {{ formatDateTime(result.submitTime) }}
-          </a-descriptions-item>
-          <a-descriptions-item label="Tổng số câu hỏi">
-            {{ totalQuestions }} câu
-          </a-descriptions-item>
-          <a-descriptions-item label="Trạng thái đáp án">
-            <a-tag v-if="canViewAnswers" color="success">Đã mở khóa đối chiếu</a-tag>
-            <a-tag v-else color="warning">Đang niêm phong</a-tag>
-          </a-descriptions-item>
-        </a-descriptions>
+            <a-col :xs="24" :sm="8">
+              <div class="rounded-xl p-4 text-center border border-[#b7eb8f] bg-[#f6ffed] h-full flex flex-col justify-center">
+                <div class="text-xs font-medium text-[#595959]">Số câu trả lời đúng</div>
+                <div class="text-3xl sm:text-4xl font-bold mt-1.5 num" style="color: #16a34a">
+                  {{ correctCount }}<span class="text-xl font-semibold text-[#595959] ml-1">/ {{ totalQuestions }}</span>
+                </div>
+              </div>
+            </a-col>
+
+            <a-col :xs="24" :sm="8">
+              <div class="rounded-xl p-4 text-center border border-[#e2e8f0] bg-[#f8fafc] h-full flex flex-col justify-center">
+                <div class="text-xs font-medium text-[#595959]">Tỷ lệ chính xác</div>
+                <div class="text-3xl sm:text-4xl font-bold mt-1.5 num text-[#1e293b]">
+                  {{ accuracyPercent }}<span class="text-xl font-semibold ml-0.5">%</span>
+                </div>
+              </div>
+            </a-col>
+          </a-row>
+
+          <a-descriptions
+            bordered
+            size="small"
+            :column="{ xs: 1, sm: 2 }"
+          >
+            <a-descriptions-item label="Mã phiên thi">
+              <span class="font-mono font-semibold text-[#0f172a]">#{{ result.sessionId }}</span>
+            </a-descriptions-item>
+            <a-descriptions-item label="Thời điểm nộp bài">
+              <span class="num">{{ formatDateTime(result.submitTime) }}</span>
+            </a-descriptions-item>
+            <a-descriptions-item label="Tổng số câu hỏi">
+              <span class="font-medium num">{{ totalQuestions }} câu</span>
+            </a-descriptions-item>
+            <a-descriptions-item label="Trạng thái đáp án">
+              <a-tag v-if="canViewAnswers" color="success" class="!m-0">Đã mở khóa đối chiếu</a-tag>
+              <a-tag v-else color="warning" class="!m-0">Đang niêm phong</a-tag>
+            </a-descriptions-item>
+          </a-descriptions>
+        </div>
       </a-card>
 
       <!-- Trạng thái niêm phong đáp án (khi ca thi chưa đóng) -->
@@ -115,6 +116,7 @@
         v-if="!canViewAnswers"
         type="warning"
         show-icon
+        class="rounded-xl"
         message="Đáp án chi tiết đang được niêm phong"
       >
         <template #icon><LockOutlined /></template>
@@ -129,29 +131,30 @@
         v-if="canViewAnswers && result.details?.length"
         :bordered="true"
         title="Chi tiết đối chiếu bài làm"
+        class="rounded-xl shadow-xs"
       >
         <template #extra>
-          <a-tag color="blue" class="m-0">{{ result.details.length }} câu hỏi</a-tag>
+          <a-tag color="blue" class="!m-0">{{ result.details.length }} câu hỏi</a-tag>
         </template>
 
-        <div class="space-y-4">
+        <div class="flex flex-col gap-4">
           <a-card
             v-for="(q, idx) in result.details"
             :key="q.questionId"
             size="small"
-            class="border-slate-200"
+            class="border-slate-200 rounded-lg"
           >
             <template #title>
               <div class="flex items-center justify-between gap-2 flex-wrap">
                 <div class="flex items-center gap-2">
-                  <a-tag :color="q.isCorrect ? 'success' : 'error'" class="m-0 font-semibold">
+                  <a-tag :color="q.isCorrect ? 'success' : 'error'" class="!m-0 font-semibold">
                     Câu {{ Number(idx) + 1 }}
                   </a-tag>
                   <span v-if="q.points" class="text-xs text-slate-500 font-normal">
                     ({{ q.points }} điểm)
                   </span>
                 </div>
-                <a-tag :color="q.isCorrect ? 'success' : 'error'" class="m-0">
+                <a-tag :color="q.isCorrect ? 'success' : 'error'" class="!m-0">
                   <template #icon>
                     <CheckCircleOutlined v-if="q.isCorrect" />
                     <CloseCircleOutlined v-else />
@@ -198,15 +201,14 @@
             </a-row>
           </a-card>
         </div>
-      </a-card>
 
-      <!-- Bottom Return Action -->
-      <div class="pt-1 flex items-center justify-center">
-        <a-button type="primary" size="large" @click="router.push('/student')">
-          <template #icon><HomeOutlined /></template>
-          Trở về danh sách kỳ thi
-        </a-button>
-      </div>
+        <div class="pt-5 mt-5 border-t border-[#f0f0f0] flex items-center justify-center">
+          <a-button type="primary" @click="router.push('/student')">
+            <template #icon><HomeOutlined /></template>
+            Trở về danh sách kỳ thi
+          </a-button>
+        </div>
+      </a-card>
     </template>
   </div>
 </template>
@@ -215,7 +217,6 @@
 import { ref, onMounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
-  ArrowLeftOutlined,
   CheckCircleOutlined,
   CloseCircleOutlined,
   LockOutlined,
