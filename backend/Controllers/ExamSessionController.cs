@@ -440,7 +440,11 @@ namespace ProctoringApp.API.Controllers
                 .Include(s => s.Exam)
                 .Include(s => s.StudentAnswers)
                 .ThenInclude(sa => sa.Question)
-                .FirstOrDefaultAsync(s => s.Id == sessionId && (role == "Teacher" || role == "Admin" || s.UserId == userId));
+                .FirstOrDefaultAsync(s =>
+                    s.Id == sessionId &&
+                    (role == "Admin" ||
+                     s.UserId == userId ||
+                     (role == "Teacher" && s.Exam != null && s.Exam.CreatedById == userId)));
 
             if (session == null) return NotFound("Không tìm thấy kết quả hoặc không có quyền truy cập.");
             if (session.Status != "Submitted") return BadRequest("Bài thi chưa hoàn thành.");
