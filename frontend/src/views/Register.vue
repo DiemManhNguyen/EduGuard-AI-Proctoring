@@ -103,17 +103,38 @@
             </a-form-item>
 
             <a-form-item
-              label="Mật khẩu (tối thiểu 6 ký tự)"
+              label="Mật khẩu"
               name="password"
               :rules="[
-                { required: true, message: 'Vui lòng nhập mật khẩu' },
-                { min: 6, message: 'Mật khẩu phải có tối thiểu 6 ký tự' }
+                { validator: validateStrongPasswordRule, trigger: ['change', 'blur'] }
               ]"
             >
               <a-input-password
                 v-model:value="form.password"
                 size="large"
-                placeholder="••••••••"
+                placeholder="VD: EduGuard@2026"
+                autocomplete="new-password"
+              >
+                <template #prefix>
+                  <LockOutlined class="text-slate-400" />
+                </template>
+              </a-input-password>
+              <PasswordStrengthMeter :password="form.password" always-visible />
+            </a-form-item>
+
+            <a-form-item
+              label="Xác nhận mật khẩu"
+              name="confirmPassword"
+              :dependencies="['password']"
+              :rules="[
+                { required: true, message: 'Vui lòng nhập lại mật khẩu để xác nhận' },
+                { validator: validateConfirmPasswordRule, trigger: ['change', 'blur'] }
+              ]"
+            >
+              <a-input-password
+                v-model:value="form.confirmPassword"
+                size="large"
+                placeholder="Nhập lại mật khẩu..."
                 autocomplete="new-password"
               >
                 <template #prefix>
@@ -205,6 +226,8 @@ import api from '../api/axios'
 import { useToast } from 'vue-toastification'
 import campusBg from '../assets/campus-bg.webp'
 import BrandMark from '../components/BrandMark.vue'
+import PasswordStrengthMeter from '../components/PasswordStrengthMeter.vue'
+import { validateStrongPasswordRule, getPasswordErrorMessage } from '../utils/passwordPolicy'
 
 const registerRoleOptions = [
   { value: 'Student', label: 'Sinh viên / Thí sinh' },
@@ -214,10 +237,19 @@ const registerRoleOptions = [
 const form = ref({
   username: '',
   password: '',
+  confirmPassword: '',
   fullName: '',
   role: 'Student',
   teacherInviteCode: ''
 })
+
+const validateConfirmPasswordRule = (_rule: unknown, value: string) => {
+  if (!value) return Promise.resolve()
+  if (value !== form.value.password) {
+    return Promise.reject(new Error('Mật khẩu xác nhận không khớp'))
+  }
+  return Promise.resolve()
+}
 
 const isSubmitting = ref(false)
 const isSlowServer = ref(false)
@@ -231,6 +263,15 @@ onUnmounted(() => {
 
 const register = async () => {
   if (isSubmitting.value) return
+  const passwordError = getPasswordErrorMessage(form.value.password)
+  if (passwordError) {
+    toast.error(passwordError)
+    return
+  }
+  if (form.value.password !== form.value.confirmPassword) {
+    toast.error('Mật khẩu xác nhận không khớp.')
+    return
+  }
   isSubmitting.value = true
   isSlowServer.value = false
   slowServerTimer = setTimeout(() => {
