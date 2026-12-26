@@ -352,8 +352,8 @@
       :ok-button-props="{ disabled: !joinClassCode.trim() }"
       @ok="joinClassByCode"
     >
-      <div class="space-y-3 py-2">
-        <p class="text-xs text-slate-600 m-0">
+      <div class="flex flex-col gap-3.5 pt-2 pb-1">
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed m-0">
           Nhập mã lớp học phần do giảng viên cung cấp. Sau khi tham gia, toàn bộ đề thi giao cho lớp sẽ tự động hiển thị trên bảng điều khiển của bạn.
         </p>
         <a-input
