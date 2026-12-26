@@ -22,6 +22,13 @@
    Ant Design Vue v4 + Tailwind CSS v4 Compatibility Safeguards
    ========================================================================== */
 
+/* Prevent Ant Design reset.css height:100% from snapping window.scrollY to 0 when opening modals */
+html,
+body {
+  height: auto !important;
+  min-height: 100%;
+}
+
 /* Ensure Ant Design icons stay inline-block (prevent Tailwind preflight block override) */
 .anticon svg {
   display: inline-block;
