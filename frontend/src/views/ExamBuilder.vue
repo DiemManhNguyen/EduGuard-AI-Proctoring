@@ -270,10 +270,23 @@
             class="rounded-lg border-[#e5e7eb]"
           >
             <template v-if="!isQuestionsLocked" #extra>
-              <a-button size="small" danger type="text" @click="removeQuestion(index)">
-                <template #icon><DeleteOutlined /></template>
-                Xóa câu
-              </a-button>
+              <div class="flex items-center gap-1">
+                <a-button
+                  size="small"
+                  type="text"
+                  class="!text-[#1677ff] hover:!bg-[#e6f4ff]"
+                  :loading="uploadingQuestionIndex === index"
+                  @click="triggerQuestionImageInput(index)"
+                >
+                  <template #icon><PictureOutlined style="color: #1677ff" /></template>
+                  {{ q.imageUrl ? 'Đổi ảnh' : 'Thêm ảnh' }}
+                </a-button>
+                <a-divider type="vertical" class="!mx-0.5" />
+                <a-button size="small" danger type="text" @click="removeQuestion(index)">
+                  <template #icon><DeleteOutlined /></template>
+                  Xóa câu
+                </a-button>
+              </div>
             </template>
 
             <div class="flex flex-col gap-3">
@@ -284,36 +297,40 @@
                 placeholder="Nhập nội dung câu hỏi trắc nghiệm..."
               />
 
-              <!-- Ảnh minh họa câu hỏi -->
-              <div class="flex flex-col gap-2">
-                <div v-if="!isQuestionsLocked" class="flex flex-wrap items-center gap-2">
+              <!-- Input tải ảnh ẩn -->
+              <input
+                v-if="!isQuestionsLocked"
+                :id="`question-img-input-${index}`"
+                type="file"
+                accept="image/*"
+                style="display: none"
+                @change="handleQuestionImageUpload(index, $event)"
+              />
+
+              <!-- Xem trước ảnh minh họa (chỉ hiển thị khi câu hỏi có ảnh) -->
+              <div
+                v-if="q.imageUrl"
+                class="flex flex-wrap items-center justify-between gap-3 p-2.5 rounded-lg bg-[#fafafa] border border-[#e5e7eb]"
+              >
+                <img
+                  :src="resolveMediaUrl(q.imageUrl)"
+                  alt="Ảnh minh họa câu hỏi"
+                  class="max-h-40 rounded-md border border-[#e5e7eb] bg-white object-contain p-1"
+                />
+                <a-space v-if="!isQuestionsLocked" :size="8">
                   <a-button
                     size="small"
                     :loading="uploadingQuestionIndex === index"
                     @click="triggerQuestionImageInput(index)"
                   >
                     <template #icon><PictureOutlined /></template>
-                    {{ q.imageUrl ? 'Đổi ảnh minh họa' : 'Đính kèm ảnh minh họa' }}
+                    Đổi ảnh
                   </a-button>
-                  <input
-                    :id="`question-img-input-${index}`"
-                    type="file"
-                    accept="image/*"
-                    class="hidden"
-                    @change="handleQuestionImageUpload(index, $event)"
-                  />
-                  <a-button v-if="q.imageUrl" size="small" danger @click="q.imageUrl = ''">
+                  <a-button size="small" danger @click="q.imageUrl = ''">
+                    <template #icon><DeleteOutlined /></template>
                     Xóa ảnh
                   </a-button>
-                </div>
-
-                <div v-if="q.imageUrl">
-                  <img
-                    :src="resolveMediaUrl(q.imageUrl)"
-                    alt="Ảnh minh họa câu hỏi"
-                    class="max-h-48 rounded-lg border border-[#e5e7eb] object-contain p-1"
-                  />
-                </div>
+                </a-space>
               </div>
 
               <!-- 4 Đáp án A/B/C/D -->
